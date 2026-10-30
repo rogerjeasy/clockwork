@@ -11,7 +11,11 @@ const ALLOWED_FIELDS = [
   'errorName',
   'stack',
   'status',
+  'upstreamCode',
   'attempt',
+  // Counts from the scheduled tick.
+  'incidents',
+  'escalated',
 ] as const;
 
 type Field = (typeof ALLOWED_FIELDS)[number];

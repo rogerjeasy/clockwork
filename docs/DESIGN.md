@@ -307,7 +307,7 @@ Generated per incident in the restricted space. Sections: header card (incident,
 
 ## 6. Interaction patterns
 
-- **Escalation messages** (Jira comment, visible to the team): "⏱ Clockwork: DORA initial notification is due in 60 minutes (05:44 CET). Owner: Tomasz Nowak. Draft v3 awaiting Legal approval." Comments are restricted to the internal audience, never customer-visible on JSM portals.
+- **Escalation messages** (Jira comment, visible to the team): one comment per incident per tick, a paragraph per obligation chased, then "The Clockwork panel on this incident has the full board." As built (F4.3): "⏱ DORA · Initial notification to CBI: due 2026-11-14 05:44 GMT (05:44 UTC), in 54 min. 75% of the time has passed. Owner: Compliance Owner, @Tomasz Nowak". Overdue reads "overdue since …". Times are in the regulator's zone with UTC. The @mention is a real Jira mention, so Jira notifies the person by email and in the product. Comments are internal, never customer-visible on JSM portals. Draft status ("Draft v3 awaiting Legal approval") joins the message with the Composer.
 - **Realtime:** when another user confirms a classification or approves a draft, open panels update in place with a quiet toast ("Approved by Priya Varga, 02:30").
 - **Loading:** skeleton rows; the summary strip renders first from cached state.
 - **Empty states:** panel before setup: "Clockwork is installed but not configured for this project" with an admin link; panel on non-incident issue types: hidden by display condition.

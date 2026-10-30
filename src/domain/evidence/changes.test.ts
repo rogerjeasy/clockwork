@@ -90,6 +90,22 @@ describe('foldChanges', () => {
     expect(records.pauses[0]?.resumedAt).toBe('2026-11-27T15:00:00.000Z');
   });
 
+  it('keeps escalations as evidence only: they change no record', () => {
+    const records = foldChanges([
+      {
+        kind: 'escalation',
+        obligationKey: 'northwind-payments:eu-dora:initial',
+        threshold: 0.75,
+        clockId: 'from_classification',
+        startedAt: '2026-11-14T01:44:00.000Z',
+        dueAt: '2026-11-14T05:44:00.000Z',
+        extensionId: null,
+        mentioned: ['acc-tomasz'],
+      },
+    ]);
+    expect(records).toEqual(foldChanges([]));
+  });
+
   it('ignores a resume for a pause it has not seen', () => {
     const records = foldChanges([
       { kind: 'resume', pauseId: 'p9', obligationKey: 'x', resumedAt: '2026-11-27T15:00:00.000Z' },
@@ -106,6 +122,7 @@ describe('EVENT_TYPE', () => {
       resume: 'clock.resumed',
       extension: 'clock.extended',
       manual: 'obligation.added',
+      escalation: 'clock.escalated',
     });
   });
 });

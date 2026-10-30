@@ -1,4 +1,5 @@
 import type { EntityProfile } from '@clockwork/shared/rules';
+import { firedEscalations } from '../domain/escalation/escalations';
 import { foldChanges, type RecordChange } from '../domain/evidence/changes';
 import { PermissionError } from '../platform/errors';
 import type { AccessPort, ProjectAccess } from '../ports/access';
@@ -26,12 +27,27 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
       conflicts = times;
     },
     load(issueId) {
-      const events = forIssue(issueId);
+      const changes = forIssue(issueId).map((request): RecordChange => request.change);
       return Promise.resolve({
-        records: foldChanges(events.map((request): RecordChange => request.change)),
+        records: foldChanges(changes),
+        escalated: firedEscalations(changes),
         head:
-          events.length === 0 ? null : { seq: events.length, hash: `h${String(events.length)}` },
+          changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
       });
+    },
+    activeSince(since, limit) {
+      const latest = new Map<string, string>();
+      for (const request of applied) {
+        if (request.at >= since && request.at > (latest.get(request.issueId) ?? '')) {
+          latest.set(request.issueId, request.at);
+        }
+      }
+      return Promise.resolve(
+        [...latest.entries()]
+          .toSorted(([, a], [, b]) => b.localeCompare(a))
+          .map(([issueId]) => issueId)
+          .slice(0, limit),
+      );
     },
     findApplied(idempotencyKey) {
       const found = applied.find((request) => request.idempotencyKey === idempotencyKey);
@@ -54,10 +70,14 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
   };
 }
 
-export function createMemoryProfileStore(initial: EntityProfile | null = null): ProfileStorePort {
+export function createMemoryProfileStore(
+  initial: EntityProfile | null = null,
+  activatedAt = '2026-01-01T00:00:00.000Z',
+): ProfileStorePort {
   let profile = initial;
   return {
     get: () => Promise.resolve(profile),
+    activatedAt: () => Promise.resolve(profile ? activatedAt : null),
     createIfMissing(next) {
       if (profile) return Promise.resolve(false);
       profile = next;

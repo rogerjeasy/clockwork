@@ -27,11 +27,19 @@ modules:
     - key: cw-migrate-hourly
       function: migrations
       interval: hour
+    # Records crossed escalation thresholds and chases owners in internal comments.
+    # Duplicate or late runs are harmless: each escalation is recorded once.
+    - key: cw-clock-tick
+      function: tick
+      interval: fiveMinute
   function:
     - key: resolver-panel
       handler: handlers/panel.handler
     - key: migrations
       handler: handlers/migrations.run
+    - key: tick
+      handler: handlers/tick.run
+      timeoutSeconds: 300
 resources:
   - key: ui-panel
     path: packages/ui-panel/dist
@@ -40,8 +48,11 @@ resources:
 permissions:
   scopes:
     # GET /rest/api/3/issue/{key} for the incident's Created time and project (Jira adapter);
-    # GET /rest/api/3/mypermissions for the caller's admin permissions (access adapter).
+    # GET /rest/api/3/mypermissions for the caller's admin permissions (access adapter);
+    # GET /rest/api/3/issuetype and POST /rest/api/3/search/jql for the tick's incidents.
     - read:jira-work
+    # POST /rest/api/3/issue/{id}/comment for internal escalation comments (comment adapter).
+    - write:jira-work
     # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter).
     - read:jira-user
   content:

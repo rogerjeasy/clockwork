@@ -17,7 +17,21 @@ export type RecordChange =
       readonly resumedAt: string;
     }
   | { readonly kind: 'extension'; readonly extension: Extension }
-  | { readonly kind: 'manual'; readonly manual: ManualObligation };
+  | { readonly kind: 'manual'; readonly manual: ManualObligation }
+  | {
+      /** An owner was chased: evidence of diligence, not a change to any record. */
+      readonly kind: 'escalation';
+      readonly obligationKey: string;
+      readonly threshold: number;
+      /** The clock window the threshold was measured on. */
+      readonly clockId: string;
+      readonly startedAt: string;
+      readonly dueAt: string;
+      /** The extension in force, which starts a fresh window; null for the computed deadline. */
+      readonly extensionId: string | null;
+      /** Accounts @mentioned in the internal comment. */
+      readonly mentioned: readonly string[];
+    };
 
 /** The evidence event type of each kind of change. */
 export const EVENT_TYPE = {
@@ -26,6 +40,7 @@ export const EVENT_TYPE = {
   resume: 'clock.resumed',
   extension: 'clock.extended',
   manual: 'obligation.added',
+  escalation: 'clock.escalated',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -54,6 +69,8 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
         break;
       case 'manual':
         manualObligations.push(change.manual);
+        break;
+      case 'escalation':
         break;
     }
   }

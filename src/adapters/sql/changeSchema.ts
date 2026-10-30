@@ -45,6 +45,16 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
     }),
   }),
   z.object({
+    kind: z.literal('escalation'),
+    obligationKey: text,
+    threshold: z.number(),
+    clockId: text,
+    startedAt: text,
+    dueAt: text,
+    extensionId: text.nullable(),
+    mentioned: z.array(text),
+  }),
+  z.object({
     kind: z.literal('manual'),
     manual: z.object({
       id: text,

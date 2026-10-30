@@ -67,6 +67,26 @@ describe('requestWithRetry', () => {
   });
 });
 
+describe('requestWithRetry for a write without an idempotency key', () => {
+  it('retries only 429, which Jira answers without running the request', async () => {
+    const opts = { ...options(), idempotent: false };
+    const send = vi
+      .fn<() => Promise<ResponseLike>>()
+      .mockResolvedValueOnce(response(429))
+      .mockResolvedValueOnce(response(503));
+    await expect(requestWithRetry(send, opts)).resolves.toMatchObject({ status: 503 });
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not resend after a network failure, since the write may have landed', async () => {
+    const send = vi.fn(() => Promise.reject(new Error('socket hang up')));
+    await expect(
+      requestWithRetry(send, { ...options(), idempotent: false }),
+    ).rejects.toBeInstanceOf(UpstreamUnavailable);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('requestWithRetry defaults', () => {
   it('waits on a real timer between attempts when no sleep is injected', async () => {
     vi.useFakeTimers();
@@ -105,6 +125,7 @@ describe('ensureOk', () => {
     }).toThrow(
       expect.objectContaining({
         retryable: false,
+        status: 400,
         message: expect.not.stringContaining('Try again'),
       }),
     );

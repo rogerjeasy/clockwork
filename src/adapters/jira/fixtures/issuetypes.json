@@ -1,0 +1,27 @@
+[
+  {
+    "self": "https://example.atlassian.net/rest/api/3/issuetype/10004",
+    "id": "10004",
+    "description": "For system outages or incidents. Created by Jira Service Management.",
+    "name": "[System] Incident",
+    "subtask": false,
+    "hierarchyLevel": 0
+  },
+  {
+    "self": "https://example.atlassian.net/rest/api/3/issuetype/10001",
+    "id": "10001",
+    "description": "Requests for help.",
+    "name": "[System] Service request",
+    "subtask": false,
+    "hierarchyLevel": 0
+  },
+  {
+    "self": "https://example.atlassian.net/rest/api/3/issuetype/10020",
+    "id": "10020",
+    "description": "",
+    "name": "Incident",
+    "subtask": false,
+    "hierarchyLevel": 0,
+    "scope": { "type": "PROJECT", "project": { "id": "10003" } }
+  }
+]

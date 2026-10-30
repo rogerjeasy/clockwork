@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { canonicalJson, nextEvent, type Hasher } from '../../domain/evidence/chain';
+import { firedEscalations } from '../../domain/escalation/escalations';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
 import { IntegrityError, ValidationError } from '../../platform/errors';
 import type { IncidentStorePort } from '../../ports/incidentStore';
@@ -64,6 +65,8 @@ function assertFits(values: Record<keyof typeof COLUMN_LIMITS, string>): void {
   }
 }
 
+const activeRowSchema = z.object({ issue_id: z.string() });
+
 export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStorePort {
   const { client } = deps;
   return {
@@ -84,8 +87,25 @@ export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStor
       const last = events.at(-1);
       return {
         records: foldChanges(changes),
+        escalated: firedEscalations(changes),
         head: last ? { seq: last.seq, hash: last.hash } : null,
       };
+    },
+
+    async activeSince(since, limit) {
+      // Forge SQL rejects a bound LIMIT, so the limit is written into the query;
+      // it comes from code, and only a positive whole number gets that far.
+      if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('limit');
+      // `at` holds UTC ISO-8601 strings of one format, so text order is time order.
+      const rows = await client.select(
+        `SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? GROUP BY issue_id ORDER BY last_at DESC LIMIT ${String(limit)}`,
+        since,
+      );
+      return rows.map((row) => {
+        const parsed = activeRowSchema.safeParse(row);
+        if (!parsed.success) throw new IntegrityError({ cause: parsed.error });
+        return parsed.data.issue_id;
+      });
     },
 
     async findApplied(idempotencyKey) {

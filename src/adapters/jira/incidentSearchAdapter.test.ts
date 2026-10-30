@@ -1,0 +1,129 @@
+import { route } from '@forge/api';
+import { describe, expect, it, vi } from 'vitest';
+import { PermissionError, UpstreamUnavailable } from '../../platform/errors';
+import { instantRetries, jsonResponse } from '../../testing/http';
+import type { ResponseLike } from '../http';
+import issueTypes from './fixtures/issuetypes.json';
+import page1 from './fixtures/search-incidents-page1.json';
+import page2 from './fixtures/search-incidents-page2.json';
+import { createIncidentSearchAdapter } from './incidentSearchAdapter';
+import type { JiraRequest } from './request';
+
+function adapterReturning(...responses: ResponseLike[]) {
+  const requestJira = vi.fn<JiraRequest>();
+  for (const response of responses) requestJira.mockResolvedValueOnce(response);
+  return {
+    search: createIncidentSearchAdapter({ requestJira, http: instantRetries() }),
+    requestJira,
+  };
+}
+
+const bodyOf = (call: Parameters<JiraRequest> | undefined): unknown =>
+  JSON.parse(call?.[1]?.body ?? 'null');
+
+describe('IncidentSearchAdapter.recentIncidents', () => {
+  it('searches every incident issue type, newest first, and reads times in UTC', async () => {
+    const { search, requestJira } = adapterReturning(
+      jsonResponse(200, issueTypes),
+      jsonResponse(200, page1),
+      jsonResponse(200, page2),
+    );
+    await expect(search.recentIncidents('2026-08-16T04:50:00.000Z', 500)).resolves.toEqual([
+      {
+        id: '10043',
+        key: 'INC-8',
+        projectKey: 'INC',
+        createdAt: '2026-11-15T08:00:00.000Z',
+        assignee: 'acc-priya',
+      },
+      {
+        id: '10042',
+        key: 'INC-7',
+        projectKey: 'INC',
+        createdAt: '2026-11-14T04:44:00.000Z',
+        assignee: null,
+      },
+    ]);
+    expect(requestJira.mock.calls[0]?.[0].value).toBe(route`/rest/api/3/issuetype`.value);
+    expect(requestJira.mock.calls[1]?.[0].value).toBe(route`/rest/api/3/search/jql`.value);
+    expect(requestJira.mock.calls[1]?.[1]?.method).toBe('POST');
+    expect(bodyOf(requestJira.mock.calls[1])).toEqual({
+      jql: 'issuetype in (10004, 10020) AND created >= "2026-08-16" ORDER BY created DESC',
+      fields: ['created', 'project', 'assignee'],
+      maxResults: 100,
+    });
+    expect(bodyOf(requestJira.mock.calls[2])).toMatchObject({ nextPageToken: 'page-2' });
+  });
+
+  it('stops at the limit', async () => {
+    const { search, requestJira } = adapterReturning(
+      jsonResponse(200, issueTypes),
+      jsonResponse(200, page1),
+    );
+    await expect(search.recentIncidents('2026-08-16T04:50:00.000Z', 1)).resolves.toHaveLength(1);
+    expect(bodyOf(requestJira.mock.calls[1])).toMatchObject({ maxResults: 1 });
+    expect(requestJira).toHaveBeenCalledTimes(2);
+  });
+
+  it('finds nothing, without searching, on a site with no incident issue type', async () => {
+    const { search, requestJira } = adapterReturning(jsonResponse(200, [issueTypes[1]]));
+    await expect(search.recentIncidents('2026-08-16T04:50:00.000Z', 500)).resolves.toEqual([]);
+    expect(requestJira).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a search result that does not match what Jira documents', async () => {
+    const { search } = adapterReturning(
+      jsonResponse(200, issueTypes),
+      jsonResponse(200, { issues: [{ id: '10042', key: 'INC-7', fields: {} }] }),
+    );
+    await expect(search.recentIncidents('2026-08-16T04:50:00.000Z', 500)).rejects.toBeInstanceOf(
+      UpstreamUnavailable,
+    );
+  });
+
+  it('rejects a malformed issue type list', async () => {
+    const { search } = adapterReturning(jsonResponse(200, { values: [] }));
+    await expect(search.recentIncidents('2026-08-16T04:50:00.000Z', 500)).rejects.toBeInstanceOf(
+      UpstreamUnavailable,
+    );
+  });
+
+  it('maps a refusal to the application error', async () => {
+    const { search } = adapterReturning(jsonResponse(200, issueTypes), jsonResponse(403, {}));
+    await expect(search.recentIncidents('2026-08-16T04:50:00.000Z', 500)).rejects.toBeInstanceOf(
+      PermissionError,
+    );
+  });
+
+  it('ends on a null page token, as well as a missing one', async () => {
+    const { search, requestJira } = adapterReturning(
+      jsonResponse(200, issueTypes),
+      jsonResponse(200, { ...page1, nextPageToken: null }),
+    );
+    await expect(search.recentIncidents('2026-08-16T04:50:00.000Z', 500)).resolves.toHaveLength(1);
+    expect(requestJira).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('IncidentSearchAdapter.incidentsByIds', () => {
+  it('reads the given issues by id, a hundred at a time', async () => {
+    const ids = Array.from({ length: 101 }, (_, index) => String(10_000 + index));
+    const { search, requestJira } = adapterReturning(
+      jsonResponse(200, page2),
+      jsonResponse(200, page1),
+    );
+    await expect(search.incidentsByIds(ids)).resolves.toHaveLength(2);
+    expect(bodyOf(requestJira.mock.calls[0])).toEqual({
+      jql: `id in (${ids.slice(0, 100).join(', ')})`,
+      fields: ['created', 'project', 'assignee'],
+      maxResults: 100,
+    });
+    expect(bodyOf(requestJira.mock.calls[1])).toMatchObject({ jql: 'id in (10100)' });
+  });
+
+  it('never puts anything but a numeric id into the query', async () => {
+    const { search, requestJira } = adapterReturning();
+    await expect(search.incidentsByIds(['10042) OR (project = X'])).rejects.toThrow();
+    expect(requestJira).not.toHaveBeenCalled();
+  });
+});

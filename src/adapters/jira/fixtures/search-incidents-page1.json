@@ -1,0 +1,21 @@
+{
+  "issues": [
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "10043",
+      "self": "https://example.atlassian.net/rest/api/3/issue/10043",
+      "key": "INC-8",
+      "fields": {
+        "created": "2026-11-15T09:00:00.000+0100",
+        "project": { "id": "10000", "key": "INC", "name": "Incidents" },
+        "assignee": {
+          "accountId": "acc-priya",
+          "displayName": "Priya Varga",
+          "active": true
+        }
+      }
+    }
+  ],
+  "nextPageToken": "page-2",
+  "isLast": false
+}

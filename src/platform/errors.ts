@@ -51,7 +51,15 @@ const UPSTREAM_MESSAGE = {
 } as const;
 
 export class UpstreamUnavailable extends AppError {
-  constructor(message?: string, options?: { cause?: unknown; retryable?: boolean }) {
+  /** The HTTP status Jira answered with, for the logs; absent when the body was the problem. */
+  readonly status: number | undefined;
+  /** A driver's error code, such as Forge SQL's `SQL_EXECUTION_ERROR`, for the logs. */
+  readonly upstreamCode: string | undefined;
+
+  constructor(
+    message?: string,
+    options?: { cause?: unknown; retryable?: boolean; status?: number; upstreamCode?: string },
+  ) {
     const retryable = options?.retryable ?? true;
     // Only invite a retry when one can help; the UI hides Retry for non-retryable errors.
     super(
@@ -60,6 +68,8 @@ export class UpstreamUnavailable extends AppError {
       retryable,
       options,
     );
+    this.status = options?.status;
+    this.upstreamCode = options?.upstreamCode;
   }
 }
 

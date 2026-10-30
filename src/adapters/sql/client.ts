@@ -18,6 +18,16 @@ const STORE_UNAVAILABLE = 'Clockwork’s storage did not respond. Try again in a
 const selectResultSchema = z.object({ rows: z.array(z.unknown()) });
 const modifyResultSchema = z.object({ rows: z.object({ affectedRows: z.number() }) });
 
+// Forge SQL errors carry a fixed code (SQL_EXECUTION_ERROR, ...) besides a message
+// that can quote SQL. Only something shaped like a code is kept, for the logs.
+function codeOf(cause: unknown): { upstreamCode?: string } {
+  const code: unknown =
+    typeof cause === 'object' && cause !== null && 'code' in cause ? cause.code : null;
+  return typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(code)
+    ? { upstreamCode: code }
+    : {};
+}
+
 /**
  * Wraps `@forge/sql`. Every statement is parameterised (one statement per call,
  * as Forge SQL requires); driver messages, which can quote SQL, never reach users.
@@ -30,7 +40,7 @@ export function createForgeSqlClient(api: ForgeSqlApi): SqlClient {
         .bindParams(...params)
         .execute();
     } catch (cause) {
-      throw new UpstreamUnavailable(STORE_UNAVAILABLE, { cause });
+      throw new UpstreamUnavailable(STORE_UNAVAILABLE, { cause, ...codeOf(cause) });
     }
   }
   return {

@@ -58,4 +58,17 @@ describe('createForgeSqlClient', () => {
     expect(error).toBeInstanceOf(UpstreamUnavailable);
     expect((error as Error).message).not.toContain('secret');
   });
+
+  it('keeps the driver’s error code for the logs, when it is a plain code', async () => {
+    const failing = (cause: Error) =>
+      createForgeSqlClient({
+        prepare: () => ({ bindParams: () => ({ execute: () => Promise.reject(cause) }) }),
+      } as unknown as ForgeSqlApi)
+        .select('SELECT 1')
+        .catch((e: unknown) => e);
+    const coded = Object.assign(new Error('near LIMIT'), { code: 'SQL_EXECUTION_ERROR' });
+    await expect(failing(coded)).resolves.toMatchObject({ upstreamCode: 'SQL_EXECUTION_ERROR' });
+    const chatty = Object.assign(new Error('x'), { code: 'near SELECT secret' });
+    await expect(failing(chatty)).resolves.toMatchObject({ upstreamCode: undefined });
+  });
 });

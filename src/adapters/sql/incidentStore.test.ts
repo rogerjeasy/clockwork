@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { canonicalJson, GENESIS_HASH, nextEvent } from '../../domain/evidence/chain';
+import { firedEscalations } from '../../domain/escalation/escalations';
 import type { RecordChange } from '../../domain/evidence/changes';
 import { IntegrityError, ValidationError } from '../../platform/errors';
 import type { SqlClient, SqlParam } from './client';
@@ -79,6 +80,29 @@ describe('SqlIncidentStore.load', () => {
     });
   });
 
+  it('reports the escalations already recorded, so the tick never chases twice', async () => {
+    const escalation = {
+      kind: 'escalation',
+      obligationKey: 'northwind-payments:eu-dora:initial',
+      threshold: 0.75,
+      clockId: 'from_classification',
+      startedAt: '2026-11-14T01:44:00.000Z',
+      dueAt: '2026-11-14T05:44:00.000Z',
+      extensionId: null,
+      mentioned: ['acc-tomasz'],
+    } as const;
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'clock.escalated',
+        payload_json: canonicalJson(escalation),
+        hash: 'a'.repeat(64),
+      },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.escalated).toEqual(firedEscalations([escalation]));
+  });
+
   it('has no head for an incident without events', async () => {
     await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({ head: null });
   });
@@ -102,6 +126,33 @@ describe('SqlIncidentStore.load', () => {
     await expect(store(scripted([row]).client).load('10042')).rejects.toBeInstanceOf(
       IntegrityError,
     );
+  });
+});
+
+describe('SqlIncidentStore.activeSince', () => {
+  it('lists incidents with events since an instant, most recently active first', async () => {
+    const { client, calls } = scripted([{ issue_id: '10043' }, { issue_id: '10042' }]);
+    await expect(store(client).activeSince('2026-05-18T04:50:00.000Z', 500)).resolves.toEqual([
+      '10043',
+      '10042',
+    ]);
+    expect(calls[0]).toEqual({
+      query:
+        'SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? GROUP BY issue_id ORDER BY last_at DESC LIMIT 500',
+      params: ['2026-05-18T04:50:00.000Z'],
+    });
+  });
+
+  it('accepts only a positive whole number as the limit, since it is written into the query', async () => {
+    await expect(
+      store(scripted([]).client).activeSince('2026-05-18T04:50:00.000Z', 1.5),
+    ).rejects.toBeInstanceOf(RangeError);
+  });
+
+  it('refuses a malformed row', async () => {
+    await expect(
+      store(scripted([{ issue_id: 42 }]).client).activeSince('2026-05-18T04:50:00.000Z', 500),
+    ).rejects.toBeInstanceOf(IntegrityError);
   });
 });
 

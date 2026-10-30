@@ -57,4 +57,17 @@ describe('SqlProfileStore', () => {
     );
     await expect(store(client([], 0)).createIfMissing(DEMO_PROFILE)).resolves.toBe(false);
   });
+
+  it('says when the profile was set up, which is when the tick starts chasing', async () => {
+    const sql = client([{ updated_at: '2026-11-14T02:00:00.000Z' }]);
+    await expect(store(sql).activatedAt()).resolves.toBe('2026-11-14T02:00:00.000Z');
+    expect(sql.select).toHaveBeenCalledWith(
+      'SELECT updated_at FROM entity_profile WHERE id = ?',
+      'default',
+    );
+    await expect(store(client([])).activatedAt()).resolves.toBeNull();
+    await expect(store(client([{ updated_at: 'yesterday' }])).activatedAt()).rejects.toBeInstanceOf(
+      ConfigError,
+    );
+  });
 });

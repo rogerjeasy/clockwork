@@ -22,18 +22,24 @@ export interface RetryOptions {
   readonly baseDelayMs?: number;
   /** Upper bound for any single wait; UI-initiated calls must answer well inside Forge's timeout. */
   readonly maxDelayMs?: number;
+  /**
+   * False for a write that has no idempotency key, such as posting a comment:
+   * only 429 is retried, because Jira answers it without running the request;
+   * after a 5xx or a network failure the write may have landed.
+   */
+  readonly idempotent?: boolean;
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-function isRetryable(status: number): boolean {
-  return status === 429 || status >= 500;
+function isRetryable(status: number, idempotent: boolean): boolean {
+  return status === 429 || (idempotent && status >= 500);
 }
 
 function delayFor(
   attempt: number,
   response: ResponseLike | undefined,
-  opts: Required<Omit<RetryOptions, 'logger'>>,
+  opts: Required<Omit<RetryOptions, 'logger' | 'idempotent'>>,
 ): number {
   const retryAfter = Number(response?.headers.get('retry-after'));
   const backoff = opts.baseDelayMs * 2 ** (attempt - 1) * (0.5 + opts.random() * 0.5);
@@ -44,8 +50,8 @@ function delayFor(
 }
 
 /**
- * Sends an idempotent request (GET, or a write carrying an idempotency key),
- * retrying 429, 5xx and network failures with exponential
+ * Sends a request, retrying 429 and, for idempotent requests (GET, or a write
+ * carrying an idempotency key), 5xx and network failures, with exponential
  * backoff and jitter (honouring Retry-After). Returns the last response; callers
  * decide what a non-2xx status means with `ensureOk`.
  */
@@ -59,15 +65,20 @@ export async function requestWithRetry(
     maxAttempts: 3,
     baseDelayMs: 250,
     maxDelayMs: 2000,
+    idempotent: true,
     ...options,
   };
   for (let attempt = 1; ; attempt++) {
     let response: ResponseLike | undefined;
     try {
       response = await send();
-      if (!isRetryable(response.status) || attempt === opts.maxAttempts) return response;
+      if (!isRetryable(response.status, opts.idempotent) || attempt === opts.maxAttempts) {
+        return response;
+      }
     } catch (error) {
-      if (attempt === opts.maxAttempts) throw new UpstreamUnavailable(undefined, { cause: error });
+      if (!opts.idempotent || attempt === opts.maxAttempts) {
+        throw new UpstreamUnavailable(undefined, { cause: error });
+      }
     }
     opts.logger.warn('upstream.retry', { attempt, ...(response && { status: response.status }) });
     await opts.sleep(delayFor(attempt, response, opts));
@@ -90,5 +101,5 @@ export function ensureOk(response: ResponseLike): void {
   if (status === 401 || status === 403) throw new PermissionError();
   if (status === 404) throw new NotFoundError();
   if (status === 429) throw new RateLimited();
-  throw new UpstreamUnavailable(undefined, { retryable: status >= 500 });
+  throw new UpstreamUnavailable(undefined, { retryable: status >= 500, status });
 }

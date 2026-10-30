@@ -1,0 +1,13 @@
+/** A run of comment text, or an @mention, which makes Jira notify that account. */
+export type CommentSegment =
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'mention'; readonly accountId: string };
+
+/** A comment as paragraphs of segments; adapters render it in the product's format. */
+export type CommentBody = readonly (readonly CommentSegment[])[];
+
+/** Internal notes on an incident, posted as the app. */
+export interface CommentPort {
+  /** Adds a comment the service team sees and customers never do (DESIGN.md §6). */
+  addInternal(issueId: string, body: CommentBody): Promise<void>;
+}

@@ -1,3 +1,4 @@
+import { utcInstantSchema } from '@clockwork/shared';
 import { parseEntityProfile } from '@clockwork/shared/rules';
 import { z } from 'zod';
 import { ConfigError } from '../../platform/errors';
@@ -10,6 +11,7 @@ const SCHEMA_VERSION = 1;
 const UNREADABLE =
   'Clockwork could not read this site’s entity profile. Ask your Jira admin to set it up again.';
 const rowSchema = z.object({ profile_json: z.string() });
+const activationSchema = z.object({ updated_at: utcInstantSchema });
 
 export interface SqlProfileStoreDeps {
   readonly client: SqlClient;
@@ -34,6 +36,19 @@ export function createSqlProfileStore(deps: SqlProfileStoreDeps): ProfileStorePo
       const profile = parseEntityProfile(json);
       if (!profile.success) throw new ConfigError(UNREADABLE, { cause: profile.error });
       return profile.data;
+    },
+
+    async activatedAt() {
+      // The row is written once (createIfMissing), so its time is the set-up time.
+      // Profile editing must keep it, or the tick would forget what it chased.
+      const [row] = await deps.client.select(
+        'SELECT updated_at FROM entity_profile WHERE id = ?',
+        PROFILE_ID,
+      );
+      if (row === undefined) return null;
+      const parsed = activationSchema.safeParse(row);
+      if (!parsed.success) throw new ConfigError(UNREADABLE, { cause: parsed.error });
+      return parsed.data.updated_at;
     },
 
     async createIfMissing(profile) {

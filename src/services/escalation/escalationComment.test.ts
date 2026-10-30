@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { escalationsDue, type Escalation } from '../../domain/escalation/escalations';
+import { evaluate } from '../../domain/evaluate';
+import type { IncidentRecord } from '../../domain/obligations/records';
+import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
+import { escalationComment, formatRemaining, mentionFor } from './escalationComment';
+
+const AWARE = '2026-11-14T01:12:00.000Z';
+const DORA = 'northwind-payments:eu-dora:initial';
+const GDPR = 'northwind-payments:eu-gdpr:supervisory_authority';
+const major = {
+  id: 'd1',
+  regimeId: 'eu-dora',
+  entityIds: ['northwind-payments'],
+  kind: 'classification' as const,
+  outcome: 'major',
+  decidedAt: '2026-11-14T01:44:00.000Z',
+  decidedBy: 'acc-tomasz',
+};
+const empty: IncidentRecord = {
+  awarenessAt: AWARE,
+  entityIds: null,
+  decisions: [],
+  submissions: [],
+  pauses: [],
+  extensions: [],
+  manualObligations: [],
+};
+
+function escalation(key: string, now: string, incident: Partial<IncidentRecord> = {}): Escalation {
+  const evaluation = evaluate({
+    profile: DEMO_PROFILE,
+    regimes: BUILTIN_REGIMES,
+    now,
+    incident: { ...empty, ...incident },
+  });
+  const found = escalationsDue(evaluation, new Map(), '2026-01-01T00:00:00.000Z').find(
+    (due) => due.obligation.key === key,
+  );
+  if (!found) throw new Error(`no escalation for ${key}`);
+  return found;
+}
+
+const text = (body: ReturnType<typeof escalationComment>) =>
+  body
+    .map((paragraph) =>
+      paragraph
+        .map((segment) => (segment.kind === 'text' ? segment.text : `@${segment.accountId}`))
+        .join(''),
+    )
+    .join('\n');
+
+describe('mentionFor', () => {
+  it('chases the named owner, else whoever made the decision, else the assignee', () => {
+    const decided = escalation(DORA, '2026-11-14T04:50:00.000Z', { decisions: [major] });
+    expect(mentionFor(decided.obligation, 'acc-priya')).toBe('acc-tomasz');
+    const pending = escalation(GDPR, '2026-11-16T14:00:00.000Z');
+    expect(mentionFor(pending.obligation, 'acc-priya')).toBe('acc-priya');
+    expect(mentionFor(pending.obligation, null)).toBeNull();
+    const manual = escalation('manual:m1', '2026-11-14T20:00:00.000Z', {
+      manualObligations: [
+        {
+          id: 'm1',
+          label: 'Notify Acme Ltd',
+          counterpart: 'Acme Ltd',
+          dueAt: '2026-11-14T21:00:00.000Z',
+          ownerAccount: 'acc-sam',
+          createdAt: '2026-11-14T02:00:00.000Z',
+          createdBy: 'acc-tomasz',
+        },
+      ],
+      decisions: [major],
+    });
+    expect(mentionFor(manual.obligation, 'acc-priya')).toBe('acc-sam');
+  });
+});
+
+describe('formatRemaining', () => {
+  it.each([
+    [0, 'under a minute'],
+    [59_000, 'under a minute'],
+    [54 * 60_000, '54 min'],
+    [(2 * 60 + 5) * 60_000, '2 h 05 min'],
+    [(49 * 60 + 30) * 60_000, '2 d 1 h'],
+  ])('%i ms reads as %s', (ms, expected) => {
+    expect(formatRemaining(ms)).toBe(expected);
+  });
+});
+
+describe('escalationComment', () => {
+  it('says what is due, to whom, when in the regulator’s zone and UTC, and mentions the owner', () => {
+    const now = '2026-11-14T04:50:00.000Z';
+    const due = escalation(DORA, now, { decisions: [major] });
+    expect(text(escalationComment([{ escalation: due, mention: 'acc-tomasz' }], now))).toBe(
+      [
+        '⏱ DORA · Initial notification to CBI: due 2026-11-14 05:44 GMT (05:44 UTC), in 54 min. 75% of the time has passed. Owner: Compliance Owner, @acc-tomasz',
+        'The Clockwork panel on this incident has the full board.',
+      ].join('\n'),
+    );
+  });
+
+  it('says when a deadline has passed, and names the role when no one can be mentioned', () => {
+    const now = '2026-11-17T02:00:00.000Z';
+    const due = escalation(GDPR, now);
+    expect(text(escalationComment([{ escalation: due, mention: null }], now))).toContain(
+      '⏱ GDPR · Supervisory authority notification to DPC: overdue since 2026-11-17 01:12 GMT (01:12 UTC). Owner: DPO',
+    );
+  });
+
+  it('leaves out the owner when an obligation has none, and names the party it is owed to', () => {
+    const now = '2026-11-14T20:00:00.000Z';
+    const due = escalation('manual:m1', now, {
+      manualObligations: [
+        {
+          id: 'm1',
+          label: 'Notify Acme Ltd',
+          counterpart: 'Acme Ltd',
+          dueAt: '2026-11-14T21:00:00.000Z',
+          ownerAccount: null,
+          createdAt: '2026-11-14T02:00:00.000Z',
+          createdBy: 'acc-tomasz',
+        },
+      ],
+    });
+    expect(text(escalationComment([{ escalation: due, mention: null }], now))).toContain(
+      '⏱ Manual · Notify Acme Ltd to Acme Ltd: due 2026-11-14 21:00 UTC, in 1 h 00 min. 90% of the time has passed.\n',
+    );
+    expect(text(escalationComment([{ escalation: due, mention: 'acc-sam' }], now))).toContain(
+      'passed. Owner: @acc-sam\n',
+    );
+  });
+});

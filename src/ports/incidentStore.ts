@@ -1,3 +1,4 @@
+import type { FiredEscalations } from '../domain/escalation/escalations';
 import type { RecordChange } from '../domain/evidence/changes';
 import type { IncidentRecords } from '../domain/obligations/records';
 
@@ -11,6 +12,8 @@ export interface ChainHead {
 
 export interface LoadedIncident {
   readonly records: IncidentRecords;
+  /** The escalations already recorded (see `escalationsDue`). */
+  readonly escalated: FiredEscalations;
   /** Null for an incident with no events yet. */
   readonly head: ChainHead | null;
 }
@@ -44,6 +47,8 @@ export interface AppendRequest {
 export interface IncidentStorePort {
   load(issueId: string): Promise<LoadedIncident>;
   findApplied(idempotencyKey: string): Promise<AppliedRequest | null>;
+  /** Issue ids with events at or after `since`, most recently active first, at most `limit`. */
+  activeSince(since: string, limit: number): Promise<readonly string[]>;
   /**
    * `appended`, `conflict` when another write moved the head (reload and
    * re-validate), or `duplicate` when the idempotency key is already used.
