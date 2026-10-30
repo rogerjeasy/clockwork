@@ -111,7 +111,7 @@ describe('defineHandler', () => {
     );
   });
 
-  it('hides unexpected errors behind INTERNAL and logs them with their stack', async () => {
+  it('hides unexpected errors behind INTERNAL and logs only their stack frames', async () => {
     const { handler, run, logger } = setup();
     run.mockRejectedValueOnce(new Error('SELECT * FROM secrets failed'));
     const result = await handler({ payload: {}, context: CONTEXT });
@@ -122,9 +122,11 @@ describe('defineHandler', () => {
       expect.objectContaining({
         errorCode: 'INTERNAL',
         errorName: 'Error',
-        stack: expect.any(String),
+        stack: expect.stringContaining('at '),
       }),
     );
+    // The stack's first line repeats the message, which can carry upstream content; only frames are logged.
+    expect(JSON.stringify(vi.mocked(logger.error).mock.calls)).not.toContain('secrets');
   });
 
   it('treats a service result that breaks the contract as INTERNAL', async () => {

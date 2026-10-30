@@ -53,6 +53,15 @@ function issueKeyOf(scope: unknown): string | undefined {
   return undefined;
 }
 
+// A stack's first line repeats the error message, which may quote upstream
+// responses or incident content. Logs keep only the frames, i.e. the code path.
+function stackFrames(stack: string): string {
+  return stack
+    .split('\n')
+    .filter((line) => line.trimStart().startsWith('at '))
+    .join('\n');
+}
+
 function payloadTooLarge(payload: unknown): boolean {
   return JSON.stringify(payload ?? null).length > MAX_PAYLOAD_CHARS;
 }
@@ -124,7 +133,7 @@ export function createHandlerFactory(deps: HandlerDeps) {
           ...base,
           errorCode: 'INTERNAL',
           errorName: err.name,
-          ...(err.stack && { stack: err.stack }),
+          ...(err.stack && { stack: stackFrames(err.stack) }),
         });
         return failure({ code: 'INTERNAL', message: INTERNAL_MESSAGE, retryable: true, requestId });
       }
