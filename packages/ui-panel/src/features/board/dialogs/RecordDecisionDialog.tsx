@@ -3,11 +3,12 @@ import { CharacterCounter, Fieldset, HelperMessage, Label } from '@atlaskit/form
 import { Stack } from '@atlaskit/primitives/compiled';
 import { RadioGroup } from '@atlaskit/radio';
 import TextArea from '@atlaskit/textarea';
-import type { Board } from '@clockwork/shared';
+import type { Board, ClassifyView } from '@clockwork/shared';
 import { useMutation } from '@clockwork/ui-shared';
 import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../../copy';
+import { DecisionPreview } from '../../classify/DecisionPreview';
 
 const D = PANEL_COPY.dialog.decision;
 
@@ -15,6 +16,12 @@ export interface RecordDecisionDialogProps {
   readonly board: Board;
   /** The regime to decide, when opened from one of its rows. */
   readonly regimeId: string | undefined;
+  /** The outcome the checklist suggests, pre-selected (F2). */
+  readonly outcome?: string | undefined;
+  /** The facts hash the person saw on the Classify tab, which the decision binds to (F2 D10). */
+  readonly factsHash?: string | undefined;
+  /** The Classify view, for the assessment and the clocks each outcome starts. */
+  readonly classify?: ClassifyView | undefined;
   readonly onClose: () => void;
   readonly onDone: (board: Board, notice: string) => void;
 }
@@ -30,7 +37,7 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
     .toSorted((a, b) => Number(pendingIds.has(b.regimeId)) - Number(pendingIds.has(a.regimeId)));
   const [regimeId, setRegimeId] = useState(props.regimeId ?? pending[0]?.regimeId ?? '');
   const regime = pending.find((candidate) => candidate.regimeId === regimeId);
-  const [outcome, setOutcome] = useState('');
+  const [outcome, setOutcome] = useState(props.outcome ?? '');
   const [entityIds, setEntityIds] = useState<readonly string[]>(regime?.entityIds ?? []);
   const [rationale, setRationale] = useState('');
   // One key for this dialog: a retry after a network failure is the same request.
@@ -67,6 +74,7 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
           outcome,
           entityIds: [...entityIds],
           rationale,
+          ...(props.factsHash !== undefined && { factsHash: props.factsHash }),
           idempotencyKey,
         });
         if (!envelope.ok) return envelope.error;
@@ -133,6 +141,14 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
               />
             ))}
           </Fieldset>
+        )}
+        {props.classify && regime && (
+          <DecisionPreview
+            classify={props.classify}
+            regimeId={regime.regimeId}
+            outcome={outcome}
+            entityIds={entityIds}
+          />
         )}
         <Stack space="space.050">
           <Label htmlFor="cw-rationale">{D.rationale}</Label>

@@ -3,9 +3,9 @@ import { Stack } from '@atlaskit/primitives/compiled';
 import type { ImpactView } from '@clockwork/shared';
 import { EmptyState, ErrorState, useMutation } from '@clockwork/ui-shared';
 import { useState } from 'react';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY, PANEL_COPY } from '../../copy';
 
-const E = PANEL_COPY.impact.empty;
+const E = IMPACT_COPY.empty;
 
 /** The site has not described its services and customers: offer the demo to those allowed. */
 export function EmptyCatalogue(props: {

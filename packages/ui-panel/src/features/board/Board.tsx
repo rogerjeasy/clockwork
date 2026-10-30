@@ -20,8 +20,9 @@ import { PanelTabs } from './PanelTabs';
 import { SetupState } from './SetupState';
 import { SummaryStrip } from './SummaryStrip';
 
-// Code-split per tab (docs/standards/ui.md, "Performance"): the Impact tab's
-// code loads the first time someone opens it.
+// Code-split per tab (docs/standards/ui.md, "Performance"): the Classify and
+// Impact tabs' code loads the first time someone opens them.
+const ClassifyTab = lazy(() => import('../classify/ClassifyTab'));
 const ImpactTab = lazy(() => import('../impact/ImpactTab'));
 
 export interface BoardProps {
@@ -91,6 +92,11 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
       />
       <PanelTabs
         clocks={<ClockList board={board} rows={rows} now={now} zone={zone} setDialog={setDialog} />}
+        classify={
+          <Suspense fallback={<LoadingSkeleton lines={4} />}>
+            <ClassifyTab board={board} liveVersion={liveVersion} onBoardUpdated={onUpdated} />
+          </Suspense>
+        }
         impact={
           <Suspense fallback={<LoadingSkeleton lines={4} />}>
             <ImpactTab board={board} liveVersion={liveVersion} onDialog={setDialog} />

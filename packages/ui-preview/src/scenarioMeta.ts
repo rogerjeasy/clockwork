@@ -1,7 +1,7 @@
 // Plain data about each scenario, importable from Playwright (Node) without
 // loading React components or CSS. scenarios.tsx adds how each one renders.
 import { COPY } from '@clockwork/ui-shared/copy';
-import { PANEL_COPY } from '@clockwork/ui-panel/copy';
+import { CLASSIFY_COPY, IMPACT_COPY, PANEL_COPY } from '@clockwork/ui-panel/copy';
 
 // Boards come from the real engine (BOARDS); each scenario freezes the fake
 // clock at the board's own evaluation time, so countdowns are stable.
@@ -58,6 +58,26 @@ export const SCENARIO_META = [
   },
   { id: 'panel-setup', label: 'Panel · no entity profile yet', readyText: PANEL_COPY.setup.title },
   {
+    id: 'classify-demo',
+    label: 'Classify · facts needed for DORA and NIS2',
+    readyText: CLASSIFY_COPY.verdict.unknown,
+  },
+  {
+    id: 'classify-major',
+    label: 'Classify · DORA meets the major-incident criteria',
+    readyText: CLASSIFY_COPY.verdict.met('Major ICT-related incident'),
+  },
+  {
+    id: 'classify-decided',
+    label: 'Classify · DORA decided major',
+    readyText: 'Decided: Major ICT-related incident',
+  },
+  {
+    id: 'classify-read-only',
+    label: 'Classify · someone who cannot enter facts or decide',
+    readyText: CLASSIFY_COPY.verdict.met('Major ICT-related incident'),
+  },
+  {
     id: 'impact-demo',
     label: 'Impact · INC-412, two critical services',
     readyText: '12 customer organisations in 6 countries, 5 of them EU member states',
@@ -65,17 +85,17 @@ export const SCENARIO_META = [
   {
     id: 'impact-gaps',
     label: 'Impact · gaps: unknown country and organisation',
-    readyText: PANEL_COPY.impact.gaps.title,
+    readyText: IMPACT_COPY.gaps.title,
   },
   {
     id: 'impact-not-recorded',
     label: 'Impact · no services recorded yet',
-    readyText: PANEL_COPY.impact.gaps.no_services_recorded,
+    readyText: IMPACT_COPY.gaps.no_services_recorded,
   },
   {
     id: 'impact-organizations-unavailable',
     label: 'Impact · degraded: Organizations field unreadable',
-    readyText: PANEL_COPY.impact.gaps.organizations_unreadable,
+    readyText: IMPACT_COPY.gaps.organizations_unreadable,
   },
   {
     id: 'impact-read-only',
@@ -85,12 +105,12 @@ export const SCENARIO_META = [
   {
     id: 'impact-empty-admin',
     label: 'Impact · empty catalogue, Jira admin',
-    readyText: PANEL_COPY.impact.empty.catalogueTitle,
+    readyText: IMPACT_COPY.empty.catalogueTitle,
   },
   {
     id: 'impact-empty-viewer',
     label: 'Impact · empty catalogue, responder',
-    readyText: PANEL_COPY.impact.empty.catalogueOther,
+    readyText: IMPACT_COPY.empty.catalogueOther,
   },
   { id: 'panel-loading', label: 'Panel · loading', readyText: PANEL_COPY.title },
   { id: 'panel-error', label: 'Panel · Jira unavailable', readyText: COPY.error.title },
@@ -111,9 +131,19 @@ export const SCENARIO_META = [
     readyText: PANEL_COPY.dialog.submission.title,
   },
   {
+    id: 'dialog-fact',
+    label: 'Dialog · enter a checklist fact',
+    readyText: CLASSIFY_COPY.dialog.choose,
+  },
+  {
+    id: 'dialog-decision-checklist',
+    label: 'Dialog · record the decision the checklist suggests',
+    readyText: CLASSIFY_COPY.starts,
+  },
+  {
     id: 'dialog-services',
     label: 'Dialog · affected services',
-    readyText: PANEL_COPY.impact.dialog.filter,
+    readyText: IMPACT_COPY.dialog.filter,
   },
   {
     id: 'dialog-track',

@@ -5,7 +5,7 @@ import { token } from '@atlaskit/tokens';
 import { useState, type ReactNode } from 'react';
 import { PANEL_COPY } from '../../copy';
 
-const TABS = ['clocks', 'impact'] as const;
+const TABS = ['clocks', 'classify', 'impact'] as const;
 export type PanelTab = (typeof TABS)[number];
 // A per-viewer convenience only: storage can be missing or refused, so every
 // access is guarded and the panel works the same without it.
@@ -31,8 +31,12 @@ function remember(index: number) {
   }
 }
 
-/** The panel's views (DESIGN.md §3). Only built tabs are shown (F4 design D11). */
-export function PanelTabs(props: { readonly clocks: ReactNode; readonly impact: ReactNode }) {
+/** The panel's views, in DESIGN.md §3 order. Only built tabs are shown (F4 design D11). */
+export function PanelTabs(props: {
+  readonly clocks: ReactNode;
+  readonly classify: ReactNode;
+  readonly impact: ReactNode;
+}) {
   const [selected, setSelected] = useState(rememberedTab);
   return (
     <Tabs
@@ -45,10 +49,14 @@ export function PanelTabs(props: { readonly clocks: ReactNode; readonly impact: 
     >
       <TabList>
         <Tab>{PANEL_COPY.tabs.clocks}</Tab>
+        <Tab>{PANEL_COPY.tabs.classify}</Tab>
         <Tab>{PANEL_COPY.tabs.impact}</Tab>
       </TabList>
       <TabPanel>
         <Box xcss={styles.panel}>{props.clocks}</Box>
+      </TabPanel>
+      <TabPanel>
+        <Box xcss={styles.panel}>{props.classify}</Box>
       </TabPanel>
       <TabPanel>
         <Box xcss={styles.panel}>{props.impact}</Box>

@@ -8,9 +8,9 @@ import { CRITICALITY_LABELS, DATA_CATEGORY_LABELS } from '@clockwork/shared/impa
 import { useMutation } from '@clockwork/ui-shared';
 import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY, PANEL_COPY } from '../../copy';
 
-const D = PANEL_COPY.impact.dialog;
+const D = IMPACT_COPY.dialog;
 
 /**
  * Records which services the incident affects (design D3, D4). The whole set

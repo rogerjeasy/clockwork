@@ -5,9 +5,9 @@ import {
   type ImpactGap,
 } from '@clockwork/shared/impact';
 import { formatDual } from '@clockwork/shared/time';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY } from '../../copy';
 
-const C = PANEL_COPY.impact;
+const C = IMPACT_COPY;
 
 /** One summary sentence and where its facts came from (DESIGN.md principle 4). */
 export interface SummaryLine {

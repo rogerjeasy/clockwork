@@ -1,5 +1,13 @@
-import { boardSchema, impactViewSchema, type Board, type ImpactView } from '@clockwork/shared';
+import {
+  boardSchema,
+  classifyViewSchema,
+  impactViewSchema,
+  type Board,
+  type ClassifyView,
+  type ImpactView,
+} from '@clockwork/shared';
 import raw from './boards.json';
+import rawClassify from './classify.json';
 import rawImpacts from './impacts.json';
 
 // Boards produced by the real engine (src/services/clocks/uiFixtures.test.ts),
@@ -49,4 +57,20 @@ export const IMPACTS = {
   readOnly: parseImpact(rawImpacts.readOnly),
   /** A site with no entity profile. */
   noProfile: parseImpact(rawImpacts.noProfile),
+} as const;
+
+// Classify views produced by the real engine (src/services/classify/uiFixtures.test.ts).
+const parseClassify = (value: unknown): ClassifyView => classifyViewSchema.parse(value);
+
+export const CLASSIFY = {
+  /** INC-412 with its services recorded, nothing entered yet: DORA and NIS2 need facts. */
+  demo: parseClassify(rawClassify.demo),
+  /** Downtime of 3 h entered for Northwind Payments: DORA meets the major-incident criteria. */
+  major: parseClassify(rawClassify.major),
+  /** The same, with DORA decided major. */
+  decided: parseClassify(rawClassify.decided),
+  /** The major view for someone who cannot edit the incident or decide. */
+  readOnly: parseClassify(rawClassify.readOnly),
+  /** A site with no entity profile. */
+  noProfile: parseClassify(rawClassify.noProfile),
 } as const;

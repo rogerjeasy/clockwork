@@ -2,9 +2,15 @@ import Button from '@atlaskit/button/new';
 import { cssMap } from '@atlaskit/css';
 import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
-import { panelModalContextSchema, type Board, type ImpactView } from '@clockwork/shared';
+import {
+  panelModalContextSchema,
+  type Board,
+  type ClassifyView,
+  type ImpactView,
+} from '@clockwork/shared';
 import { COPY, usePlatform } from '@clockwork/ui-shared';
 import { PANEL_COPY } from '../../../copy';
+import FactDialog from '../../classify/FactDialog';
 import ServicesDialog from '../../impact/ServicesDialog';
 import AddObligationDialog from './AddObligationDialog';
 import ExtendDialog from './ExtendDialog';
@@ -33,10 +39,15 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
   const doneImpact = (impact: ImpactView, notice: string) => {
     void platform.closeModal({ impact, notice });
   };
+  const doneClassify = (classify: ClassifyView, notice: string) => {
+    void platform.closeModal({ classify, notice });
+  };
   const context = panelModalContextSchema.safeParse(modal);
   // The services dialog needs the impact the person saw; without it, it cannot open.
   const unreadable =
-    !context.success || (context.data.dialog.kind === 'services' && !context.data.impact);
+    !context.success ||
+    (context.data.dialog.kind === 'services' && !context.data.impact) ||
+    (context.data.dialog.kind === 'fact' && !context.data.classify);
   if (!context.success || unreadable) {
     return (
       <Box xcss={styles.page}>
@@ -49,13 +60,16 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
       </Box>
     );
   }
-  const { dialog, board, impact } = context.data;
+  const { dialog, board, impact, classify } = context.data;
   switch (dialog.kind) {
     case 'decision':
       return (
         <RecordDecisionDialog
           board={board}
           regimeId={dialog.regimeId}
+          outcome={dialog.outcome}
+          factsHash={dialog.factsHash}
+          classify={classify}
           onClose={close}
           onDone={done}
         />
@@ -93,5 +107,17 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
       return <AddObligationDialog prefill={dialog.prefill} onClose={close} onDone={done} />;
     case 'services':
       return impact && <ServicesDialog view={impact} onClose={close} onDone={doneImpact} />;
+    case 'fact':
+      return (
+        classify && (
+          <FactDialog
+            view={classify}
+            path={dialog.path}
+            entityId={dialog.entityId}
+            onClose={close}
+            onDone={doneClassify}
+          />
+        )
+      );
   }
 }

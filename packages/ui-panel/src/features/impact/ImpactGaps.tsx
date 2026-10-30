@@ -3,10 +3,10 @@ import { Stack, Text } from '@atlaskit/primitives/compiled';
 import type { ImpactView } from '@clockwork/shared';
 import type { ImpactGap } from '@clockwork/shared/impact';
 import { DegradedBanner, usePlatformContext } from '@clockwork/ui-shared';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY } from '../../copy';
 import { gapLines } from './model';
 
-const C = PANEL_COPY.impact;
+const C = IMPACT_COPY;
 
 // Gaps that hide whom we may owe are warnings; the rest are information.
 const OWED: ReadonlySet<ImpactGap['kind']> = new Set([

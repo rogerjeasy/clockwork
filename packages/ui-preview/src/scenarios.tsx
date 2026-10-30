@@ -1,4 +1,4 @@
-import type { Board, ImpactView, PanelDialog } from '@clockwork/shared';
+import type { Board, ClassifyView, ImpactView, PanelDialog } from '@clockwork/shared';
 import {
   DegradedBanner,
   EmptyState,
@@ -7,7 +7,7 @@ import {
   NoAccess,
   PageShell,
 } from '@clockwork/ui-shared';
-import { BOARDS, IMPACTS, type FakePlatformOptions } from '@clockwork/ui-shared/testing';
+import { BOARDS, CLASSIFY, IMPACTS, type FakePlatformOptions } from '@clockwork/ui-shared/testing';
 import { App as PanelApp, type PanelTab } from '@clockwork/ui-panel';
 import type { ReactElement } from 'react';
 import { SCENARIO_META, type ScenarioId } from './scenarioMeta';
@@ -56,12 +56,27 @@ const impact = (view: ImpactView): ScenarioSetup => ({
   tab: 'impact',
 });
 
+/** The panel on its Classify tab, over the fresh Northwind board. */
+const classify = (view: ClassifyView): ScenarioSetup => ({
+  ...panel(BOARDS.fresh, {
+    handlers: {
+      'v1.clocks.getBoard': () => ({ ok: true, data: BOARDS.fresh }),
+      'v1.classify.get': () => ({ ok: true, data: view }),
+    },
+  }),
+  tab: 'classify',
+});
+
 /** The panel's resource as Forge loads it into a modal, showing one dialog. */
-const dialog = (board: Board, request: PanelDialog, view?: ImpactView): ScenarioSetup => ({
+const dialog = (
+  board: Board,
+  request: PanelDialog,
+  views: { impact?: ImpactView; classify?: ClassifyView } = {},
+): ScenarioSetup => ({
   render: () => <PanelApp />,
   platform: {
     now: Date.parse(board.generatedAt),
-    context: { modal: { v: 1, dialog: request, board, ...(view && { impact: view }) } },
+    context: { modal: { v: 1, dialog: request, board, ...views } },
   },
 });
 
@@ -85,7 +100,26 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'impact-read-only': impact(IMPACTS.readOnly),
   'impact-empty-admin': impact(IMPACTS.emptyCatalogueAdmin),
   'impact-empty-viewer': impact(IMPACTS.emptyCatalogueViewer),
-  'dialog-services': dialog(BOARDS.decided, { kind: 'services' }, IMPACTS.demo),
+  'classify-demo': classify(CLASSIFY.demo),
+  'classify-major': classify(CLASSIFY.major),
+  'classify-decided': classify(CLASSIFY.decided),
+  'classify-read-only': classify(CLASSIFY.readOnly),
+  'dialog-fact': dialog(
+    BOARDS.fresh,
+    { kind: 'fact', path: 'incident.reputationalImpact', entityId: 'northwind-payments' },
+    { classify: CLASSIFY.demo },
+  ),
+  'dialog-decision-checklist': dialog(
+    BOARDS.fresh,
+    {
+      kind: 'decision',
+      regimeId: 'eu-dora',
+      outcome: 'major',
+      factsHash: CLASSIFY.major.factsHash,
+    },
+    { classify: CLASSIFY.major },
+  ),
+  'dialog-services': dialog(BOARDS.decided, { kind: 'services' }, { impact: IMPACTS.demo }),
   'dialog-track': dialog(BOARDS.decided, {
     kind: 'manual',
     prefill: {

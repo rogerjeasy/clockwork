@@ -4,10 +4,10 @@ import type { ObligationState, PanelDialog } from '@clockwork/shared';
 import type { ImpactCustomer } from '@clockwork/shared/impact';
 import { formatDual } from '@clockwork/shared/time';
 import { Card, StateLozenge, usePlatformContext } from '@clockwork/ui-shared';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY } from '../../copy';
 import { noticePrefill } from './model';
 
-const K = PANEL_COPY.impact.contract;
+const K = IMPACT_COPY.contract;
 
 /**
  * A contract clause that may require a customer notice. It is never shown as

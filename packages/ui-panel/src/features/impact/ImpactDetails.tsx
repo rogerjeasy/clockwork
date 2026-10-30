@@ -6,11 +6,11 @@ import type { Board, ImpactView, PanelDialog } from '@clockwork/shared';
 import { DATA_CATEGORY_LABELS, type IncidentImpact } from '@clockwork/shared/impact';
 import { Card, CriticalityLozenge, usePlatformContext } from '@clockwork/ui-shared';
 import type { ReactNode } from 'react';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY } from '../../copy';
 import { ContractCard } from './ContractCard';
 import { countryName, listOf, trackedContracts } from './model';
 
-const D = PANEL_COPY.impact.details;
+const D = IMPACT_COPY.details;
 
 // Tab panels lay out as flex rows; the list takes the full width.
 const styles = cssMap({
@@ -85,7 +85,7 @@ export function ImpactDetails(props: {
                 <Text weight="medium">{customer.name}</Text>
                 <Text size="small">
                   {customer.country === null
-                    ? PANEL_COPY.impact.map.countryUnknown
+                    ? IMPACT_COPY.map.countryUnknown
                     : countryName(customer.country, locale)}
                 </Text>
                 {customer.viaServiceIds.length > 0 && (

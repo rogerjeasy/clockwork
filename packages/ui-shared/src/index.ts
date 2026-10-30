@@ -36,3 +36,4 @@ export { explainObligation, type ExplainContext, type ExplanationLine } from './
 export { ClockExplanation } from './clock/ClockExplanation';
 export { CriticalityLozenge } from './impact/CriticalityLozenge';
 export { Card, type CardProps } from './layout/Card';
+export { useLiveView, type LiveView } from './api/useLiveView';

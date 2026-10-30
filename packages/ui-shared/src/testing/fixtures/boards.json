@@ -216,7 +216,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -342,7 +342,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -423,7 +423,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -505,7 +505,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -595,7 +595,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -673,7 +673,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -763,7 +763,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -853,7 +853,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -934,7 +934,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -1024,7 +1024,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -1102,7 +1102,7 @@
         "entityId": "northwind-holdings",
         "regime": {
           "id": "us-sec-8k",
-          "version": "2023.12",
+          "version": "2026.10",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC"
         },
@@ -1368,7 +1368,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -1515,7 +1515,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -1602,7 +1602,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -1690,7 +1690,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -1786,7 +1786,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -1870,7 +1870,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -1966,7 +1966,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -2062,7 +2062,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -2149,7 +2149,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -2245,7 +2245,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -2329,7 +2329,7 @@
         "entityId": "northwind-holdings",
         "regime": {
           "id": "us-sec-8k",
-          "version": "2023.12",
+          "version": "2026.10",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC"
         },
@@ -2655,7 +2655,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -2804,7 +2804,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -2891,7 +2891,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -2979,7 +2979,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -3075,7 +3075,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -3159,7 +3159,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -3255,7 +3255,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -3351,7 +3351,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -3438,7 +3438,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -3534,7 +3534,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -3618,7 +3618,7 @@
         "entityId": "northwind-holdings",
         "regime": {
           "id": "us-sec-8k",
-          "version": "2023.12",
+          "version": "2026.10",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC"
         },
@@ -3988,7 +3988,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -4096,7 +4096,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -4177,7 +4177,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -4259,7 +4259,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -4354,7 +4354,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -4432,7 +4432,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -4527,7 +4527,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -4622,7 +4622,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -4703,7 +4703,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -4798,7 +4798,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -4876,7 +4876,7 @@
         "entityId": "northwind-holdings",
         "regime": {
           "id": "us-sec-8k",
-          "version": "2023.12",
+          "version": "2026.10",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC"
         },
@@ -5283,7 +5283,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -5401,7 +5401,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -5488,7 +5488,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -5576,7 +5576,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -5666,7 +5666,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -5744,7 +5744,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -5834,7 +5834,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -5924,7 +5924,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -6005,7 +6005,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -6095,7 +6095,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -6173,7 +6173,7 @@
         "entityId": "northwind-holdings",
         "regime": {
           "id": "us-sec-8k",
-          "version": "2023.12",
+          "version": "2026.10",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC"
         },
@@ -6432,7 +6432,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -6579,7 +6579,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -6666,7 +6666,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -6754,7 +6754,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -6850,7 +6850,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -6934,7 +6934,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -7030,7 +7030,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -7126,7 +7126,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -7213,7 +7213,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -7309,7 +7309,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -7393,7 +7393,7 @@
         "entityId": "northwind-holdings",
         "regime": {
           "id": "us-sec-8k",
-          "version": "2023.12",
+          "version": "2026.10",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC"
         },
@@ -7770,7 +7770,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -7920,7 +7920,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -8017,7 +8017,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -8105,7 +8105,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -8201,7 +8201,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -8285,7 +8285,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -8381,7 +8381,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -8477,7 +8477,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -8564,7 +8564,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -8660,7 +8660,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -8744,7 +8744,7 @@
         "entityId": "northwind-holdings",
         "regime": {
           "id": "us-sec-8k",
-          "version": "2023.12",
+          "version": "2026.10",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC"
         },
@@ -9070,7 +9070,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -9217,7 +9217,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -9304,7 +9304,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-dora",
-          "version": "2025.02",
+          "version": "2026.10",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA"
         },
@@ -9392,7 +9392,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -9488,7 +9488,7 @@
         "entityId": "northwind-payments",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -9572,7 +9572,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -9668,7 +9668,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -9764,7 +9764,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-nis2",
-          "version": "2022.12",
+          "version": "2026.10",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2"
         },
@@ -9851,7 +9851,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -9947,7 +9947,7 @@
         "entityId": "northwind-digital",
         "regime": {
           "id": "eu-gdpr",
-          "version": "2016.04",
+          "version": "2026.10",
           "name": "GDPR personal data breach notification",
           "shortName": "GDPR"
         },
@@ -10031,7 +10031,7 @@
         "entityId": "northwind-holdings",
         "regime": {
           "id": "us-sec-8k",
-          "version": "2023.12",
+          "version": "2026.10",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC"
         },

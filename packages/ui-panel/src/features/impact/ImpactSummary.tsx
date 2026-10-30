@@ -3,7 +3,7 @@ import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
 import { cssMap } from '@atlaskit/css';
 import type { ImpactView } from '@clockwork/shared';
 import { Card, usePlatformContext } from '@clockwork/ui-shared';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY } from '../../copy';
 import { summaryLines } from './model';
 
 const styles = cssMap({ line: { minWidth: '0', overflowWrap: 'anywhere' } });
@@ -17,10 +17,10 @@ export function ImpactSummary({ view }: { readonly view: ImpactView }) {
   const { timezone: zone, locale } = usePlatformContext();
   return (
     <Box as="section" aria-labelledby="cw-impact-summary">
-      <Card label={PANEL_COPY.impact.summary}>
+      <Card label={IMPACT_COPY.summary}>
         <Stack space="space.150">
           <Heading size="xsmall" as="h3" id="cw-impact-summary">
-            {PANEL_COPY.impact.summary}
+            {IMPACT_COPY.summary}
           </Heading>
           {summaryLines(view, { zone, locale }).map((line) => (
             <Stack key={line.key} space="space.025">
@@ -29,7 +29,7 @@ export function ImpactSummary({ view }: { readonly view: ImpactView }) {
               </Box>
               <Box xcss={styles.line}>
                 <Text as="p" size="small" color="color.text.subtle">
-                  {PANEL_COPY.impact.source.label(line.source)}
+                  {IMPACT_COPY.source.label(line.source)}
                 </Text>
               </Box>
             </Stack>

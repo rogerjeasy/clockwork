@@ -4,10 +4,10 @@ import type { ImpactView, InputOf } from '@clockwork/shared';
 import { COPY } from '@clockwork/ui-shared';
 import { BOARDS, IMPACTS, type FakeHandlers } from '@clockwork/ui-shared/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY, PANEL_COPY } from '../../copy';
 import { showPanel } from '../../testing/showPanel';
 
-const C = PANEL_COPY.impact;
+const C = IMPACT_COPY;
 
 async function openImpact(view: ImpactView, handlers: FakeHandlers = {}) {
   const shown = showPanel(BOARDS.decided, {

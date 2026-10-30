@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event';
 import type { Board } from '@clockwork/shared';
 import {
   BOARDS,
+  CLASSIFY,
   createFakePlatform,
   renderWithPlatform,
   type FakeHandlers,
 } from '@clockwork/ui-shared/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { PANEL_COPY } from '../../../copy';
+import { CLASSIFY_COPY, PANEL_COPY } from '../../../copy';
 import AddObligationDialog from './AddObligationDialog';
 import { toUtc } from './DueTimeFields';
 import ExtendDialog from './ExtendDialog';
@@ -62,6 +63,37 @@ describe('RecordDecisionDialog', () => {
       }),
     );
     expect(onDone).toHaveBeenCalledWith(BOARDS.decided, PANEL_COPY.done.decision);
+  });
+
+  it('previews only the ticked entities’ clocks, naming each entity (F2 D11)', async () => {
+    render(
+      <RecordDecisionDialog
+        board={BOARDS.fresh}
+        regimeId="eu-gdpr"
+        outcome="risk"
+        classify={CLASSIFY.demo}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      {},
+    );
+    const dialog = await screen.findByRole('form');
+    expect(within(dialog).getByText(CLASSIFY_COPY.starts)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        CLASSIFY_COPY.forEntity('Northwind Payments Ltd', CLASSIFY_COPY.verdict.judgement),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/^Northwind Digital Services Ltd: Supervisory authority/),
+    ).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByLabelText('Northwind Digital Services Ltd'));
+    expect(
+      within(dialog).queryByText(/^Northwind Digital Services Ltd: Supervisory authority/),
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/^Northwind Payments Ltd: Supervisory authority/),
+    ).toBeInTheDocument();
   });
 
   it('switches regime and resets the outcome and entities', async () => {

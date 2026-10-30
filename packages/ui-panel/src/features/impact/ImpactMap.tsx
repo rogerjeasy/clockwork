@@ -11,10 +11,10 @@ import {
 } from '@clockwork/shared/impact';
 import { CriticalityLozenge, usePlatformContext } from '@clockwork/ui-shared';
 import { useState, type ReactNode } from 'react';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY } from '../../copy';
 import { countryName, listOf } from './model';
 
-const C = PANEL_COPY.impact.map;
+const C = IMPACT_COPY.map;
 
 // A tree, not a canvas (design D9): it reads at 300 px and at 1440 px, and a
 // screen reader hears nested lists. Branch lines are token borders.

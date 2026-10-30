@@ -2,7 +2,7 @@ import Button from '@atlaskit/button/new';
 import { Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import type { Board, ErrorBody, ImpactView, PanelDialog } from '@clockwork/shared';
 import { ErrorState } from '@clockwork/ui-shared';
-import { PANEL_COPY } from '../../copy';
+import { IMPACT_COPY } from '../../copy';
 import { Notice } from '../board/Notice';
 import { EmptyCatalogue } from './EmptyCatalogue';
 import { ImpactDetails } from './ImpactDetails';
@@ -10,7 +10,7 @@ import { ImpactGaps } from './ImpactGaps';
 import { ImpactMap } from './ImpactMap';
 import { ImpactSummary } from './ImpactSummary';
 
-const C = PANEL_COPY.impact;
+const C = IMPACT_COPY;
 
 export interface ImpactBodyProps {
   readonly view: ImpactView;
