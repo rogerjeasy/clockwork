@@ -1,0 +1,288 @@
+{
+  "regime": "eu-dora",
+  "entity": "northwind-payments",
+  "cases": [
+    {
+      "name": "Classified 32 minutes after awareness: 4 h from classification governs; the Saturday deadline gets noon-Monday relief",
+      "awarenessAt": "2026-11-14T01:12:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-11-14T01:44:00.000Z"
+        }
+      ],
+      "now": "2026-11-14T02:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "running",
+          "dueAt": "2026-11-14T05:44:00.000Z",
+          "governing": "from_classification",
+          "reliefUntil": "2026-11-16T12:00:00.000Z"
+        },
+        "intermediate": {
+          "state": "not_started",
+          "dueAt": null
+        },
+        "final": {
+          "state": "not_started",
+          "dueAt": null
+        }
+      }
+    },
+    {
+      "name": "Classified 23 h after awareness: the 24 h backstop governs (Art. 5(1)(a))",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-11-17T00:12:00.000Z"
+        }
+      ],
+      "now": "2026-11-17T00:20:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "due_soon",
+          "dueAt": "2026-11-17T01:12:00.000Z",
+          "governing": "from_awareness",
+          "reliefUntil": null
+        }
+      }
+    },
+    {
+      "name": "Classified exactly 24 h after awareness is still within the 24 h, so the backstop governs and is due at once (Art. 5(1)(a) and 5(2))",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-11-17T01:12:00.000Z"
+        }
+      ],
+      "now": "2026-11-17T01:12:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "overdue",
+          "dueAt": "2026-11-17T01:12:00.000Z",
+          "governing": "from_awareness"
+        }
+      }
+    },
+    {
+      "name": "Classified 30 h after awareness: the backstop has lapsed and 4 h from classification applies (Art. 5(2))",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-11-17T07:12:00.000Z"
+        }
+      ],
+      "now": "2026-11-17T07:30:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "running",
+          "dueAt": "2026-11-17T11:12:00.000Z",
+          "governing": "from_classification"
+        }
+      }
+    },
+    {
+      "name": "Before classification, the 24 h backstop counts down provisionally (design D2)",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "needs_decision",
+          "dueAt": "2026-11-17T01:12:00.000Z",
+          "governing": "from_awareness"
+        }
+      }
+    },
+    {
+      "name": "Intermediate 72 h across the end of Irish summer time lands on the October bank holiday: relief to noon Tuesday",
+      "awarenessAt": "2026-10-23T08:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-10-23T08:30:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2026-10-23T10:00:00.000Z"
+        }
+      ],
+      "now": "2026-10-24T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2026-10-26T10:00:00.000Z",
+          "reliefUntil": "2026-10-27T12:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Final report one month after an intermediate on 31 January clamps to Sunday 28 February: relief to noon Monday",
+      "awarenessAt": "2027-01-25T08:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-01-25T08:30:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-01-25T10:00:00.000Z"
+        },
+        {
+          "kind": "intermediate",
+          "submittedAt": "2027-01-31T10:00:00.000Z"
+        }
+      ],
+      "now": "2027-02-01T09:00:00.000Z",
+      "expect": {
+        "final": {
+          "state": "running",
+          "dueAt": "2027-02-28T10:00:00.000Z",
+          "reliefUntil": "2027-03-01T12:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Final report across the start of Irish summer time keeps the wall-clock time; Saturday deadline, relief to noon Monday",
+      "awarenessAt": "2027-03-05T08:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-03-05T08:30:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-03-05T10:00:00.000Z"
+        },
+        {
+          "kind": "intermediate",
+          "submittedAt": "2027-03-10T09:00:00.000Z"
+        }
+      ],
+      "now": "2027-03-11T09:00:00.000Z",
+      "expect": {
+        "final": {
+          "state": "running",
+          "dueAt": "2027-04-10T08:00:00.000Z",
+          "reliefUntil": "2027-04-12T11:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Final report one month after 31 January in a leap year falls on 29 February",
+      "awarenessAt": "2028-01-25T08:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2028-01-25T08:30:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2028-01-25T10:00:00.000Z"
+        },
+        {
+          "kind": "intermediate",
+          "submittedAt": "2028-01-31T10:00:00.000Z"
+        }
+      ],
+      "now": "2028-02-01T09:00:00.000Z",
+      "expect": {
+        "final": {
+          "state": "running",
+          "dueAt": "2028-02-29T10:00:00.000Z",
+          "reliefUntil": null
+        }
+      }
+    },
+    {
+      "name": "Not major: no DORA obligation is required",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [
+        {
+          "outcome": "not_major",
+          "decidedAt": "2026-11-16T02:00:00.000Z"
+        }
+      ],
+      "now": "2026-11-16T03:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "not_required"
+        },
+        "intermediate": {
+          "state": "not_required"
+        },
+        "final": {
+          "state": "not_required"
+        }
+      }
+    },
+    {
+      "name": "A credit institution gets no relief for an intermediate report due on a bank holiday (Art. 5(5))",
+      "sectorTags": ["credit_institution", "gdpr_controller"],
+      "awarenessAt": "2026-10-23T08:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-10-23T08:30:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2026-10-23T10:00:00.000Z"
+        }
+      ],
+      "now": "2026-10-24T09:00:00.000Z",
+      "expect": {
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2026-10-26T10:00:00.000Z",
+          "reliefUntil": null
+        }
+      }
+    },
+    {
+      "name": "A credit institution keeps the relief for a final report due on a Sunday (Art. 5(5) covers only initial and intermediate)",
+      "sectorTags": ["credit_institution", "gdpr_controller"],
+      "awarenessAt": "2027-01-25T08:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-01-25T08:30:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-01-25T10:00:00.000Z"
+        },
+        {
+          "kind": "intermediate",
+          "submittedAt": "2027-01-31T10:00:00.000Z"
+        }
+      ],
+      "now": "2027-02-01T09:00:00.000Z",
+      "expect": {
+        "final": {
+          "state": "running",
+          "dueAt": "2027-02-28T10:00:00.000Z",
+          "reliefUntil": "2027-03-01T12:00:00.000Z"
+        }
+      }
+    }
+  ]
+}

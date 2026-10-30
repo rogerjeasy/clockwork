@@ -1,0 +1,115 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { evaluate } from './evaluate';
+import { obligationKey } from './obligations/records';
+import { BUILTIN_REGIMES, DEMO_PROFILE } from './rules/builtin';
+
+// Golden tests per regime (ARCHITECTURE.md §19): legal scenarios whose expected
+// instants were computed separately with Python's zoneinfo when each case was
+// written, not by this engine. Every regime that defines obligations must have
+// a file in rules/golden/.
+
+const DIR = fileURLToPath(new URL('../../rules/golden/', import.meta.url));
+
+const goldenSchema = z.strictObject({
+  regime: z.string(),
+  entity: z.string(),
+  cases: z
+    .array(
+      z.strictObject({
+        name: z.string(),
+        /** Replaces the entity's sector tags, to test exclusions such as CDR 2025/301 Art. 5(5). */
+        sectorTags: z.array(z.string()).optional(),
+        awarenessAt: z.string(),
+        decisions: z.array(z.strictObject({ outcome: z.string(), decidedAt: z.string() })),
+        submissions: z
+          .array(z.strictObject({ kind: z.string(), submittedAt: z.string() }))
+          .default([]),
+        now: z.string(),
+        expect: z.record(
+          z.string(),
+          z.strictObject({
+            state: z.string(),
+            dueAt: z.string().nullable().optional(),
+            governing: z.string().optional(),
+            reliefUntil: z.string().nullable().optional(),
+          }),
+        ),
+      }),
+    )
+    .min(1),
+});
+
+const files = readdirSync(DIR).filter((file) => file.endsWith('.golden.json'));
+const goldens = files.map((file) =>
+  goldenSchema.parse(JSON.parse(readFileSync(`${DIR}${file}`, 'utf8'))),
+);
+
+describe('golden files', () => {
+  it('cover every built-in regime that defines obligations', () => {
+    const covered = goldens.map((golden) => golden.regime).toSorted();
+    const required = BUILTIN_REGIMES.filter((regime) => regime.obligations.length > 0)
+      .map((regime) => regime.id)
+      .toSorted();
+    expect(covered).toEqual(required);
+  });
+});
+
+for (const golden of goldens) {
+  const regime = BUILTIN_REGIMES.find((candidate) => candidate.id === golden.regime);
+  describe(`golden: ${golden.regime}`, () => {
+    it.each(golden.cases)('$name', (scenario) => {
+      if (!regime) throw new Error(`Unknown regime ${golden.regime}`);
+      const profile = {
+        ...DEMO_PROFILE,
+        entities: DEMO_PROFILE.entities.map((entity) =>
+          entity.id === golden.entity && scenario.sectorTags
+            ? { ...entity, sectorTags: scenario.sectorTags }
+            : entity,
+        ),
+      };
+      const result = evaluate({
+        profile,
+        regimes: [regime],
+        now: scenario.now,
+        incident: {
+          awarenessAt: scenario.awarenessAt,
+          entityIds: [golden.entity],
+          decisions: scenario.decisions.map((decision, index) => ({
+            id: `d${String(index)}`,
+            regimeId: regime.id,
+            entityIds: [golden.entity],
+            kind: regime.trigger.decision_kind,
+            outcome: decision.outcome,
+            decidedAt: decision.decidedAt,
+            decidedBy: 'golden',
+          })),
+          submissions: scenario.submissions.map((submission, index) => ({
+            id: `s${String(index)}`,
+            obligationKey: obligationKey(golden.entity, regime.id, submission.kind),
+            submittedAt: submission.submittedAt,
+          })),
+          pauses: [],
+          extensions: [],
+          manualObligations: [],
+        },
+      });
+      for (const [kind, expected] of Object.entries(scenario.expect)) {
+        const obligation = result.obligations.find((candidate) => candidate.kind === kind);
+        expect(obligation, `obligation ${kind}`).toBeDefined();
+        const actual: Record<string, unknown> = { state: obligation?.state };
+        if (expected.dueAt !== undefined) actual['dueAt'] = obligation?.dueAt;
+        if (expected.governing !== undefined) {
+          actual['governing'] = obligation?.clocks.find(
+            (clock) => clock.status === 'governing',
+          )?.id;
+        }
+        if (expected.reliefUntil !== undefined)
+          actual['reliefUntil'] = obligation?.relief?.latestAt ?? null;
+        expect(actual, kind).toEqual(expected);
+      }
+    });
+  });
+}

@@ -1,0 +1,55 @@
+{
+  "regime": "eu-gdpr",
+  "entity": "northwind-payments",
+  "cases": [
+    {
+      "name": "While the DPO assesses, the 72 h clock runs from awareness (design D2)",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [],
+      "now": "2026-11-18T03:12:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "needs_decision", "dueAt": "2026-11-19T01:12:00.000Z" },
+        "data_subjects": { "state": "needs_decision", "dueAt": null }
+      }
+    },
+    {
+      "name": "Still undecided after 72 h: overdue",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [],
+      "now": "2026-11-19T02:12:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "overdue", "dueAt": "2026-11-19T01:12:00.000Z" }
+      }
+    },
+    {
+      "name": "72 h across the start of Irish summer time is elapsed time",
+      "awarenessAt": "2027-03-26T12:00:00.000Z",
+      "decisions": [{ "outcome": "risk", "decidedAt": "2027-03-26T14:00:00.000Z" }],
+      "now": "2027-03-26T15:00:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "running", "dueAt": "2027-03-29T12:00:00.000Z" },
+        "data_subjects": { "state": "not_required" }
+      }
+    },
+    {
+      "name": "High risk: data subjects get a soft target as well (Art. 34)",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [{ "outcome": "high_risk", "decidedAt": "2026-11-16T06:00:00.000Z" }],
+      "now": "2026-11-16T07:00:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "running", "dueAt": "2026-11-19T01:12:00.000Z" },
+        "data_subjects": { "state": "target", "dueAt": "2026-11-18T06:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Unlikely to result in a risk: nothing to notify",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [{ "outcome": "unlikely_risk", "decidedAt": "2026-11-16T06:00:00.000Z" }],
+      "now": "2026-11-16T07:00:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "not_required" },
+        "data_subjects": { "state": "not_required" }
+      }
+    }
+  ]
+}

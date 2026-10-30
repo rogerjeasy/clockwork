@@ -1,0 +1,35 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "uk-fca-pra",
+  "version": "2027.03",
+  "name": "UK FCA and PRA operational incident reporting",
+  "short_name": "FCA/PRA",
+  "jurisdiction": "UK",
+  "effective_from": "2027-03-18",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "ps26-2",
+      "ref": "FCA PS26/2 and PRA PS7/26 (summary)",
+      "url": "https://www.cov.com/en/news-and-insights/insights/2026/04/uk-regulators-finalise-unified-operational-incident-and-third-party-reporting-regime"
+    }
+  ],
+  "applicability": {
+    "all": [
+      {
+        "fact": "entity.sectorTags",
+        "op": "anyOf",
+        "value": ["uk_fca_regulated", "uk_pra_regulated"]
+      },
+      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["UK"] }
+    ]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      { "id": "reportable", "label": "Meets a reporting threshold", "notifiable": true },
+      { "id": "not_reportable", "label": "Below the reporting thresholds", "notifiable": false }
+    ]
+  },
+  "obligations": []
+}

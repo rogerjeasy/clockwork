@@ -1,0 +1,49 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "us-sec-8k",
+  "version": "2023.12",
+  "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+  "short_name": "SEC",
+  "jurisdiction": "US",
+  "effective_from": "2023-12-18",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "form8k-b1",
+      "ref": "Form 8-K General Instruction B.1",
+      "url": "https://www.sec.gov/files/form8-k.pdf"
+    },
+    {
+      "id": "form8k-105",
+      "ref": "Form 8-K Item 1.05(a) and (c)",
+      "url": "https://www.sec.gov/files/form8-k.pdf"
+    }
+  ],
+  "applicability": { "fact": "entity.sectorTags", "op": "anyOf", "value": ["sec_registrant"] },
+  "trigger": {
+    "decision_kind": "materiality",
+    "outcomes": [
+      { "id": "material", "label": "Material cybersecurity incident", "notifiable": true },
+      { "id": "not_material", "label": "Not material", "notifiable": false }
+    ]
+  },
+  "obligations": [
+    {
+      "kind": "item_1_05",
+      "label": "Form 8-K Item 1.05",
+      "counterpart": { "regulator": "sec" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_materiality",
+          "label": "4 business days from the materiality determination",
+          "anchor": { "event": "decision" },
+          "duration": { "amount": 4, "unit": "business_days", "calendar": "us-federal" },
+          "due_time_of_day": "17:30",
+          "citation": "form8k-b1"
+        }
+      ]
+    }
+  ]
+}

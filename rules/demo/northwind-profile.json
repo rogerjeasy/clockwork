@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "name": "Northwind group (demo)",
+  "entities": [
+    {
+      "id": "northwind-payments",
+      "name": "Northwind Payments Ltd",
+      "country": "IE",
+      "zone": "Europe/Dublin",
+      "calendar": "ie-public",
+      "sectorTags": ["payment_institution", "gdpr_controller", "uk_fca_regulated"],
+      "jurisdictions": ["EU", "IE", "UK"],
+      "regulators": {
+        "dora": { "name": "Central Bank of Ireland", "shortName": "CBI", "zone": "Europe/Dublin" },
+        "gdpr": {
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "zone": "Europe/Dublin"
+        },
+        "fca": {
+          "name": "Financial Conduct Authority",
+          "shortName": "FCA",
+          "zone": "Europe/London"
+        }
+      }
+    },
+    {
+      "id": "northwind-digital",
+      "name": "Northwind Digital Services Ltd",
+      "country": "IE",
+      "zone": "Europe/Dublin",
+      "calendar": "ie-public",
+      "sectorTags": ["nis2_essential", "digital_infrastructure", "gdpr_controller"],
+      "jurisdictions": ["EU", "IE"],
+      "regulators": {
+        "nis2": {
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "gdpr": {
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "zone": "Europe/Dublin"
+        }
+      }
+    },
+    {
+      "id": "northwind-holdings",
+      "name": "Northwind Holdings Inc.",
+      "country": "US",
+      "zone": "America/New_York",
+      "calendar": "us-federal",
+      "sectorTags": ["sec_registrant"],
+      "jurisdictions": ["US"],
+      "regulators": {
+        "sec": {
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "zone": "America/New_York"
+        }
+      }
+    }
+  ]
+}

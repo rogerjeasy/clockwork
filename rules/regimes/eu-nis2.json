@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "eu-nis2",
+  "version": "2022.12",
+  "name": "NIS2 significant incident reporting",
+  "short_name": "NIS2",
+  "jurisdiction": "EU",
+  "effective_from": "2024-10-18",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "nis2-23-4a",
+      "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+    },
+    {
+      "id": "nis2-23-4b",
+      "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+    },
+    {
+      "id": "nis2-23-4d",
+      "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+    },
+    {
+      "id": "nis2-r28",
+      "ref": "Directive (EU) 2022/2555 Recital 28 and Art. 4 (DORA applies instead for financial entities)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+    }
+  ],
+  "applicability": {
+    "all": [
+      { "fact": "entity.sectorTags", "op": "anyOf", "value": ["nis2_essential", "nis2_important"] },
+      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["EU"] },
+      {
+        "fact": "entity.sectorTags",
+        "op": "noneOf",
+        "value": [
+          "credit_institution",
+          "payment_institution",
+          "aisp",
+          "emi",
+          "investment_firm",
+          "casp",
+          "art_issuer",
+          "csd",
+          "ccp",
+          "trading_venue",
+          "trade_repository",
+          "aifm",
+          "ucits_manco",
+          "drsp",
+          "insurer",
+          "reinsurer",
+          "insurance_intermediary",
+          "iorp",
+          "cra",
+          "benchmark_administrator",
+          "crowdfunding_provider",
+          "securitisation_repository"
+        ]
+      }
+    ]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      { "id": "significant", "label": "Significant incident", "notifiable": true },
+      { "id": "not_significant", "label": "Not a significant incident", "notifiable": false }
+    ]
+  },
+  "obligations": [
+    {
+      "kind": "early_warning",
+      "label": "Early warning",
+      "counterpart": { "regulator": "nis2" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_awareness",
+          "label": "24 h from awareness",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 24, "unit": "hours" },
+          "citation": "nis2-23-4a"
+        }
+      ]
+    },
+    {
+      "kind": "notification",
+      "label": "Incident notification",
+      "counterpart": { "regulator": "nis2" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_awareness",
+          "label": "72 h from awareness",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 72, "unit": "hours" },
+          "citation": "nis2-23-4b"
+        }
+      ]
+    },
+    {
+      "kind": "final",
+      "label": "Final report",
+      "counterpart": { "regulator": "nis2" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_notification",
+          "label": "1 month from the incident notification",
+          "anchor": { "event": "submission", "of": "notification" },
+          "duration": { "amount": 1, "unit": "months" },
+          "citation": "nis2-23-4d"
+        }
+      ]
+    }
+  ]
+}

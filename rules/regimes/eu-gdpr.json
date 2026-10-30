@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "eu-gdpr",
+  "version": "2016.04",
+  "name": "GDPR personal data breach notification",
+  "short_name": "GDPR",
+  "jurisdiction": "EU",
+  "effective_from": "2018-05-25",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "gdpr-33-1",
+      "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+    },
+    {
+      "id": "gdpr-34-1",
+      "ref": "Regulation (EU) 2016/679 Art. 34(1)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+    }
+  ],
+  "applicability": {
+    "all": [
+      { "fact": "entity.sectorTags", "op": "anyOf", "value": ["gdpr_controller"] },
+      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["EU"] }
+    ]
+  },
+  "trigger": {
+    "decision_kind": "data_risk",
+    "outcomes": [
+      {
+        "id": "unlikely_risk",
+        "label": "Unlikely to result in a risk to individuals",
+        "notifiable": false
+      },
+      { "id": "risk", "label": "Risk to individuals' rights and freedoms", "notifiable": true },
+      { "id": "high_risk", "label": "High risk to individuals", "notifiable": true }
+    ]
+  },
+  "obligations": [
+    {
+      "kind": "supervisory_authority",
+      "label": "Supervisory authority notification",
+      "counterpart": { "regulator": "gdpr" },
+      "owner_role": "dpo",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_awareness",
+          "label": "72 h from awareness",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 72, "unit": "hours" },
+          "citation": "gdpr-33-1"
+        }
+      ]
+    },
+    {
+      "kind": "data_subjects",
+      "label": "Communication to data subjects",
+      "counterpart": { "party": "Affected data subjects" },
+      "owner_role": "dpo",
+      "approvals": ["legal"],
+      "when": ["high_risk"],
+      "clocks": [
+        {
+          "id": "target",
+          "label": "Target: 48 h from the high-risk decision (no statutory period)",
+          "anchor": { "event": "decision" },
+          "duration": { "amount": 48, "unit": "hours" },
+          "mode": "soft",
+          "citation": "gdpr-34-1"
+        }
+      ]
+    }
+  ]
+}
