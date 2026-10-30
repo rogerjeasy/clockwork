@@ -20,8 +20,13 @@ export const ERROR_CODES = [
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
-/** The only error shape a caller ever sees. Strict, so nothing internal can ride along. */
-export const errorBodySchema = z.strictObject({
+/**
+ * The only error shape a caller ever sees. Readers are tolerant: fields added
+ * later in the same version are dropped, not rejected (docs/standards/api.md).
+ * What the server may put here is fixed by construction: `failure()` takes an
+ * ErrorBody, and defineHandler builds it only from AppError fields.
+ */
+export const errorBodySchema = z.object({
   code: errorCodeSchema,
   message: z.string().min(1).max(500),
   retryable: z.boolean(),
@@ -29,11 +34,11 @@ export const errorBodySchema = z.strictObject({
 });
 export type ErrorBody = z.infer<typeof errorBodySchema>;
 
-/** Schema for the response envelope around a contract's output schema. */
+/** Schema for the response envelope around a contract's output schema; tolerant of added fields. */
 export function envelopeSchema<T extends z.ZodType>(data: T) {
   return z.discriminatedUnion('ok', [
-    z.strictObject({ ok: z.literal(true), data }),
-    z.strictObject({ ok: z.literal(false), error: errorBodySchema }),
+    z.object({ ok: z.literal(true), data }),
+    z.object({ ok: z.literal(false), error: errorBodySchema }),
   ]);
 }
 

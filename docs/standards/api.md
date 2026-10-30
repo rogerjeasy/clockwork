@@ -15,7 +15,7 @@ Adding a `webtrigger` or any `external` egress needs a new ADR first (ADR-3, zer
 ## Versioned contracts
 
 - Every callable is named `v1.<area>.<action>`, for example `v1.clocks.listForIssue`. Its request and response schemas are zod schemas in `shared/src/contracts/v1/<area>.ts`, imported by both UI and backend.
-- Within a version, changes are additive only (new optional fields). A breaking change gets a new `v2.*` key and schema, and `v1` stays until nothing calls it. UI and backend deploy together on Forge, so versioning mostly protects Rovo and MCP clients and stored data; it applies to every surface anyway so there is one rule.
+- Within a version, changes are additive only: new optional fields. Readers are tolerant and drop fields they do not know, so adding a field never breaks a caller. A new value in an output enum is not additive, because an older reader rejects it; it is a breaking change. A breaking change gets a new `v2.*` key and schema, and `v1` stays until nothing calls it. UI and backend deploy together on Forge, so versioning mostly protects Rovo and MCP clients and stored data; it applies to every surface anyway so there is one rule.
 - Rovo action and MCP tool input schemas are generated from the same zod schemas, never copied by hand.
 - Every response uses one envelope: `{ ok: true, data }` or `{ ok: false, error: { code, message, retryable, requestId } }`. `code` comes from the error taxonomy. `message` is safe to show a user. Responses never contain stack traces, SQL or upstream response bodies.
 
@@ -29,7 +29,7 @@ Every handler is built with `defineHandler`, which runs these steps in order:
 4. Take scope from the context, not the payload. The issue and project come from `context.extension`. If the payload names another resource, check the caller can see it with `asUser()` before using it.
 5. Authorize: check the required capability (the role matrix in `DESIGN.md` §4) on the server, using the role service (Jira project roles and groups, cached for 5 minutes). Hiding a button in the UI is never the control.
 6. Call one service.
-7. In development and tests, validate the output against the response schema.
+7. Validate the output against the response schema, in every environment; a service result that breaks its contract becomes `INTERNAL` instead of reaching the caller.
 8. Map errors to the envelope and write one structured log line.
 
 A handler that bypasses `defineHandler` fails review.

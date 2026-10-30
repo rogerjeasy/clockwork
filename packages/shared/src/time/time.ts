@@ -26,20 +26,29 @@ export function toUtcInstant(value: string): string | null {
 }
 
 /**
+ * Chooses a zone label from the names Intl produced for each locale: the first
+ * real abbreviation, else `GMT` for zero offset, else `UTC±hh:mm`. Pure, so the
+ * browser-only case (Chromium has no "GMT" for Europe/Dublin) is testable in Node.
+ */
+export function pickZoneLabel(
+  names: readonly string[],
+  offsetMinutes: number,
+  offsetText: string,
+): string {
+  const named = names.find((name) => !OFFSET_STYLE_NAME.test(name));
+  if (named !== undefined) return named;
+  return offsetMinutes === 0 ? 'GMT' : `UTC${offsetText}`;
+}
+
+/**
  * The short label for `zone` at instant `iso`: `CET`, `BST`, `EST`, `AEDT`,
  * `GMT` for zero-offset civil time, or `UTC+05:30` where no common abbreviation exists.
  */
 export function zoneLabel(iso: string, zone: string): string {
   const local = fromUtc(iso).setZone(zone);
   if (!local.isValid || local.zone.isUniversal) return 'UTC';
-  for (const locale of LABEL_LOCALES) {
-    const name = local.setLocale(locale).toFormat('ZZZZ');
-    if (!OFFSET_STYLE_NAME.test(name)) return name;
-  }
-  // Browsers' ICU data names fewer zones than Node's (Chromium has no "GMT" for
-  // Europe/Dublin in winter); zero-offset civil time is conventionally GMT.
-  if (local.offset === 0) return 'GMT';
-  return `UTC${local.toFormat('ZZ')}`;
+  const names = LABEL_LOCALES.map((locale) => local.setLocale(locale).toFormat('ZZZZ'));
+  return pickZoneLabel(names, local.offset, local.toFormat('ZZ'));
 }
 
 /**

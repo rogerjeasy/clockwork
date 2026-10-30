@@ -34,12 +34,26 @@ describe('envelope', () => {
     expect(schema.safeParse({ ok: true, data: { n: 'one' } }).success).toBe(false);
   });
 
-  it('rejects extra keys so internals cannot leak through the envelope', () => {
-    const leaky = {
+  it('tolerates fields added later in the same version and drops them (tolerant reader)', () => {
+    const newer = {
       ok: false,
-      error: { code: 'INTERNAL', message: 'x', retryable: false, requestId: 'r', stack: 'at …' },
+      meta: { degraded: ['graph'] },
+      error: {
+        code: 'INTERNAL',
+        message: 'x',
+        retryable: false,
+        requestId: 'r',
+        hint: 'later field',
+      },
     };
-    expect(schema.safeParse(leaky).success).toBe(false);
+    expect(schema.parse(newer)).toEqual({
+      ok: false,
+      error: { code: 'INTERNAL', message: 'x', retryable: false, requestId: 'r' },
+    });
+    expect(schema.parse({ ok: true, data: { n: 1, added: true }, meta: {} })).toEqual({
+      ok: true,
+      data: { n: 1 },
+    });
   });
 
   it('lists every code from the error taxonomy', () => {

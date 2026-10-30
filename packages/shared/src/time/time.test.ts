@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatDual, formatRelative, isUtcInstant, toUtcInstant, zoneLabel } from './index';
+import {
+  formatDual,
+  formatRelative,
+  isUtcInstant,
+  pickZoneLabel,
+  toUtcInstant,
+  zoneLabel,
+} from './time';
 
 const WINTER = '2026-11-14T04:44:00.000Z';
 const SUMMER = '2026-07-14T04:44:00.000Z';
@@ -88,5 +95,29 @@ describe('toUtcInstant', () => {
 
   it('rejects values that are not dates', () => {
     expect(toUtcInstant('tomorrow')).toBeNull();
+  });
+});
+
+describe('pickZoneLabel', () => {
+  it('uses the first name that is not an offset', () => {
+    expect(pickZoneLabel(['GMT+1', 'CET'], 60, '+01:00')).toBe('CET');
+  });
+
+  it('falls back to GMT for zero offset when the runtime only knows offsets (Chromium, Europe/Dublin)', () => {
+    expect(pickZoneLabel(['GMT+0', 'GMT+0'], 0, '+00:00')).toBe('GMT');
+  });
+
+  it('falls back to a UTC offset otherwise', () => {
+    expect(pickZoneLabel(['GMT+5:30'], 330, '+05:30')).toBe('UTC+05:30');
+  });
+});
+
+describe('invalid input', () => {
+  it('rejects an impossible date even when it carries an offset', () => {
+    expect(toUtcInstant('2026-02-30T05:44:00+0100')).toBeNull();
+  });
+
+  it('describes an invalid instant as nothing rather than throwing', () => {
+    expect(formatRelative('not a date', WINTER)).toBe('');
   });
 });
