@@ -168,7 +168,7 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 
 ### F12. Zero-config onboarding and demo seed
 
-- On install, Clockwork provisions: the JSM fields it needs (Regulatory classification, Awareness time, Classification time), the roles, a Confluence space "Regulatory Records", and, if the admin opts in, a demo Entity Profile ("Northwind Payments Ltd", Ireland and UK, SEC-listed parent) with 12 customer organisations across 6 countries, 4 services with data tags, 3 contracts and 2 historical incidents, created as real JSM organisations, Assets objects where Assets is available (otherwise Clockwork's own service records), Confluence pages and Jira issues. Judges can run the full flow in two minutes.
+- On install, Clockwork provisions: the JSM fields it needs (Regulatory classification, Awareness time, Classification time), the roles, a Confluence space "Regulatory Records", and, if the admin opts in, a demo Entity Profile (the Northwind group: an Irish payment institution with a UK branch, its NIS2-covered ICT services subsidiary and its SEC-listed parent) with 12 customer organisations across 6 countries, 4 services with data tags, 3 contracts and 2 historical incidents, created as real JSM organisations, Assets objects where Assets is available (otherwise Clockwork's own service records), Confluence pages and Jira issues. Judges can run the full flow in two minutes.
 
 ### Out of scope for v1 (non-goals)
 
@@ -377,7 +377,7 @@ A regime shipped with applicability and clocks but only the generic template cou
 - Default model `claude-sonnet-5` for drafting, `claude-haiku-4-5` for summaries; no temperature parameters (required for Sonnet 5).
 - Workflow validator blocks resolution while obligations are open.
 - Custom UI with Atlassian Design System and AG Grid for tables.
-- Demo entity "Northwind Payments Ltd" (Ireland, UK branch, US-listed parent) so DORA, NIS2, GDPR and SEC fire in one incident and the UK regime shows as upcoming.
+- Demo group "Northwind" (an Irish payment institution with a UK branch, a NIS2-covered ICT services subsidiary, and a US-listed parent) so DORA, NIS2, GDPR and SEC fire in one incident without double-counting DORA and NIS2, and the UK regime shows as upcoming.
 - Multiple legal entities per Entity Profile; every incident evaluates all entities unless the Classify tab narrows "Entities affected".
 - Licensing disabled in the hackathon build; nothing is gated for judges.
 - Draft exports and evidence packs attach to the restricted Confluence Regulatory Record, never to the Jira issue; the issue gets a link comment only.

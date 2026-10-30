@@ -451,197 +451,67 @@ Storage estimate: a heavy incident produces under 2 MB of rows (events, drafts).
 
 ### 7.1 Regime rule document (DSL)
 
-Each regime is a JSON document validated by `rules/schema/regime.schema.json`:
+Each regime is a JSON document in `rules/regimes/`, validated by the zod schema in `@clockwork/shared/rules` (`regimeSchema`). `rules/schema/regime.schema.json` is generated from that schema for editors, and a test fails when the two drift (regenerate with `UPDATE_RULE_SCHEMA=1 npx vitest run config/rule-schema.test.ts`). Built-in regimes ship with the app version and are validated again at load; an invalid document stops the app from evaluating anything (ADR-18). Keys are snake_case because rule documents are a stored format people read as JSON; fact paths are camelCase like the rest of the app's data. `rules/regimes/eu-dora.json` is the reference example.
 
-```json
-{
-  "id": "eu-dora",
-  "version": "2025.02",
-  "name": "DORA major ICT-related incident reporting",
-  "jurisdiction": "EU",
-  "effective_from": "2025-01-17",
-  "effective_to": null,
-  "citations": [
-    { "ref": "Regulation (EU) 2022/2554 Art. 19", "url": "..." },
-    { "ref": "CDR (EU) 2025/301 Art. 3-5 (time limits)", "url": "..." },
-    { "ref": "CDR (EU) 2024/1772 Art. 1-9 (classification)", "url": "..." },
-    { "ref": "ITS (EU) 2025/302 Annex I (template)", "url": "..." }
-  ],
-  "applicability": {
-    "all": [
-      {
-        "profile.sector_tags": {
-          "anyOf": [
-            "credit_institution",
-            "payment_institution",
-            "emi",
-            "investment_firm",
-            "insurer",
-            "casp",
-            "trading_venue",
-            "ict_tpp"
-          ]
-        }
-      },
-      { "profile.jurisdictions": { "anyOf": ["EU"] } }
-    ]
-  },
-  "trigger": {
-    "decision_kind": "classification",
-    "outcomes": ["major", "not_major"],
-    "tests": [
-      {
-        "id": "critical_function",
-        "label": "Critical or important function affected",
-        "fact": "services.criticalAffected",
-        "op": "eq",
-        "value": true,
-        "gate": true
-      },
-      {
-        "id": "malicious_access",
-        "label": "Successful malicious unauthorised access with possible data loss",
-        "fact": "security.maliciousAccessConfirmed",
-        "op": "eq",
-        "value": true
-      },
-      {
-        "id": "clients",
-        "label": "Clients/counterparts/transactions materially affected",
-        "fact": "impact.clientsAffectedPct",
-        "op": "gte",
-        "value": "<threshold from RTS Art. 1-2, encoded here>",
-        "criterion": true
-      },
-      {
-        "id": "geography",
-        "label": "Geographical spread: more than two member states",
-        "fact": "impact.memberStatesAffectedCount",
-        "op": "gt",
-        "value": 2,
-        "criterion": true
-      },
-      {
-        "id": "duration",
-        "label": "Duration and service downtime",
-        "fact": "impact.durationHours",
-        "op": "gte",
-        "value": "<threshold>",
-        "criterion": true
-      },
-      {
-        "id": "data_losses",
-        "label": "Data losses (availability, authenticity, integrity, confidentiality)",
-        "fact": "data.lossTypes",
-        "op": "nonEmpty",
-        "criterion": true
-      },
-      {
-        "id": "economic",
-        "label": "Economic impact",
-        "fact": "impact.economicImpactEur",
-        "op": "gte",
-        "value": "<threshold>",
-        "criterion": true
-      }
-    ],
-    "rule": {
-      "major": {
-        "all": [
-          "critical_function",
-          {
-            "any": [
-              "malicious_access",
-              {
-                "atLeast": 2,
-                "of": ["clients", "geography", "duration", "data_losses", "economic"]
-              }
-            ]
-          }
-        ]
-      }
-    }
-  },
-  "obligations": [
-    {
-      "kind": "initial",
-      "counterpart": "profile.regulators[dora]",
-      "owner_role": "compliance",
-      "approvals": ["legal"],
-      "clocks": [
-        {
-          "anchor": "classification",
-          "duration": { "amount": 4, "unit": "hours" },
-          "label": "4h from classification"
-        },
-        {
-          "anchor": "awareness",
-          "duration": { "amount": 24, "unit": "hours" },
-          "label": "24h from awareness"
-        }
-      ],
-      "due": "earliest",
-      "template": "eu-dora-initial"
-    },
-    {
-      "kind": "intermediate",
-      "counterpart": "profile.regulators[dora]",
-      "owner_role": "compliance",
-      "approvals": ["legal"],
-      "clocks": [
-        { "anchor": { "submission_of": "initial" }, "duration": { "amount": 72, "unit": "hours" } }
-      ],
-      "template": "eu-dora-intermediate"
-    },
-    {
-      "kind": "final",
-      "counterpart": "profile.regulators[dora]",
-      "owner_role": "compliance",
-      "approvals": ["legal", "compliance"],
-      "clocks": [
-        {
-          "anchor": { "submission_of": "intermediate" },
-          "duration": { "amount": 1, "unit": "months" }
-        }
-      ],
-      "template": "eu-dora-final"
-    }
-  ],
-  "reclassification": { "requires_rationale": true, "template": "eu-dora-reclassification" }
-}
-```
+A document has:
 
-Numeric thresholds are left as placeholders in this document on purpose; they must be transcribed from the EUR-Lex text of CDR 2024/1772 with the article number in `citations` (see Open questions).
+- **Identity and validity:** `id`, `version` (`yyyy.MM`), `name`, `short_name`, `jurisdiction`, `effective_from`, `effective_to`. A regime whose `effective_from` is after the incident's awareness date is `upcoming`: shown, never instantiated. One whose `effective_to` has passed does not apply.
+- **`citations`:** `{id, ref, url}`. Every clock and every relief names one by id, and validation rejects unknown ids.
+- **`applicability`:** a predicate over the entity's facts, evaluated per legal entity: `{fact, op: anyOf|noneOf|eq, value}` combined with `all`, `any` and `not`. Evaluation is three-valued; only a definite "no" takes a regime out of scope (fail closed).
+- **`trigger`:** the human decision that makes obligations required (`decision_kind`: classification, materiality or data_risk) and its `outcomes`, each marked `notifiable` or not. The classification checklist (`tests` and `rule`, the F2 Classification Assistant) is added to the trigger as optional fields when F2 is built.
+- **`obligations`:** each with `kind`, `label`, `counterpart` (`{regulator}` from the entity profile, or a named `{party}`), `owner_role`, `approvals`, optional `when` (the outcomes that make it required, defaulting to every notifiable outcome), `clocks`, and optional `closed_day_relief`.
+- **Clocks:** `anchor` (`awareness`, the regime's `decision`, or `submission` of another obligation kind), `duration` (`hours`, `calendar_days`, `business_days` with a `calendar`, or `months`), optional `due_time_of_day` for day and month durations, `mode` (`hard` or `soft`, where a soft clock has a target and never goes overdue), `pausable`, `backstop`, and `citation`. Several clocks on one obligation resolve to the earliest due instant.
+- **`escalation_thresholds`:** the fractions of a clock at which owners are chased (default 0.5, 0.75, 0.9).
 
-Two further constructs: a clock may carry `"mode": "soft"` with a `target` instead of a statutory `duration` (GDPR Art. 34, SEC pre-determination, OSFI "or sooner"); and a built-in regime `manual` (always applicable, no trigger tests) backs hand-added obligations with a generic `notice` template. Regimes whose `effective_from` is in the future are loaded as `upcoming`: they are shown, but never instantiate obligations.
+Numeric classification thresholds (CDR 2024/1772) are not part of v1's documents yet; they arrive with the F2 checklist and must be transcribed from EUR-Lex with article numbers (section 21). Hand-added obligations belong to the built-in `manual` regime, which the engine defines in code rather than as a document.
 
 ### 7.2 Fact vocabulary
 
-Facts are dotted paths into the Incident Context (section 8). The schema lists every fact with type, unit and the sources that can populate it. Rules can only reference facts in the vocabulary (validated at load).
+Facts are dotted paths, listed with their types in `@clockwork/shared/rules` (`FACTS`). Rules may only reference facts in the vocabulary (validated at load). v1 has the entity facts `entity.sectorTags`, `entity.jurisdictions` and `entity.country`; incident facts from the Context Resolver (section 8) join with F2 and F3.
 
 ### 7.3 Deterministic due-time algorithm
 
-`dueAt(anchorAt, duration, calendar, tz)`:
+`computeDue(anchorAt, duration, zone, dueTimeOfDay?, closures)` in `src/domain/time/due.ts` returns the due instant and every step that produced it. "Explain this clock" renders these steps, so a due time is never shown without its working. Days, months and times of day are counted in the counterpart regulator's zone.
 
-- `hours`: `anchorAt + amount*3600s` (UTC arithmetic; DST-safe).
-- `calendar_days`: add days in the regulator's time zone, keep wall-clock time; if the wall-clock time does not exist (DST gap) use the next valid instant.
-- `business_days` / `working_days`: iterate over days in the regulator's time zone, skipping weekends and dates in the named calendar (`us-federal`, `uk-working`); the due instant is end of the last business day (23:59:59 local) unless the rule specifies "same time of day" **[call]**; SEC uses the next business day end if the anchor falls after close.
-- `months`: same day next month in the regulator's zone; clamp to month end (31 Jan + 1 month = 28/29 Feb).
-- Multiple clocks on one obligation with `"due": "earliest"` produce the earliest instant; both anchors are kept for display.
-- Pauses: `due_at = original_due_at + pause_total_ms` when the rule marks the clock `pausable` (HIPAA law-enforcement delay, SEC AG delay); otherwise pausing is refused.
-- Extensions: explicit new due time with justification; original retained.
-- Dependencies: a clock whose anchor is `submission_of(kind)` is created in state `not_started` and instantiated by the submission event.
-- Soft clocks compute a `due_at` target the same way but derive states `running → target_passed` and never `overdue`.
-- Anchor correction: before the first decision, editing the awareness field simply recomputes awareness-anchored clocks. After the first decision the field is locked (`awareness_locked`); a Compliance Owner may run "Correct anchor" with a rationale, which recomputes affected clocks, re-evaluates escalations and appends an `anchor.corrected` evidence event with old and new values.
-  Golden tests cover: DST transitions in Europe/Dublin, America/New_York and Australia/Sydney, month-end clamping, US federal holidays around 4-business-day windows, UK working days, leap years.
+- `hours`: `anchorAt + amount × 3600 s` in UTC, so DST cannot affect it.
+- `calendar_days`: add days in the zone, keeping the wall-clock time. A time in a DST gap moves to the next valid instant; a repeated fall-back time takes the earlier instant.
+- `business_days`: count open days strictly after the anchor's local date, skipping weekends and the calendar's holidays and ad-hoc closures. The due instant is `due_time_of_day` on the last day, or 23:59:59 local. This one rule also covers an anchor on a closed day, because the count starts on, and includes, the next open day (Form 8-K General Instruction B.1). Calendars are computed by rule, not from lists: `us-federal` (5 U.S.C. 6103 with observed days, including a Saturday New Year's Day observed on 31 December), `ie-public` (Organisation of Working Time Act 1997 Schedule 2 with St Brigid's Day), and `weekends`. `uk-working` (England and Wales bank holidays) arrives with the UK regimes, with its own golden tests. Ad-hoc closures, such as an unscheduled SEC closure, are profile data.
+- `months`: same day n months later in the zone, keeping the wall-clock time and clamping to month end (31 Jan + 1 month = 28 or 29 Feb). The clamp is recorded as a step.
+- **Backstop clocks:** a clock marked `backstop` runs before the decision and governs only if the decision is recorded before it elapses; otherwise it lapses. This is CDR (EU) 2025/301 Art. 5(2): the DORA initial notification is due 4 h after classification and no later than 24 h after awareness, unless classification itself comes after those 24 h (ADR-17).
+- **Clocks run before the decision:** any clock whose anchor is already known (awareness) counts down while the obligation awaits its decision, shown as provisional. An undecided obligation whose clock passes is `overdue`, because the law does not wait for the decision (ADR-17).
+- **Closed-day relief:** where a rule grants relief (CDR (EU) 2025/301 Art. 5(4)), a deadline falling on a weekend or public holiday in the entity's country may be met by `until` local time on the next open day. Relief is denied when the rule's `unless` predicate holds or cannot be evaluated, and after an extension. The strict due instant stays _the_ deadline; relief is reported as a separate "latest permitted" instant with its citation (ADR-19). Entity calendars use no weekend substitution, so relief can only ever end too early, never too late.
+- **Pauses:** only a clock the rule marks `pausable` can be paused. The service refuses other pauses, and the engine ignores them too, so a stray record can never stop a statutory clock. Finished pauses add their length to the due time. An active pause freezes the obligation (`paused`) only if it began before the deadline, so pausing can never hide a missed one. The service allows one active pause at a time.
+- **Extensions:** an explicit new due instant with a justification and who granted it; the latest granted applies and the original is kept. The SEC Attorney General delay (Item 1.05(c)) is an extension, not a pause.
+- **Dependencies:** a clock anchored on `submission` of another kind waits (`not_started`) until that submission is recorded. With several submissions of a kind (an updated DORA intermediate report), the earliest anchors the dependant, which gives the earlier deadline. Validation rejects dependency cycles.
+- **Decisions:** a decision counts only if its kind is the regime's `decision_kind` and its outcome is one the regime defines. Anything else (a typo, an outcome renamed in a later version) is ignored, so the obligation stays undecided and its running clocks stay visible. A clock anchors on the first decision of the current unbroken run of qualifying outcomes. Re-confirming "major" never moves a deadline later, while a reclassification after a downgrade starts anew.
+- **Effective dates** are compared with the awareness date in the entity's zone. A regime that applies and is in force but has no obligations modelled yet is listed with reason `not_modelled` beside the `not_in_force` ones, so it is never silent.
+- **Anchor correction:** before the first decision, editing the awareness field simply recomputes awareness-anchored clocks. After the first decision the field is locked (`awareness_locked`). A Compliance Owner may then run "Correct anchor" with a rationale, which recomputes the affected clocks, re-evaluates escalations and appends an `anchor.corrected` evidence event with the old and new values (F12).
+
+Golden tests in `rules/golden/<regime>.golden.json` pin legal scenarios per regime. Their expected instants were computed separately with Python's `zoneinfo` when each case was written, not by this engine. The scenarios cover DST in Europe/Dublin and America/New_York (Australia/Sydney in unit tests), month-end clamping, leap years, Thanksgiving, observed holidays, Friday-evening and Saturday determinations, and DORA relief over weekends and bank holidays. A test fails if a regime with obligations has no golden file.
 
 ### 7.4 State machines
 
-Obligation: `needs_decision → not_started → running → due_soon → overdue → submitted → closed`, with `paused` reachable from running/due_soon and `amended` reachable from submitted (creates a follow-on obligation). Soft clocks use `running → target_passed → submitted → closed`. Regimes not yet in force contribute `upcoming` rows that carry no obligation. Clock state is derived every tick from `now`, `due_at`, `paused_at`, `closed_at` and escalation thresholds; state is persisted only as a cache for queries and Realtime.
+State is derived on every evaluation from the records and `now`, never stored as truth; the stored copy is only a cache for queries and Realtime. An obligation's single state, used for its lozenge, counts and sorting, is one of the following:
+
+- `needs_decision`: awaiting its decision, possibly with a provisional countdown.
+- `not_started`: waiting on a submission.
+- `running`, `due_soon` (under 25 % of the duration or under 2 h left) and `overdue`.
+- `target` and `target_passed`, for soft clocks.
+- `paused`, `submitted` and `not_required` (the decision outcome does not require it).
+- `amended`, which arrives with F5.
+
+A separate `timing` gives the countdown colour while a decision is pending. Regimes not yet in force are listed as `upcoming` with no obligation. A property test checks that, with the records fixed, no obligation's state moves backwards as `now` advances.
 
 ### 7.5 Evaluation pipeline (pure)
 
-`evaluate(profile, regimes, context, decisions, submissions, now) → {proposals, obligations, clocks, escalations}`. The same function runs in the resolver (for instant feedback after a decision) and in the scheduled tick (for durable state). It is side-effect free and fully unit-tested.
+`evaluate({ profile, regimes, incident, now }) → { obligations, upcoming }` in `src/domain/evaluate.ts`. `incident` holds the awareness instant, the entities in scope, and every decision, submission, pause, extension and manual obligation. Each obligation carries:
+
+- a stable key (`entity:regime:kind` or `manual:id`);
+- its clocks, with their derivation steps and status (`governing`, `superseded`, `awaiting_anchor`, `lapsed`);
+- any relief and adjustments;
+- the escalation thresholds crossed so far, together with the window they were measured on (governing clock, start, due).
+
+The tick records fired thresholds per window, so when a different clock starts to govern its owner is chased afresh. Invariant violations in the domain, such as a rule citing an unknown citation in an unvalidated document, throw plain errors. The domain cannot import the platform error taxonomy (layering), so the service maps them to `RuleError`. The same function runs in the resolver (instant feedback after a decision) and in the scheduled tick (durable state and escalations), so what a user sees and what escalates cannot disagree. It is side-effect free and has 100 % branch coverage.
 
 ---
 
@@ -843,6 +713,9 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 - **ADR-14 Soft clocks and the `manual` regime.** Obligations without a statutory period and ad-hoc obligations are modelled explicitly rather than forced into hard deadlines.
 - **ADR-15 Backend in `src/` with Forge's default packager.** The default packager (Webpack + ts-loader, using the root `tsconfig.json`) resolves handlers from `src/` and type-checks the build; manual packaging (`bundler: manual@2026`) is a preview feature that skips those checks (ADR-8). Workspace packages are consumed as TypeScript source; Milestone 0 confirmed the packager bundles them. Consequence: the root `tsconfig.json` must allow emit, so type-checking passes `--noEmit` on the command line.
 - **ADR-16 React 18 and Compiled 1.x, matched to Atlaskit.** Every top-level `@atlaskit/*` package accepts React 19, but their shared dependencies `@atlaskit/portal` and `@atlaskit/analytics-next` (used by buttons, tooltips and modals) still declare React 18 only, and Atlaskit ships on `@compiled/react` 1.x. The app pins React 18.3.1 through npm `overrides` (one copy in the tree) and uses `@compiled/vite-plugin` 1.1.6 with the `@atlaskit/tokens` Babel plugin so `cssMap` can use `token()`. Revisit when Atlaskit's peers accept React 19.
+- **ADR-17 Clocks run before the decision; backstop clocks lapse.** A clock whose anchor is known counts down while the obligation awaits its decision, and an undecided obligation can go overdue. A DORA-style backstop governs only if the decision comes before it elapses (CDR (EU) 2025/301 Art. 5(2)). Hiding the running time until someone decides would be the most dangerous thing the board could do.
+- **ADR-18 Built-in regimes ship as JSON in `rules/`, bundled with the app version and validated at build and load.** Rule updates are app releases (PRODUCT F1); the SQL `regime` table for edited or custom regimes arrives with F1. Obligations still record `regime_id` and `regime_version`.
+- **ADR-19 Closed-day relief is reported beside the strict deadline, never instead of it.** Relief is permissive ("may submit by noon of the next working day") and excluded for some entities, so the board counts down to the strict instant and shows the latest permitted instant with its citation. That is conservative for every entity.
 
 ---
 
@@ -852,7 +725,7 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 2. Teamwork Graph relationship names for work item ↔ document ↔ service traversal, and whether JSM services and organizations are reachable through the graph or only via REST. Also whether a persisted query registered on one site runs on every site and in every Forge environment, and how a deploy script supplies the contributor identity that registration needs.
 3. Realtime numeric limits per installation (publishes per second) to size the tick's batching.
 4. Whether `jira:workflowValidator` is acceptable for the judges' test site (company-managed JSM project required) or the soft guard should be default.
-5. DORA numeric thresholds and NIS2 significance criteria must be transcribed from EUR-Lex by someone with the texts open; the engine is ready for them.
+5. DORA numeric thresholds and NIS2 significance criteria must be transcribed from EUR-Lex by someone with the texts open for the F2 checklist. The time limits themselves (CDR 2025/301 Art. 5, NIS2 Art. 23(4), Form 8-K B.1) were checked against the primary texts on 30 Oct 2026 and are encoded.
 6. Confluence space permission API coverage for restricting the Regulatory Records space to mapped roles at creation time.
 7. Whether JSM services can be created by REST for the demo seed; if not, the seed uses Assets `Service` objects (or Clockwork's own service records on Standard plans) as the services source and documents the manual step.
 8. Whether Forge Realtime requires a scope or manifest entry in the current release.

@@ -328,7 +328,10 @@ Generated per incident in the restricted space. Sections: header card (incident,
 
 ## 9. Demo seed ("Northwind Payments Ltd")
 
-- Entity: Irish payment institution, UK branch, parent listed on NASDAQ; regulators: CBI (DORA), NCSC-IE (NIS2), DPC (GDPR), SEC; FCA/PRA shown as upcoming (effective 18 Mar 2027).
+- Entities (`rules/demo/northwind-profile.json`), so DORA, NIS2, GDPR and SEC fire in one incident without double-counting:
+  - **Northwind Payments Ltd**: Irish payment institution with a UK branch. Reports under DORA to the CBI and under GDPR to the DPC; the FCA/PRA regime shows as upcoming (effective 18 Mar 2027).
+  - **Northwind Digital Services Ltd**: Irish managed ICT services subsidiary that runs the shared card-processing platform; a NIS2 essential entity reporting to NCSC-IE, and a GDPR controller. NIS2 sits here, not with the payment institution, because DORA applies instead of NIS2 to financial entities (NIS2 Recital 28).
+  - **Northwind Holdings Inc.**: the NASDAQ-listed parent, reporting under SEC Form 8-K Item 1.05.
 - The seed creates real JSM organisations (with a `country` property), Assets objects where Assets exists (otherwise Clockwork's own service records), Confluence pages and the two past incidents as Jira issues with evidence chains.
 - Services (4): auth-gateway (critical, cardholder data), card-vault (critical), merchant-portal, reporting.
 - Customer organisations (12) across IE, DE, FR, NL, ES, UK with 3 contracts carrying 24h or 48h clauses.
