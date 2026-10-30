@@ -279,7 +279,32 @@ clockwork/                           git root, Forge app root and backend packag
 
 ## 6. Domain model and Forge SQL schema
 
-Forge SQL is MySQL-compatible (TiDB), isolated per installation, no foreign keys, SELECT timeout 5 s, 150 DML requests/s, 1 GiB in production. Schema is created via `migrationRunner.enqueue` operations executed by the hourly `sched-migrations` trigger and also kicked on `avi:app:installed` via a queued event; DDL is idempotent (`CREATE TABLE IF NOT EXISTS`). All timestamps are stored as UTC `DATETIME(3)`; time zones are applied at the edges.
+Forge SQL is MySQL-compatible (TiDB), isolated per installation, with no foreign keys and **no transactions** (one statement per call). Its limits: SELECT timeout 5 s, 150 DML requests/s, 1 GiB in production and 128 MiB in development.
+
+**What is built (F4.2).** These tables exist, created by the numbered migrations in `src/adapters/sql/migrations.ts`:
+
+- `incident_event` (v003): keyed by `(issue_id, seq)`. It uses Jira's stable issue id, so the chain survives an issue moving project. It also has a unique `idempotency_key` and a `request_hash`.
+- `entity_profile` (v002).
+- `evidence_event` (v001): the first, issue-key-keyed version. It held only development test data and is never read.
+
+Forge SQL has no transactions, so the evidence log _is_ the record (ADR-20). Each legal action is one `INSERT` of an event whose payload is the change: a decision, pause, resume, extension or manual obligation. An incident's records are a fold of its events, and obligations and clocks are derived on every read by `evaluate()`.
+
+Every mutation runs as one idempotent, optimistically concurrent command (`act` in `clockService.ts`):
+
+1. Look up the idempotency key.
+   - Already applied to the same issue with the same content (`request_hash`, a SHA-256 of the canonical request without its key): answer with the current board, so a retry of an action that succeeded never reports a stale-state error.
+   - Applied with other content or on another issue: refuse.
+2. Load the incident and validate the change against it.
+3. Append it exactly after the chain head it was validated against.
+4. If another write took that place, reload, re-validate and retry, up to three times.
+
+The primary key therefore enforces the business rules too: two extensions of the same seen deadline cannot both land. `INSERT IGNORE` reports a taken place and a used key alike, so a SELECT tells them apart. Every value is checked against its column first, because `INSERT IGNORE` would otherwise truncate silently and break the hash.
+
+Instants are stored as the exact ISO strings that are hashed, and payloads as `MEDIUMTEXT` canonical JSON.
+
+Migrations run on `avi:forge:installed:app` and `avi:forge:upgraded:app` (major versions only), and from an hourly scheduled trigger. Failures are logged and rethrown.
+
+The tables below are the original design. `decision_record`, `obligation` and `clock` are superseded by ADR-20 and become projections only if cross-incident queries (S9, S10) need them. The draft, approval, submission and contract tables arrive with F5, F6 and F3.
 
 ```sql
 CREATE TABLE IF NOT EXISTS entity_profile (
@@ -630,7 +655,7 @@ MCP (`rovo:mcp`, ≤50 tools): exposes the six read or draft actions; `cw-simula
 | Create/update Regulatory Record page and space           | asApp    | restricted space owned by the app, permissions granted to mapped roles                   |
 | Scheduled tick                                           | asApp    | no user context; reads only app data plus issue status via `asApp` with `read:jira-work` |
 
-- **Roles**: resolved server-side on every resolver and action call by checking the caller's project roles/groups (`asUser` to `/rest/api/3/user/groups` and project role membership, cached 5 min in KVS). The UI only hides; the backend enforces. Roles: compliance, legal, dpo, executive, account, auditor.
+- **Roles**: resolved server-side on every resolver and action call, checked against the one policy in `src/domain/access/policy.ts`. The board's `access.can` flags come from the same policy, so the UI offers exactly what the server allows. Until role mapping ships (F1), a caller with _Administer projects_ on the incident's project holds Compliance, Legal and DPO; everyone else holds none. Loading the demo profile writes site-wide configuration, so it needs the _Administer Jira_ permission; roles from this bootstrap never count for it. This is design D6, checked with `GET /rest/api/3/mypermissions` as the user. Answers are cached for 5 minutes per account and project, in memory per function instance. The UI only hides; the backend enforces. Roles: compliance, legal, dpo, executive, account, auditor.
 - **Auditors**: Clockwork never serves data about an incident the caller cannot open in Jira. The auditor surface is the restricted Confluence Regulatory Records space (pages, submitted drafts and evidence packs are attached there), whose permissions the app grants to the mapped auditor principals at creation.
 - **Drafts** are returned only to roles allowed by the regime; the agent and MCP use the same checks.
 - **Prompt-injection posture**: incident text is untrusted. The LLM has read-only tools, strict output schemas, and cannot change state; outputs are validated and shown as proposals/drafts; humans approve; approvals bind to hashes.
@@ -716,6 +741,8 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 - **ADR-17 Clocks run before the decision; backstop clocks lapse.** A clock whose anchor is known counts down while the obligation awaits its decision, and an undecided obligation can go overdue. A DORA-style backstop governs only if the decision comes before it elapses (CDR (EU) 2025/301 Art. 5(2)). Hiding the running time until someone decides would be the most dangerous thing the board could do.
 - **ADR-18 Built-in regimes ship as JSON in `rules/`, bundled with the app version and validated at build and load.** Rule updates are app releases (PRODUCT F1); the SQL `regime` table for edited or custom regimes arrives with F1. Obligations still record `regime_id` and `regime_version`.
 - **ADR-19 Closed-day relief is reported beside the strict deadline, never instead of it.** Relief is permissive ("may submit by noon of the next working day") and excluded for some entities, so the board counts down to the strict instant and shows the latest permitted instant with its citation. That is conservative for every entity.
+- **ADR-20 The evidence log is the record.** Forge SQL has no transactions, so a legal action and its evidence event could not be written atomically to separate tables. Each legal action is instead one append to the hash-chained `evidence_event` table, whose payload is the change, and an incident's records are a fold over its events. Writing the record and its evidence can never half-succeed, the record cannot drift from the evidence, and the chain is tamper-evident from the first write. Cost: cross-incident queries read events and evaluate them, and projection tables are added if S9 and S10 need them. Chosen by the user on 30 Oct 2026 over ordered writes with a repair job and over KVS transactions.
+- **ADR-21 An extension belongs to the clock it extended.** An extension records the governing clock's id and applies only while that clock governs. A later decision that makes another clock govern (classification after the DORA 24 h backstop, a reclassification) is never silently extended to the old date. Provisional deadlines, those still awaiting their decision, cannot be extended at all.
 
 ---
 

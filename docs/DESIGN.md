@@ -26,19 +26,22 @@ Five principles drive every screen:
 - **Iconography:** ADS icons. Clock states use distinct icons: `WatchIcon` (running), `WarningIcon` (due soon), `CrossCircleIcon` (overdue), `PauseIcon` (paused), `CheckCircleIcon` (submitted), `LockIcon` (closed), `QuestionCircleIcon` (needs decision).
 - **State colour semantics (ADS tokens):**
 
-| State                                      | Lozenge appearance                                           | Background token                        | Icon          |
-| ------------------------------------------ | ------------------------------------------------------------ | --------------------------------------- | ------------- |
-| Needs decision                             | `moved` (purple)                                             | `color.background.discovery`            | question      |
-| Not started                                | `default`                                                    | neutral                                 | clock outline |
-| Running (>50% remaining)                   | `inprogress` (blue)                                          | `color.background.information`          | watch         |
-| Due soon (<25% remaining or <2h)           | `moved`→ use `warning` custom via `color.background.warning` | `color.background.warning`              | warning       |
-| Overdue                                    | `removed` (red)                                              | `color.background.danger`               | cross circle  |
-| Paused                                     | `default` with pause icon                                    | `color.background.neutral`              | pause         |
-| Submitted                                  | `success` (green)                                            | `color.background.success`              | check circle  |
-| Amended                                    | `inprogress`                                                 | information                             | refresh       |
-| Target (soft clock, no statutory deadline) | `new` (teal)                                                 | `color.background.accent.teal.subtlest` | target        |
-| Upcoming (regime not yet in force)         | `default`                                                    | neutral                                 | calendar      |
-| Closed                                     | `default`                                                    | neutral                                 | lock          |
+The one map lives in `packages/ui-shared/src/clock/statePresentation.ts`. ADS lozenge appearances are fixed: `new` is purple, `moved` is yellow, `inprogress` is blue, `removed` is red and `success` is green.
+
+| State                                      | Lozenge appearance  | Tone (meter, runway) | Icon           |
+| ------------------------------------------ | ------------------- | -------------------- | -------------- |
+| Needs decision                             | `new` (purple)      | discovery            | question       |
+| Not started                                | `default`           | neutral              | clock          |
+| Running                                    | `inprogress` (blue) | information          | stopwatch      |
+| Due soon (<25% remaining or <2h)           | `moved` (yellow)    | warning              | status warning |
+| Overdue                                    | `removed` (red)     | danger               | status error   |
+| Paused                                     | `default`           | neutral              | pause          |
+| Target (soft clock, no statutory deadline) | `inprogress` (blue) | information          | target         |
+| Target passed                              | `moved` (yellow)    | warning              | target         |
+| Submitted                                  | `success` (green)   | success              | check circle   |
+| Amended                                    | `inprogress`        | information          | refresh        |
+| Not required (decision outcome)            | `default`           | neutral              | check mark     |
+| Upcoming (regime not yet in force)         | `default`           | neutral              | calendar       |
 
 - **Motion:** none decorative. Countdown digits tick without animation. State changes use a 150 ms fade. Respects `prefers-reduced-motion`.
 - **Density:** Issue panel is compact (ADS `space.100` rhythm). Global pages are comfortable (`space.200`).
@@ -138,6 +141,15 @@ SEC · Item 1.05                         —  Not started       ● Needs decisi
   Materiality determination not yet made · meeting requested 02:00 [Record →]
 ```
 
+- **As built (F4.2):**
+  - **Clocks before the decision:** rows awaiting a decision show their provisional countdown with "if notifiable" (ADR-17).
+  - **Explain this clock** opens inline under the row: each clock, its anchor, every arithmetic step in the viewer's zone, and the linked source with its rule version.
+  - **Deadline runway:** a twelve-bucket track from now to 24 h, 72 h or 30 d, whichever fits, whose markers move focus to their row. Below `xs` it collapses to "next three deadlines".
+  - **Folding:** waiting and finished rows (not started, submitted, not required) and upcoming regimes fold behind "Show N waiting or closed", so the board leads with what needs someone now.
+  - **Change decision:** decided rows offer "Change decision", reusing the decision dialog. Reclassification is a new record, and the dialog offers only the regimes the person may decide.
+  - **Degraded:** when Jira will not show a person user names, the board stays and says so ("Names are not available to you"), showing account ids.
+  - **After an action:** the success notice is a status region and takes focus, so keyboard and screen-reader users land on the result.
+  - **Strip urgency:** shown by a thick coloured start edge plus words and icons. The surface stays neutral so secondary text keeps its contrast.
 - Each row: regime badge (colour-coded per regime family, but state is carried by the lozenge), obligation kind, progress bar (elapsed/duration), relative time left, absolute due time in regulator time zone and user time zone (tooltip), anchor chip (hover shows the anchor event and evidence link), owner, approvers, primary action.
 - Sorting: needs-decision first, then by due time. Overdue rows pin to top with a danger section message.
 - Countdown rounding: ≥1 day shows "27d 3h"; ≥1 hour shows "2h 14m"; <1 hour shows "47m"; <5 minutes shows "4m 30s" and updates every second. `aria-live="polite"` region updates at most once per minute unless under 5 minutes.
