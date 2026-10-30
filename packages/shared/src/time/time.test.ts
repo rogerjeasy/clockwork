@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatDual,
+  formatPlainDate,
   formatRelative,
   isUtcInstant,
   pickZoneLabel,
@@ -119,5 +120,11 @@ describe('invalid input', () => {
 
   it('describes an invalid instant as nothing rather than throwing', () => {
     expect(formatRelative('not a date', WINTER)).toBe('');
+  });
+});
+
+describe('formatPlainDate', () => {
+  it('shows a calendar date with its weekday, as business-day steps need', () => {
+    expect(formatPlainDate('2026-11-27')).toBe('Fri 2026-11-27');
   });
 });

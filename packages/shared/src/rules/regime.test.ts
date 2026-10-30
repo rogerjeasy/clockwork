@@ -227,4 +227,26 @@ describe('parseRegime', () => {
       'Escalation thresholds must be strictly increasing',
     );
   });
+
+  it('reports only the obligations inside a cycle, not those that merely lead into one', () => {
+    const regime = dora();
+    const [initial, intermediate] = regime.obligations;
+    const final = intermediate && {
+      ...intermediate,
+      kind: 'final',
+      clocks: intermediate.clocks.map((c) => ({
+        ...c,
+        anchor: { event: 'submission' as const, of: 'intermediate' },
+      })),
+    };
+    const intermediateClock = intermediate?.clocks[0];
+    if (!initial || !intermediate || !final || !intermediateClock) throw new Error('fixture');
+    intermediateClock.anchor = { event: 'submission', of: 'final' };
+    const firstClock = initial.clocks[0];
+    if (firstClock) firstClock.anchor = { event: 'submission', of: 'intermediate' };
+    regime.obligations.push(final);
+    expect(issuesOf(regime)).toContain(
+      'Obligations depend on each other in a cycle: intermediate, final',
+    );
+  });
 });

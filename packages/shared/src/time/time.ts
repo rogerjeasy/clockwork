@@ -70,3 +70,8 @@ export function formatDual(iso: string, zone: string): string {
 export function formatRelative(iso: string, nowIso: string): string {
   return fromUtc(iso).toRelative({ base: fromUtc(nowIso), locale: 'en-GB' }) ?? '';
 }
+
+/** A calendar date with its weekday, such as `Fri 2026-11-27`. */
+export function formatPlainDate(isoDate: string): string {
+  return DateTime.fromISO(isoDate, { zone: 'utc' }).setLocale('en-GB').toFormat('ccc yyyy-MM-dd');
+}

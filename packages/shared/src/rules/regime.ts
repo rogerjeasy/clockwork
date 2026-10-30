@@ -156,9 +156,8 @@ function crossCheck(regime: Shape, ctx: z.RefinementCtx): void {
     issue('effective_to is before effective_from');
   }
   if (
-    regime.escalation_thresholds.some(
-      (value, index, all) => index > 0 && value <= (all[index - 1] ?? 0),
-    )
+    // Number(undefined) is NaN, which compares false, so the first value is never flagged.
+    regime.escalation_thresholds.some((value, index, all) => value <= Number(all[index - 1]))
   ) {
     issue('Escalation thresholds must be strictly increasing');
   }
