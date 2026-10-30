@@ -1,0 +1,63 @@
+import { DateTime } from 'luxon';
+
+// Intl only knows some zone abbreviations per locale (en-GB has CET/BST,
+// en-US has EST/EDT, en-AU has AEDT), so try each before falling back.
+const LABEL_LOCALES = ['en-GB', 'en-US', 'en-AU'] as const;
+const OFFSET_STYLE_NAME = /^GMT[+-]/;
+
+function fromUtc(iso: string): DateTime {
+  return DateTime.fromISO(iso, { zone: 'utc' });
+}
+
+/** True when `value` is an ISO-8601 instant in UTC (`Z` suffix) naming a real date and time. */
+export function isUtcInstant(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}T[^Z]*Z$/.test(value) && fromUtc(value).isValid;
+}
+
+/**
+ * Converts a timestamp that carries an explicit offset (Jira sends
+ * `2026-11-14T05:44:00.000+0100`) to a UTC instant. Returns null when the value
+ * has no offset, because its zone would be a guess.
+ */
+export function toUtcInstant(value: string): string | null {
+  if (!/(Z|[+-]\d{2}:?\d{2})$/.test(value)) return null;
+  const parsed = DateTime.fromISO(value, { setZone: true });
+  return parsed.isValid ? parsed.toUTC().toISO() : null;
+}
+
+/**
+ * The short label for `zone` at instant `iso`: `CET`, `BST`, `EST`, `AEDT`,
+ * `GMT` for zero-offset civil time, or `UTC+05:30` where no common abbreviation exists.
+ */
+export function zoneLabel(iso: string, zone: string): string {
+  const local = fromUtc(iso).setZone(zone);
+  if (!local.isValid || local.zone.isUniversal) return 'UTC';
+  for (const locale of LABEL_LOCALES) {
+    const name = local.setLocale(locale).toFormat('ZZZZ');
+    if (!OFFSET_STYLE_NAME.test(name)) return name;
+  }
+  // Browsers' ICU data names fewer zones than Node's (Chromium has no "GMT" for
+  // Europe/Dublin in winter); zero-offset civil time is conventionally GMT.
+  if (local.offset === 0) return 'GMT';
+  return `UTC${local.toFormat('ZZ')}`;
+}
+
+/**
+ * Formats an instant for people, as DESIGN.md §7 specifies:
+ * `2026-11-14 05:44 CET (04:44 UTC)`. The UTC part carries its own date when it
+ * differs from the local date. Unknown zones fall back to plain UTC.
+ */
+export function formatDual(iso: string, zone: string): string {
+  const utc = fromUtc(iso);
+  const local = utc.setZone(zone);
+  if (!local.isValid || local.zone.isUniversal) return `${utc.toFormat('yyyy-MM-dd HH:mm')} UTC`;
+  const utcPart = utc.toFormat(
+    local.toISODate() === utc.toISODate() ? 'HH:mm' : 'yyyy-MM-dd HH:mm',
+  );
+  return `${local.toFormat('yyyy-MM-dd HH:mm')} ${zoneLabel(iso, zone)} (${utcPart} UTC)`;
+}
+
+/** `2 hours ago`, `in 30 minutes`: always shown next to an absolute time, never alone. */
+export function formatRelative(iso: string, nowIso: string): string {
+  return fromUtc(iso).toRelative({ base: fromUtc(nowIso), locale: 'en-GB' }) ?? '';
+}
