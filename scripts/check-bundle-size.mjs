@@ -1,0 +1,33 @@
+// Fails the build when a surface's initial JavaScript grows past its budget
+// (docs/standards/ui.md, Performance). "Initial" means the scripts and module
+// preloads index.html references; lazily loaded chunks such as the theme files
+// Atlaskit fetches on demand are reported but not counted.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+
+const BUDGETS = {
+  'packages/ui-panel/dist': 230 * 1024,
+};
+
+const kib = (bytes) => `${(bytes / 1024).toFixed(1)} KiB`;
+const gz = (file) => gzipSync(readFileSync(file)).length;
+
+let failed = false;
+for (const [dir, budget] of Object.entries(BUDGETS)) {
+  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  const initial = [...html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.js)"/g)].map((m) => m[1]);
+  const all = readdirSync(join(dir, 'assets')).filter((f) => f.endsWith('.js'));
+  const initialSize = initial.reduce((sum, f) => sum + gz(join(dir, f)), 0);
+  const lazySize = all
+    .filter((f) => !initial.includes(`assets/${f}`))
+    .reduce((sum, f) => sum + gz(join(dir, 'assets', f)), 0);
+  const line = `${dir}: initial ${kib(initialSize)} gzip of ${kib(budget)} budget (${Math.round((initialSize / budget) * 100)}%); lazy chunks ${kib(lazySize)}`;
+  if (initial.length === 0 || initialSize > budget) {
+    failed = true;
+    console.error(`✖ ${line}`);
+  } else {
+    console.log(`✓ ${line}`);
+  }
+}
+process.exit(failed ? 1 : 0);

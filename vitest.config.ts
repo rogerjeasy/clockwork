@@ -1,0 +1,41 @@
+import { defineConfig } from 'vitest/config';
+
+// One test run for the whole repository. UI packages bring their own config
+// (they need the Compiled and React plugins); backend and shared run in Node.
+export default defineConfig({
+  test: {
+    projects: [
+      { test: { name: 'backend', include: ['src/**/*.test.ts'], environment: 'node' } },
+      {
+        test: {
+          name: 'shared',
+          include: ['packages/shared/src/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      'packages/ui-shared/vitest.config.ts',
+      'packages/ui-panel/vitest.config.ts',
+    ],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**', 'packages/*/src/**'],
+      exclude: [
+        '**/*.test.{ts,tsx}',
+        '**/index.ts',
+        'packages/ui-preview/**',
+        '**/main.tsx',
+        '**/testing/**',
+        'src/handlers/**',
+      ],
+      reporter: ['text-summary', 'html'],
+      thresholds: {
+        'src/platform/**': { lines: 95, branches: 95, functions: 95, statements: 95 },
+        'src/services/**': { lines: 95, branches: 95, functions: 95, statements: 95 },
+        'src/adapters/**': { lines: 95, branches: 95, functions: 95, statements: 95 },
+        'src/domain/**': { lines: 100, branches: 100, functions: 100, statements: 100 },
+        'packages/shared/src/**': { lines: 95, branches: 95, functions: 95, statements: 95 },
+        'packages/ui-*/src/**': { lines: 80, branches: 80, functions: 80, statements: 80 },
+      },
+    },
+  },
+});

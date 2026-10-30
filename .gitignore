@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Test output
+playwright-report/
+test-results/
+blob-report/
+
+# Forge
+/.forge/
+
+# Local environment and secrets
+.env
+*.env
+.env.*
+
+# Superpowers working files (specs, plans) are never committed
+docs/superpowers/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,21 @@
+{
+  "name": "@clockwork/ui-preview",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local preview of every Clockwork surface with a fake Forge platform. Used for the responsive and accessibility checks. Never deployed.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@atlaskit/tokens": "20.8.2",
+    "@clockwork/shared": "0.1.0",
+    "@clockwork/ui-panel": "0.1.0",
+    "@clockwork/ui-shared": "0.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

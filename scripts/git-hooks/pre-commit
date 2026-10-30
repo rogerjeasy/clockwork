@@ -1,0 +1,13 @@
+#!/bin/sh
+# Clockwork pre-commit: the fast half of `npm run verify` (format, lint, typecheck, unit tests).
+# Installed by `npm run hooks:install`; the global ~/.git-hooks dispatcher chains to it.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+# Superpowers working files are never committed.
+if git diff --cached --name-only | grep -q '^docs/superpowers/'; then
+  echo "pre-commit: docs/superpowers/ must not be committed" >&2
+  exit 1
+fi
+
+npm run --silent verify:fast

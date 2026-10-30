@@ -1,0 +1,35 @@
+{
+  "name": "@clockwork/ui-shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared UI for every Clockwork surface: platform access, API client, page shell, states and formatting.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./forge": "./src/platform/forgeBridgePlatform.ts",
+    "./testing": "./src/testing/index.ts",
+    "./copy": "./src/copy.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@atlaskit/button": "25.6.1",
+    "@atlaskit/css": "1.1.7",
+    "@atlaskit/css-reset": "8.4.7",
+    "@atlaskit/empty-state": "12.2.4",
+    "@atlaskit/heading": "8.0.0",
+    "@atlaskit/primitives": "22.6.0",
+    "@atlaskit/section-message": "10.2.6",
+    "@atlaskit/skeleton": "4.4.4",
+    "@atlaskit/tag": "17.0.3",
+    "@atlaskit/tokens": "20.8.2",
+    "@atlaskit/tooltip": "24.4.3",
+    "@clockwork/shared": "0.1.0",
+    "@compiled/react": "1.0.2",
+    "@forge/bridge": "7.2.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

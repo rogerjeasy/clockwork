@@ -1,0 +1,22 @@
+{
+  "name": "@clockwork/ui-panel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clockwork issue panel (jira:issuePanel Custom UI resource).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./copy": "./src/copy.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@clockwork/shared": "0.1.0",
+    "@clockwork/ui-shared": "0.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

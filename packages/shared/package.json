@@ -1,0 +1,19 @@
+{
+  "name": "@clockwork/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contracts, envelope, error codes and time helpers shared by the Clockwork backend and UI.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./time": "./src/time/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "luxon": "3.7.2",
+    "zod": "4.6.7"
+  }
+}
