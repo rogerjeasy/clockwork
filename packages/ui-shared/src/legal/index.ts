@@ -1,7 +1,7 @@
-// A separate entry point so surfaces can lazy-load dialogs: the modal and its
+// A separate entry point so surfaces can lazy-load dialogs: the form and its
 // dependencies stay out of every surface's initial bundle.
 export {
-  ConfirmLegalActionModal,
-  type ConfirmLegalActionModalProps,
+  ConfirmLegalAction,
+  type ConfirmLegalActionProps,
   type RecordField,
-} from './ConfirmLegalActionModal';
+} from './ConfirmLegalAction';

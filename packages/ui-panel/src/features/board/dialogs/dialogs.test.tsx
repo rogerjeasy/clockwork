@@ -43,7 +43,7 @@ describe('RecordDecisionDialog', () => {
       />,
       { 'v1.decisions.record': record },
     );
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('form');
     await userEvent.click(within(dialog).getByLabelText('High risk to individuals'));
     await userEvent.click(within(dialog).getByLabelText('Northwind Digital Services Ltd'));
     await userEvent.type(
@@ -73,7 +73,7 @@ describe('RecordDecisionDialog', () => {
       />,
       {},
     );
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('form');
     await userEvent.click(
       within(dialog).getByLabelText('SEC Form 8-K Item 1.05 material cybersecurity incident'),
     );
@@ -102,7 +102,7 @@ describe('RecordDecisionDialog', () => {
         'v1.decisions.record': record,
       },
     );
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('form');
     await userEvent.click(within(dialog).getByLabelText('Major ICT-related incident'));
     await userEvent.type(within(dialog).getByLabelText(PANEL_COPY.dialog.decision.rationale), 'x');
     await userEvent.click(
@@ -118,7 +118,7 @@ describe('ExtendDialog', () => {
       <ExtendDialog board={BOARDS.sec} obligationKey={SEC} onClose={vi.fn()} onDone={vi.fn()} />,
       {},
     );
-    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.extend.title });
+    const dialog = await screen.findByRole('form', { name: PANEL_COPY.dialog.extend.title });
     await userEvent.type(
       within(dialog).getByLabelText(PANEL_COPY.dialog.extend.grantedBy),
       'U.S. Attorney General',
@@ -168,7 +168,7 @@ describe('PauseDialog', () => {
         'v1.clocks.pause': pause,
       },
     );
-    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.pause.title });
+    const dialog = await screen.findByRole('form', { name: PANEL_COPY.dialog.pause.title });
     await userEvent.type(
       within(dialog).getByLabelText(PANEL_COPY.dialog.pause.reason),
       'Law-enforcement request',
@@ -196,7 +196,7 @@ describe('PauseDialog', () => {
         'v1.clocks.resume': resume,
       },
     );
-    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.pause.resumeTitle });
+    const dialog = await screen.findByRole('form', { name: PANEL_COPY.dialog.pause.resumeTitle });
     await userEvent.click(
       within(dialog).getByRole('button', { name: PANEL_COPY.dialog.pause.resumeConfirm }),
     );
@@ -225,7 +225,7 @@ describe('PauseDialog', () => {
         'v1.clocks.pause': pause,
       },
     );
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('form');
     await userEvent.type(within(dialog).getByLabelText(PANEL_COPY.dialog.pause.reason), 'x');
     await userEvent.click(
       within(dialog).getByRole('button', { name: PANEL_COPY.dialog.pause.confirm }),
@@ -251,7 +251,7 @@ describe('PauseDialog', () => {
 describe('AddObligationDialog', () => {
   it('needs what is owed, to whom and a deadline', async () => {
     render(<AddObligationDialog onClose={vi.fn()} onDone={vi.fn()} />, {});
-    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.manual.title });
+    const dialog = await screen.findByRole('form', { name: PANEL_COPY.dialog.manual.title });
     await userEvent.type(
       within(dialog).getByLabelText(PANEL_COPY.dialog.manual.label),
       'Notify Acme Ltd',
@@ -264,5 +264,9 @@ describe('AddObligationDialog', () => {
       within(dialog).getByRole('button', { name: PANEL_COPY.dialog.manual.confirm }),
     ).toBeDisabled();
     expect(within(dialog).getAllByText('Acme Ltd').length).toBeGreaterThan(0);
+    // The format to type, as persistent help the date field is described by.
+    expect(within(dialog).getByLabelText(PANEL_COPY.dialog.date)).toHaveAccessibleDescription(
+      expect.stringContaining(PANEL_COPY.dialog.dateFormat),
+    );
   });
 });

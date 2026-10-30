@@ -3,7 +3,7 @@ import { Stack } from '@atlaskit/primitives/compiled';
 import TextArea from '@atlaskit/textarea';
 import type { Board } from '@clockwork/shared';
 import { useMutation } from '@clockwork/ui-shared';
-import { ConfirmLegalActionModal } from '@clockwork/ui-shared/legal';
+import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../../copy';
 import { titleOf } from '../format';
@@ -28,7 +28,7 @@ export default function PauseDialog(props: {
   const dueAt = obligation?.dueAt ?? null;
   if (!obligation || dueAt === null) return null;
   return (
-    <ConfirmLegalActionModal
+    <ConfirmLegalAction
       title={props.resume ? P.resumeTitle : P.title}
       confirmLabel={props.resume ? P.resumeConfirm : P.confirm}
       canConfirm={props.resume || (reason.trim() !== '' && reason.length <= 2000)}
@@ -64,6 +64,6 @@ export default function PauseDialog(props: {
           <CharacterCounter currentValue={reason} maxCharacters={2000} inputId="cw-pause-reason" />
         </Stack>
       )}
-    </ConfirmLegalActionModal>
+    </ConfirmLegalAction>
   );
 }

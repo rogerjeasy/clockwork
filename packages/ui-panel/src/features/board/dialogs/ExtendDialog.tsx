@@ -5,7 +5,7 @@ import Textfield from '@atlaskit/textfield';
 import type { Board } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { useMutation, usePlatformContext } from '@clockwork/ui-shared';
-import { ConfirmLegalActionModal } from '@clockwork/ui-shared/legal';
+import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../../copy';
 import { titleOf } from '../format';
@@ -35,7 +35,7 @@ export default function ExtendDialog(props: {
   const next = toUtc(date, time, zone);
   const later = next !== null && Date.parse(next) > Date.parse(current);
   return (
-    <ConfirmLegalActionModal
+    <ConfirmLegalAction
       title={E.title}
       confirmLabel={E.confirm}
       canConfirm={
@@ -101,6 +101,6 @@ export default function ExtendDialog(props: {
           <CharacterCounter currentValue={reason} maxCharacters={2000} inputId="cw-extend-reason" />
         </Stack>
       </Stack>
-    </ConfirmLegalActionModal>
+    </ConfirmLegalAction>
   );
 }

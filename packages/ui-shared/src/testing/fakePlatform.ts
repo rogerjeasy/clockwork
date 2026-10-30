@@ -1,5 +1,5 @@
 import type { ContractKey, Envelope, OutputOf } from '@clockwork/shared';
-import type { Platform, PlatformContext } from '../platform/types';
+import type { ModalRequest, Platform, PlatformContext } from '../platform/types';
 
 export type FakeHandlers = {
   [K in ContractKey]?: (payload: unknown) => Envelope<OutputOf<K>> | Promise<Envelope<OutputOf<K>>>;
@@ -13,6 +13,10 @@ export interface FakePlatformOptions {
   /** Resolves calls after this many ms; `Infinity` keeps them loading forever. */
   readonly delayMs?: number;
   readonly enableTheme?: () => Promise<void>;
+  /** Called when the surface opens a modal; the test can call `onClose` itself. */
+  readonly onOpenModal?: (request: ModalRequest) => void;
+  /** Called when a surface running in a modal closes it. */
+  readonly onCloseModal?: (payload: unknown) => void;
   /** Realtime channels to publish on in tests; `unavailable` makes subscribing fail. */
   readonly channels?: FakeChannels | 'unavailable';
 }
@@ -69,6 +73,14 @@ export function createFakePlatform(options: FakePlatformOptions = {}): Platform 
         return Promise.reject(new Error('Realtime is unavailable'));
       }
       return Promise.resolve(options.channels?.subscribe(channel, onEvent) ?? (() => undefined));
+    },
+    openModal(request) {
+      options.onOpenModal?.(request);
+      return Promise.resolve();
+    },
+    closeModal(payload) {
+      options.onCloseModal?.(payload);
+      return Promise.resolve();
     },
     now: () => options.now ?? Date.UTC(2026, 10, 14, 6, 44),
   };

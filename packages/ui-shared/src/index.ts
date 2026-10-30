@@ -1,5 +1,5 @@
 export { COPY } from './copy';
-export type { Platform, PlatformContext } from './platform/types';
+export type { ModalRequest, ModalSize, Platform, PlatformContext } from './platform/types';
 export {
   PlatformProvider,
   usePlatform,

@@ -1,4 +1,4 @@
-import { invoke, realtime, view } from '@forge/bridge';
+import { invoke, Modal, realtime, view } from '@forge/bridge';
 import type { Platform } from './types';
 
 // Realtime may deliver the payload as the JSON text it was published as.
@@ -18,6 +18,7 @@ export const forgeBridgePlatform: Platform = {
       ...(context.accountId !== undefined && { accountId: context.accountId }),
       timezone: context.timezone,
       locale: context.locale,
+      ...(context.extension['modal'] !== undefined && { modal: context.extension['modal'] }),
     };
   },
   invoke: (key, payload) => invoke(key, payload as Record<string, unknown>),
@@ -32,5 +33,10 @@ export const forgeBridgePlatform: Platform = {
       void subscription.unsubscribe();
     };
   },
+  // No resource: the modal loads the opener's own resource, which reads
+  // `extension.modal` to know it should render a dialog.
+  openModal: ({ context, size, onClose }) =>
+    new Modal({ context, size, onClose, closeOnEscape: true }).open(),
+  closeModal: (payload) => view.close(payload),
   now: () => Date.now(),
 };

@@ -5,7 +5,7 @@ import { RadioGroup } from '@atlaskit/radio';
 import TextArea from '@atlaskit/textarea';
 import type { Board } from '@clockwork/shared';
 import { useMutation } from '@clockwork/ui-shared';
-import { ConfirmLegalActionModal } from '@clockwork/ui-shared/legal';
+import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../../copy';
 
@@ -50,7 +50,7 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
   }
 
   return (
-    <ConfirmLegalActionModal
+    <ConfirmLegalAction
       title={D.title}
       confirmLabel={D.confirm}
       canConfirm={
@@ -147,6 +147,6 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
           <HelperMessage>{D.rationaleHelp}</HelperMessage>
         </Stack>
       </Stack>
-    </ConfirmLegalActionModal>
+    </ConfirmLegalAction>
   );
 }

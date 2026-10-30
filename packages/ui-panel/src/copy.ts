@@ -121,7 +121,12 @@ export const PANEL_COPY = {
       confirm: 'Add obligation',
     },
     date: 'Date',
+    dateFormat: 'Format: DD/MM/YYYY',
     time: (zone: string) => `Time (${zone})`,
+  },
+  modal: {
+    unreadable:
+      'Clockwork could not open this dialog. Close it and try again from the panel; nothing was changed.',
   },
   done: {
     decision: 'Decision recorded. The clocks below are updated.',

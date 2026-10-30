@@ -9,16 +9,45 @@ import {
   renderWithPlatform,
   type FakeHandlers,
 } from '@clockwork/ui-shared/testing';
+import type { ModalRequest } from '@clockwork/ui-shared';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { PANEL_COPY } from './copy';
 
+/**
+ * Renders the panel. A dialog it opens renders as the real modal surface, a
+ * second copy of the app with the modal context, as Forge loads it; closing
+ * it hands the payload back to the panel.
+ */
 function show(board: Board, handlers: FakeHandlers = {}) {
-  const platform = createFakePlatform({
-    now: Date.parse(board.generatedAt),
-    handlers: { 'v1.clocks.getBoard': () => ({ ok: true, data: board }), ...handlers },
-  });
-  return renderWithPlatform(<App />, platform);
+  const all: FakeHandlers = {
+    'v1.clocks.getBoard': () => ({ ok: true, data: board }),
+    ...handlers,
+  };
+  const now = Date.parse(board.generatedAt);
+  const opened: ModalRequest[] = [];
+  const closed: unknown[] = [];
+  const openModal = (request: ModalRequest) => {
+    opened.push(request);
+    const modal = renderWithPlatform(
+      <App />,
+      createFakePlatform({
+        now,
+        handlers: all,
+        onCloseModal: (payload) => {
+          closed.push(payload);
+          modal.unmount();
+          request.onClose(payload);
+        },
+      }),
+      { modal: request.context },
+    );
+  };
+  const panel = renderWithPlatform(
+    <App />,
+    createFakePlatform({ now, handlers: all, onOpenModal: openModal }),
+  );
+  return { opened, closed, unmount: panel.unmount };
 }
 
 describe('issue panel: the Clock Board', () => {
@@ -56,12 +85,18 @@ describe('issue panel: the Clock Board', () => {
 
   it('records a decision through the legal-action dialog and shows the new board', async () => {
     const record = vi.fn(() => ({ ok: true as const, data: BOARDS.decided }));
-    show(BOARDS.fresh, { 'v1.decisions.record': record });
+    const { opened, closed } = show(BOARDS.fresh, { 'v1.decisions.record': record });
     const strip = await screen.findByRole('region', { name: PANEL_COPY.strip.region });
     await userEvent.click(
       within(strip).getByRole('button', { name: PANEL_COPY.actions.recordDecision }),
     );
-    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.decision.title });
+    // A Forge modal over the whole page, carrying the board the person saw.
+    // Medium fits a small laptop screen; a long form scrolls above its buttons.
+    expect(opened[0]).toMatchObject({
+      size: 'medium',
+      context: { v: 1, dialog: { kind: 'decision' }, board: BOARDS.fresh },
+    });
+    const dialog = await screen.findByRole('form', { name: PANEL_COPY.dialog.decision.title });
     await userEvent.click(within(dialog).getByLabelText('Major ICT-related incident'));
     await userEvent.type(
       within(dialog).getByLabelText(PANEL_COPY.dialog.decision.rationale),
@@ -71,6 +106,8 @@ describe('issue panel: the Clock Board', () => {
       within(dialog).getByRole('button', { name: PANEL_COPY.dialog.decision.confirm }),
     );
     expect(await screen.findByText(PANEL_COPY.done.decision)).toBeInTheDocument();
+    expect(closed).toEqual([{ board: BOARDS.decided, notice: PANEL_COPY.done.decision }]);
+    expect(screen.queryByRole('form')).toBeNull();
     expect(record).toHaveBeenCalledWith({
       regimeId: 'eu-dora',
       outcome: 'major',
@@ -114,10 +151,11 @@ describe('issue panel: the Clock Board', () => {
     const row = await screen.findByRole('article', { name: 'SEC · Form 8-K Item 1.05' });
     await userEvent.click(within(row).getByRole('button', { name: PANEL_COPY.actions.extend }));
     expect(
-      await screen.findByRole('dialog', { name: PANEL_COPY.dialog.extend.title }),
+      await screen.findByRole('form', { name: PANEL_COPY.dialog.extend.title }),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(extend).not.toHaveBeenCalled();
   });
 
   it('dismisses the success notice', async () => {
@@ -201,7 +239,7 @@ describe('issue panel: the Clock Board', () => {
     await userEvent.click(
       within(row).getByRole('button', { name: PANEL_COPY.actions.changeDecision }),
     );
-    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.decision.title });
+    const dialog = await screen.findByRole('form', { name: PANEL_COPY.dialog.decision.title });
     expect(
       within(dialog).getByLabelText('DORA major ICT-related incident reporting'),
     ).toBeChecked();
@@ -225,7 +263,7 @@ describe('issue panel: the Clock Board', () => {
     await userEvent.click(
       within(strip).getByRole('button', { name: PANEL_COPY.actions.recordDecision }),
     );
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('form');
     expect(within(dialog).queryByLabelText('DORA major ICT-related incident reporting')).toBeNull();
     expect(
       within(dialog).getByLabelText('Unlikely to result in a risk to individuals'),
@@ -243,6 +281,51 @@ describe('issue panel: the Clock Board', () => {
     await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
     const message = await screen.findByText(PANEL_COPY.done.profile);
     expect(message.closest('[role="status"]')).toHaveFocus();
+  });
+});
+
+describe('issue panel: the dialog in its Forge modal', () => {
+  function modal(context: unknown, handlers: FakeHandlers = {}) {
+    const onCloseModal = vi.fn();
+    renderWithPlatform(
+      <App />,
+      createFakePlatform({ now: Date.parse(BOARDS.sec.generatedAt), handlers, onCloseModal }),
+      { modal: context },
+    );
+    return { onCloseModal };
+  }
+
+  it('opens the dialog it was asked for, and closes with nothing on cancel', async () => {
+    const { onCloseModal } = modal({
+      v: 1,
+      dialog: { kind: 'extend', obligationKey: 'northwind-holdings:us-sec-8k:item_1_05' },
+      board: BOARDS.sec,
+    });
+    await screen.findByRole('form', { name: PANEL_COPY.dialog.extend.title });
+    // The modal is not the panel: no board behind the dialog.
+    expect(screen.queryByRole('region', { name: PANEL_COPY.strip.region })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onCloseModal).toHaveBeenCalledWith(undefined);
+  });
+
+  it('says it cannot open a dialog it does not understand', async () => {
+    const { onCloseModal } = modal({ v: 1, dialog: { kind: 'delete' } });
+    expect(await screen.findByText(PANEL_COPY.modal.unreadable)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: COPY.legal.cancel }));
+    expect(onCloseModal).toHaveBeenCalledWith(undefined);
+  });
+
+  it('ignores a modal that closes with something other than a result', async () => {
+    const { opened } = show(BOARDS.fresh);
+    const strip = await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    await userEvent.click(
+      within(strip).getByRole('button', { name: PANEL_COPY.actions.addObligation }),
+    );
+    expect(opened[0]).toMatchObject({ size: 'medium', context: { dialog: { kind: 'manual' } } });
+    act(() => {
+      opened[0]?.onClose({ board: 'nope' });
+    });
+    expect(screen.queryByText(PANEL_COPY.done.manual)).toBeNull();
   });
 });
 

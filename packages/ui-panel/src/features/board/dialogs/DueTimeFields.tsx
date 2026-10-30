@@ -1,5 +1,5 @@
 import { DatePicker, TimePicker } from '@atlaskit/datetime-picker';
-import { Label } from '@atlaskit/form';
+import { HelperMessage, Label } from '@atlaskit/form';
 import { Box, Inline, Stack } from '@atlaskit/primitives/compiled';
 import { cssMap } from '@atlaskit/css';
 import { atLocalTime, zoneLabel } from '@clockwork/shared/time';
@@ -23,6 +23,7 @@ export function DueTimeFields(props: {
 }) {
   const dateId = `${props.idPrefix}-date`;
   const timeId = `${props.idPrefix}-time`;
+  const formatId = `${props.idPrefix}-date-format`;
   const zoneName = `${zoneLabel(new Date().toISOString(), props.zone)}, ${props.zone}`;
   return (
     <Inline space="space.100" shouldWrap>
@@ -34,8 +35,12 @@ export function DueTimeFields(props: {
             value={props.date}
             onChange={props.onDate}
             locale="en-GB"
+            aria-describedby={formatId}
             shouldShowCalendarButton
           />
+          <HelperMessage testId={formatId}>
+            <span id={formatId}>{PANEL_COPY.dialog.dateFormat}</span>
+          </HelperMessage>
         </Stack>
       </Box>
       <Box xcss={styles.field}>

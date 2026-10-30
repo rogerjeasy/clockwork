@@ -4,7 +4,7 @@ import Textfield from '@atlaskit/textfield';
 import type { Board } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { useMutation, usePlatformContext } from '@clockwork/ui-shared';
-import { ConfirmLegalActionModal } from '@clockwork/ui-shared/legal';
+import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../../copy';
 import { DueTimeFields, toUtc } from './DueTimeFields';
@@ -25,7 +25,7 @@ export default function AddObligationDialog(props: {
   const { run } = useMutation('v1.obligations.addManual');
   const dueAt = toUtc(date, time, zone);
   return (
-    <ConfirmLegalActionModal
+    <ConfirmLegalAction
       title={M.title}
       confirmLabel={M.confirm}
       canConfirm={
@@ -91,6 +91,6 @@ export default function AddObligationDialog(props: {
           onTime={setTime}
         />
       </Stack>
-    </ConfirmLegalActionModal>
+    </ConfirmLegalAction>
   );
 }

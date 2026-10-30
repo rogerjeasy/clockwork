@@ -1,5 +1,6 @@
 import { BOARD_CHANNEL, boardChangedSchema, type Board as BoardData } from '@clockwork/shared';
 import {
+  ErrorBoundary,
   LoadingSkeleton,
   PageShell,
   QueryBoundary,
@@ -8,7 +9,7 @@ import {
   usePlatformContext,
   useQuery,
 } from '@clockwork/ui-shared';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { PANEL_COPY } from './copy';
 import { Board } from './features/board/Board';
 
@@ -16,8 +17,28 @@ import { Board } from './features/board/Board';
 const POLL_MS = 60_000;
 const SAFETY_POLL_MS = 5 * 60_000;
 
-/** The Clockwork issue panel: the Clock Board for this incident. */
+// Loaded only inside the Forge modal, so dialogs and form fields stay out of
+// the panel's initial bundle (docs/standards/ui.md, "Performance").
+const DialogSurface = lazy(() => import('./features/board/dialogs/DialogSurface'));
+
+/**
+ * The Clockwork issue panel. Forge loads the same resource into a modal for
+ * dialogs; the `modal` context says which of the two this is.
+ */
 export function App() {
+  const { modal } = usePlatformContext();
+  if (modal === undefined) return <Panel />;
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<LoadingSkeleton lines={4} />}>
+        <DialogSurface modal={modal} />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
+/** The Clock Board for this incident. */
+function Panel() {
   const query = useQuery('v1.clocks.getBoard', {});
   const client = useClient();
   const { accountId } = usePlatformContext();

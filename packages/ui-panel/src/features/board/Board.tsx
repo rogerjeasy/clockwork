@@ -2,7 +2,12 @@ import Button from '@atlaskit/button/new';
 import { cssMap } from '@atlaskit/css';
 import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
-import type { Board as BoardData, ObligationState } from '@clockwork/shared';
+import {
+  panelModalResultSchema,
+  type Board as BoardData,
+  type ObligationState,
+  type PanelDialog,
+} from '@clockwork/shared';
 import {
   DegradedBanner,
   EmptyState,
@@ -11,7 +16,7 @@ import {
   usePlatform,
   usePlatformContext,
 } from '@clockwork/ui-shared';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { PANEL_COPY } from '../../copy';
 import { DeadlineRunway, LIST_ID } from './DeadlineRunway';
 import { liveRows } from './model';
@@ -19,13 +24,6 @@ import { Notice } from './Notice';
 import { SetupState } from './SetupState';
 import { ObligationRow } from './ObligationRow';
 import { SummaryStrip } from './SummaryStrip';
-
-// Dialogs load on first use, keeping modals and form fields out of the panel's
-// initial bundle (docs/standards/ui.md, "Performance").
-const RecordDecisionDialog = lazy(() => import('./dialogs/RecordDecisionDialog'));
-const ExtendDialog = lazy(() => import('./dialogs/ExtendDialog'));
-const PauseDialog = lazy(() => import('./dialogs/PauseDialog'));
-const AddObligationDialog = lazy(() => import('./dialogs/AddObligationDialog'));
 
 // Rows that need someone now stay open; waiting and finished ones fold away,
 // so the board leads with what matters (DESIGN.md §1, "calm certainty").
@@ -48,12 +46,6 @@ const styles = cssMap({
     minWidth: '0',
   },
 });
-
-/** Which dialog is open, and for which obligation or regime. */
-export type Dialog =
-  | { readonly kind: 'decision'; readonly regimeId?: string }
-  | { readonly kind: 'extend' | 'pause' | 'resume'; readonly obligationKey: string }
-  | { readonly kind: 'manual' };
 
 export interface BoardProps {
   readonly board: BoardData;
@@ -78,7 +70,6 @@ export function Board({ board, onUpdated, notice, onDismissNotice }: BoardProps)
     return Math.abs(offset) > 60_000 ? offset : 0;
   }, [board.generatedAt, platform]);
   const now = clientNow + skew;
-  const [dialog, setDialog] = useState<Dialog | null>(null);
   const [explained, setExplained] = useState<ReadonlySet<string>>(new Set());
   const [showLater, setShowLater] = useState(false);
 
@@ -96,11 +87,19 @@ export function Board({ board, onUpdated, notice, onDismissNotice }: BoardProps)
       return next;
     });
   };
-  const close = () => {
-    setDialog(null);
-  };
-  const updated = (next: BoardData, message: string) => {
-    onUpdated(next, message);
+  // Dialogs open in a Forge modal over the whole Jira page, not inside this
+  // narrow iframe. The modal hands back the new board when an action succeeds.
+  const setDialog = (dialog: PanelDialog) => {
+    void platform.openModal({
+      context: { v: 1, dialog, board },
+      // Medium (600 px, 520 px tall) fits a small laptop screen; a long form
+      // scrolls above its pinned buttons. Large would push them off-screen.
+      size: 'medium',
+      onClose: (payload) => {
+        const result = panelModalResultSchema.safeParse(payload);
+        if (result.success) onUpdated(result.data.board, result.data.notice);
+      },
+    });
   };
 
   return (
@@ -194,34 +193,6 @@ export function Board({ board, onUpdated, notice, onDismissNotice }: BoardProps)
           </Stack>
         </Box>
       )}
-      <Suspense fallback={null}>
-        {dialog?.kind === 'decision' && (
-          <RecordDecisionDialog
-            board={board}
-            regimeId={dialog.regimeId}
-            onClose={close}
-            onDone={updated}
-          />
-        )}
-        {dialog?.kind === 'extend' && (
-          <ExtendDialog
-            board={board}
-            obligationKey={dialog.obligationKey}
-            onClose={close}
-            onDone={updated}
-          />
-        )}
-        {(dialog?.kind === 'pause' || dialog?.kind === 'resume') && (
-          <PauseDialog
-            board={board}
-            obligationKey={dialog.obligationKey}
-            resume={dialog.kind === 'resume'}
-            onClose={close}
-            onDone={updated}
-          />
-        )}
-        {dialog?.kind === 'manual' && <AddObligationDialog onClose={close} onDone={updated} />}
-      </Suspense>
     </Stack>
   );
 }

@@ -768,6 +768,9 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 6. Confluence space permission API coverage for restricting the Regulatory Records space to mapped roles at creation time.
 7. Whether JSM services can be created by REST for the demo seed; if not, the seed uses Assets `Service` objects (or Clockwork's own service records on Standard plans) as the services source and documents the manual step.
 8. Settled (F4.3): Forge Realtime needs no scope or manifest entry, and accepts a publish only from a function the frontend invoked.
+9. Not yet proven in real Jira (30 Oct 2026), to verify before the demo recording:
+   - **A legal action submitted from a Forge modal.** Dialogs open, cancel (button, Escape, overlay) and lay out correctly in Jira. A confirm from inside the modal has not been run there, because the Forge docs do not say whether the modal's context keeps `extension.issue`, which the resolver's scope needs. Test: record an extension on a test obligation. If it fails, the fallback is that the modal closes with the input and the panel invokes the resolver.
+   - **Realtime between two people.** Publishing raises no errors, and a panel ignores its own echo. A second agent account viewing the same incident while the first acts is needed to see "A teammate changed this incident".
 
 ---
 

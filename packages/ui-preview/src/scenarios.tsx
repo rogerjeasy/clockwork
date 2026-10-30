@@ -1,4 +1,4 @@
-import type { Board } from '@clockwork/shared';
+import type { Board, PanelDialog } from '@clockwork/shared';
 import {
   DegradedBanner,
   EmptyState,
@@ -8,7 +8,7 @@ import {
   PageShell,
 } from '@clockwork/ui-shared';
 import { BOARDS, type FakePlatformOptions } from '@clockwork/ui-shared/testing';
-import { App as PanelApp, ExtendDialog, RecordDecisionDialog } from '@clockwork/ui-panel';
+import { App as PanelApp } from '@clockwork/ui-panel';
 import type { ReactElement } from 'react';
 import { SCENARIO_META, type ScenarioId } from './scenarioMeta';
 
@@ -43,7 +43,14 @@ const failing = (code: 'UPSTREAM_UNAVAILABLE' | 'NOT_FOUND', message: string): S
   },
 });
 
-const noop = () => undefined;
+/** The panel's resource as Forge loads it into a modal, showing one dialog. */
+const dialog = (board: Board, request: PanelDialog): ScenarioSetup => ({
+  render: () => <PanelApp />,
+  platform: {
+    now: Date.parse(board.generatedAt),
+    context: { modal: { v: 1, dialog: request, board } },
+  },
+});
 
 const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-fresh': panel(BOARDS.fresh),
@@ -62,28 +69,11 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     'Jira did not respond as expected. Try again in a moment.',
   ),
   'panel-no-access': failing('NOT_FOUND', 'Not found'),
-  'dialog-decision': {
-    render: () => (
-      <RecordDecisionDialog
-        board={BOARDS.fresh}
-        regimeId={undefined}
-        onClose={noop}
-        onDone={noop}
-      />
-    ),
-    platform: { now: Date.parse(BOARDS.fresh.generatedAt) },
-  },
-  'dialog-extend': {
-    render: () => (
-      <ExtendDialog
-        board={BOARDS.sec}
-        obligationKey="northwind-holdings:us-sec-8k:item_1_05"
-        onClose={noop}
-        onDone={noop}
-      />
-    ),
-    platform: { now: Date.parse(BOARDS.sec.generatedAt) },
-  },
+  'dialog-decision': dialog(BOARDS.fresh, { kind: 'decision' }),
+  'dialog-extend': dialog(BOARDS.sec, {
+    kind: 'extend',
+    obligationKey: 'northwind-holdings:us-sec-8k:item_1_05',
+  }),
   'states-gallery': {
     render: () => (
       <PageShell title="Shared states" density="comfortable">
