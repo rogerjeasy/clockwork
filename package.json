@@ -22,7 +22,8 @@
     "e2e": "npm run e2e --workspace @clockwork/ui-preview",
     "forge:lint": "forge lint",
     "verify:fast": "npm run format:check && npm run lint && npm run typecheck && npm run test",
-    "verify": "npm run verify:fast && npm run build && npm run size && npm run e2e && npm run forge:lint",
+    "verify:ci": "npm run verify:fast && npm run build && npm run size && npm run e2e",
+    "verify": "npm run verify:ci && npm run forge:lint",
     "deploy:dev": "npm run build && forge deploy --non-interactive -e development",
     "hooks:install": "node scripts/install-git-hooks.mjs",
     "preview": "npm run dev --workspace @clockwork/ui-preview"

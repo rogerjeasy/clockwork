@@ -812,7 +812,7 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 - **LLM tests**: prompt snapshot tests with a fake LLM adapter asserting that fields without sources are rejected and that schemas are enforced; a small live smoke test against Forge LLMs in staging.
 - **End-to-end**: a scripted run of Journey A on the staging site with the demo seed, asserting evidence events and clock due times; executed before each deploy.
 - **Accessibility**: axe checks on each UI package in CI; manual keyboard walkthrough per release.
-- **Tooling**: TypeScript strict, vitest, eslint, Playwright with axe, `forge lint`, all behind `npm run verify`. GitHub Actions runs `npm run verify` on every push and pull request; a `forge deploy -e staging` job on main is added once a staging environment exists, with manual promotion to production.
+- **Tooling**: TypeScript strict, vitest, eslint, Playwright with axe, `forge lint`, all behind `npm run verify`. GitHub Actions runs `npm run verify:ci` (everything except `forge lint`) on every push and pull request, and `forge lint` once `FORGE_EMAIL` and `FORGE_API_TOKEN` repository secrets exist; a `forge deploy -e staging` job on main is added once a staging environment exists, with manual promotion to production.
 
 ---
 

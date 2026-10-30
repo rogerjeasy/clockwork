@@ -16,6 +16,9 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +32,14 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
-      - run: npm run verify
+      # Everything in `npm run verify` except `forge lint`, which needs Forge credentials.
+      - run: npm run verify:ci
+      # Runs once FORGE_EMAIL and FORGE_API_TOKEN are added as repository secrets.
+      - name: Forge lint
+        if: ${{ env.FORGE_API_TOKEN != '' }}
+        run: |
+          npx forge settings set usage-analytics false
+          npm run forge:lint
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

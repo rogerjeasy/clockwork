@@ -11,7 +11,7 @@ Atlaskit injects styles at runtime, so the manifest declares `permissions.conten
 - The `ui-shared` package holds every app-level component: `PageShell`, `SummaryStrip`, `ClockCountdown`, `StateLozenge`, `SourceChip`, `DataTable` (the AG Grid wrapper with a card layout for narrow widths), the state components (`LoadingSkeleton`, `EmptyState`, `ErrorState`, `DegradedBanner`, `NoAccess`), `ConfirmLegalActionModal` and the disclaimer footer. Surface packages compose these and do not restyle Atlaskit locally.
 - Every surface renders inside `PageShell`, which provides the title, actions slot, content area, disclaimer footer, error boundary and loading skeleton. Header layout, spacing scale and action placement are the same on every page.
 - Clock-state colours, icons and labels come from one map in `ui-shared` (the table in `DESIGN.md` §2). Never declare them again elsewhere.
-- Style only with ADS tokens: `token()`, `cssMap` from `@atlaskit/css`, and the Compiled primitives from `@atlaskit/primitives/compiled` (`Box`, `Stack`, `Inline`, `Grid`, passing `xcss={styles.key}`). Do not use the older `xcss()` function. No hex or rgb values, no raw pixel spacing, no custom fonts. Atlassian's `eslint-plugin-design-system` and `eslint-plugin-ui-styling-standard` enforce this. Dark mode comes from tokens; test both themes.
+- Style only with ADS tokens: `token()`, `cssMap` from `@atlaskit/css`, and the Compiled primitives from `@atlaskit/primitives/compiled` (`Box`, `Stack`, `Inline`, `Grid`, passing `xcss={styles.key}`). Do not use the older `xcss()` function. No hex or rgb values, no raw pixel spacing, no custom fonts. `@atlaskit/css`'s strict types reject raw values inside `cssMap` (the typecheck gate); Atlassian's `eslint-plugin-design-system` and `eslint-plugin-ui-styling-standard` enforce token use everywhere else; our lint config bans `style` props and `zIndex` in `cssMap`. Dark mode comes from tokens; test both themes.
 - Data access goes through one typed `invoke` client in `ui-shared` that takes a `v1` contract and returns the envelope. Components never call `@forge/bridge` directly.
 
 ## Responsive, with no overflow and no overlap
@@ -19,11 +19,11 @@ Atlaskit injects styles at runtime, so the manifest declares `permissions.conten
 Custom UI runs in an iframe whose width Jira decides. The issue panel can be about 300 px wide on a phone or in a narrow sidebar; global and admin pages run from phone to wide desktop. Design for the container's width, not the device.
 
 - Build mobile-first. Because Custom UI runs in an iframe, media queries measure the container, so use the ADS breakpoints and responsive helpers: compact below `xs` (480 px), medium `xs`–`md` (480–1023 px), wide from `md` (1024 px).
-- Content never has a fixed width; use `max-width` and fluid sizing. Flex and grid children get `min-width: 0`. Long strings (issue keys, citations, hashes, names) wrap with `overflow-wrap: anywhere` or truncate with a tooltip showing the full value.
+- Content never has a fixed width; use `max-width` and fluid sizing. No lint rule catches a fixed width; review catches it, and the Playwright overflow check catches its effect. Flex and grid children get `min-width: 0`. Long strings (issue keys, citations, hashes, names) wrap with `overflow-wrap: anywhere` or truncate with a tooltip showing the full value.
 - On compact widths `DataTable` switches to stacked cards. Horizontal scrolling is allowed only inside a table container, never on the page.
 - Modals use ADS sizes and go full-width on compact. Sticky bars never cover content.
 - Interactive targets are at least 24 × 24 px (WCAG 2.2 AA); primary actions on compact widths are 44 px tall.
-- Use Atlaskit's layering for popups and modals; no ad-hoc `z-index` values.
+- Use Atlaskit's layering for popups and modals; no ad-hoc `z-index` values (lint rejects `zIndex` in `cssMap`).
 - Check every screen with Playwright at 360, 768, 1024 and 1440 px, in light and dark. The test asserts that the root's `scrollWidth` is not greater than its `clientWidth` and that no element extends past the viewport. A screen is not done until this passes.
 
 ## Every data view has every state

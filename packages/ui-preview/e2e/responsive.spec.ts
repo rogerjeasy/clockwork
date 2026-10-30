@@ -29,6 +29,8 @@ for (const scenario of SCENARIOS) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`/?scenario=${scenario.id}&theme=${theme}`);
         await expect(page.getByText(scenario.readyText).first()).toBeVisible();
+        // startSurface degrades silently if theming fails; make sure dark really is dark.
+        await expect(page.locator('html')).toHaveAttribute('data-color-mode', theme);
 
         const { scrollWidth, clientWidth } = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
