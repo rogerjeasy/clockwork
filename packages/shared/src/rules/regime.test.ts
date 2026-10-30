@@ -1,82 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseRegime, type RegimeInput } from './regime';
-
-function dora(): RegimeInput {
-  return {
-    id: 'eu-dora',
-    version: '2025.02',
-    name: 'DORA major ICT-related incident reporting',
-    short_name: 'DORA',
-    jurisdiction: 'EU',
-    effective_from: '2025-01-17',
-    effective_to: null,
-    citations: [
-      {
-        id: 'art19',
-        ref: 'Regulation (EU) 2022/2554 Art. 19(4)',
-        url: 'https://eur-lex.europa.eu/eli/reg/2022/2554/oj',
-      },
-      {
-        id: 'rts5',
-        ref: 'CDR (EU) 2025/301 Art. 5',
-        url: 'https://eur-lex.europa.eu/eli/reg_del/2025/301/oj',
-      },
-    ],
-    applicability: {
-      all: [
-        { fact: 'entity.sectorTags', op: 'anyOf', value: ['payment_institution'] },
-        { fact: 'entity.jurisdictions', op: 'anyOf', value: ['EU'] },
-      ],
-    },
-    trigger: {
-      decision_kind: 'classification',
-      outcomes: [
-        { id: 'major', label: 'Major ICT-related incident', notifiable: true },
-        { id: 'not_major', label: 'Not major', notifiable: false },
-      ],
-    },
-    obligations: [
-      {
-        kind: 'initial',
-        label: 'Initial notification',
-        counterpart: { regulator: 'dora' },
-        owner_role: 'compliance',
-        approvals: ['legal'],
-        due: 'earliest',
-        clocks: [
-          {
-            id: 'from_classification',
-            anchor: { event: 'decision' },
-            duration: { amount: 4, unit: 'hours' },
-            citation: 'rts5',
-          },
-          {
-            id: 'from_awareness',
-            anchor: { event: 'awareness' },
-            duration: { amount: 24, unit: 'hours' },
-            backstop: true,
-            citation: 'rts5',
-          },
-        ],
-      },
-      {
-        kind: 'intermediate',
-        label: 'Intermediate report',
-        counterpart: { regulator: 'dora' },
-        owner_role: 'compliance',
-        approvals: ['legal'],
-        clocks: [
-          {
-            id: 'from_initial',
-            anchor: { event: 'submission', of: 'initial' },
-            duration: { amount: 72, unit: 'hours' },
-            citation: 'rts5',
-          },
-        ],
-      },
-    ],
-  };
-}
+import { sampleRegime as dora } from '../testing/sampleRegime';
+import { parseRegime } from './regime';
 
 function issuesOf(input: unknown): string[] {
   const result = parseRegime(input);
@@ -103,6 +27,34 @@ describe('parseRegime', () => {
 
   it('rejects unknown keys, so a typo in a rule never passes silently', () => {
     expect(issuesOf({ ...dora(), effective_form: '2025-01-17' })).not.toEqual([]);
+  });
+
+  it('rejects a numeric comparison on a fact that is not a number', () => {
+    const regime = dora();
+    regime.applicability = { fact: 'entity.country', op: 'gt', value: 3 };
+    expect(issuesOf(regime)).toContain(
+      'entity.country is not a number, so it cannot be compared with gt',
+    );
+  });
+
+  it('rejects an equality whose value does not fit the fact', () => {
+    const regime = dora();
+    regime.applicability = { fact: 'incident.unauthorisedAccess', op: 'eq', value: true };
+    expect(issuesOf(regime)).toContain(
+      'incident.unauthorisedAccess is not a yes/no fact, so it cannot equal true',
+    );
+    regime.applicability = { fact: 'incident.dataEncrypted', op: 'eq', value: 'yes' };
+    expect(issuesOf(regime)).toContain(
+      'incident.dataEncrypted is a yes/no fact, so it cannot equal "yes"',
+    );
+  });
+
+  it('rejects a membership test on a number fact', () => {
+    const regime = dora();
+    regime.applicability = { fact: 'entity.annualTurnoverEur', op: 'anyOf', value: ['1'] };
+    expect(issuesOf(regime)).toContain(
+      'entity.annualTurnoverEur is a number, so it cannot be tested with anyOf',
+    );
   });
 
   it('rejects a fact that is not in the vocabulary', () => {

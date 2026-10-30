@@ -151,6 +151,7 @@ describe('EVENT_TYPE', () => {
       escalation: 'clock.escalated',
       submission: 'obligation.submitted',
       impact_services: 'impact.services_set',
+      fact: 'fact.recorded',
     });
   });
 });

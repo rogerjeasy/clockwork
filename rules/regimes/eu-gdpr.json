@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/regime.schema.json",
   "id": "eu-gdpr",
-  "version": "2016.04",
+  "version": "2026.10",
   "name": "GDPR personal data breach notification",
   "short_name": "GDPR",
   "jurisdiction": "EU",
@@ -17,12 +17,30 @@
       "id": "gdpr-34-1",
       "ref": "Regulation (EU) 2016/679 Art. 34(1)",
       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+    },
+    {
+      "id": "gdpr-34-3",
+      "ref": "Regulation (EU) 2016/679 Art. 34(3)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+    },
+    {
+      "id": "edpb-9-2022",
+      "ref": "EDPB Guidelines 9/2022 on personal data breach notification, v2.0, paras 102–119",
+      "url": "https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf"
     }
   ],
   "applicability": {
     "all": [
-      { "fact": "entity.sectorTags", "op": "anyOf", "value": ["gdpr_controller"] },
-      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["EU"] }
+      {
+        "fact": "entity.sectorTags",
+        "op": "anyOf",
+        "value": ["gdpr_controller"]
+      },
+      {
+        "fact": "entity.jurisdictions",
+        "op": "anyOf",
+        "value": ["EU"]
+      }
     ]
   },
   "trigger": {
@@ -33,23 +51,114 @@
         "label": "Unlikely to result in a risk to individuals",
         "notifiable": false
       },
-      { "id": "risk", "label": "Risk to individuals' rights and freedoms", "notifiable": true },
-      { "id": "high_risk", "label": "High risk to individuals", "notifiable": true }
-    ]
+      {
+        "id": "risk",
+        "label": "Risk to individuals' rights and freedoms",
+        "notifiable": true
+      },
+      {
+        "id": "high_risk",
+        "label": "High risk to individuals",
+        "notifiable": true
+      }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "personal_data",
+          "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
+          "citation": "gdpr-33-1",
+          "when": {
+            "fact": "incident.personalDataAffected",
+            "op": "eq",
+            "value": true
+          },
+          "suggests": "risk"
+        },
+        {
+          "id": "special_category",
+          "label": "Special category or health data: damage should be considered likely",
+          "citation": "edpb-9-2022",
+          "when": {
+            "fact": "incident.specialCategoryData",
+            "op": "eq",
+            "value": true
+          },
+          "suggests": "high_risk"
+        },
+        {
+          "id": "confidentiality",
+          "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
+          "citation": "edpb-9-2022",
+          "when": {
+            "fact": "incident.dataImpact",
+            "op": "anyOf",
+            "value": ["confidentiality"]
+          }
+        },
+        {
+          "id": "readable",
+          "label": "Data readable by others: not encrypted or otherwise unintelligible",
+          "citation": "gdpr-34-3",
+          "when": {
+            "fact": "incident.dataEncrypted",
+            "op": "eq",
+            "value": false
+          }
+        },
+        {
+          "id": "individuals",
+          "label": "Individuals affected: even one can be severely impacted",
+          "citation": "edpb-9-2022",
+          "when": {
+            "fact": "incident.individualsAffected",
+            "op": "gt",
+            "value": 0
+          }
+        },
+        {
+          "id": "vulnerable",
+          "label": "Children or other vulnerable individuals affected",
+          "citation": "edpb-9-2022",
+          "when": {
+            "fact": "incident.vulnerableIndividuals",
+            "op": "eq",
+            "value": true
+          }
+        }
+      ],
+      "notes": [
+        {
+          "text": "The EDPB sets no numeric thresholds: weigh the type of breach, the nature, sensitivity and volume of data, ease of identification, severity of consequences and the individuals and controller concerned. If in doubt, notify.",
+          "citation": "edpb-9-2022"
+        },
+        {
+          "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
+          "citation": "gdpr-34-3"
+        }
+      ]
+    }
   },
   "obligations": [
     {
       "kind": "supervisory_authority",
       "label": "Supervisory authority notification",
-      "counterpart": { "regulator": "gdpr" },
+      "counterpart": {
+        "regulator": "gdpr"
+      },
       "owner_role": "dpo",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_awareness",
           "label": "72 h from awareness",
-          "anchor": { "event": "awareness" },
-          "duration": { "amount": 72, "unit": "hours" },
+          "anchor": {
+            "event": "awareness"
+          },
+          "duration": {
+            "amount": 72,
+            "unit": "hours"
+          },
           "citation": "gdpr-33-1"
         }
       ]
@@ -57,7 +166,9 @@
     {
       "kind": "data_subjects",
       "label": "Communication to data subjects",
-      "counterpart": { "party": "Affected data subjects" },
+      "counterpart": {
+        "party": "Affected data subjects"
+      },
       "owner_role": "dpo",
       "approvals": ["legal"],
       "when": ["high_risk"],
@@ -65,8 +176,13 @@
         {
           "id": "target",
           "label": "Target: 48 h from the high-risk decision (no statutory period)",
-          "anchor": { "event": "decision" },
-          "duration": { "amount": 48, "unit": "hours" },
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 48,
+            "unit": "hours"
+          },
           "mode": "soft",
           "citation": "gdpr-34-1"
         }

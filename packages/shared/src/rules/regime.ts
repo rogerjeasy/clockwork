@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isoDateSchema, roleSchema } from '../schemas';
 import { calendarIdSchema, duplicates, slugSchema as slug } from './common';
+import { checkChecklist, checklistSchema } from './checklist';
 import { predicateSchema } from './predicate';
 
 // The regime rule document (ARCHITECTURE.md §7.1). Keys are snake_case because
@@ -75,6 +76,8 @@ const triggerSchema = z.strictObject({
   outcomes: z
     .array(z.strictObject({ id: slug, label: z.string().min(1), notifiable: z.boolean() }))
     .min(2),
+  /** The classification checklist (F2): the law's tests and how they combine. */
+  checklist: checklistSchema.optional(),
 });
 
 /** Fractions of a clock's duration at which owners are chased by default (PRODUCT.md F4). */
@@ -173,6 +176,9 @@ function crossCheck(regime: Shape, ctx: z.RefinementCtx): void {
       issue(`Duplicate clock "${id}" in "${obligation.kind}"`);
     }
     for (const clock of obligation.clocks) checkClock(clock, kinds, citations, issue);
+  }
+  if (regime.trigger.checklist) {
+    checkChecklist(regime.trigger.checklist, citations, outcomes, issue);
   }
   const cyclic = kindsInCycles(regime);
   if (cyclic.length > 0) issue(`Obligations depend on each other in a cycle: ${cyclic.join(', ')}`);

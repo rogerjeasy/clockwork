@@ -1,0 +1,157 @@
+import { z } from 'zod';
+import { decisionKindSchema } from '../../rules/regime';
+import { INCIDENT_FACTS } from '../../rules/incidentFacts';
+import { issueKeySchema, utcInstantSchema } from '../../schemas';
+import { defineContract } from '../define';
+import { idempotencyKeySchema } from './mutations';
+
+// The Classify tab (F2, DESIGN.md S3). Tolerant objects, closed enums
+// (docs/standards/api.md).
+
+const id = z.string().min(1).max(200);
+const text = z.string().min(1).max(2000);
+const citationSchema = z.object({ ref: text, url: z.url() });
+
+type IncidentFactPath = keyof typeof INCIDENT_FACTS;
+export const incidentFactPathSchema = z.enum(
+  Object.keys(INCIDENT_FACTS) as [IncidentFactPath, ...IncidentFactPath[]],
+);
+
+/** A fact's value: yes or no, a number, a choice, or a set of choices. */
+export const factValueSchema = z.union([
+  z.boolean(),
+  z.number().nonnegative(),
+  z.string().min(1).max(64),
+  z.array(z.string().min(1).max(64)).max(20),
+]);
+
+/** What a person enters (F2 D19): a value, unknown over a derived value, or back to derived. */
+export const factEntrySchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('value'), value: factValueSchema }),
+  z.strictObject({ kind: z.literal('unknown') }),
+  z.strictObject({ kind: z.literal('derived') }),
+]);
+export type FactEntryInput = z.infer<typeof factEntrySchema>;
+
+/** Where a fact's value came from (F2 §8.2). */
+export const factSourceSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('derived'), from: z.enum(['incident', 'impact', 'profile']) }),
+  z.object({
+    kind: z.literal('entered'),
+    by: id,
+    at: utcInstantSchema,
+    note: text.nullable(),
+    overrides: z.boolean(),
+  }),
+  z.object({
+    kind: z.literal('unknown'),
+    forced: z.object({ by: id, at: utcInstantSchema }).nullable(),
+  }),
+]);
+
+// Paths in the view are plain text, so a fact added later is not a breaking
+// change for older readers; they skip a path they do not know.
+const factKeySchema = z.object({ path: id, entityId: id.nullable() });
+
+const assessmentSchema = z.object({
+  entityId: id,
+  /** `judgement`: the checklist names factors and no rule (GDPR, SEC). */
+  verdict: z.enum(['met', 'not_met', 'unknown', 'judgement']),
+  suggestedOutcome: id.nullable(),
+  pointsTowards: z.array(z.object({ testId: id, outcome: id })),
+  missingFacts: z.array(factKeySchema),
+  tests: z.array(
+    z.object({
+      id,
+      status: z.enum(['met', 'not_met', 'unknown', 'not_applicable']),
+      facts: z.array(id),
+    }),
+  ),
+});
+
+const clockStartSchema = z.object({
+  obligationKey: id,
+  entityId: id,
+  label: text,
+  counterpart: text,
+  dueAt: utcInstantSchema,
+});
+
+/** The Classify tab: the facts, their hash, and each regime's assessment. */
+export const classifyViewSchema = z.object({
+  issueKey: issueKeySchema,
+  generatedAt: utcInstantSchema,
+  awarenessAt: utcInstantSchema,
+  /** The hash a decision binds to (F2 D16). */
+  factsHash: z.string().regex(/^[0-9a-f]{64}$/),
+  entities: z.array(z.object({ id, name: text })),
+  facts: z.array(
+    factKeySchema.extend({
+      value: factValueSchema.nullable(),
+      bound: z.enum(['exact', 'at_least']),
+      source: factSourceSchema,
+    }),
+  ),
+  regimes: z.array(
+    z.object({
+      regimeId: id,
+      version: id,
+      name: text,
+      shortName: text,
+      decisionKind: decisionKindSchema,
+      reading: text.nullable(),
+      notes: z.array(z.object({ text, citation: citationSchema })),
+      tests: z.array(z.object({ id, label: text, citation: citationSchema })),
+      assessments: z.array(assessmentSchema),
+      decision: z
+        .object({
+          outcome: id,
+          decidedAt: utcInstantSchema,
+          decidedBy: id,
+          entityIds: z.array(id),
+        })
+        .nullable(),
+      /** Each outcome and the clocks deciding it now would start (F2 D11). */
+      outcomes: z.array(
+        z.object({
+          id,
+          label: text,
+          notifiable: z.boolean(),
+          starts: z.array(clockStartSchema),
+        }),
+      ),
+    }),
+  ),
+  people: z.array(z.object({ accountId: z.string().min(1), displayName: z.string() })),
+  access: z.object({
+    /** May enter facts: Jira's Edit issues permission (F2 D9). */
+    canEnterFacts: z.boolean(),
+    decisionKinds: z.array(decisionKindSchema),
+  }),
+});
+export type ClassifyView = z.infer<typeof classifyViewSchema>;
+
+/** The Classification Assistant for this incident (PRODUCT.md F2). */
+export const getClassification = defineContract({
+  version: 'v1',
+  area: 'classify',
+  action: 'get',
+  input: z.strictObject({}),
+  output: classifyViewSchema,
+});
+
+/** Records a fact for the checklist; each entry is an evidence event (F2 D9). */
+export const recordFact = defineContract({
+  version: 'v1',
+  area: 'facts',
+  action: 'record',
+  input: z.strictObject({
+    path: incidentFactPathSchema,
+    /** The legal entity an entity-scoped fact is about; null for an incident fact. */
+    entityId: z.string().min(1).max(64).nullable(),
+    entry: factEntrySchema,
+    note: z.string().trim().min(1).max(500).nullable(),
+    idempotencyKey: idempotencyKeySchema,
+  }),
+  output: classifyViewSchema,
+});

@@ -102,6 +102,99 @@
             ],
             "additionalProperties": false
           }
+        },
+        "checklist": {
+          "type": "object",
+          "properties": {
+            "tests": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]*$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "citation": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]*$"
+                  },
+                  "when": {
+                    "$ref": "#/$defs/__schema0"
+                  },
+                  "applies_to": {
+                    "$ref": "#/$defs/__schema0"
+                  },
+                  "suggests": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "citation",
+                  "when"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "rule": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "verdict": {
+              "type": "object",
+              "properties": {
+                "met": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                },
+                "not_met": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                }
+              },
+              "required": [
+                "met",
+                "not_met"
+              ],
+              "additionalProperties": false
+            },
+            "reading": {
+              "type": "string",
+              "minLength": 1
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "citation": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "text",
+                  "citation"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "tests"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -393,7 +486,50 @@
                   "enum": [
                     "entity.sectorTags",
                     "entity.jurisdictions",
-                    "entity.country"
+                    "entity.country",
+                    "entity.annualTurnoverEur",
+                    "incident.durationHours",
+                    "incident.unauthorisedAccess",
+                    "incident.maliciousIntent",
+                    "incident.dataImpact",
+                    "incident.personalDataAffected",
+                    "incident.specialCategoryData",
+                    "incident.dataEncrypted",
+                    "incident.individualsAffected",
+                    "incident.vulnerableIndividuals",
+                    "incident.deathCaused",
+                    "incident.healthDamage",
+                    "incident.criticalServicesAffected",
+                    "incident.supervisedServicesAffected",
+                    "incident.clientsAffected",
+                    "incident.clientsAffectedPercent",
+                    "incident.counterpartiesAffectedPercent",
+                    "incident.transactionsAffectedPercent",
+                    "incident.transactionValueAffectedPercent",
+                    "incident.relevantClientsAffected",
+                    "incident.memberStatesAffected",
+                    "incident.downtimeHours",
+                    "incident.reputationalImpact",
+                    "incident.dataImpactAdverse",
+                    "incident.economicImpactEur",
+                    "incident.directFinancialLossEur",
+                    "incident.directFinancialLossPercentOfTurnover",
+                    "incident.tradeSecretsExfiltrated",
+                    "incident.severeDisruptionCapable",
+                    "incident.serviceUnavailableMinutes",
+                    "incident.usersLimitedPercent",
+                    "incident.usersLimited",
+                    "incident.limitedAvailabilityHours",
+                    "incident.maliciousDataCompromise",
+                    "incident.dataCompromisedUsersPercent",
+                    "incident.dataCompromisedUsers",
+                    "incident.severeOperationalDisruption",
+                    "incident.considerableDamageToOthers",
+                    "incident.investorImpactUsd",
+                    "incident.reputationHarm",
+                    "incident.customerVendorHarm",
+                    "incident.competitivenessHarm",
+                    "incident.litigationOrInvestigationLikely"
                   ]
                 },
                 "op": {
@@ -427,7 +563,50 @@
                   "enum": [
                     "entity.sectorTags",
                     "entity.jurisdictions",
-                    "entity.country"
+                    "entity.country",
+                    "entity.annualTurnoverEur",
+                    "incident.durationHours",
+                    "incident.unauthorisedAccess",
+                    "incident.maliciousIntent",
+                    "incident.dataImpact",
+                    "incident.personalDataAffected",
+                    "incident.specialCategoryData",
+                    "incident.dataEncrypted",
+                    "incident.individualsAffected",
+                    "incident.vulnerableIndividuals",
+                    "incident.deathCaused",
+                    "incident.healthDamage",
+                    "incident.criticalServicesAffected",
+                    "incident.supervisedServicesAffected",
+                    "incident.clientsAffected",
+                    "incident.clientsAffectedPercent",
+                    "incident.counterpartiesAffectedPercent",
+                    "incident.transactionsAffectedPercent",
+                    "incident.transactionValueAffectedPercent",
+                    "incident.relevantClientsAffected",
+                    "incident.memberStatesAffected",
+                    "incident.downtimeHours",
+                    "incident.reputationalImpact",
+                    "incident.dataImpactAdverse",
+                    "incident.economicImpactEur",
+                    "incident.directFinancialLossEur",
+                    "incident.directFinancialLossPercentOfTurnover",
+                    "incident.tradeSecretsExfiltrated",
+                    "incident.severeDisruptionCapable",
+                    "incident.serviceUnavailableMinutes",
+                    "incident.usersLimitedPercent",
+                    "incident.usersLimited",
+                    "incident.limitedAvailabilityHours",
+                    "incident.maliciousDataCompromise",
+                    "incident.dataCompromisedUsersPercent",
+                    "incident.dataCompromisedUsers",
+                    "incident.severeOperationalDisruption",
+                    "incident.considerableDamageToOthers",
+                    "incident.investorImpactUsd",
+                    "incident.reputationHarm",
+                    "incident.customerVendorHarm",
+                    "incident.competitivenessHarm",
+                    "incident.litigationOrInvestigationLikely"
                   ]
                 },
                 "op": {
@@ -439,6 +618,80 @@
                     "string",
                     "boolean"
                   ]
+                }
+              },
+              "required": [
+                "fact",
+                "op",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "fact": {
+                  "type": "string",
+                  "enum": [
+                    "entity.sectorTags",
+                    "entity.jurisdictions",
+                    "entity.country",
+                    "entity.annualTurnoverEur",
+                    "incident.durationHours",
+                    "incident.unauthorisedAccess",
+                    "incident.maliciousIntent",
+                    "incident.dataImpact",
+                    "incident.personalDataAffected",
+                    "incident.specialCategoryData",
+                    "incident.dataEncrypted",
+                    "incident.individualsAffected",
+                    "incident.vulnerableIndividuals",
+                    "incident.deathCaused",
+                    "incident.healthDamage",
+                    "incident.criticalServicesAffected",
+                    "incident.supervisedServicesAffected",
+                    "incident.clientsAffected",
+                    "incident.clientsAffectedPercent",
+                    "incident.counterpartiesAffectedPercent",
+                    "incident.transactionsAffectedPercent",
+                    "incident.transactionValueAffectedPercent",
+                    "incident.relevantClientsAffected",
+                    "incident.memberStatesAffected",
+                    "incident.downtimeHours",
+                    "incident.reputationalImpact",
+                    "incident.dataImpactAdverse",
+                    "incident.economicImpactEur",
+                    "incident.directFinancialLossEur",
+                    "incident.directFinancialLossPercentOfTurnover",
+                    "incident.tradeSecretsExfiltrated",
+                    "incident.severeDisruptionCapable",
+                    "incident.serviceUnavailableMinutes",
+                    "incident.usersLimitedPercent",
+                    "incident.usersLimited",
+                    "incident.limitedAvailabilityHours",
+                    "incident.maliciousDataCompromise",
+                    "incident.dataCompromisedUsersPercent",
+                    "incident.dataCompromisedUsers",
+                    "incident.severeOperationalDisruption",
+                    "incident.considerableDamageToOthers",
+                    "incident.investorImpactUsd",
+                    "incident.reputationHarm",
+                    "incident.customerVendorHarm",
+                    "incident.competitivenessHarm",
+                    "incident.litigationOrInvestigationLikely"
+                  ]
+                },
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "gt",
+                    "gte",
+                    "lt",
+                    "lte"
+                  ]
+                },
+                "value": {
+                  "type": "number"
                 }
               },
               "required": [
@@ -491,6 +744,77 @@
           },
           "required": [
             "not"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema1": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "test": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            }
+          },
+          "required": [
+            "test"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at_least": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "of": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              }
+            }
+          },
+          "required": [
+            "at_least",
+            "of"
           ],
           "additionalProperties": false
         }

@@ -1,5 +1,6 @@
 import type { DecisionKind } from '@clockwork/shared/rules';
 import { toEpochMs } from '@clockwork/shared/time';
+import type { DecisionBasis } from '../classify/basis';
 
 /** A recorded human decision (a Decision Record): the legal anchor for most clocks. */
 export interface Decision {
@@ -11,6 +12,8 @@ export interface Decision {
   readonly outcome: string;
   readonly decidedAt: string;
   readonly decidedBy: string;
+  /** The facts and checklist assessment it rested on (F2 D10); absent before F2. */
+  readonly basis?: DecisionBasis | undefined;
 }
 
 /** What the decisions so far mean for one obligation of one entity. */

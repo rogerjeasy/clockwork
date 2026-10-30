@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/regime.schema.json",
   "id": "eu-nis2",
-  "version": "2022.12",
+  "version": "2026.10",
   "name": "NIS2 significant incident reporting",
   "short_name": "NIS2",
   "jurisdiction": "EU",
@@ -27,12 +27,45 @@
       "id": "nis2-r28",
       "ref": "Directive (EU) 2022/2555 Recital 28 and Art. 4 (DORA applies instead for financial entities)",
       "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+    },
+    {
+      "id": "nis2-23-3",
+      "ref": "Directive (EU) 2022/2555 Art. 23(3)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+    },
+    {
+      "id": "ir-3-1",
+      "ref": "Implementing Regulation (EU) 2024/2690 Art. 3(1)",
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+    },
+    {
+      "id": "ir-3-2",
+      "ref": "Implementing Regulation (EU) 2024/2690 Art. 3(2)",
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+    },
+    {
+      "id": "ir-4",
+      "ref": "Implementing Regulation (EU) 2024/2690 Art. 4 (recurring incidents)",
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+    },
+    {
+      "id": "ir-10",
+      "ref": "Implementing Regulation (EU) 2024/2690 Art. 10 (managed and managed security service providers)",
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
     }
   ],
   "applicability": {
     "all": [
-      { "fact": "entity.sectorTags", "op": "anyOf", "value": ["nis2_essential", "nis2_important"] },
-      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["EU"] },
+      {
+        "fact": "entity.sectorTags",
+        "op": "anyOf",
+        "value": ["nis2_essential", "nis2_important"]
+      },
+      {
+        "fact": "entity.jurisdictions",
+        "op": "anyOf",
+        "value": ["EU"]
+      },
       {
         "fact": "entity.sectorTags",
         "op": "noneOf",
@@ -66,23 +99,318 @@
   "trigger": {
     "decision_kind": "classification",
     "outcomes": [
-      { "id": "significant", "label": "Significant incident", "notifiable": true },
-      { "id": "not_significant", "label": "Not a significant incident", "notifiable": false }
-    ]
+      {
+        "id": "significant",
+        "label": "Significant incident",
+        "notifiable": true
+      },
+      {
+        "id": "not_significant",
+        "label": "Not a significant incident",
+        "notifiable": false
+      }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "ir_loss",
+          "label": "Direct financial loss above EUR 500 000 or 5 % of last year's turnover, whichever is lower",
+          "citation": "ir-3-1",
+          "when": {
+            "any": [
+              {
+                "fact": "incident.directFinancialLossEur",
+                "op": "gt",
+                "value": 500000
+              },
+              {
+                "fact": "incident.directFinancialLossPercentOfTurnover",
+                "op": "gt",
+                "value": 5
+              }
+            ]
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "anyOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "ir_trade_secrets",
+          "label": "Exfiltration of trade secrets",
+          "citation": "ir-3-1",
+          "when": {
+            "fact": "incident.tradeSecretsExfiltrated",
+            "op": "eq",
+            "value": true
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "anyOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "ir_death",
+          "label": "Death of a natural person",
+          "citation": "ir-3-1",
+          "when": {
+            "fact": "incident.deathCaused",
+            "op": "eq",
+            "value": true
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "anyOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "ir_health",
+          "label": "Considerable damage to a natural person's health",
+          "citation": "ir-3-1",
+          "when": {
+            "fact": "incident.healthDamage",
+            "op": "eq",
+            "value": true
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "anyOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "ir_access",
+          "label": "Successful, suspectedly malicious and unauthorised access capable of causing severe operational disruption",
+          "citation": "ir-3-1",
+          "when": {
+            "all": [
+              {
+                "fact": "incident.unauthorisedAccess",
+                "op": "anyOf",
+                "value": ["confirmed"]
+              },
+              {
+                "fact": "incident.maliciousIntent",
+                "op": "anyOf",
+                "value": ["suspected", "confirmed"]
+              },
+              {
+                "fact": "incident.severeDisruptionCapable",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "anyOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "msp_unavailable",
+          "label": "Service completely unavailable for more than 30 minutes",
+          "citation": "ir-10",
+          "when": {
+            "fact": "incident.serviceUnavailableMinutes",
+            "op": "gt",
+            "value": 30
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "anyOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "msp_limited",
+          "label": "Limited availability for more than 5 % of EU users or more than 1 million, whichever is smaller, for more than one hour",
+          "citation": "ir-10",
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "fact": "incident.usersLimitedPercent",
+                    "op": "gt",
+                    "value": 5
+                  },
+                  {
+                    "fact": "incident.usersLimited",
+                    "op": "gt",
+                    "value": 1000000
+                  }
+                ]
+              },
+              {
+                "fact": "incident.limitedAvailabilityHours",
+                "op": "gt",
+                "value": 1
+              }
+            ]
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "anyOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "msp_malicious_compromise",
+          "label": "Integrity, confidentiality or authenticity of data compromised by a suspectedly malicious action",
+          "citation": "ir-10",
+          "when": {
+            "fact": "incident.maliciousDataCompromise",
+            "op": "eq",
+            "value": true
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "anyOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "msp_users_compromise",
+          "label": "Integrity, confidentiality or authenticity of data compromised for more than 5 % of EU users or more than 1 million, whichever is smaller",
+          "citation": "ir-10",
+          "when": {
+            "all": [
+              {
+                "fact": "incident.dataImpact",
+                "op": "anyOf",
+                "value": ["integrity", "confidentiality", "authenticity"]
+              },
+              {
+                "any": [
+                  {
+                    "fact": "incident.dataCompromisedUsersPercent",
+                    "op": "gt",
+                    "value": 5
+                  },
+                  {
+                    "fact": "incident.dataCompromisedUsers",
+                    "op": "gt",
+                    "value": 1000000
+                  }
+                ]
+              }
+            ]
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "anyOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "severe_disruption",
+          "label": "Severe operational disruption of the services, or financial loss, for the entity",
+          "citation": "nis2-23-3",
+          "when": {
+            "fact": "incident.severeOperationalDisruption",
+            "op": "eq",
+            "value": true
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "noneOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        },
+        {
+          "id": "damage_to_others",
+          "label": "Considerable material or non-material damage to other natural or legal persons",
+          "citation": "nis2-23-3",
+          "when": {
+            "fact": "incident.considerableDamageToOthers",
+            "op": "eq",
+            "value": true
+          },
+          "applies_to": {
+            "fact": "entity.sectorTags",
+            "op": "noneOf",
+            "value": ["managed_service_provider", "managed_security_service_provider"]
+          }
+        }
+      ],
+      "rule": {
+        "any": [
+          {
+            "test": "ir_loss"
+          },
+          {
+            "test": "ir_trade_secrets"
+          },
+          {
+            "test": "ir_death"
+          },
+          {
+            "test": "ir_health"
+          },
+          {
+            "test": "ir_access"
+          },
+          {
+            "test": "msp_unavailable"
+          },
+          {
+            "test": "msp_limited"
+          },
+          {
+            "test": "msp_malicious_compromise"
+          },
+          {
+            "test": "msp_users_compromise"
+          },
+          {
+            "test": "severe_disruption"
+          },
+          {
+            "test": "damage_to_others"
+          }
+        ]
+      },
+      "verdict": {
+        "met": "significant",
+        "not_met": "not_significant"
+      },
+      "reading": "Managed service and managed security service providers are assessed against Implementing Regulation 2024/2690 (Art. 3 and Art. 10). The Regulation's articles for other digital entity types (cloud, DNS, data centres and others) are not encoded yet, so those entities, like every entity outside the Regulation, are assessed against the Directive's own wording in Art. 23(3), answered by a person.",
+      "notes": [
+        {
+          "text": "Scheduled interruptions and planned consequences of scheduled maintenance are not significant incidents.",
+          "citation": "ir-3-2"
+        },
+        {
+          "text": "Recurring incidents that occur at least twice in 6 months with the same apparent root cause are one significant incident if together they meet the financial-loss criterion. Clockwork does not aggregate across incidents yet.",
+          "citation": "ir-4"
+        }
+      ]
+    }
   },
   "obligations": [
     {
       "kind": "early_warning",
       "label": "Early warning",
-      "counterpart": { "regulator": "nis2" },
+      "counterpart": {
+        "regulator": "nis2"
+      },
       "owner_role": "compliance",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_awareness",
           "label": "24 h from awareness",
-          "anchor": { "event": "awareness" },
-          "duration": { "amount": 24, "unit": "hours" },
+          "anchor": {
+            "event": "awareness"
+          },
+          "duration": {
+            "amount": 24,
+            "unit": "hours"
+          },
           "citation": "nis2-23-4a"
         }
       ]
@@ -90,15 +418,22 @@
     {
       "kind": "notification",
       "label": "Incident notification",
-      "counterpart": { "regulator": "nis2" },
+      "counterpart": {
+        "regulator": "nis2"
+      },
       "owner_role": "compliance",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_awareness",
           "label": "72 h from awareness",
-          "anchor": { "event": "awareness" },
-          "duration": { "amount": 72, "unit": "hours" },
+          "anchor": {
+            "event": "awareness"
+          },
+          "duration": {
+            "amount": 72,
+            "unit": "hours"
+          },
           "citation": "nis2-23-4b"
         }
       ]
@@ -106,15 +441,23 @@
     {
       "kind": "final",
       "label": "Final report",
-      "counterpart": { "regulator": "nis2" },
+      "counterpart": {
+        "regulator": "nis2"
+      },
       "owner_role": "compliance",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_notification",
           "label": "1 month from the incident notification",
-          "anchor": { "event": "submission", "of": "notification" },
-          "duration": { "amount": 1, "unit": "months" },
+          "anchor": {
+            "event": "submission",
+            "of": "notification"
+          },
+          "duration": {
+            "amount": 1,
+            "unit": "months"
+          },
           "citation": "nis2-23-4d"
         }
       ]

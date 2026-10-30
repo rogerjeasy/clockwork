@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/regime.schema.json",
   "id": "us-sec-8k",
-  "version": "2023.12",
+  "version": "2026.10",
   "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
   "short_name": "SEC",
   "jurisdiction": "US",
@@ -17,29 +17,123 @@
       "id": "form8k-105",
       "ref": "Form 8-K Item 1.05(a) and (c)",
       "url": "https://www.sec.gov/files/form8-k.pdf"
+    },
+    {
+      "id": "sec-33-11216",
+      "ref": "SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121",
+      "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
+    },
+    {
+      "id": "form8k-105-i1",
+      "ref": "Form 8-K Item 1.05, Instruction 1",
+      "url": "https://www.sec.gov/files/form8-k.pdf"
     }
   ],
-  "applicability": { "fact": "entity.sectorTags", "op": "anyOf", "value": ["sec_registrant"] },
+  "applicability": {
+    "fact": "entity.sectorTags",
+    "op": "anyOf",
+    "value": ["sec_registrant"]
+  },
   "trigger": {
     "decision_kind": "materiality",
     "outcomes": [
-      { "id": "material", "label": "Material cybersecurity incident", "notifiable": true },
-      { "id": "not_material", "label": "Not material", "notifiable": false }
-    ]
+      {
+        "id": "material",
+        "label": "Material cybersecurity incident",
+        "notifiable": true
+      },
+      {
+        "id": "not_material",
+        "label": "Not material",
+        "notifiable": false
+      }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "quantitative",
+          "label": "Quantified financial impact",
+          "citation": "sec-33-11216",
+          "when": {
+            "fact": "incident.investorImpactUsd",
+            "op": "gt",
+            "value": 0
+          }
+        },
+        {
+          "id": "reputation",
+          "label": "Harm to reputation",
+          "citation": "sec-33-11216",
+          "when": {
+            "fact": "incident.reputationHarm",
+            "op": "eq",
+            "value": true
+          }
+        },
+        {
+          "id": "relationships",
+          "label": "Harm to customer or vendor relationships",
+          "citation": "sec-33-11216",
+          "when": {
+            "fact": "incident.customerVendorHarm",
+            "op": "eq",
+            "value": true
+          }
+        },
+        {
+          "id": "competitiveness",
+          "label": "Harm to competitiveness",
+          "citation": "sec-33-11216",
+          "when": {
+            "fact": "incident.competitivenessHarm",
+            "op": "eq",
+            "value": true
+          }
+        },
+        {
+          "id": "litigation",
+          "label": "Litigation or regulatory investigations or actions reasonably likely",
+          "citation": "sec-33-11216",
+          "when": {
+            "fact": "incident.litigationOrInvestigationLikely",
+            "op": "eq",
+            "value": true
+          }
+        }
+      ],
+      "notes": [
+        {
+          "text": "Material if there is a substantial likelihood that a reasonable shareholder would consider it important; weigh quantitative and qualitative factors, the immediate fallout and longer-term effects. Materiality is not a mechanical exercise.",
+          "citation": "sec-33-11216"
+        },
+        {
+          "text": "The materiality determination must be made without unreasonable delay after discovery; deferring the committee meeting beyond its normal convening time is unreasonable delay.",
+          "citation": "form8k-105-i1"
+        }
+      ]
+    }
   },
   "obligations": [
     {
       "kind": "item_1_05",
       "label": "Form 8-K Item 1.05",
-      "counterpart": { "regulator": "sec" },
+      "counterpart": {
+        "regulator": "sec"
+      },
       "owner_role": "compliance",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_materiality",
           "label": "4 business days from the materiality determination",
-          "anchor": { "event": "decision" },
-          "duration": { "amount": 4, "unit": "business_days", "calendar": "us-federal" },
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 4,
+            "unit": "business_days",
+            "calendar": "us-federal"
+          },
           "due_time_of_day": "17:30",
           "citation": "form8k-b1"
         }

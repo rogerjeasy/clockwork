@@ -1,13 +1,24 @@
 import { z } from 'zod';
 import { utcInstantSchema } from '../../schemas';
 import { boardSchema } from './board';
+import { classifyViewSchema, incidentFactPathSchema } from './classify';
 import { impactViewSchema } from './impact';
 
 const obligationKey = z.string().min(1).max(512);
 
 /** Which legal-action dialog the issue panel opens, and for which regime or obligation. */
 export const panelDialogSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('decision'), regimeId: z.string().min(1).max(64).optional() }),
+  z.object({
+    kind: z.literal('decision'),
+    regimeId: z.string().min(1).max(64).optional(),
+    /** The outcome the checklist suggests, pre-selected (F2). */
+    outcome: z.string().min(1).max(64).optional(),
+    /** The facts hash the person saw, which the decision binds to (F2 D10). */
+    factsHash: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional(),
+  }),
   z.object({ kind: z.literal('extend'), obligationKey }),
   z.object({ kind: z.literal('pause'), obligationKey }),
   z.object({ kind: z.literal('resume'), obligationKey }),
@@ -25,6 +36,11 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
       .optional(),
   }),
   z.object({ kind: z.literal('services') }),
+  z.object({
+    kind: z.literal('fact'),
+    path: incidentFactPathSchema,
+    entityId: z.string().min(1).max(64).nullable(),
+  }),
 ]);
 export type PanelDialog = z.infer<typeof panelDialogSchema>;
 
@@ -39,6 +55,8 @@ export const panelModalContextSchema = z.object({
   board: boardSchema,
   /** The impact the person saw, for the affected-services dialog. */
   impact: impactViewSchema.optional(),
+  /** The classification the person saw, for the fact and decision dialogs. */
+  classify: classifyViewSchema.optional(),
 });
 export type PanelModalContext = z.infer<typeof panelModalContextSchema>;
 
@@ -55,3 +73,10 @@ export const impactModalResultSchema = z.object({
   notice: z.string().min(1).max(500),
 });
 export type ImpactModalResult = z.infer<typeof impactModalResultSchema>;
+
+/** What the fact dialog hands back when it saved. */
+export const classifyModalResultSchema = z.object({
+  classify: classifyViewSchema,
+  notice: z.string().min(1).max(500),
+});
+export type ClassifyModalResult = z.infer<typeof classifyModalResultSchema>;

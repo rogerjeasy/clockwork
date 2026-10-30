@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/regime.schema.json",
   "id": "eu-dora",
-  "version": "2025.02",
+  "version": "2026.10",
   "name": "DORA major ICT-related incident reporting",
   "short_name": "DORA",
   "jurisdiction": "EU",
@@ -42,6 +42,56 @@
       "id": "rts-5-4",
       "ref": "CDR (EU) 2025/301 Art. 5(4)-(5)",
       "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+    },
+    {
+      "id": "cls-6",
+      "ref": "CDR (EU) 2024/1772 Art. 6 (critical services affected)",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+    },
+    {
+      "id": "cls-8-1",
+      "ref": "CDR (EU) 2024/1772 Art. 8(1) (major incident)",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+    },
+    {
+      "id": "cls-8-2",
+      "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+    },
+    {
+      "id": "cls-9-1",
+      "ref": "CDR (EU) 2024/1772 Art. 9(1) (clients, counterparts and transactions)",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+    },
+    {
+      "id": "cls-9-2",
+      "ref": "CDR (EU) 2024/1772 Art. 9(2) (reputational impact)",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+    },
+    {
+      "id": "cls-9-3",
+      "ref": "CDR (EU) 2024/1772 Art. 9(3) (duration and service downtime)",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+    },
+    {
+      "id": "cls-9-4",
+      "ref": "CDR (EU) 2024/1772 Art. 9(4) (geographical spread)",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+    },
+    {
+      "id": "cls-9-5",
+      "ref": "CDR (EU) 2024/1772 Art. 9(5) (data losses)",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+    },
+    {
+      "id": "cls-9-6",
+      "ref": "CDR (EU) 2024/1772 Art. 9(6) (economic impact)",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+    },
+    {
+      "id": "dora-18-1c",
+      "ref": "Regulation (EU) 2022/2554 Art. 18(1)(c)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
     }
   ],
   "applicability": {
@@ -74,36 +124,275 @@
           "securitisation_repository"
         ]
       },
-      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["EU"] }
+      {
+        "fact": "entity.jurisdictions",
+        "op": "anyOf",
+        "value": ["EU"]
+      }
     ]
   },
   "trigger": {
     "decision_kind": "classification",
     "outcomes": [
-      { "id": "major", "label": "Major ICT-related incident", "notifiable": true },
-      { "id": "not_major", "label": "Not a major ICT-related incident", "notifiable": false }
-    ]
+      {
+        "id": "major",
+        "label": "Major ICT-related incident",
+        "notifiable": true
+      },
+      {
+        "id": "not_major",
+        "label": "Not a major ICT-related incident",
+        "notifiable": false
+      }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "critical_services",
+          "label": "Critical services affected: critical or important functions, authorised or supervised services, or successful malicious access",
+          "citation": "cls-6",
+          "when": {
+            "any": [
+              {
+                "fact": "incident.criticalServicesAffected",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "fact": "incident.supervisedServicesAffected",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "all": [
+                  {
+                    "fact": "incident.unauthorisedAccess",
+                    "op": "anyOf",
+                    "value": ["confirmed"]
+                  },
+                  {
+                    "fact": "incident.maliciousIntent",
+                    "op": "anyOf",
+                    "value": ["confirmed"]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "malicious_access",
+          "label": "Successful, malicious and unauthorised access that may result in data losses",
+          "citation": "cls-9-5",
+          "when": {
+            "all": [
+              {
+                "fact": "incident.unauthorisedAccess",
+                "op": "anyOf",
+                "value": ["confirmed"]
+              },
+              {
+                "fact": "incident.maliciousIntent",
+                "op": "anyOf",
+                "value": ["confirmed"]
+              }
+            ]
+          }
+        },
+        {
+          "id": "clients",
+          "label": "Clients, counterparts or transactions: more than 10 % of clients of the service, more than 100 000 clients, more than 30 % of counterparts, more than 10 % of daily transactions or their value, or relevant clients affected",
+          "citation": "cls-9-1",
+          "when": {
+            "any": [
+              {
+                "fact": "incident.clientsAffectedPercent",
+                "op": "gt",
+                "value": 10
+              },
+              {
+                "fact": "incident.clientsAffected",
+                "op": "gt",
+                "value": 100000
+              },
+              {
+                "fact": "incident.counterpartiesAffectedPercent",
+                "op": "gt",
+                "value": 30
+              },
+              {
+                "fact": "incident.transactionsAffectedPercent",
+                "op": "gt",
+                "value": 10
+              },
+              {
+                "fact": "incident.transactionValueAffectedPercent",
+                "op": "gt",
+                "value": 10
+              },
+              {
+                "fact": "incident.relevantClientsAffected",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "reputation",
+          "label": "Reputational impact: media, repeated complaints, regulatory requirements at risk, or likely loss of clients",
+          "citation": "cls-9-2",
+          "when": {
+            "fact": "incident.reputationalImpact",
+            "op": "anyOf",
+            "value": ["media", "complaints", "regulatory_requirements", "client_loss"]
+          }
+        },
+        {
+          "id": "duration",
+          "label": "Duration longer than 24 hours, or downtime longer than 2 hours for services supporting critical or important functions",
+          "citation": "cls-9-3",
+          "when": {
+            "any": [
+              {
+                "fact": "incident.durationHours",
+                "op": "gt",
+                "value": 24
+              },
+              {
+                "fact": "incident.downtimeHours",
+                "op": "gt",
+                "value": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "geography",
+          "label": "Impact in two or more Member States",
+          "citation": "cls-9-4",
+          "when": {
+            "fact": "incident.memberStatesAffected",
+            "op": "gte",
+            "value": 2
+          }
+        },
+        {
+          "id": "data_losses",
+          "label": "Data losses with an adverse impact on business objectives or regulatory requirements",
+          "citation": "cls-9-5",
+          "when": {
+            "all": [
+              {
+                "fact": "incident.dataImpact",
+                "op": "anyOf",
+                "value": ["availability", "authenticity", "integrity", "confidentiality"]
+              },
+              {
+                "fact": "incident.dataImpactAdverse",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "economic",
+          "label": "Costs and losses above EUR 100 000",
+          "citation": "cls-9-6",
+          "when": {
+            "fact": "incident.economicImpactEur",
+            "op": "gt",
+            "value": 100000
+          }
+        }
+      ],
+      "rule": {
+        "all": [
+          {
+            "test": "critical_services"
+          },
+          {
+            "any": [
+              {
+                "test": "malicious_access"
+              },
+              {
+                "at_least": 2,
+                "of": [
+                  {
+                    "test": "clients"
+                  },
+                  {
+                    "test": "reputation"
+                  },
+                  {
+                    "test": "duration"
+                  },
+                  {
+                    "test": "geography"
+                  },
+                  {
+                    "test": "data_losses"
+                  },
+                  {
+                    "test": "economic"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "met": "major",
+        "not_met": "not_major"
+      },
+      "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
+      "notes": [
+        {
+          "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
+          "citation": "cls-8-2"
+        },
+        {
+          "text": "DORA Art. 18(1)(c) speaks of more than two Member States; the operative threshold in CDR 2024/1772 Art. 9(4) is two or more, which Clockwork applies.",
+          "citation": "dora-18-1c"
+        }
+      ]
+    }
   },
   "obligations": [
     {
       "kind": "initial",
       "label": "Initial notification",
-      "counterpart": { "regulator": "dora" },
+      "counterpart": {
+        "regulator": "dora"
+      },
       "owner_role": "compliance",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_classification",
           "label": "4 h from classification",
-          "anchor": { "event": "decision" },
-          "duration": { "amount": 4, "unit": "hours" },
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 4,
+            "unit": "hours"
+          },
           "citation": "rts-5-1a"
         },
         {
           "id": "from_awareness",
           "label": "24 h from awareness",
-          "anchor": { "event": "awareness" },
-          "duration": { "amount": 24, "unit": "hours" },
+          "anchor": {
+            "event": "awareness"
+          },
+          "duration": {
+            "amount": 24,
+            "unit": "hours"
+          },
           "backstop": true,
           "citation": "rts-5-2"
         }
@@ -127,15 +416,23 @@
     {
       "kind": "intermediate",
       "label": "Intermediate report",
-      "counterpart": { "regulator": "dora" },
+      "counterpart": {
+        "regulator": "dora"
+      },
       "owner_role": "compliance",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_initial",
           "label": "72 h from the initial notification",
-          "anchor": { "event": "submission", "of": "initial" },
-          "duration": { "amount": 72, "unit": "hours" },
+          "anchor": {
+            "event": "submission",
+            "of": "initial"
+          },
+          "duration": {
+            "amount": 72,
+            "unit": "hours"
+          },
           "citation": "rts-5-1b"
         }
       ],
@@ -158,19 +455,30 @@
     {
       "kind": "final",
       "label": "Final report",
-      "counterpart": { "regulator": "dora" },
+      "counterpart": {
+        "regulator": "dora"
+      },
       "owner_role": "compliance",
       "approvals": ["legal", "compliance"],
       "clocks": [
         {
           "id": "from_intermediate",
           "label": "1 month from the intermediate report",
-          "anchor": { "event": "submission", "of": "intermediate" },
-          "duration": { "amount": 1, "unit": "months" },
+          "anchor": {
+            "event": "submission",
+            "of": "intermediate"
+          },
+          "duration": {
+            "amount": 1,
+            "unit": "months"
+          },
           "citation": "rts-5-1c"
         }
       ],
-      "closed_day_relief": { "until": "12:00", "citation": "rts-5-4" }
+      "closed_day_relief": {
+        "until": "12:00",
+        "citation": "rts-5-4"
+      }
     }
   ]
 }

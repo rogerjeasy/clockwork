@@ -28,6 +28,8 @@ const entitySchema = z.strictObject({
    * subsidiary is: a listed parent reports a subsidiary's incident (SEC Item 1.05).
    */
   parentId: slugSchema.optional(),
+  /** Last financial year's turnover; NIS2 IR 2024/2690 Art. 3(1)(a) compares losses with it. */
+  annualTurnoverEur: z.number().positive().optional(),
 });
 
 const closureSchema = z.strictObject({

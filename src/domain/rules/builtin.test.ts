@@ -12,10 +12,10 @@ import {
 describe('built-in regimes', () => {
   it('ships DORA, NIS2, GDPR, SEC and the upcoming UK regime, all valid', () => {
     expect(BUILTIN_REGIMES.map((regime) => `${regime.id}@${regime.version}`)).toEqual([
-      'eu-dora@2025.02',
-      'eu-nis2@2022.12',
-      'eu-gdpr@2016.04',
-      'us-sec-8k@2023.12',
+      'eu-dora@2026.10',
+      'eu-nis2@2026.10',
+      'eu-gdpr@2026.10',
+      'us-sec-8k@2026.10',
       'uk-fca-pra@2027.03',
     ]);
   });

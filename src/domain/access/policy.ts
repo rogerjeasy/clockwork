@@ -9,7 +9,8 @@ export type Capability =
   | 'obligation.addManual'
   | 'submission.record'
   | 'profile.useDemo'
-  | 'impact.edit';
+  | 'impact.edit'
+  | 'facts.enter';
 
 /** What the access check knows about a caller on one project. */
 export interface AccessFacts {
@@ -68,7 +69,8 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
       // qualifies; the service then checks it with `allowsManual`.
       return holdsAny(facts, CONTRACT_KEEPERS);
     case 'impact.edit':
-      // Recording facts is a responder's job, not a legal action (design D4).
+    case 'facts.enter':
+      // Recording facts is a responder's job, not a legal action (F3 D4, F2 D9).
       return facts.canEditIssues;
     case 'profile.useDemo':
       // Site-wide: every project's incidents would start clocks from it, so only

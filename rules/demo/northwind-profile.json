@@ -35,7 +35,12 @@
       "country": "IE",
       "zone": "Europe/Dublin",
       "calendar": "ie-public",
-      "sectorTags": ["nis2_essential", "digital_infrastructure", "gdpr_controller"],
+      "sectorTags": [
+        "nis2_essential",
+        "digital_infrastructure",
+        "gdpr_controller",
+        "managed_service_provider"
+      ],
       "jurisdictions": ["EU", "IE"],
       "regulators": {
         "nis2": {

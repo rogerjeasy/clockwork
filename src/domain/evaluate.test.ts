@@ -117,7 +117,7 @@ describe('evaluate: before any decision', () => {
         shortName: 'CBI',
         zone: 'Europe/Dublin',
       },
-      regime: { id: 'eu-dora', version: '2025.02', shortName: 'DORA' },
+      regime: { id: 'eu-dora', version: '2026.10', shortName: 'DORA' },
       decisionKind: 'classification',
     });
   });

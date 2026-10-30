@@ -63,6 +63,11 @@ describe('allows (DESIGN.md §4)', () => {
     expect(allows('submission.record', as(['legal']))).toBe(false);
   });
 
+  it('lets anyone who can edit the incident enter checklist facts (F2 D9)', () => {
+    expect(allows('facts.enter', as([], false, true))).toBe(true);
+    expect(allows('facts.enter', as(['dpo']))).toBe(false);
+  });
+
   it('lets anyone who can edit the incident record its affected services (design D4)', () => {
     expect(allows('impact.edit', as([], false, true))).toBe(true);
     // Roles do not stand in for Jira's own edit permission.

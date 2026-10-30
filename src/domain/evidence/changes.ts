@@ -1,3 +1,4 @@
+import type { EnteredFact } from '../classify/facts';
 import type { Decision } from '../obligations/decisions';
 import type {
   Extension,
@@ -51,6 +52,14 @@ export type RecordChange =
       readonly reason: string | null;
       readonly by: string;
       readonly at: string;
+    }
+  | {
+      /**
+       * A fact entered for the classification checklist (F2 D9): evidence of
+       * what was known and who said so. It feeds the Classify tab, not the engine.
+       */
+      readonly kind: 'fact';
+      readonly fact: EnteredFact;
     };
 
 /** The evidence event type of each kind of change. */
@@ -63,6 +72,7 @@ export const EVENT_TYPE = {
   escalation: 'clock.escalated',
   submission: 'obligation.submitted',
   impact_services: 'impact.services_set',
+  fact: 'fact.recorded',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -98,6 +108,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
         break;
       case 'escalation':
       case 'impact_services':
+      case 'fact':
         break;
     }
   }
