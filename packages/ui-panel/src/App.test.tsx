@@ -284,6 +284,78 @@ describe('issue panel: the Clock Board', () => {
   });
 });
 
+describe('issue panel: recording a submission', () => {
+  const DORA = 'northwind-payments:eu-dora:initial';
+
+  it('records a submission from its row, at the stated time, and shows the board after it', async () => {
+    const record = vi.fn(() => ({ ok: true as const, data: BOARDS.submitted }));
+    const { opened } = show(BOARDS.decided, { 'v1.obligations.recordSubmission': record });
+    const row = await screen.findByRole('article', { name: 'DORA · Initial notification' });
+    await userEvent.click(
+      within(row).getByRole('button', { name: PANEL_COPY.actions.recordSubmission }),
+    );
+    expect(opened[0]).toMatchObject({
+      context: { dialog: { kind: 'submit', obligationKey: DORA } },
+    });
+    const dialog = await screen.findByRole('form', { name: PANEL_COPY.dialog.submission.title });
+    // What confirming will close and start, before it is done.
+    expect(within(dialog).getByText('DORA · Intermediate report')).toBeInTheDocument();
+    await userEvent.click(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.submission.channels.portal),
+    );
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.submission.reference),
+      'CBI-2026-0412',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.submission.confirm }),
+    );
+    expect(await screen.findByText(PANEL_COPY.done.submission)).toBeInTheDocument();
+    // The time defaults to now: the board was generated at 04:50 UTC.
+    expect(record).toHaveBeenCalledWith({
+      obligationKey: DORA,
+      submittedAt: '2026-11-14T04:50:00.000Z',
+      channel: 'portal',
+      reference: 'CBI-2026-0412',
+      idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
+  });
+
+  it('shows how and when a filed obligation was submitted', async () => {
+    show(BOARDS.submitted);
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^Show \d+ waiting or closed$/ }),
+    );
+    const row = screen.getByRole('article', { name: 'DORA · Initial notification' });
+    expect(
+      within(row).getByText(
+        PANEL_COPY.row.submitted(
+          '2026-11-14 06:40 CET (05:40 UTC)',
+          PANEL_COPY.dialog.submission.channels.portal,
+          'CBI-2026-0412',
+          'Tomasz Nowak',
+        ),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(row).queryByRole('button', { name: PANEL_COPY.actions.recordSubmission }),
+    ).toBeNull();
+    // The report that depends on it now runs, and can be filed in turn.
+    const next = screen.getByRole('article', { name: 'DORA · Intermediate report' });
+    expect(
+      within(next).getByRole('button', { name: PANEL_COPY.actions.recordSubmission }),
+    ).toBeInTheDocument();
+  });
+
+  it('offers no submission to someone who may not file it', async () => {
+    show(BOARDS.readOnly);
+    const row = await screen.findByRole('article', { name: 'DORA · Initial notification' });
+    expect(
+      within(row).queryByRole('button', { name: PANEL_COPY.actions.recordSubmission }),
+    ).toBeNull();
+  });
+});
+
 describe('issue panel: the dialog in its Forge modal', () => {
   function modal(context: unknown, handlers: FakeHandlers = {}) {
     const onCloseModal = vi.fn();

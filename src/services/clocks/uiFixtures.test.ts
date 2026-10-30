@@ -168,6 +168,27 @@ async function generate(): Promise<Record<string, Board>> {
         })),
       },
     }),
+    // DORA's initial notification filed at 05:40 (recorded at 05:52), so the
+    // intermediate report runs; the other regimes are as in `decided`.
+    submitted: await board({
+      awarenessAt,
+      now: '2026-11-14T06:10:00.000Z',
+      steps: [
+        ...NORTHWIND_DECISIONS,
+        {
+          at: '2026-11-14T05:52:00.000Z',
+          by: 'acc-tomasz',
+          act: (clocks, key) =>
+            clocks.recordSubmission('INC-412', 'acc-tomasz', {
+              obligationKey: 'northwind-payments:eu-dora:initial',
+              submittedAt: '2026-11-14T05:40:00.000Z',
+              channel: 'portal',
+              reference: 'CBI-2026-0412',
+              idempotencyKey: key,
+            }),
+        },
+      ],
+    }),
     readOnly: await board({
       awarenessAt,
       now: '2026-11-14T04:50:00.000Z',

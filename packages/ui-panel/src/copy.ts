@@ -31,6 +31,7 @@ export const PANEL_COPY = {
     resume: 'Resume clock',
     decide: 'Decide',
     changeDecision: 'Change decision',
+    recordSubmission: 'Record submission',
   },
   row: {
     startsWhen: (kind: string) => `Starts when the ${kind} is submitted`,
@@ -44,6 +45,8 @@ export const PANEL_COPY = {
     missed: 'Deadline passed before the downgrade',
     missingRegulator: 'Regulator not set in the entity profile',
     manual: 'Added by hand',
+    submitted: (at: string, channel: string, reference: string | null, by: string) =>
+      `Submitted ${at} · ${channel}${reference === null ? '' : ` · ref ${reference}`} · recorded by ${by}`,
   },
   roles: ROLE_LABELS,
   runway: {
@@ -113,6 +116,21 @@ export const PANEL_COPY = {
       resumeConfirm: 'Resume clock',
       obligation: 'Obligation',
     },
+    submission: {
+      title: 'Record a submission',
+      obligation: 'Obligation',
+      channel: 'How it was sent',
+      channels: { portal: 'Regulator portal', email: 'Email', form: 'Form', other: 'Other' },
+      sentAt: 'Sent at',
+      sentHelp:
+        'When it was sent, as on the receipt. Clockwork keeps its own time of recording beside it.',
+      reference: 'Regulator reference (optional)',
+      starts: 'Starts the clock of',
+      future: 'This time is in the future. Enter when it was sent.',
+      beforeStart:
+        'This time is before the incident became known, or before the report it follows. Check the date and time.',
+      confirm: 'Record submission',
+    },
     manual: {
       title: 'Add an obligation',
       label: 'What is owed',
@@ -134,6 +152,7 @@ export const PANEL_COPY = {
     pause: 'Clock paused.',
     resume: 'Clock resumed.',
     manual: 'Obligation added.',
+    submission: 'Submission recorded. Any clock that depends on it has started.',
     profile: 'Demo profile loaded. Every regime that applies is now on the board.',
     teammate: 'A teammate changed this incident. The board is up to date.',
     dismiss: 'Dismiss',

@@ -32,6 +32,11 @@ export const SCENARIO_META = [
     readyText: 'Next: DORA · Initial notification (CBI) · 54m left',
   },
   {
+    id: 'panel-submitted',
+    label: 'Panel · DORA initial filed, intermediate running',
+    readyText: 'DORA · Intermediate report',
+  },
+  {
     id: 'panel-read-only',
     label: 'Panel · responder without a Clockwork role',
     readyText: 'Next: DORA · Initial notification (CBI) · 54m left',
@@ -64,6 +69,11 @@ export const SCENARIO_META = [
     id: 'dialog-extend',
     label: 'Dialog · record an extension',
     readyText: PANEL_COPY.dialog.extend.title,
+  },
+  {
+    id: 'dialog-submit',
+    label: 'Dialog · record a submission',
+    readyText: PANEL_COPY.dialog.submission.title,
   },
   {
     id: 'states-gallery',

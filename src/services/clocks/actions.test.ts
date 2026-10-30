@@ -463,6 +463,228 @@ describe('addManual', () => {
   });
 });
 
+describe('recordSubmission', () => {
+  const DORA_INTERMEDIATE = 'northwind-payments:eu-dora:intermediate';
+  const GDPR = 'northwind-payments:eu-gdpr:supervisory_authority';
+  const DPO: ProjectAccess = { roles: ['dpo'], source: 'mapped', jiraAdmin: false };
+
+  /** DORA classified major at 15:00, so the initial notification is due at 19:00. */
+  async function majorDora(options: Parameters<typeof service>[0] = {}) {
+    const setup = service(options);
+    await setup.clocks.recordDecision(
+      'INC-412',
+      'acc-tomasz',
+      decide('eu-dora', 'major', ['northwind-payments']),
+    );
+    setup.setNow('2026-11-25T18:50:00.000Z');
+    return setup;
+  }
+  const submit = (overrides: Record<string, unknown> = {}) => ({
+    obligationKey: DORA,
+    submittedAt: '2026-11-25T18:40:00.000Z',
+    channel: 'portal' as const,
+    reference: 'CBI-2026-0412',
+    idempotencyKey: key(),
+    ...overrides,
+  });
+
+  it('closes the obligation at the stated time, keeps its own time beside it, and starts what depends on it', async () => {
+    const { clocks, incidents } = await majorDora();
+    const before = await clocks.getBoard('INC-412', 'acc-tomasz');
+    expect(obligation(before, DORA)).toMatchObject({ actions: { recordSubmission: true } });
+    expect(obligation(before, DORA_INTERMEDIATE)).toMatchObject({ state: 'not_started' });
+
+    const board = await clocks.recordSubmission('INC-412', 'acc-tomasz', submit());
+    expect(obligation(board, DORA)).toMatchObject({
+      state: 'submitted',
+      submission: {
+        submittedAt: '2026-11-25T18:40:00.000Z',
+        recordedAt: '2026-11-25T18:50:00.000Z',
+        recordedBy: 'acc-tomasz',
+        channel: 'portal',
+        reference: 'CBI-2026-0412',
+      },
+      actions: { recordSubmission: false },
+    });
+    // The intermediate report runs from the stated time, not the recording time.
+    expect(obligation(board, DORA_INTERMEDIATE)).toMatchObject({
+      state: 'running',
+      startedAt: '2026-11-25T18:40:00.000Z',
+    });
+    expect(incidents.applied.at(-1)).toMatchObject({
+      actor: 'acc-tomasz',
+      at: '2026-11-25T18:50:00.000Z',
+      change: { kind: 'submission' },
+    });
+  });
+
+  it('accepts a notice filed before the decision was entered, but never before awareness', async () => {
+    // Filed at 14:30, classified in Clockwork at 15:00: the truth is 14:30.
+    const { clocks } = await majorDora();
+    const board = await clocks.recordSubmission(
+      'INC-412',
+      'acc-tomasz',
+      submit({ submittedAt: '2026-11-25T14:30:00.000Z' }),
+    );
+    expect(obligation(board, DORA_INTERMEDIATE)).toMatchObject({
+      startedAt: '2026-11-25T14:30:00.000Z',
+    });
+    const other = await majorDora();
+    await expect(
+      other.clocks.recordSubmission(
+        'INC-412',
+        'acc-tomasz',
+        submit({ submittedAt: '2026-11-25T13:59:00.000Z' }),
+      ),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('refuses a time in the future, but takes a device clock a little ahead as the server’s time', async () => {
+    const { clocks } = await majorDora();
+    await expect(
+      clocks.recordSubmission(
+        'INC-412',
+        'acc-tomasz',
+        submit({ submittedAt: '2026-11-25T18:53:00.000Z' }),
+      ),
+    ).rejects.toBeInstanceOf(ValidationError);
+    const board = await clocks.recordSubmission(
+      'INC-412',
+      'acc-tomasz',
+      submit({ submittedAt: '2026-11-25T18:51:00Z' }),
+    );
+    expect(obligation(board, DORA)).toMatchObject({
+      submission: { submittedAt: '2026-11-25T18:50:00.000Z' },
+    });
+  });
+
+  it('stores the stated time in one form, whatever precision it was sent with', async () => {
+    const { clocks } = await majorDora();
+    const board = await clocks.recordSubmission(
+      'INC-412',
+      'acc-tomasz',
+      submit({ submittedAt: '2026-11-25T18:40:00Z' }),
+    );
+    expect(obligation(board, DORA)).toMatchObject({
+      submission: { submittedAt: '2026-11-25T18:40:00.000Z' },
+    });
+  });
+
+  it('holds a following report back to the submission it follows', async () => {
+    const { clocks } = await majorDora();
+    await clocks.recordSubmission('INC-412', 'acc-tomasz', submit());
+    await expect(
+      clocks.recordSubmission(
+        'INC-412',
+        'acc-tomasz',
+        submit({ obligationKey: DORA_INTERMEDIATE, submittedAt: '2026-11-25T18:30:00.000Z' }),
+      ),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('answers a retry with the board, and refuses its key reused for other content', async () => {
+    const { clocks, incidents } = await majorDora();
+    const input = submit();
+    await clocks.recordSubmission('INC-412', 'acc-tomasz', input);
+    const again = await clocks.recordSubmission('INC-412', 'acc-tomasz', input);
+    expect(obligation(again, DORA)).toMatchObject({ state: 'submitted' });
+    expect(
+      incidents.applied.filter((request) => request.change.kind === 'submission'),
+    ).toHaveLength(1);
+    await expect(
+      clocks.recordSubmission('INC-412', 'acc-tomasz', { ...input, channel: 'email' }),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('refuses a second submission, and one for a clock that has not started', async () => {
+    const { clocks } = await majorDora();
+    await clocks.recordSubmission('INC-412', 'acc-tomasz', submit());
+    await expect(clocks.recordSubmission('INC-412', 'acc-tomasz', submit())).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    const fresh = await majorDora();
+    // The intermediate report waits for the initial notification.
+    await expect(
+      fresh.clocks.recordSubmission(
+        'INC-412',
+        'acc-tomasz',
+        submit({ obligationKey: DORA_INTERMEDIATE }),
+      ),
+    ).rejects.toBeInstanceOf(RuleError);
+  });
+
+  it('asks for the decision before a provisional deadline can be met', async () => {
+    const { clocks, setNow } = service();
+    setNow('2026-11-25T18:50:00.000Z');
+    await expect(
+      clocks.recordSubmission('INC-412', 'acc-tomasz', submit({ obligationKey: GDPR })),
+    ).rejects.toBeInstanceOf(RuleError);
+    const board = await clocks.getBoard('INC-412', 'acc-tomasz');
+    expect(obligation(board, GDPR)).toMatchObject({ actions: { recordSubmission: false } });
+  });
+
+  it('lets the DPO file for data-risk regimes only, and never Legal', async () => {
+    const dpo = service({ access: DPO });
+    await dpo.clocks.recordDecision(
+      'INC-412',
+      'acc-priya',
+      decide('eu-gdpr', 'risk', ['northwind-payments']),
+    );
+    dpo.setNow('2026-11-25T18:50:00.000Z');
+    const board = await dpo.clocks.recordSubmission(
+      'INC-412',
+      'acc-priya',
+      submit({ obligationKey: GDPR, channel: 'email', reference: null }),
+    );
+    expect(obligation(board, GDPR)).toMatchObject({ state: 'submitted' });
+
+    // The regime's permission is checked before its rules, so a DPO learns nothing of DORA's state.
+    await expect(
+      dpo.clocks.recordSubmission('INC-412', 'acc-priya', submit()),
+    ).rejects.toBeInstanceOf(PermissionError);
+    const legal = await majorDora({
+      access: { roles: ['legal'], source: 'mapped', jiraAdmin: false },
+    });
+    await expect(
+      legal.clocks.recordSubmission('INC-412', 'acc-daniel', submit()),
+    ).rejects.toBeInstanceOf(PermissionError);
+  });
+
+  it('refuses an obligation that is not on this incident', async () => {
+    const { clocks } = await majorDora();
+    await expect(
+      clocks.recordSubmission('INC-412', 'acc-tomasz', submit({ obligationKey: 'nope:nope:nope' })),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('closes a hand-added obligation too', async () => {
+    const { clocks, setNow } = service();
+    await clocks.addManual('INC-412', 'acc-tomasz', {
+      label: 'Notify Acme Ltd',
+      counterpart: 'Acme Ltd',
+      dueAt: '2026-11-26T15:00:00.000Z',
+      ownerAccountId: null,
+      idempotencyKey: key(),
+    });
+    setNow('2026-11-25T18:50:00.000Z');
+    const board = await clocks.getBoard('INC-412', 'acc-tomasz');
+    const manual = board.obligations.find((o) => o.source.kind === 'manual');
+    if (!manual) throw new Error('expected the hand-added obligation');
+    // Emailed at 14:30, before the obligation was typed in at 15:00.
+    const after = await clocks.recordSubmission(
+      'INC-412',
+      'acc-tomasz',
+      submit({
+        obligationKey: manual.key,
+        submittedAt: '2026-11-25T14:30:00.000Z',
+        channel: 'email',
+        reference: null,
+      }),
+    );
+    expect(obligation(after, manual.key)).toMatchObject({ state: 'submitted' });
+  });
+});
+
 describe('useDemoProfile', () => {
   const ADMIN: ProjectAccess = { roles: [], source: 'none', jiraAdmin: true };
 

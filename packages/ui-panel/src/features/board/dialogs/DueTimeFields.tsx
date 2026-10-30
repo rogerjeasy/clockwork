@@ -20,11 +20,16 @@ export function DueTimeFields(props: {
   readonly time: string;
   readonly onDate: (date: string) => void;
   readonly onTime: (time: string) => void;
+  /** Ids of help and error messages about the chosen time, read with both fields. */
+  readonly describedBy?: string;
+  readonly invalid?: boolean;
 }) {
   const dateId = `${props.idPrefix}-date`;
   const timeId = `${props.idPrefix}-time`;
   const formatId = `${props.idPrefix}-date-format`;
-  const zoneName = `${zoneLabel(new Date().toISOString(), props.zone)}, ${props.zone}`;
+  // Labelled for the chosen date, so a date across a DST change shows its own offset.
+  const chosen = toUtc(props.date, props.time, props.zone) ?? new Date().toISOString();
+  const zoneName = `${zoneLabel(chosen, props.zone)}, ${props.zone}`;
   return (
     <Inline space="space.100" shouldWrap>
       <Box xcss={styles.field}>
@@ -35,7 +40,8 @@ export function DueTimeFields(props: {
             value={props.date}
             onChange={props.onDate}
             locale="en-GB"
-            aria-describedby={formatId}
+            aria-describedby={[formatId, props.describedBy ?? ''].join(' ').trim()}
+            isInvalid={props.invalid ?? false}
             shouldShowCalendarButton
           />
           <HelperMessage testId={formatId}>
@@ -52,6 +58,8 @@ export function DueTimeFields(props: {
             onChange={props.onTime}
             timeIsEditable
             locale="en-GB"
+            {...(props.describedBy !== undefined && { 'aria-describedby': props.describedBy })}
+            isInvalid={props.invalid ?? false}
           />
         </Stack>
       </Box>

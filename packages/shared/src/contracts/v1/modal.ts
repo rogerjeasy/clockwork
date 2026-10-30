@@ -9,6 +9,7 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('extend'), obligationKey }),
   z.object({ kind: z.literal('pause'), obligationKey }),
   z.object({ kind: z.literal('resume'), obligationKey }),
+  z.object({ kind: z.literal('submit'), obligationKey }),
   z.object({ kind: z.literal('manual') }),
 ]);
 export type PanelDialog = z.infer<typeof panelDialogSchema>;

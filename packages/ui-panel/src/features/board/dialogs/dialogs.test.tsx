@@ -14,6 +14,7 @@ import { toUtc } from './DueTimeFields';
 import ExtendDialog from './ExtendDialog';
 import PauseDialog from './PauseDialog';
 import RecordDecisionDialog from './RecordDecisionDialog';
+import SubmissionDialog from './SubmissionDialog';
 
 const SEC = 'northwind-holdings:us-sec-8k:item_1_05';
 const ok = (data: Board) => ({ ok: true as const, data });
@@ -268,5 +269,84 @@ describe('AddObligationDialog', () => {
     expect(within(dialog).getByLabelText(PANEL_COPY.dialog.date)).toHaveAccessibleDescription(
       expect.stringContaining(PANEL_COPY.dialog.dateFormat),
     );
+  });
+});
+
+describe('SubmissionDialog', () => {
+  const DORA = 'northwind-payments:eu-dora:initial';
+  const S = PANEL_COPY.dialog.submission;
+
+  it('cannot be confirmed for a time in the future, and says why', async () => {
+    renderWithPlatform(
+      <SubmissionDialog
+        board={BOARDS.decided}
+        obligationKey={DORA}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      createFakePlatform({ now: Date.parse(BOARDS.decided.generatedAt) }),
+    );
+    const dialog = await screen.findByRole('form', { name: S.title });
+    await userEvent.click(within(dialog).getByLabelText(S.channels.email));
+    const time = within(dialog).getByLabelText(PANEL_COPY.dialog.time('CET, Europe/Paris'));
+    await userEvent.clear(time);
+    await userEvent.type(time, '23:00{Enter}');
+    // Tied to the field, so a screen reader says why Confirm is disabled.
+    expect(time).toHaveAccessibleDescription(expect.stringContaining(S.future));
+    expect(time).toBeInvalid();
+    expect(within(dialog).getByRole('button', { name: S.confirm })).toBeDisabled();
+  });
+
+  it('accepts a time before the decision was entered, but not before awareness', async () => {
+    renderWithPlatform(
+      <SubmissionDialog
+        board={BOARDS.decided}
+        obligationKey={DORA}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      createFakePlatform({ now: Date.parse(BOARDS.decided.generatedAt) }),
+    );
+    const dialog = await screen.findByRole('form', { name: S.title });
+    await userEvent.click(within(dialog).getByLabelText(S.channels.portal));
+    const time = within(dialog).getByLabelText(PANEL_COPY.dialog.time('CET, Europe/Paris'));
+    // DORA was classified at 01:44 UTC (02:44 CET); awareness was 01:12 UTC (02:12 CET).
+    await userEvent.clear(time);
+    await userEvent.type(time, '02:30{Enter}');
+    expect(within(dialog).queryByText(S.beforeStart)).toBeNull();
+    expect(within(dialog).getByRole('button', { name: S.confirm })).toBeEnabled();
+    await userEvent.clear(time);
+    await userEvent.type(time, '02:00{Enter}');
+    expect(time).toHaveAccessibleDescription(expect.stringContaining(S.beforeStart));
+    expect(within(dialog).getByRole('button', { name: S.confirm })).toBeDisabled();
+  });
+
+  it('needs the channel before it can be confirmed', async () => {
+    renderWithPlatform(
+      <SubmissionDialog
+        board={BOARDS.decided}
+        obligationKey={DORA}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      createFakePlatform({ now: Date.parse(BOARDS.decided.generatedAt) }),
+    );
+    const dialog = await screen.findByRole('form', { name: S.title });
+    expect(within(dialog).getByRole('button', { name: S.confirm })).toBeDisabled();
+    await userEvent.click(within(dialog).getByLabelText(S.channels.form));
+    expect(within(dialog).getByRole('button', { name: S.confirm })).toBeEnabled();
+  });
+
+  it('renders nothing for an obligation not on the board', () => {
+    const { container } = render(
+      <SubmissionDialog
+        board={BOARDS.decided}
+        obligationKey="nope"
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      {},
+    );
+    expect(container).toBeEmptyDOMElement();
   });
 });

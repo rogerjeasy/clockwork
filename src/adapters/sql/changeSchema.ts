@@ -1,4 +1,5 @@
 import { decisionKindSchema } from '@clockwork/shared/rules';
+import { submissionChannelSchema } from '@clockwork/shared';
 import { z } from 'zod';
 
 // Validates stored change payloads at the edge (docs/standards/engineering.md).
@@ -64,6 +65,18 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       ownerAccount: text.nullable(),
       createdAt: text,
       createdBy: text,
+    }),
+  }),
+  z.object({
+    kind: z.literal('submission'),
+    submission: z.object({
+      id: text,
+      obligationKey: text,
+      submittedAt: text,
+      recordedAt: text,
+      recordedBy: text,
+      channel: submissionChannelSchema,
+      reference: text.nullable(),
     }),
   }),
 ]);

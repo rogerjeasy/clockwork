@@ -67,6 +67,7 @@ const defineHandler = createHandlerFactory({
     'decision.record': byRole('decision.record'),
     'clock.pauseExtend': byRole('clock.pauseExtend'),
     'obligation.addManual': byRole('obligation.addManual'),
+    'submission.record': byRole('submission.record'),
     'profile.useDemo': byRole('profile.useDemo'),
   }),
   newRequestId: randomUUID,
@@ -115,6 +116,14 @@ const handlers = {
     capability: 'obligation.addManual',
     scope: issueScope,
     run: ({ scope, caller, input }) => clocks.addManual(scope.issueKey, caller.accountId, input),
+  }),
+  'v1.obligations.recordSubmission': defineHandler({
+    contract: contracts['v1.obligations.recordSubmission'],
+    // The obligation's regime decides who may file it; the service checks that.
+    capability: 'submission.record',
+    scope: issueScope,
+    run: ({ scope, caller, input }) =>
+      clocks.recordSubmission(scope.issueKey, caller.accountId, input),
   }),
   'v1.profile.useDemo': defineHandler({
     contract: contracts['v1.profile.useDemo'],

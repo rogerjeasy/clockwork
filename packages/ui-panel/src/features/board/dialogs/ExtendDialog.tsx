@@ -1,4 +1,4 @@
-import { CharacterCounter, HelperMessage, Label } from '@atlaskit/form';
+import { CharacterCounter, ErrorMessage, HelperMessage, Label } from '@atlaskit/form';
 import { Stack } from '@atlaskit/primitives/compiled';
 import TextArea from '@atlaskit/textarea';
 import Textfield from '@atlaskit/textfield';
@@ -75,8 +75,13 @@ export default function ExtendDialog(props: {
           time={time}
           onDate={setDate}
           onTime={setTime}
+          {...(next !== null && !later && { describedBy: 'cw-extend-not-later', invalid: true })}
         />
-        {next !== null && !later && <HelperMessage>{E.notLater}</HelperMessage>}
+        {next !== null && !later && (
+          <ErrorMessage>
+            <span id="cw-extend-not-later">{E.notLater}</span>
+          </ErrorMessage>
+        )}
         <Stack space="space.050">
           <Label htmlFor="cw-granted-by">{E.grantedBy}</Label>
           <Textfield

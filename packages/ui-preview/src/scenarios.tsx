@@ -59,6 +59,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-sec': panel(BOARDS.sec, { context: { timezone: 'America/New_York' } }),
   'panel-offset-zone': panel(BOARDS.decided, { context: { timezone: 'Asia/Kolkata' } }),
   'panel-read-only': panel(BOARDS.readOnly),
+  'panel-submitted': panel(BOARDS.submitted),
   'panel-missed-downgraded': panel(BOARDS.missedThenDowngraded),
   'panel-names-unavailable': panel(BOARDS.namesUnavailable),
   'panel-no-regimes': panel(BOARDS.noRegimes),
@@ -70,6 +71,10 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   ),
   'panel-no-access': failing('NOT_FOUND', 'Not found'),
   'dialog-decision': dialog(BOARDS.fresh, { kind: 'decision' }),
+  'dialog-submit': dialog(BOARDS.decided, {
+    kind: 'submit',
+    obligationKey: 'northwind-payments:eu-dora:initial',
+  }),
   'dialog-extend': dialog(BOARDS.sec, {
     kind: 'extend',
     obligationKey: 'northwind-holdings:us-sec-8k:item_1_05',

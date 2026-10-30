@@ -9,6 +9,7 @@ import AddObligationDialog from './AddObligationDialog';
 import ExtendDialog from './ExtendDialog';
 import PauseDialog from './PauseDialog';
 import RecordDecisionDialog from './RecordDecisionDialog';
+import SubmissionDialog from './SubmissionDialog';
 
 const styles = cssMap({
   page: { paddingBlock: token('space.300'), paddingInline: token('space.300') },
@@ -67,6 +68,15 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
           board={board}
           obligationKey={dialog.obligationKey}
           resume={dialog.kind === 'resume'}
+          onClose={close}
+          onDone={done}
+        />
+      );
+    case 'submit':
+      return (
+        <SubmissionDialog
+          board={board}
+          obligationKey={dialog.obligationKey}
           onClose={close}
           onDone={done}
         />

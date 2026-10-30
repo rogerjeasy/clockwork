@@ -1,3 +1,4 @@
+import type { SubmissionChannel } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import type { Decision } from './decisions';
 
@@ -5,7 +6,18 @@ import type { Decision } from './decisions';
 export interface Submission {
   readonly id: string;
   readonly obligationKey: string;
+  /**
+   * When the notice was sent, as the person states it (a regulator's receipt
+   * can predate the recording). Never later than `recordedAt`, never before
+   * the clock started; it is the legal anchor.
+   */
   readonly submittedAt: string;
+  /** Clockwork's own time of recording, kept beside the stated time. */
+  readonly recordedAt: string;
+  readonly recordedBy: string;
+  readonly channel: SubmissionChannel;
+  /** The regulator's reference, when it gave one. */
+  readonly reference: string | null;
 }
 
 /** A pause of a pausable obligation; `resumedAt` is null while it lasts. */

@@ -90,6 +90,19 @@ describe('foldChanges', () => {
     expect(records.pauses[0]?.resumedAt).toBe('2026-11-27T15:00:00.000Z');
   });
 
+  it('records a submission, which closes its obligation and anchors dependants', () => {
+    const submission = {
+      id: 's1',
+      obligationKey: 'northwind-payments:eu-dora:initial',
+      submittedAt: '2026-11-14T05:40:00.000Z',
+      recordedAt: '2026-11-14T05:52:00.000Z',
+      recordedBy: 'acc-tomasz',
+      channel: 'portal' as const,
+      reference: 'CBI-2026-0412',
+    };
+    expect(foldChanges([{ kind: 'submission', submission }]).submissions).toEqual([submission]);
+  });
+
   it('keeps escalations as evidence only: they change no record', () => {
     const records = foldChanges([
       {
@@ -123,6 +136,7 @@ describe('EVENT_TYPE', () => {
       extension: 'clock.extended',
       manual: 'obligation.added',
       escalation: 'clock.escalated',
+      submission: 'obligation.submitted',
     });
   });
 });

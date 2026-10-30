@@ -90,6 +90,11 @@ export function localDateOf(iso: string, zone: string): string {
   return utc(iso).setZone(zone).toFormat(DATE);
 }
 
+/** The wall-clock time of an instant in `zone`, as `HH:mm`. */
+export function localTimeOf(iso: string, zone: string): string {
+  return utc(iso).setZone(zone).toFormat('HH:mm');
+}
+
 /** Adds days to a plain date. */
 export function addDaysToDate(isoDate: string, days: number): string {
   return date(isoDate).plus({ days }).toFormat(DATE);

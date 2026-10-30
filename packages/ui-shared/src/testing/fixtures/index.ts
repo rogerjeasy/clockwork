@@ -22,6 +22,8 @@ export const BOARDS = {
   namesUnavailable: parse(raw.namesUnavailable),
   /** A profile no regime applies to. */
   noRegimes: parse(raw.noRegimes),
+  /** The decided incident at 06:10, DORA's initial notification filed at 05:40 (recorded 05:52). */
+  submitted: parse(raw.submitted),
   /** The decided incident, seen by a responder with no Clockwork role. */
   readOnly: parse(raw.readOnly),
 } as const;

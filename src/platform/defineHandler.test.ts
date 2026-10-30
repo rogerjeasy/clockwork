@@ -220,6 +220,7 @@ describe('createAuthorizer', () => {
       'decision.record': deny,
       'clock.pauseExtend': deny,
       'obligation.addManual': deny,
+      'submission.record': deny,
       'profile.useDemo': deny,
     });
     await expect(

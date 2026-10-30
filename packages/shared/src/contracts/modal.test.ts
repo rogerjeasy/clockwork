@@ -10,6 +10,7 @@ describe('panel modal contract', () => {
       { kind: 'extend', obligationKey: 'a:b:c' },
       { kind: 'pause', obligationKey: 'a:b:c' },
       { kind: 'resume', obligationKey: 'a:b:c' },
+      { kind: 'submit', obligationKey: 'a:b:c' },
       { kind: 'manual' },
     ]) {
       expect(panelModalContextSchema.safeParse({ v: 1, dialog, board: SAMPLE_BOARD }).success).toBe(

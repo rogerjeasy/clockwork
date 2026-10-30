@@ -103,6 +103,31 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.escalated).toEqual(firedEscalations([escalation]));
   });
 
+  it('reads a recorded submission back into the incident’s records', async () => {
+    const submission = {
+      kind: 'submission',
+      submission: {
+        id: 's1',
+        obligationKey: 'northwind-payments:eu-dora:initial',
+        submittedAt: '2026-11-14T05:40:00.000Z',
+        recordedAt: '2026-11-14T05:52:00.000Z',
+        recordedBy: 'acc-tomasz',
+        channel: 'portal',
+        reference: null,
+      },
+    } as const;
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'obligation.submitted',
+        payload_json: canonicalJson(submission),
+        hash: 'a'.repeat(64),
+      },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.records.submissions).toEqual([submission.submission]);
+  });
+
   it('has no head for an incident without events', async () => {
     await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({ head: null });
   });

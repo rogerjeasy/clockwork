@@ -42,7 +42,7 @@ A handler that bypasses `defineHandler` fails review.
 ## Mutations and legal actions
 
 - Every mutating call carries an idempotency key, checked before any business rule. A repeat with the same content on the same issue answers with the current result; the same key with other content, or on another issue, is refused. Consumers deduplicate by `requestId` in KVS.
-- Legal actions (confirm classification, approve, record submission, pause or extend a clock) bind to a content hash and are written as their evidence event in a single statement (ADR-20; Forge SQL has no transactions). The server sets their time; a client never supplies a legal anchor.
+- Legal actions (confirm classification, approve, record submission, pause or extend a clock) bind to a content hash and are written as their evidence event in a single statement (ADR-20; Forge SQL has no transactions). The server sets their time; a client never supplies a legal anchor. The one exception is a submission's time (ADR-22): the notice is filed with the regulator before it is recorded, so the caller states when it was sent, the server refuses a time in the future (beyond two minutes of skew) or before awareness or the report it follows, and it stores its own time beside it.
 
 ## Untrusted input and the LLM
 

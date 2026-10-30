@@ -9,6 +9,7 @@ import {
   isIsoDate,
   isValidZone,
   localDateOf,
+  localTimeOf,
   toEpochMs,
   weekdayOf,
 } from './zoned';
@@ -73,6 +74,13 @@ describe('addMonths', () => {
       at: '2027-04-30T23:30:00.000Z',
       clamped: false,
     });
+  });
+});
+
+describe('localTimeOf', () => {
+  it('gives the wall-clock time in a zone, to the minute', () => {
+    expect(localTimeOf('2026-11-14T23:30:59.000Z', 'Australia/Sydney')).toBe('10:30');
+    expect(localTimeOf('2026-11-14T04:50:00.000Z', 'Europe/Paris')).toBe('05:50');
   });
 });
 

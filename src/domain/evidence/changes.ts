@@ -1,5 +1,11 @@
 import type { Decision } from '../obligations/decisions';
-import type { Extension, IncidentRecords, ManualObligation, Pause } from '../obligations/records';
+import type {
+  Extension,
+  IncidentRecords,
+  ManualObligation,
+  Pause,
+  Submission,
+} from '../obligations/records';
 
 // Forge SQL has no transactions, so each legal action is stored as exactly one
 // evidence event whose payload is the change itself (ADR-20). The incident's
@@ -18,6 +24,7 @@ export type RecordChange =
     }
   | { readonly kind: 'extension'; readonly extension: Extension }
   | { readonly kind: 'manual'; readonly manual: ManualObligation }
+  | { readonly kind: 'submission'; readonly submission: Submission }
   | {
       /** An owner was chased: evidence of diligence, not a change to any record. */
       readonly kind: 'escalation';
@@ -41,6 +48,7 @@ export const EVENT_TYPE = {
   extension: 'clock.extended',
   manual: 'obligation.added',
   escalation: 'clock.escalated',
+  submission: 'obligation.submitted',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -49,6 +57,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
   const pauses: Pause[] = [];
   const extensions: Extension[] = [];
   const manualObligations: ManualObligation[] = [];
+  const submissions: Submission[] = [];
   for (const change of changes) {
     switch (change.kind) {
       case 'decision':
@@ -70,9 +79,12 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'manual':
         manualObligations.push(change.manual);
         break;
+      case 'submission':
+        submissions.push(change.submission);
+        break;
       case 'escalation':
         break;
     }
   }
-  return { entityIds: null, decisions, submissions: [], pauses, extensions, manualObligations };
+  return { entityIds: null, decisions, submissions, pauses, extensions, manualObligations };
 }

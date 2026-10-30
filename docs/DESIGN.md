@@ -249,6 +249,13 @@ Two columns: left the draft (read-only, field by field), right the facts and sou
 
 Fields: channel (portal, email, form, other), submitted at (defaults now, editable), submitted by, regulator reference, attach confirmation (optional file). Shows the clock this closes and any dependent clock it starts ("Starts: DORA intermediate, due 72h after this time"). Confirm writes the submission and the evidence event.
 
+- **As built (30 Oct 2026):**
+  - **Opening it:** "Record submission" on any row whose clock is running, due soon, overdue, paused or past its target, shown to the Compliance Owner, and to the DPO for data-risk regimes (DESIGN §4). Not offered while the decision is pending, for a clock that has not started, or once submitted.
+  - **The form:** how it was sent (regulator portal, email, form, other), the time sent in the viewer's zone (defaults to now, with help text saying Clockwork keeps its own time beside it) and an optional regulator reference. A time in the future, or before the incident became known (before the report it follows, for an intermediate or final report), is refused in the form and on the server, and the error is tied to the time field (ADR-22). A notice filed before its decision was entered in Clockwork is accepted at its true time.
+  - **The record** lists the obligation, the time, the channel, the reference and "Starts the clock of …" for each obligation waiting on it.
+  - **After it:** the row reads "Submitted 2026-11-14 06:40 CET (05:40 UTC) · Regulator portal · ref CBI-2026-0412 · recorded by Tomasz Nowak", and the dependent clock runs from the stated time.
+  - **Not yet:** "submitted by" another person, the confirmation file, four-eyes, and amendments, all of which come with the Composer and approvals. A local time in the hour repeated when clocks go back resolves to its first occurrence; the UTC time in the record shows which.
+
 ### S8. Tab: Evidence
 
 ```

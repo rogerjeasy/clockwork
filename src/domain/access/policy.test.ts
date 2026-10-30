@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allows, type AccessFacts } from './policy';
+import { allows, allowsSubmission, type AccessFacts } from './policy';
 
 const as = (roles: AccessFacts['roles'], jiraAdmin = false): AccessFacts => ({ roles, jiraAdmin });
 
@@ -36,5 +36,22 @@ describe('allows (DESIGN.md §4)', () => {
     expect(allows('profile.useDemo', as([], true))).toBe(true);
     // A project admin holds compliance through the role bootstrap; that must not reach site-wide settings.
     expect(allows('profile.useDemo', as(['compliance']))).toBe(false);
+  });
+
+  it('lets Compliance Owners record any submission, and the DPO those for their own regimes', () => {
+    expect(allowsSubmission(as(['compliance']), 'classification')).toBe(true);
+    expect(allowsSubmission(as(['compliance']), null)).toBe(true);
+    expect(allowsSubmission(as(['dpo']), 'data_risk')).toBe(true);
+    expect(allowsSubmission(as(['dpo']), 'classification')).toBe(false);
+    // A hand-added obligation belongs to no regime, so it is the Compliance Owner's.
+    expect(allowsSubmission(as(['dpo']), null)).toBe(false);
+    // Legal approves notices but does not file them (DESIGN.md §4).
+    expect(allowsSubmission(as(['legal']), 'materiality')).toBe(false);
+  });
+
+  it('lets anyone who may record some submission reach the action', () => {
+    expect(allows('submission.record', as(['dpo']))).toBe(true);
+    expect(allows('submission.record', as(['compliance']))).toBe(true);
+    expect(allows('submission.record', as(['legal']))).toBe(false);
   });
 });

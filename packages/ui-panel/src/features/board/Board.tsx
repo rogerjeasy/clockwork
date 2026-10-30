@@ -155,6 +155,9 @@ export function Board({ board, onUpdated, notice, onDismissNotice }: BoardProps)
                 onResume={() => {
                   setDialog({ kind: 'resume', obligationKey: row.obligation.key });
                 }}
+                onRecordSubmission={() => {
+                  setDialog({ kind: 'submit', obligationKey: row.obligation.key });
+                }}
               />
             ))}
             {folded > 0 && (

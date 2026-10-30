@@ -1,8 +1,20 @@
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
+import type { Submission } from './obligations/records';
 import { evaluate, type EvaluateInput, type IncidentRecord } from './evaluate';
 import type { Decision } from './obligations/decisions';
 import { BUILTIN_REGIMES, DEMO_PROFILE } from './rules/builtin';
+
+/** A submission recorded at the time it was made. */
+const submitted = (id: string, obligationKey: string, submittedAt: string): Submission => ({
+  id,
+  obligationKey,
+  submittedAt,
+  recordedAt: submittedAt,
+  recordedBy: 'acc-tomasz',
+  channel: 'portal',
+  reference: null,
+});
 
 const AWARE = '2026-11-14T01:12:00.000Z';
 const PAYMENTS = 'northwind-payments';
@@ -197,9 +209,7 @@ describe('evaluate: after decisions', () => {
 
   it('does not treat a deadline met before the downgrade as missed', () => {
     const late = decide('eu-dora', PAYMENTS, 'not_major', '2026-11-14T07:00:00.000Z');
-    const submissions = [
-      { id: 's1', obligationKey: DORA_INITIAL, submittedAt: '2026-11-14T05:00:00.000Z' },
-    ];
+    const submissions = [submitted('s1', DORA_INITIAL, '2026-11-14T05:00:00.000Z')];
     expect(
       byKey(
         run({ decisions: [major, late], submissions }, '2026-11-14T08:00:00.000Z'),
@@ -211,9 +221,7 @@ describe('evaluate: after decisions', () => {
   it('closes a submitted obligation and starts the one that depends on it', () => {
     const result = run({
       decisions: [major],
-      submissions: [
-        { id: 's1', obligationKey: DORA_INITIAL, submittedAt: '2026-11-14T02:41:00.000Z' },
-      ],
+      submissions: [submitted('s1', DORA_INITIAL, '2026-11-14T02:41:00.000Z')],
     });
     expect(byKey(result, DORA_INITIAL).state).toBe('submitted');
     expect(byKey(result, DORA_INTERMEDIATE)).toMatchObject({
@@ -227,8 +235,8 @@ describe('evaluate: after decisions', () => {
     const result = run({
       decisions: [major],
       submissions: [
-        { id: 's2', obligationKey: DORA_INITIAL, submittedAt: '2026-11-14T03:30:00.000Z' },
-        { id: 's1', obligationKey: DORA_INITIAL, submittedAt: '2026-11-14T02:41:00.000Z' },
+        submitted('s2', DORA_INITIAL, '2026-11-14T03:30:00.000Z'),
+        submitted('s1', DORA_INITIAL, '2026-11-14T02:41:00.000Z'),
       ],
     });
     expect(byKey(result, DORA_INTERMEDIATE).dueAt).toBe('2026-11-17T02:41:00.000Z');
@@ -484,9 +492,7 @@ describe('evaluate: pauses, extensions and manual obligations', () => {
       createdAt: '2026-11-14T01:30:00.000Z',
       createdBy: 'acc-tomasz',
     };
-    const submissions = [
-      { id: 's1', obligationKey: 'manual:m1', submittedAt: '2026-11-14T01:40:00.000Z' },
-    ];
+    const submissions = [submitted('s1', 'manual:m1', '2026-11-14T01:40:00.000Z')];
     expect(byKey(run({ manualObligations: [manual], submissions }), 'manual:m1').state).toBe(
       'submitted',
     );

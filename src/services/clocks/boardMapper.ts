@@ -1,10 +1,13 @@
 import type { Board, BoardObligation, DecisionTarget } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
-import { allows } from '../../domain/access/policy';
+import { toEpochMs } from '@clockwork/shared/time';
+import { allows, allowsSubmission, type AccessFacts } from '../../domain/access/policy';
 import type { Evaluation } from '../../domain/evaluate';
+import type { IncidentRecords } from '../../domain/obligations/records';
 import type { ObligationView } from '../../domain/obligations/view';
 import type { ProjectAccess } from '../../ports/access';
 import type { JiraIssue, JiraUser } from '../../ports/jira';
+import { submissionRefusal } from './rules';
 
 /** Everything one board is built from. */
 export interface BoardSource {
@@ -12,16 +15,38 @@ export interface BoardSource {
   readonly profile: EntityProfile | null;
   readonly regimes: readonly Regime[];
   readonly evaluation: Evaluation;
+  readonly records: IncidentRecords;
   readonly access: ProjectAccess;
   readonly people: readonly JiraUser[];
   readonly degraded: readonly 'people'[];
   readonly now: string;
 }
 
-function toObligation(view: ObligationView, regimes: readonly Regime[]): BoardObligation {
-  const outcomes = regimes.find((regime) => regime.id === view.regime.id)?.trigger.outcomes ?? [];
+function toObligation(
+  view: ObligationView,
+  source: BoardSource,
+  facts: AccessFacts,
+): BoardObligation {
+  const outcomes =
+    source.regimes.find((regime) => regime.id === view.regime.id)?.trigger.outcomes ?? [];
+  // The earliest submission is the one that met the deadline and anchors dependants.
+  const submission =
+    source.records.submissions
+      .filter((candidate) => candidate.obligationKey === view.key)
+      .toSorted((a, b) => toEpochMs(a.submittedAt) - toEpochMs(b.submittedAt))[0] ?? null;
   return {
     ...view,
+    submission: submission && {
+      submittedAt: submission.submittedAt,
+      recordedAt: submission.recordedAt,
+      recordedBy: submission.recordedBy,
+      channel: submission.channel,
+      reference: submission.reference,
+    },
+    actions: {
+      recordSubmission:
+        allowsSubmission(facts, view.decisionKind) && submissionRefusal(view) === null,
+    },
     approvals: [...view.approvals],
     escalation: {
       thresholds: [...view.escalation.thresholds],
@@ -110,7 +135,7 @@ export function toBoard(source: BoardSource): Board {
       evaluation.obligations,
       (o) => o.awaitingDecision,
     ),
-    obligations: evaluation.obligations.map((view) => toObligation(view, source.regimes)),
+    obligations: evaluation.obligations.map((view) => toObligation(view, source, facts)),
     upcoming: evaluation.upcoming.map((regime) => ({
       ...regime,
       entityIds: [...regime.entityIds],

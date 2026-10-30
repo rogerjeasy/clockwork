@@ -111,6 +111,10 @@ const windowSchema = z.object({
   dueAt: utcInstantSchema,
 });
 
+/** How a notice reached its counterpart. */
+export const submissionChannelSchema = z.enum(['portal', 'email', 'form', 'other']);
+export type SubmissionChannel = z.infer<typeof submissionChannelSchema>;
+
 export const boardObligationSchema = z.object({
   key: id,
   entityId: id.nullable(),
@@ -169,6 +173,19 @@ export const boardObligationSchema = z.object({
     crossed: z.array(z.number()),
     window: windowSchema.nullable(),
   }),
+  /** How and when it was filed; absent until it is (added after v1 shipped, so optional). */
+  submission: z
+    .object({
+      submittedAt: utcInstantSchema,
+      recordedAt: utcInstantSchema,
+      recordedBy: id,
+      channel: submissionChannelSchema,
+      reference: shortText.nullable(),
+    })
+    .nullable()
+    .optional(),
+  /** What the caller may do with this obligation now, by the policy the server enforces. */
+  actions: z.object({ recordSubmission: z.boolean() }).optional(),
 });
 export type BoardObligation = z.infer<typeof boardObligationSchema>;
 

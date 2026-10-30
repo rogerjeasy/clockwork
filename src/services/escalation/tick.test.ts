@@ -325,4 +325,33 @@ describe('tick', () => {
     const { tick } = setup({ incidents: many });
     await expect(tick.run()).resolves.toMatchObject({ incidents: 500, truncated: true });
   });
+
+  it('never chases an obligation once it is submitted', async () => {
+    const { tick, decide, store, posted } = setup();
+    await decide();
+    await store.append({
+      issueId: INCIDENT.id,
+      issueKey: INCIDENT.key,
+      expectedHead: (await store.load(INCIDENT.id)).head,
+      idempotencyKey: 'submit-1',
+      requestHash: 'r',
+      change: {
+        kind: 'submission',
+        submission: {
+          id: 's1',
+          obligationKey: DORA,
+          submittedAt: '2026-11-14T03:00:00.000Z',
+          recordedAt: '2026-11-14T03:00:00.000Z',
+          recordedBy: 'acc-tomasz',
+          channel: 'portal',
+          reference: null,
+        },
+      },
+      actor: 'acc-tomasz',
+      at: '2026-11-14T03:00:00.000Z',
+    });
+    // 04:50 is past DORA's 75 % mark, but the notice is filed.
+    await expect(tick.run()).resolves.toMatchObject({ escalated: 0 });
+    expect(posted).toHaveLength(0);
+  });
 });

@@ -1,10 +1,17 @@
 import type { InputOf } from '@clockwork/shared';
-import { toEpochMs } from '@clockwork/shared/time';
-import { allows, type Capability } from '../../domain/access/policy';
+import { earliestSubmission, SUBMISSION_SKEW_MS } from '@clockwork/shared/clock';
+import { fromEpochMs, toEpochMs } from '@clockwork/shared/time';
+import { allows, allowsSubmission, type Capability } from '../../domain/access/policy';
 import type { RecordChange } from '../../domain/evidence/changes';
 import type { ObligationView } from '../../domain/obligations/view';
 import { entityFacts, evaluatePredicate } from '../../domain/rules/predicate';
-import { NotFoundError, PermissionError, RuleError, ValidationError } from '../../platform/errors';
+import {
+  NotFoundError,
+  PermissionError,
+  RuleError,
+  ValidationError,
+  type AppError,
+} from '../../platform/errors';
 import type { Context } from './clockService';
 
 // The rules a legal action must satisfy, checked against the incident as
@@ -171,6 +178,69 @@ export function manualChange(
       ownerAccount: input.ownerAccountId,
       createdAt: context.now,
       createdBy: accountId,
+    },
+  };
+}
+
+/**
+ * Why an obligation cannot be recorded as submitted now, or null when it can.
+ * The board offers the action by the same test, so the two never disagree.
+ */
+export function submissionRefusal(obligation: ObligationView): AppError | null {
+  if (obligation.state === 'submitted') {
+    return new ValidationError('This obligation is already recorded as submitted.');
+  }
+  if (obligation.awaitingDecision) {
+    return new RuleError('Record the decision first: this deadline is provisional until then.');
+  }
+  if (obligation.state === 'not_required' || obligation.missedBeforeDowngrade !== null) {
+    return new RuleError('This obligation is not required, so there is nothing to submit.');
+  }
+  if (obligation.startedAt === null) {
+    return new RuleError('This clock has not started yet: it waits for an earlier step.');
+  }
+  return null;
+}
+
+export function submissionChange(
+  context: Context,
+  accountId: string,
+  input: InputOf<'v1.obligations.recordSubmission'>,
+  id: string,
+): RecordChange {
+  const obligation = context.evaluation.obligations.find(
+    (candidate) => candidate.key === input.obligationKey,
+  );
+  if (!obligation) throw new NotFoundError('This obligation does not exist on this incident.');
+  const facts = { roles: context.access.roles, jiraAdmin: context.access.jiraAdmin };
+  if (!allowsSubmission(facts, obligation.decisionKind)) throw new PermissionError();
+  const refusal = submissionRefusal(obligation);
+  if (refusal) throw refusal;
+  // The stated time is the legal anchor (ADR-22), so it is bounded by what the
+  // server knows: not after its clock (a device a little ahead is skew, and is
+  // recorded as the server's time), not before awareness or the report it follows.
+  const stated = toEpochMs(input.submittedAt);
+  const now = toEpochMs(context.now);
+  if (stated > now + SUBMISSION_SKEW_MS) {
+    throw new ValidationError(
+      'A submission time cannot be in the future. Check the date and time.',
+    );
+  }
+  if (stated < toEpochMs(earliestSubmission(obligation, context.issue.createdAt))) {
+    throw new ValidationError(
+      'This time is before the incident became known, or before the report it follows. Check the date and time.',
+    );
+  }
+  return {
+    kind: 'submission',
+    submission: {
+      id,
+      obligationKey: obligation.key,
+      submittedAt: fromEpochMs(Math.min(stated, now)),
+      recordedAt: context.now,
+      recordedBy: accountId,
+      channel: input.channel,
+      reference: input.reference,
     },
   };
 }

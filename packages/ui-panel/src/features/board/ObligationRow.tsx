@@ -52,11 +52,21 @@ export interface ObligationRowProps {
   readonly onExtend: () => void;
   readonly onPause: () => void;
   readonly onResume: () => void;
+  readonly onRecordSubmission: () => void;
 }
 
 /** What waits, or why there is no countdown, in words. */
 function statusNote({ row, board, zone }: ObligationRowProps): string | null {
   const { obligation, state } = row;
+  if (obligation.submission) {
+    const { submission } = obligation;
+    return R.submitted(
+      formatDual(submission.submittedAt, zone),
+      PANEL_COPY.dialog.submission.channels[submission.channel],
+      submission.reference,
+      nameOf(board, submission.recordedBy),
+    );
+  }
   if (state === 'not_required' && obligation.decision)
     return R.notRequired(obligation.decision.outcomeLabel);
   if (obligation.missedBeforeDowngrade !== null) return R.missed;
@@ -181,6 +191,11 @@ export function ObligationRow(props: ObligationRowProps) {
           {obligation.decision !== null && mayDecide && (
             <Button appearance="subtle" spacing="compact" onClick={props.onChangeDecision}>
               {PANEL_COPY.actions.changeDecision}
+            </Button>
+          )}
+          {obligation.actions?.recordSubmission === true && (
+            <Button spacing="compact" onClick={props.onRecordSubmission}>
+              {PANEL_COPY.actions.recordSubmission}
             </Button>
           )}
           {can.pauseExtend && confirmedDeadline && (

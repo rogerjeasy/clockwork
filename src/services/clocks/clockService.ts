@@ -17,6 +17,7 @@ import {
   pauseChange,
   requireCapability,
   resumeChange,
+  submissionChange,
 } from './rules';
 
 export interface ClockServiceDeps {
@@ -48,6 +49,11 @@ export interface ClockService {
     issueKey: string,
     accountId: string,
     input: InputOf<'v1.obligations.addManual'>,
+  ): Promise<Board>;
+  recordSubmission(
+    issueKey: string,
+    accountId: string,
+    input: InputOf<'v1.obligations.recordSubmission'>,
   ): Promise<Board>;
   useDemoProfile(issueKey: string, accountId: string): Promise<Board>;
 }
@@ -100,6 +106,7 @@ export function createClockService(deps: ClockServiceDeps): ClockService {
         manual.createdBy,
         ...(manual.ownerAccount === null ? [] : [manual.ownerAccount]),
       ]),
+      ...context.records.submissions.map((submission) => submission.recordedBy),
     ];
     // Names are a courtesy: a caller without "Browse users" still gets the board.
     let people: readonly JiraUser[] = [];
@@ -210,6 +217,16 @@ export function createClockService(deps: ClockServiceDeps): ClockService {
         input.idempotencyKey,
         withoutKey('manual', input),
         (context) => manualChange(context, accountId, input, deps.newId()),
+      );
+    },
+
+    recordSubmission(issueKey, accountId, input) {
+      return act(
+        issueKey,
+        accountId,
+        input.idempotencyKey,
+        withoutKey('submission', input),
+        (context) => submissionChange(context, accountId, input, deps.newId()),
       );
     },
 
