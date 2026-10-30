@@ -1,0 +1,58 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { SCENARIO_META as SCENARIOS } from '../src/scenarioMeta';
+
+// The four widths from docs/standards/ui.md: phone, tablet portrait, tablet landscape / small laptop, laptop.
+const WIDTHS = [360, 768, 1024, 1440] as const;
+const THEMES = ['light', 'dark'] as const;
+
+/** Elements whose box extends past the viewport's right edge, ignoring zero-size nodes. */
+async function overflowingElements(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const limit = document.documentElement.clientWidth + 0.5;
+    return [...document.body.querySelectorAll('*')]
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.right > limit;
+      })
+      .map(
+        (el) =>
+          `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''} "${el.textContent.trim().slice(0, 40)}"`,
+      );
+  });
+}
+
+for (const scenario of SCENARIOS) {
+  for (const theme of THEMES) {
+    for (const width of WIDTHS) {
+      test(`${scenario.id} · ${theme} · ${width}px`, async ({ page }, testInfo) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`/?scenario=${scenario.id}&theme=${theme}`);
+        await expect(page.getByText(scenario.readyText).first()).toBeVisible();
+
+        const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+        }));
+        expect(scrollWidth, 'page must not scroll horizontally').toBeLessThanOrEqual(clientWidth);
+        expect(await overflowingElements(page), 'no element may extend past the viewport').toEqual(
+          [],
+        );
+
+        const axe = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          axe.violations.map(
+            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+          ),
+        ).toEqual([]);
+
+        await page.screenshot({
+          path: testInfo.outputPath(`${scenario.id}-${theme}-${width}.png`),
+          fullPage: true,
+        });
+      });
+    }
+  }
+}
