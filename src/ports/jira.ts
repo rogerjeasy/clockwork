@@ -5,6 +5,8 @@ export interface JiraIssue {
   readonly key: string;
   readonly projectKey: string;
   readonly createdAt: string;
+  /** When the incident was resolved; null while open, absent where it was not read. */
+  readonly resolvedAt?: string | null | undefined;
 }
 
 /** A Jira user as shown on the board. */

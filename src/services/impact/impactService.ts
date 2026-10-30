@@ -1,23 +1,19 @@
 import type { InputOf, OutputOf } from '@clockwork/shared';
 import { EMPTY_CATALOGUE, type ImpactCatalogue } from '@clockwork/shared/impact';
-import type { EntityProfile, Regime } from '@clockwork/shared/rules';
+import type { Regime } from '@clockwork/shared/rules';
 import { allows, allowsManual } from '../../domain/access/policy';
 import type { Hasher } from '../../domain/evidence/chain';
 import type { RecordChange } from '../../domain/evidence/changes';
-import {
-  resolveImpact,
-  type AffectedServicesRecord,
-  type OrganizationsOnIncident,
-} from '../../domain/impact/resolve';
 import { PermissionError, ValidationError } from '../../platform/errors';
-import type { AccessPort, ProjectAccess } from '../../ports/access';
+import type { AccessPort } from '../../ports/access';
 import type { BoardEventsPort } from '../../ports/boardEvents';
-import type { ImpactCataloguePort, StoredCatalogue } from '../../ports/impactCatalogue';
-import type { ChainHead, IncidentStorePort } from '../../ports/incidentStore';
-import type { JiraIssue, JiraPort, JiraUser } from '../../ports/jira';
+import type { ImpactCataloguePort } from '../../ports/impactCatalogue';
+import type { IncidentStorePort } from '../../ports/incidentStore';
+import type { JiraPort, JiraUser } from '../../ports/jira';
 import type { OrganizationsPort, ServiceDeskPort } from '../../ports/organizations';
 import type { ProfileStorePort } from '../../ports/profileStore';
 import { appendOnce, withoutKey } from '../incident/appendOnce';
+import { createIncidentReader, type IncidentSnapshot } from '../incident/incidentReader';
 import { isDemoProfile } from '../profile/demoProfile';
 import { seedDemo, type DemoStory } from './demoSeed';
 
@@ -54,59 +50,18 @@ export interface ImpactService {
 }
 
 /** Everything one view of an incident's impact is built from. */
-export interface ImpactContext {
-  readonly issue: JiraIssue;
-  readonly head: ChainHead | null;
-  readonly now: string;
-  readonly profile: EntityProfile | null;
-  readonly affected: AffectedServicesRecord | null;
-  readonly access: ProjectAccess;
-  readonly stored: StoredCatalogue | null;
-  readonly organizations: OrganizationsOnIncident;
-}
+export type ImpactContext = IncidentSnapshot;
 
 const REMOVED_WITHOUT_REASON = 'Say why a service is no longer affected.';
 const UNKNOWN_SERVICE = 'One of these services is no longer in Clockwork. Reopen the dialog.';
 
 export function createImpactService(deps: ImpactServiceDeps): ImpactService {
-  async function load(issueKey: string, accountId: string): Promise<ImpactContext> {
-    // Reading the issue as the user is also the view check: Jira hides what they cannot browse.
-    const issue = await deps.jira.getIssue(issueKey);
-    const [profile, loaded, access, stored, organizations] = await Promise.all([
-      deps.profiles.get(),
-      deps.incidents.load(issue.id),
-      deps.access.forProject({ accountId, projectKey: issue.projectKey }),
-      deps.catalogue.get(),
-      // The services path works without it; the gap says it could not be read.
-      deps.organizations.onIssue(issue.key).then(
-        (found): OrganizationsOnIncident => ({ status: 'read', organizations: found }),
-        (): OrganizationsOnIncident => ({ status: 'unavailable' }),
-      ),
-    ]);
-    return {
-      issue,
-      head: loaded.head,
-      now: deps.now(),
-      profile,
-      affected: loaded.affected,
-      access,
-      stored,
-      organizations,
-    };
-  }
+  const reader = createIncidentReader(deps);
+  const load = (issueKey: string, accountId: string) => reader.read(issueKey, accountId);
 
   async function view(context: ImpactContext): Promise<View> {
     const catalogue: ImpactCatalogue = context.stored?.catalogue ?? EMPTY_CATALOGUE;
-    const impact =
-      context.profile &&
-      resolveImpact({
-        catalogue,
-        profile: context.profile,
-        regimes: deps.regimes,
-        awarenessAt: context.issue.createdAt,
-        affected: context.affected,
-        organizations: context.organizations,
-      });
+    const impact = reader.impactOf(context);
     // Names are a courtesy: a caller without "Browse users" still gets the impact.
     let people: readonly JiraUser[] = [];
     if (context.affected) people = await deps.jira.getUsers([context.affected.by]).catch(() => []);

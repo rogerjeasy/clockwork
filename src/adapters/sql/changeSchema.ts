@@ -1,8 +1,15 @@
 import { decisionKindSchema } from '@clockwork/shared/rules';
-import { submissionChannelSchema } from '@clockwork/shared';
+import {
+  factEntrySchema,
+  factSourceSchema,
+  factValueSchema,
+  submissionChannelSchema,
+} from '@clockwork/shared';
 import { z } from 'zod';
 
 // Validates stored change payloads at the edge (docs/standards/engineering.md).
+// Fact paths are plain text: a fact renamed or retired later must never make
+// an incident's events unreadable.
 // Readers are tolerant of added fields, so a later schema version can add data
 // without breaking this one.
 
@@ -20,6 +27,30 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       outcome: text,
       decidedAt: text,
       decidedBy: text,
+      basis: z
+        .object({
+          factsHash: text,
+          awarenessAt: text,
+          regimeVersion: text,
+          reviewed: z.boolean(),
+          facts: z.array(
+            z.object({
+              path: text,
+              entityId: text.nullable(),
+              value: factValueSchema.nullable(),
+              bound: z.enum(['exact', 'at_least']),
+              source: factSourceSchema,
+            }),
+          ),
+          assessments: z.array(
+            z.object({
+              entityId: text,
+              verdict: z.enum(['met', 'not_met', 'unknown', 'judgement']),
+              suggestedOutcome: text.nullable(),
+            }),
+          ),
+        })
+        .optional(),
     }),
   }),
   z.object({
@@ -78,6 +109,17 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       recordedBy: text,
       channel: submissionChannelSchema,
       reference: text.nullable(),
+    }),
+  }),
+  z.object({
+    kind: z.literal('fact'),
+    fact: z.object({
+      path: text,
+      entityId: text.nullable(),
+      entry: factEntrySchema,
+      note: text.nullable(),
+      by: text,
+      at: text,
     }),
   }),
   z.object({

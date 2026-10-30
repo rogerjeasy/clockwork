@@ -17,11 +17,13 @@ import {
   ValidationError,
   type AppError,
 } from '../../platform/errors';
+import type { DecisionGrounds } from '../classify/classifyService';
 import type { Context } from './clockService';
 
 // The rules a legal action must satisfy, checked against the incident as
 // loaded; the append then lands right after that state or is re-validated.
 
+const FACTS_CHANGED = 'The facts changed since you opened this. Review them and confirm again.';
 const UNKNOWN_CLAUSE =
   'This contract clause is not in Clockwork’s catalogue. Reopen it from the Impact tab.';
 const WRONG_CUSTOMER = (customer: string) =>
@@ -69,6 +71,7 @@ export function decisionChange(
   accountId: string,
   input: InputOf<'v1.decisions.record'>,
   id: string,
+  grounds: DecisionGrounds,
 ): RecordChange {
   const regime = context.regimes.find((candidate) => candidate.id === input.regimeId);
   if (!regime) throw new ValidationError('This regime is not in the rule library.');
@@ -90,6 +93,10 @@ export function decisionChange(
   if (context.evaluation.upcoming.some((upcoming) => upcoming.regimeId === regime.id)) {
     throw new ValidationError(`${regime.short_name} is not in force for this incident yet.`);
   }
+  // A decision rests on the facts the person reviewed; if they moved, they review again.
+  if (input.factsHash !== undefined && input.factsHash !== grounds.factsHash) {
+    throw new RuleError(FACTS_CHANGED);
+  }
   return {
     kind: 'decision',
     decision: {
@@ -100,6 +107,9 @@ export function decisionChange(
       outcome: input.outcome,
       decidedAt: context.now,
       decidedBy: accountId,
+      ...(grounds.record && {
+        basis: { ...grounds.record, reviewed: input.factsHash !== undefined },
+      }),
     },
     rationale: input.rationale,
   };

@@ -9,6 +9,7 @@ import type { AccessPort, ProjectAccess } from '../../ports/access';
 import type { ChainHead, IncidentRecords, IncidentStorePort } from '../../ports/incidentStore';
 import type { JiraIssue, JiraPort, JiraUser } from '../../ports/jira';
 import type { ImpactCataloguePort } from '../../ports/impactCatalogue';
+import type { DecisionGrounds } from '../classify/classifyService';
 import type { ProfileStorePort } from '../../ports/profileStore';
 import { appendOnce, withoutKey } from '../incident/appendOnce';
 import { toBoard } from './boardMapper';
@@ -30,6 +31,13 @@ export interface ClockServiceDeps {
   readonly regimes: readonly Regime[];
   /** The impact catalogue, where a contract notice's clause is checked (D16, D17). */
   readonly catalogue: ImpactCataloguePort;
+  /** The current facts hash and what a decision would rest on (F2 D10). */
+  readonly grounds: (
+    issueKey: string,
+    accountId: string,
+    regimeId: string,
+    entityIds: readonly string[],
+  ) => Promise<DecisionGrounds>;
   /** The server clock, as a UTC instant. Legal anchors are never taken from the client. */
   readonly now: () => string;
   readonly newId: () => string;
@@ -147,16 +155,25 @@ export function createClockService(deps: ClockServiceDeps): ClockService {
     },
 
     recordDecision(issueKey, accountId, input) {
-      return act(
-        issueKey,
-        accountId,
-        input.idempotencyKey,
-        withoutKey('decision', input),
-        (context) => {
-          if (!context.profile) throw new ConfigError(NO_PROFILE);
-          return decisionChange(context, accountId, input, deps.newId());
+      // The facts are read with the incident on every attempt, so a retry after
+      // a conflicting write re-checks the hash against the facts as they now stand.
+      return appendOnce(deps, {
+        load: async () => {
+          const [context, grounds] = await Promise.all([
+            load(issueKey, accountId),
+            deps.grounds(issueKey, accountId, input.regimeId, input.entityIds),
+          ]);
+          return { ...context, grounds };
         },
-      );
+        idempotencyKey: input.idempotencyKey,
+        request: withoutKey('decision', input),
+        actor: accountId,
+        change: (context) => {
+          if (!context.profile) throw new ConfigError(NO_PROFILE);
+          return decisionChange(context, accountId, input, deps.newId(), context.grounds);
+        },
+        answer: board,
+      });
     },
 
     pause(issueKey, accountId, input) {

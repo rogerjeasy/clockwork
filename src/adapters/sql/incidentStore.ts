@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { canonicalJson, nextEvent, type Hasher } from '../../domain/evidence/chain';
 import { firedEscalations } from '../../domain/escalation/escalations';
+import { enteredFactsOf } from '../../domain/classify/entered';
 import { affectedServicesOf } from '../../domain/impact/affected';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
 import { IntegrityError, ValidationError } from '../../platform/errors';
 import type { IncidentStorePort } from '../../ports/incidentStore';
+import { isIncidentFactPath } from '@clockwork/shared/rules';
 import { recordChangeSchema } from './changeSchema';
 import type { SqlClient } from './client';
 
@@ -55,7 +57,13 @@ function parseChange(type: string, json: string): RecordChange | null {
   }
   const change = recordChangeSchema.safeParse(payload);
   if (!change.success) throw new IntegrityError({ cause: change.error });
-  return change.data;
+  const data = change.data;
+  if (data.kind === 'fact') {
+    const { path } = data.fact;
+    // A fact this version does not know (renamed or retired later) is kept, not interpreted.
+    return isIncidentFactPath(path) ? { kind: 'fact', fact: { ...data.fact, path } } : null;
+  }
+  return data;
 }
 
 function assertFits(values: Record<keyof typeof COLUMN_LIMITS, string>): void {
@@ -90,6 +98,7 @@ export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStor
         records: foldChanges(changes),
         escalated: firedEscalations(changes),
         affected: affectedServicesOf(changes),
+        facts: enteredFactsOf(changes),
         head: last ? { seq: last.seq, hash: last.hash } : null,
       };
     },

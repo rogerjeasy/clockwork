@@ -1,4 +1,5 @@
 import type { FiredEscalations } from '../domain/escalation/escalations';
+import type { EnteredFact } from '../domain/classify/facts';
 import type { AffectedServicesRecord } from '../domain/impact/resolve';
 import type { RecordChange } from '../domain/evidence/changes';
 import type { IncidentRecords } from '../domain/obligations/records';
@@ -17,6 +18,8 @@ export interface LoadedIncident {
   readonly escalated: FiredEscalations;
   /** The affected services last recorded (ADR-25); null if nobody has recorded them. */
   readonly affected: AffectedServicesRecord | null;
+  /** Facts people entered for the checklist, oldest first (F2 D9). */
+  readonly facts: readonly EnteredFact[];
   /** Null for an incident with no events yet. */
   readonly head: ChainHead | null;
 }

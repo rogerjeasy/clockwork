@@ -31,10 +31,23 @@ describe('JiraRestAdapter.getIssue', () => {
       key: 'INC-7',
       projectKey: 'INC',
       createdAt: '2026-11-14T04:44:00.000Z',
+      resolvedAt: null,
     });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
-      route`/rest/api/3/issue/${'INC-7'}?fields=created,project`.value,
+      route`/rest/api/3/issue/${'INC-7'}?fields=created,project,resolutiondate`.value,
     );
+  });
+
+  it('reads when the incident was resolved, in UTC, so its duration stops there', async () => {
+    const { adapter } = adapterReturning(
+      jsonResponse(200, {
+        ...created,
+        fields: { ...created.fields, resolutiondate: '2026-11-14T06:44:00.000+0100' },
+      }),
+    );
+    await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({
+      resolvedAt: '2026-11-14T05:44:00.000Z',
+    });
   });
 
   it('treats a 404 as not found (Jira also answers 404 when the user cannot see the issue)', async () => {

@@ -16,7 +16,11 @@ import {
 const issueBodySchema = z.object({
   id: z.string().regex(/^\d+$/),
   key: issueKeySchema,
-  fields: z.object({ created: z.string(), project: z.object({ key: z.string().min(1) }) }),
+  fields: z.object({
+    created: z.string(),
+    project: z.object({ key: z.string().min(1) }),
+    resolutiondate: z.string().nullable().optional(),
+  }),
 });
 
 // GET /rest/api/3/user/bulk returns a page of users. Jira does not document a
@@ -36,7 +40,10 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
   return {
     async getIssue(issueKey) {
       const response = await requestWithRetry(
-        () => deps.requestJira(route`/rest/api/3/issue/${issueKey}?fields=created,project`),
+        () =>
+          deps.requestJira(
+            route`/rest/api/3/issue/${issueKey}?fields=created,project,resolutiondate`,
+          ),
         deps.http,
       );
       ensureOk(response);
@@ -44,11 +51,14 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
       const createdAt = body.success ? toUtcInstant(body.data.fields.created) : null;
       if (!body.success || createdAt === null)
         throw new UpstreamUnavailable(undefined, { retryable: false, cause: body.error });
+      const resolved = body.data.fields.resolutiondate;
       return {
         id: body.data.id,
         key: body.data.key,
         projectKey: body.data.fields.project.key,
         createdAt,
+        // An unreadable resolution time is treated as still open: duration stays a lower bound.
+        resolvedAt: resolved ? toUtcInstant(resolved) : null,
       };
     },
 

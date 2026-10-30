@@ -38,6 +38,7 @@ function service(options: { profile?: boolean; access?: ProjectAccess; names?: '
     access: fixedAccess(options.access ?? COMPLIANCE),
     regimes: BUILTIN_REGIMES,
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
+    grounds: () => Promise.resolve({ factsHash: '0'.repeat(64), record: null }),
     now: () => NOW,
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
     events: createRecordingEvents(),

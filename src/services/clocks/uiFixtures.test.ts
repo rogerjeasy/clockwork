@@ -67,6 +67,7 @@ async function board(options: {
     access: { forProject: () => Promise.resolve(access) },
     regimes: BUILTIN_REGIMES,
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
+    grounds: () => Promise.resolve({ factsHash: '0'.repeat(64), record: null }),
     now: () => now,
     newId: () => `id-${String((ids += 1))}`,
     sha256: (input) => createHash('sha256').update(input).digest('hex'),

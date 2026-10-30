@@ -172,6 +172,50 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.records.manualObligations).toEqual([manual.manual]);
   });
 
+  it('reads back the facts people entered for the checklist', async () => {
+    const fact = {
+      kind: 'fact',
+      fact: {
+        path: 'incident.downtimeHours',
+        entityId: 'northwind-payments',
+        entry: { kind: 'value', value: 3 },
+        note: 'Gateway down 01:10 to 04:15',
+        by: 'acc-tomasz',
+        at: '2026-11-14T04:20:00.000Z',
+      },
+    } as const;
+    const { client } = scripted([
+      { seq: '1', type: 'fact.recorded', payload_json: canonicalJson(fact), hash: 'a'.repeat(64) },
+    ]);
+    await expect(store(client).load('10042')).resolves.toMatchObject({ facts: [fact.fact] });
+  });
+
+  it('keeps a fact this version does not know without reading it, so a renamed fact never breaks an incident', async () => {
+    const retired = {
+      kind: 'fact',
+      fact: {
+        path: 'incident.retiredFact',
+        entityId: null,
+        entry: { kind: 'unknown' },
+        note: null,
+        by: 'acc-tomasz',
+        at: '2026-11-14T04:20:00.000Z',
+      },
+    };
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'fact.recorded',
+        payload_json: canonicalJson(retired),
+        hash: 'a'.repeat(64),
+      },
+    ]);
+    await expect(store(client).load('10042')).resolves.toMatchObject({
+      facts: [],
+      head: { seq: 1 },
+    });
+  });
+
   it('has no affected services until someone records them', async () => {
     await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({
       affected: null,

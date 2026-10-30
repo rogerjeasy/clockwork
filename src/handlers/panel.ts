@@ -20,6 +20,7 @@ import { createAuthorizer, type Policy } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { createLogger } from '../platform/logger';
 import type { RequestContext } from '../platform/requestContext';
+import { createClassifyService } from '../services/classify/classifyService';
 import { createClockService } from '../services/clocks/clockService';
 import { createImpactService } from '../services/impact/impactService';
 
@@ -44,6 +45,25 @@ const incidents = createSqlIncidentStore({ client: sqlClient, sha256 });
 const profiles = createSqlProfileStore({ client: sqlClient, now: nowIso });
 const events = createBoardEvents({ publish, logger });
 const catalogue = createSqlCatalogueStore({ client: sqlClient, now: nowIso });
+const organizations = createOrganizationsAdapter({
+  requestJira: asUser,
+  http,
+  now: () => performance.now(),
+  // The Organizations field id is site configuration; an hour keeps a panel open to one request.
+  fieldTtlMs: 60 * 60_000,
+});
+const classification = createClassifyService({
+  jira,
+  incidents,
+  profiles,
+  catalogue,
+  organizations,
+  access,
+  regimes: BUILTIN_REGIMES,
+  now: nowIso,
+  sha256,
+  events,
+});
 const clocks = createClockService({
   jira,
   incidents,
@@ -51,17 +71,12 @@ const clocks = createClockService({
   access,
   regimes: BUILTIN_REGIMES,
   catalogue,
+  grounds: (issueKey, accountId, regimeId, entityIds) =>
+    classification.basis(issueKey, accountId, regimeId, entityIds),
   now: nowIso,
   newId: randomUUID,
   sha256,
   events,
-});
-const organizations = createOrganizationsAdapter({
-  requestJira: asUser,
-  http,
-  now: () => performance.now(),
-  // The Organizations field id is site configuration; an hour keeps a panel open to one request.
-  fieldTtlMs: 60 * 60_000,
 });
 const impact = createImpactService({
   jira,
@@ -100,6 +115,7 @@ const defineHandler = createHandlerFactory({
     'submission.record': byRole('submission.record'),
     'profile.useDemo': byRole('profile.useDemo'),
     'impact.edit': byRole('impact.edit'),
+    'facts.enter': byRole('facts.enter'),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),
@@ -173,6 +189,19 @@ const handlers = {
     capability: 'profile.useDemo',
     scope: issueScope,
     run: ({ scope, caller, input }) => impact.loadDemo(scope.issueKey, caller.accountId, input),
+  }),
+  'v1.classify.get': defineHandler({
+    contract: contracts['v1.classify.get'],
+    capability: 'incident.view',
+    scope: issueScope,
+    run: ({ scope, caller }) => classification.get(scope.issueKey, caller.accountId),
+  }),
+  'v1.facts.record': defineHandler({
+    contract: contracts['v1.facts.record'],
+    capability: 'facts.enter',
+    scope: issueScope,
+    run: ({ scope, caller, input }) =>
+      classification.recordFact(scope.issueKey, caller.accountId, input),
   }),
 } satisfies Record<keyof typeof contracts, unknown>;
 

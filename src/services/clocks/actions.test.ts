@@ -18,6 +18,7 @@ import {
   fakeJira,
   fixedAccess,
 } from '../../testing/fakes';
+import type { DecisionGrounds } from '../classify/classifyService';
 import { createClockService } from './clockService';
 
 const ISSUE = {
@@ -34,6 +35,25 @@ const COMPLIANCE: ProjectAccess = {
 };
 const SEC = 'northwind-holdings:us-sec-8k:item_1_05';
 const DORA = 'northwind-payments:eu-dora:initial';
+const GROUNDS: DecisionGrounds = {
+  factsHash: 'a'.repeat(64),
+  record: {
+    factsHash: 'a'.repeat(64),
+    awarenessAt: '2026-11-25T14:00:00.000Z',
+    regimeVersion: '2026.10',
+    reviewed: false,
+    facts: [
+      {
+        path: 'incident.downtimeHours',
+        entityId: 'northwind-payments',
+        value: 3,
+        bound: 'exact',
+        source: { kind: 'unknown', forced: null },
+      },
+    ],
+    assessments: [{ entityId: 'northwind-payments', verdict: 'met', suggestedOutcome: 'major' }],
+  },
+};
 let keys = 0;
 const key = () => `00000000-0000-4000-8000-${String((keys += 1)).padStart(12, '0')}`;
 
@@ -42,6 +62,7 @@ function service(
     access?: ProjectAccess;
     profile?: boolean | EntityProfile;
     regimes?: readonly Regime[];
+    grounds?: () => Promise<DecisionGrounds>;
   } = {},
 ) {
   let now = '2026-11-25T15:00:00.000Z';
@@ -60,6 +81,7 @@ function service(
     access: fixedAccess(options.access ?? COMPLIANCE),
     regimes: options.regimes ?? BUILTIN_REGIMES,
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
+    grounds: options.grounds ?? (() => Promise.resolve(GROUNDS)),
     now: () => now,
     newId: () => key(),
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
@@ -85,6 +107,57 @@ const decide = (regimeId: string, outcome: string, entityIds: string[]) => ({
 
 const obligation = (board: { obligations: readonly { key: string }[] }, k: string) =>
   board.obligations.find((o) => o.key === k);
+
+describe('recordDecision bound to its facts (F2 D10)', () => {
+  it('keeps what the decision rested on: the facts, their hash and the checklist verdict', async () => {
+    const { clocks, incidents } = service();
+    await clocks.recordDecision('INC-412', 'acc-tomasz', {
+      ...decide('eu-dora', 'major', ['northwind-payments']),
+      factsHash: GROUNDS.factsHash,
+    });
+    expect(incidents.applied.at(-1)?.change).toMatchObject({
+      kind: 'decision',
+      decision: { basis: { ...GROUNDS.record, reviewed: true } },
+    });
+  });
+
+  it('re-reads the facts when it retries, so a fact recorded meanwhile refuses the decision', async () => {
+    let reads = 0;
+    const { clocks, incidents } = service({
+      // The first read sees the facts the person saw; by the retry, someone recorded a fact.
+      grounds: () =>
+        Promise.resolve((reads += 1) === 1 ? GROUNDS : { ...GROUNDS, factsHash: 'c'.repeat(64) }),
+    });
+    incidents.conflictNext(1);
+    await expect(
+      clocks.recordDecision('INC-412', 'acc-tomasz', {
+        ...decide('eu-dora', 'major', ['northwind-payments']),
+        factsHash: GROUNDS.factsHash,
+      }),
+    ).rejects.toBeInstanceOf(RuleError);
+  });
+
+  it('says when the decider never saw the facts, as from the Clocks tab', async () => {
+    const { clocks, incidents } = service();
+    await clocks.recordDecision(
+      'INC-412',
+      'acc-tomasz',
+      decide('eu-dora', 'major', ['northwind-payments']),
+    );
+    expect(incidents.applied.at(-1)?.change).toMatchObject({
+      decision: { basis: { reviewed: false } },
+    });
+  });
+
+  it('refuses a decision on facts that changed since the person looked', async () => {
+    await expect(
+      service().clocks.recordDecision('INC-412', 'acc-tomasz', {
+        ...decide('eu-dora', 'major', ['northwind-payments']),
+        factsHash: 'b'.repeat(64),
+      }),
+    ).rejects.toBeInstanceOf(RuleError);
+  });
+});
 
 describe('recordDecision', () => {
   it('records the decision at the server time, as the caller, and returns the new board', async () => {
