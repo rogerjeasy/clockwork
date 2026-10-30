@@ -160,36 +160,30 @@ SEC · Item 1.05                         —  Not started       ● Needs decisi
 
 ### S3. Tab: Classify (Classification Assistant)
 
+As built in F2. The panel's tabs read Clocks · Classify · Impact; the tab's code loads the first time it is opened.
+
 ```
-Classify                                          Rule versions: DORA 2025.02 · NIS2 2025.01
+DORA major ICT-related incident reporting
+Rules v2026.10 · Assessment from the rules, not a decision.
+[Criteria met] Meets the criteria: Major ICT-related incident
+[Show the 8 tests]  → ✓ Met · Impact in two or more Member States
+                       CDR (EU) 2024/1772 Art. 9(4) (geographical spread) ↗ …
+Facts that could change this: [Enter Service downtime] [Enter Costs and losses] … [Show 8 more]
+[Show notes and Clockwork's reading]
+[Record decision…]
 ──────────────────────────────────────────────────────────────────────────────
-Facts                                                           Source
- Awareness time            01:12 CET (incident created)        Jira ⓘ
- Critical function affected  Yes · Card authorisation           Service tag ⓘ
- Duration so far           0h 32m                                computed
- Clients affected          [ 14 organisations · ~11% ]  ✎        Impact Graph ⓘ
- Member states affected    IE, DE, FR, NL, ES (5)                Impact Graph ⓘ
- Transactions affected     [ unknown ]  ✎  ← needed for DORA     —
- Data categories           Cardholder data                       Assets ⓘ
- Malicious access confirmed [ No ▾ ]                              responder
-──────────────────────────────────────────────────────────────────────────────
-Proposals (AI, not decisions)
- ┌ DORA ──────────────────────────────────────────────┐
- │ Likely MAJOR. Critical function affected; material  │
- │ impact on clients (≥ threshold) and geographical    │
- │ spread (>2 member states). Transactions unknown.    │
- │ Basis: RTS 2024/1772 Art. 1, 3, 5, 8.   [Why?]      │
- │                               [Confirm major…] [Not major…] │
- └─────────────────────────────────────────────────────┘
- ┌ NIS2 ──────────── Likely SIGNIFICANT  [Confirm…] ┐
- ┌ GDPR ──────────── Needs DPO decision  [Ask DPO]  ┐
- ┌ SEC ───────────── Materiality meeting [Schedule] ┐
+Facts
+ The incident:            Duration · at least 0.53 h · Counted from awareness   [Edit]
+ Northwind Payments Ltd:  Service downtime · 3 h · Entered by T. Nowak, 01:40    [Edit]
+ [Show 34 more facts]
 ```
 
-- Facts are editable chips; editing a fact records who changed it and when. Facts derived from the Impact Graph show a refresh button.
-- The proposal card is labelled "Proposal" with a sparkle icon and a tooltip "Generated from the facts above. A compliance owner must confirm."
-- **Confirm modal** shows the Decision Record that will be written: regime, outcome, the legal entities it applies to (defaults to all affected entities from the Impact Graph, editable), decider, timestamp (now, in UTC and local), facts snapshot hash, rule version, and a free-text rationale (required for downgrades). Primary button: "Confirm and start clocks". Secondary: cancel. The modal states which clocks will start and their due times.
-- After confirmation the card turns into a Decision Record summary with "Reclassify…" available to the same roles.
+- **Cards lead, facts follow.** Each card shows a short status lozenge with the full verdict beside it (the lozenge never carries the sentence), the tests folded behind "Show the N tests", and the open facts that could change the verdict, those that settle a test on their own first, five at a time.
+- **Assessment, never decision** (F2 D12): "Meets the criteria", "Does not meet them on the facts so far", "Facts needed to assess", "Your judgement: these are the factors". GDPR and SEC show the factors and what a met factor points towards.
+- **One assessment per distinct result**: GDPR's, which reads the same for both entities, shows once, naming both.
+- **Facts list**: known facts with their value (lower bounds read "at least 5") and source ("Derived from the Impact tab", "Entered by …", "Marked unknown by …"); unknown facts fold away, since the cards already ask for the ones that matter.
+- **Fact dialog** (Forge modal): "What do you know?" — a value (yes/no, a number with its unit, a choice or a set), Unknown, or "Use what Clockwork derives" — plus an optional note kept with the evidence.
+- **Record decision…** opens the decision dialog with the regime and the suggested outcome pre-selected, the checklist assessment, "If you confirm now, this starts: Initial notification to Central Bank of Ireland, due …" (only the ticked entities' clocks, each line naming its entity when several are in scope) and the facts hash; a decision on changed facts is refused (ADR-27).
 
 ### S4. Tab: Impact (Impact Graph)
 
