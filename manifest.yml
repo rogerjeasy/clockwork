@@ -1,0 +1,35 @@
+modules:
+  jira:issuePanel:
+    - key: cw-incident-panel
+      resource: ui-panel
+      resolver:
+        function: resolver-panel
+      title: Clockwork
+      icon: resource:icons;clock.svg
+      viewportSize: medium
+      displayConditions:
+        issueType:
+          - Incident
+          - '[System] Incident'
+  function:
+    - key: resolver-panel
+      handler: handlers/panel.handler
+resources:
+  - key: ui-panel
+    path: packages/ui-panel/dist
+  - key: icons
+    path: static/icons
+permissions:
+  scopes:
+    # GET /rest/api/3/issue/{key} for the incident's Created time (Jira adapter).
+    - read:jira-work
+  content:
+    styles:
+      # Atlaskit and Compiled inject <style> tags at runtime.
+      - 'unsafe-inline'
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/b549a9b3-54d0-4189-98a1-c650315c36f4

@@ -1,0 +1,84 @@
+import type { Logger } from '../platform/logger';
+import {
+  NotFoundError,
+  PermissionError,
+  RateLimited,
+  UpstreamUnavailable,
+} from '../platform/errors';
+
+/** The part of a fetch Response that adapters rely on; Forge's product responses match it. */
+export interface ResponseLike {
+  readonly status: number;
+  readonly ok: boolean;
+  readonly headers: { get(name: string): string | null };
+  json(): Promise<unknown>;
+}
+
+export interface RetryOptions {
+  readonly logger: Logger;
+  readonly sleep?: (ms: number) => Promise<void>;
+  readonly random?: () => number;
+  readonly maxAttempts?: number;
+  readonly baseDelayMs?: number;
+  /** Upper bound for any single wait; UI-initiated calls must answer well inside Forge's timeout. */
+  readonly maxDelayMs?: number;
+}
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function isRetryable(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+function delayFor(
+  attempt: number,
+  response: ResponseLike | undefined,
+  opts: Required<Omit<RetryOptions, 'logger'>>,
+): number {
+  const retryAfter = Number(response?.headers.get('retry-after'));
+  const backoff = opts.baseDelayMs * 2 ** (attempt - 1) * (0.5 + opts.random() * 0.5);
+  return Math.min(
+    Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : backoff,
+    opts.maxDelayMs,
+  );
+}
+
+/**
+ * Sends a request, retrying 429, 5xx and network failures with exponential
+ * backoff and jitter (honouring Retry-After). Returns the last response; callers
+ * decide what a non-2xx status means with `ensureOk`.
+ */
+export async function requestWithRetry(
+  send: () => Promise<ResponseLike>,
+  options: RetryOptions,
+): Promise<ResponseLike> {
+  const opts = {
+    sleep: wait,
+    random: Math.random,
+    maxAttempts: 3,
+    baseDelayMs: 250,
+    maxDelayMs: 2000,
+    ...options,
+  };
+  for (let attempt = 1; ; attempt++) {
+    let response: ResponseLike | undefined;
+    try {
+      response = await send();
+      if (!isRetryable(response.status) || attempt === opts.maxAttempts) return response;
+    } catch (error) {
+      if (attempt === opts.maxAttempts) throw new UpstreamUnavailable(undefined, { cause: error });
+    }
+    opts.logger.warn('upstream.retry', { attempt, ...(response && { status: response.status }) });
+    await opts.sleep(delayFor(attempt, response, opts));
+  }
+}
+
+/** Maps a non-2xx response to the application error a user should see. */
+export function ensureOk(response: ResponseLike): void {
+  if (response.ok) return;
+  const { status } = response;
+  if (status === 401 || status === 403) throw new PermissionError();
+  if (status === 404) throw new NotFoundError();
+  if (status === 429) throw new RateLimited();
+  throw new UpstreamUnavailable(undefined, { retryable: status >= 500 });
+}
