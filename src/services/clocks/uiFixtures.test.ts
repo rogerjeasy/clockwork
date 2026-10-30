@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import type { Board } from '@clockwork/shared';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
+import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
+import { createMemoryCatalogueStore } from '../../testing/impactFakes';
 import type { ProjectAccess } from '../../ports/access';
 import {
   createMemoryIncidentStore,
@@ -25,8 +26,9 @@ const COMPLIANCE: ProjectAccess = {
   roles: ['compliance', 'legal', 'dpo'],
   source: 'project_admin',
   jiraAdmin: true,
+  canEditIssues: true,
 };
-const VIEWER: ProjectAccess = { roles: [], source: 'none', jiraAdmin: false };
+const VIEWER: ProjectAccess = { roles: [], source: 'none', jiraAdmin: false, canEditIssues: false };
 const PEOPLE = [
   { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
   { accountId: 'acc-daniel', displayName: 'Daniel Byrne' },
@@ -64,7 +66,7 @@ async function board(options: {
     ),
     access: { forProject: () => Promise.resolve(access) },
     regimes: BUILTIN_REGIMES,
-    demoProfile: DEMO_PROFILE,
+    catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
     now: () => now,
     newId: () => `id-${String((ids += 1))}`,
     sha256: (input) => createHash('sha256').update(input).digest('hex'),
@@ -113,10 +115,11 @@ const NORTHWIND_DECISIONS: readonly Step[] = [
     by: 'acc-tomasz',
     act: (clocks, key) =>
       clocks.addManual('INC-412', 'acc-tomasz', {
-        label: 'Notify Acme Ltd under contract C-2041 §9.2',
+        label: 'Customer notice · MSA §12.3',
         counterpart: 'Acme Ltd',
         dueAt: '2026-11-15T01:12:00.000Z',
         ownerAccountId: null,
+        contractId: 'acme-msa',
         idempotencyKey: key,
       }),
   },

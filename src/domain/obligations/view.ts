@@ -76,7 +76,13 @@ export interface ObligationView {
   readonly clocks: readonly ClockView[];
   readonly source:
     | { readonly kind: 'rule' }
-    | { readonly kind: 'manual'; readonly createdBy: string; readonly createdAt: string };
+    | {
+        readonly kind: 'manual';
+        readonly createdBy: string;
+        readonly createdAt: string;
+        /** The contract clause it tracks, when added from the Impact tab. */
+        readonly contractId?: string | undefined;
+      };
   readonly adjustments: Adjustments;
   readonly relief: (Relief & { readonly citation: Citation }) | null;
   readonly escalation: {

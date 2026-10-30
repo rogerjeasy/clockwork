@@ -14,6 +14,8 @@ export const addManualObligation = defineContract({
     counterpart: z.string().trim().min(1).max(200),
     dueAt: utcInstantSchema,
     ownerAccountId: z.string().min(1).max(128).nullable(),
+    /** The contract clause this notice tracks, from the Impact tab (D16). */
+    contractId: z.string().min(1).max(64).optional(),
     idempotencyKey: idempotencyKeySchema,
   }),
   output: boardSchema,

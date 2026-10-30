@@ -55,6 +55,8 @@ export interface ManualObligation {
   readonly ownerAccount: string | null;
   readonly createdAt: string;
   readonly createdBy: string;
+  /** The contract clause it tracks, when added from the Impact tab (D16). */
+  readonly contractId?: string | undefined;
 }
 
 /** The key that identifies an obligation across evaluations and storage. */

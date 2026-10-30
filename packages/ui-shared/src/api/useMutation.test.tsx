@@ -15,14 +15,14 @@ function hook(handlers: FakeHandlers) {
       {children}
     </PlatformProvider>
   );
-  return renderHook(() => useMutation('v1.profile.useDemo'), { wrapper });
+  return renderHook(() => useMutation('v1.impact.loadDemo'), { wrapper });
 }
 
 describe('useMutation', () => {
   it('is idle until run, pending while it runs, and returns the envelope', async () => {
     let resolve: (value: unknown) => void = () => undefined;
     const handler = vi.fn(() => new Promise((r) => (resolve = r)));
-    const { result } = hook({ 'v1.profile.useDemo': handler as never });
+    const { result } = hook({ 'v1.impact.loadDemo': handler as never });
     expect(result.current).toMatchObject({ pending: false, error: null });
     let done: Promise<unknown> = Promise.resolve();
     act(() => {
@@ -48,7 +48,7 @@ describe('useMutation', () => {
         error: { code: 'INTERNAL', message: 'x', retryable: true, requestId: 'r' },
       })
       .mockReturnValueOnce(new Promise(() => undefined));
-    const { result } = hook({ 'v1.profile.useDemo': handler });
+    const { result } = hook({ 'v1.impact.loadDemo': handler });
     await act(async () => {
       await result.current.run(INPUT);
     });

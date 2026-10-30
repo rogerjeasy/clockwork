@@ -14,7 +14,11 @@ import {
 // the check about that person and Jira's own permission model.
 const permission = z.object({ havePermission: z.boolean() });
 const bodySchema = z.object({
-  permissions: z.object({ ADMINISTER_PROJECTS: permission, ADMINISTER: permission }),
+  permissions: z.object({
+    ADMINISTER_PROJECTS: permission,
+    ADMINISTER: permission,
+    EDIT_ISSUES: permission,
+  }),
 });
 
 export interface JiraAccessAdapterDeps {
@@ -33,7 +37,7 @@ export function createJiraAccessAdapter(deps: JiraAccessAdapterDeps): AccessPort
       const response = await requestWithRetry(
         () =>
           deps.requestJira(
-            route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=ADMINISTER_PROJECTS,ADMINISTER`,
+            route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=ADMINISTER_PROJECTS,ADMINISTER,EDIT_ISSUES`,
           ),
         deps.http,
       );
@@ -41,14 +45,15 @@ export function createJiraAccessAdapter(deps: JiraAccessAdapterDeps): AccessPort
       const body = bodySchema.safeParse(await readJson(response));
       if (!body.success)
         throw new UpstreamUnavailable(undefined, { retryable: false, cause: body.error });
-      const { ADMINISTER_PROJECTS: project, ADMINISTER: jira } = body.data.permissions;
+      const {
+        ADMINISTER_PROJECTS: project,
+        ADMINISTER: jira,
+        EDIT_ISSUES: edit,
+      } = body.data.permissions;
+      const base = { jiraAdmin: jira.havePermission, canEditIssues: edit.havePermission };
       return project.havePermission
-        ? {
-            roles: ['compliance', 'legal', 'dpo'],
-            source: 'project_admin',
-            jiraAdmin: jira.havePermission,
-          }
-        : { roles: [], source: 'none', jiraAdmin: jira.havePermission };
+        ? { roles: ['compliance', 'legal', 'dpo'], source: 'project_admin', ...base }
+        : { roles: [], source: 'none', ...base };
     },
   };
 }

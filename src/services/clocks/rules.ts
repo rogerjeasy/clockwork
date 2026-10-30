@@ -1,7 +1,12 @@
 import type { InputOf } from '@clockwork/shared';
 import { earliestSubmission, SUBMISSION_SKEW_MS } from '@clockwork/shared/clock';
 import { fromEpochMs, toEpochMs } from '@clockwork/shared/time';
-import { allows, allowsSubmission, type Capability } from '../../domain/access/policy';
+import {
+  allows,
+  allowsManual,
+  allowsSubmission,
+  type Capability,
+} from '../../domain/access/policy';
 import type { RecordChange } from '../../domain/evidence/changes';
 import type { ObligationView } from '../../domain/obligations/view';
 import { entityFacts, evaluatePredicate } from '../../domain/rules/predicate';
@@ -17,6 +22,11 @@ import type { Context } from './clockService';
 // The rules a legal action must satisfy, checked against the incident as
 // loaded; the append then lands right after that state or is re-validated.
 
+const UNKNOWN_CLAUSE =
+  'This contract clause is not in Clockwork’s catalogue. Reopen it from the Impact tab.';
+const WRONG_CUSTOMER = (customer: string) =>
+  `A notice under this clause goes to its customer, ${customer}.`;
+const ALREADY_TRACKED = 'This contract clause is already tracked on this incident.';
 const STALE = 'This deadline changed since you opened it. Review the new deadline and try again.';
 const ACTIVE: ReadonlySet<ObligationView['state']> = new Set([
   'running',
@@ -33,7 +43,7 @@ export function requireCapability(
   capability: Capability,
   kind?: Parameters<typeof allows>[2],
 ): void {
-  const facts = { roles: context.access.roles, jiraAdmin: context.access.jiraAdmin };
+  const facts = context.access;
   if (!allows(capability, facts, kind)) throw new PermissionError();
 }
 
@@ -161,13 +171,32 @@ export function extensionChange(
   };
 }
 
+/** The contract clause a notice tracks, as the catalogue has it. */
+export interface ContractClause {
+  readonly contractId: string;
+  readonly customerName: string;
+}
+
+/**
+ * A hand-added obligation. One that tracks a contract clause (D16) must name a
+ * clause the catalogue has, go to that clause's customer, and be the only one
+ * tracking it here: the clause is what lets the Account Owner add it (D17).
+ */
 export function manualChange(
   context: Context,
   accountId: string,
   input: InputOf<'v1.obligations.addManual'>,
   id: string,
+  clause: ContractClause | null | undefined,
 ): RecordChange {
-  requireCapability(context, 'obligation.addManual');
+  if (!allowsManual(context.access, input.contractId !== undefined)) throw new PermissionError();
+  if (input.contractId !== undefined) {
+    if (!clause) throw new ValidationError(UNKNOWN_CLAUSE);
+    if (input.counterpart.trim() !== clause.customerName)
+      throw new ValidationError(WRONG_CUSTOMER(clause.customerName));
+    if (context.records.manualObligations.some((m) => m.contractId === input.contractId))
+      throw new RuleError(ALREADY_TRACKED);
+  }
   return {
     kind: 'manual',
     manual: {
@@ -178,8 +207,14 @@ export function manualChange(
       ownerAccount: input.ownerAccountId,
       createdAt: context.now,
       createdBy: accountId,
+      ...(input.contractId !== undefined && { contractId: input.contractId }),
     },
   };
+}
+
+/** Whether an obligation is a customer notice added from a contract clause (D17). */
+export function tracksContract(obligation: ObligationView): boolean {
+  return obligation.source.kind === 'manual' && obligation.source.contractId !== undefined;
 }
 
 /**
@@ -212,8 +247,9 @@ export function submissionChange(
     (candidate) => candidate.key === input.obligationKey,
   );
   if (!obligation) throw new NotFoundError('This obligation does not exist on this incident.');
-  const facts = { roles: context.access.roles, jiraAdmin: context.access.jiraAdmin };
-  if (!allowsSubmission(facts, obligation.decisionKind)) throw new PermissionError();
+  const facts = context.access;
+  if (!allowsSubmission(facts, obligation.decisionKind, tracksContract(obligation)))
+    throw new PermissionError();
   const refusal = submissionRefusal(obligation);
   if (refusal) throw refusal;
   // The stated time is the legal anchor (ADR-22), so it is bounded by what the

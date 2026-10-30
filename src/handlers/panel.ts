@@ -9,23 +9,28 @@ import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
 import { createBoardEvents } from '../adapters/realtime/boardEvents';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
+import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapter';
+import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
 import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { allows, type Capability } from '../domain/access/policy';
-import { BUILTIN_REGIMES, DEMO_PROFILE } from '../domain/rules/builtin';
+import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_LINKS, DEMO_PROFILE } from '../domain/rules/builtin';
 import { createAuthorizer, type Policy } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { createLogger } from '../platform/logger';
 import type { RequestContext } from '../platform/requestContext';
 import { createClockService } from '../services/clocks/clockService';
+import { createImpactService } from '../services/impact/impactService';
 
 // Composition root for the issue panel: dependencies are built once per
 // function instance and injected, so nothing below this file touches Forge directly.
 const logger = createLogger();
 const http = { logger };
-const asUser = (path: Parameters<ReturnType<typeof api.asUser>['requestJira']>[0]) =>
-  api.asUser().requestJira(path);
+const asUser = (
+  path: Parameters<ReturnType<typeof api.asUser>['requestJira']>[0],
+  init?: Parameters<ReturnType<typeof api.asUser>['requestJira']>[1],
+) => api.asUser().requestJira(path, init);
 const nowIso = () => new Date().toISOString();
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 
@@ -35,17 +40,42 @@ const access = createCachedAccess(createJiraAccessAdapter({ requestJira: asUser,
   now: () => Date.now(),
 });
 const sqlClient = createForgeSqlClient(sql);
+const incidents = createSqlIncidentStore({ client: sqlClient, sha256 });
+const profiles = createSqlProfileStore({ client: sqlClient, now: nowIso });
+const events = createBoardEvents({ publish, logger });
+const catalogue = createSqlCatalogueStore({ client: sqlClient, now: nowIso });
 const clocks = createClockService({
   jira,
-  incidents: createSqlIncidentStore({ client: sqlClient, sha256 }),
-  profiles: createSqlProfileStore({ client: sqlClient, now: nowIso }),
+  incidents,
+  profiles,
   access,
   regimes: BUILTIN_REGIMES,
-  demoProfile: DEMO_PROFILE,
+  catalogue,
   now: nowIso,
   newId: randomUUID,
   sha256,
-  events: createBoardEvents({ publish, logger }),
+  events,
+});
+const organizations = createOrganizationsAdapter({
+  requestJira: asUser,
+  http,
+  now: () => performance.now(),
+  // The Organizations field id is site configuration; an hour keeps a panel open to one request.
+  fieldTtlMs: 60 * 60_000,
+});
+const impact = createImpactService({
+  jira,
+  incidents,
+  profiles,
+  catalogue,
+  organizations,
+  serviceDesk: organizations,
+  access,
+  regimes: BUILTIN_REGIMES,
+  demo: { profile: DEMO_PROFILE, catalogue: DEMO_CATALOGUE, ...DEMO_LINKS },
+  now: nowIso,
+  sha256,
+  events,
 });
 
 const projectScope = z.object({ projectKey: z.string() });
@@ -69,6 +99,7 @@ const defineHandler = createHandlerFactory({
     'obligation.addManual': byRole('obligation.addManual'),
     'submission.record': byRole('submission.record'),
     'profile.useDemo': byRole('profile.useDemo'),
+    'impact.edit': byRole('impact.edit'),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),
@@ -125,11 +156,23 @@ const handlers = {
     run: ({ scope, caller, input }) =>
       clocks.recordSubmission(scope.issueKey, caller.accountId, input),
   }),
-  'v1.profile.useDemo': defineHandler({
-    contract: contracts['v1.profile.useDemo'],
+  'v1.impact.get': defineHandler({
+    contract: contracts['v1.impact.get'],
+    capability: 'incident.view',
+    scope: issueScope,
+    run: ({ scope, caller }) => impact.get(scope.issueKey, caller.accountId),
+  }),
+  'v1.impact.setServices': defineHandler({
+    contract: contracts['v1.impact.setServices'],
+    capability: 'impact.edit',
+    scope: issueScope,
+    run: ({ scope, caller, input }) => impact.setServices(scope.issueKey, caller.accountId, input),
+  }),
+  'v1.impact.loadDemo': defineHandler({
+    contract: contracts['v1.impact.loadDemo'],
     capability: 'profile.useDemo',
     scope: issueScope,
-    run: ({ scope, caller }) => clocks.useDemoProfile(scope.issueKey, caller.accountId),
+    run: ({ scope, caller, input }) => impact.loadDemo(scope.issueKey, caller.accountId, input),
   }),
 } satisfies Record<keyof typeof contracts, unknown>;
 

@@ -1,10 +1,11 @@
 import Button from '@atlaskit/button/new';
-import { cssMap, cx } from '@atlaskit/css';
+import { cssMap } from '@atlaskit/css';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
 import type { Board } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import {
+  Card,
   ClockExplanation,
   ClockProgress,
   countdownText,
@@ -19,17 +20,6 @@ import type { Row } from './model';
 const R = PANEL_COPY.row;
 
 const styles = cssMap({
-  card: {
-    paddingBlock: token('space.150'),
-    paddingInline: token('space.150'),
-    borderRadius: token('radius.medium'),
-    borderWidth: token('border.width'),
-    borderStyle: 'solid',
-    borderColor: token('color.border'),
-    backgroundColor: token('elevation.surface'),
-    minWidth: '0',
-  },
-  quiet: { backgroundColor: token('color.background.neutral.subtle') },
   text: { minWidth: '0', overflowWrap: 'anywhere' },
   countdown: { fontVariantNumeric: 'tabular-nums' },
   explanation: {
@@ -102,13 +92,7 @@ export function ObligationRow(props: ObligationRowProps) {
     obligation.decisionKind !== null &&
     board.access.decisionKinds.includes(obligation.decisionKind);
   return (
-    <Box
-      as="article"
-      id={rowId(obligation.key)}
-      tabIndex={-1}
-      aria-label={titleOf(obligation)}
-      xcss={cx(styles.card, quiet && styles.quiet)}
-    >
+    <Card id={rowId(obligation.key)} focusable label={titleOf(obligation)} quiet={quiet}>
       <Stack space="space.100">
         <Inline space="space.100" spread="space-between" alignBlock="start" shouldWrap>
           <Box xcss={styles.text}>
@@ -223,6 +207,6 @@ export function ObligationRow(props: ObligationRowProps) {
           </Box>
         )}
       </Stack>
-    </Box>
+    </Card>
   );
 }

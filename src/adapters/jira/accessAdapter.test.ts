@@ -11,8 +11,9 @@ function adapter(response: ResponseLike) {
   return { access: createJiraAccessAdapter({ requestJira, http: instantRetries() }), requestJira };
 }
 
-const withPermissions = (projectAdminHas: boolean, jiraAdminHas: boolean) => ({
+const withPermissions = (projectAdminHas: boolean, jiraAdminHas: boolean, editHas = false) => ({
   permissions: {
+    EDIT_ISSUES: { ...projectAdmin.permissions.EDIT_ISSUES, havePermission: editHas },
     ADMINISTER_PROJECTS: {
       ...projectAdmin.permissions.ADMINISTER_PROJECTS,
       havePermission: projectAdminHas,
@@ -22,11 +23,11 @@ const withPermissions = (projectAdminHas: boolean, jiraAdminHas: boolean) => ({
 });
 
 describe('JiraAccessAdapter (design D6: project admins act for unmapped roles)', () => {
-  it('asks Jira, as the user, for both admin permissions in one call', async () => {
+  it('asks Jira, as the user, for the admin and edit permissions in one call', async () => {
     const { access, requestJira } = adapter(jsonResponse(200, projectAdmin));
     await access.forProject({ accountId: 'acc-1', projectKey: 'INC' });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
-      route`/rest/api/3/mypermissions?projectKey=${'INC'}&permissions=ADMINISTER_PROJECTS,ADMINISTER`
+      route`/rest/api/3/mypermissions?projectKey=${'INC'}&permissions=ADMINISTER_PROJECTS,ADMINISTER,EDIT_ISSUES`
         .value,
     );
   });
@@ -37,6 +38,7 @@ describe('JiraAccessAdapter (design D6: project admins act for unmapped roles)',
       roles: ['compliance', 'legal', 'dpo'],
       source: 'project_admin',
       jiraAdmin: false,
+      canEditIssues: true,
     });
   });
 
@@ -46,6 +48,17 @@ describe('JiraAccessAdapter (design D6: project admins act for unmapped roles)',
       roles: [],
       source: 'none',
       jiraAdmin: true,
+      canEditIssues: false,
+    });
+  });
+
+  it('reports a responder who may edit the incident, so they can record its impact', async () => {
+    const { access } = adapter(jsonResponse(200, withPermissions(false, false, true)));
+    await expect(
+      access.forProject({ accountId: 'acc-1', projectKey: 'INC' }),
+    ).resolves.toMatchObject({
+      roles: [],
+      canEditIssues: true,
     });
   });
 

@@ -1,0 +1,9 @@
+{
+  "id": "10001",
+  "key": "INC-1",
+  "fields": {
+    "created": "2026-10-30T03:51:24.073+0100",
+    "project": { "id": "10000", "key": "INC", "name": "Incidents" },
+    "customfield_10002": []
+  }
+}

@@ -57,6 +57,41 @@ export const SCENARIO_META = [
     readyText: PANEL_COPY.empty.title,
   },
   { id: 'panel-setup', label: 'Panel · no entity profile yet', readyText: PANEL_COPY.setup.title },
+  {
+    id: 'impact-demo',
+    label: 'Impact · INC-412, two critical services',
+    readyText: '12 customer organisations in 6 countries, 5 of them EU member states',
+  },
+  {
+    id: 'impact-gaps',
+    label: 'Impact · gaps: unknown country and organisation',
+    readyText: PANEL_COPY.impact.gaps.title,
+  },
+  {
+    id: 'impact-not-recorded',
+    label: 'Impact · no services recorded yet',
+    readyText: PANEL_COPY.impact.gaps.no_services_recorded,
+  },
+  {
+    id: 'impact-organizations-unavailable',
+    label: 'Impact · degraded: Organizations field unreadable',
+    readyText: PANEL_COPY.impact.gaps.organizations_unreadable,
+  },
+  {
+    id: 'impact-read-only',
+    label: 'Impact · someone who cannot edit the incident',
+    readyText: '12 customer organisations in 6 countries, 5 of them EU member states',
+  },
+  {
+    id: 'impact-empty-admin',
+    label: 'Impact · empty catalogue, Jira admin',
+    readyText: PANEL_COPY.impact.empty.catalogueTitle,
+  },
+  {
+    id: 'impact-empty-viewer',
+    label: 'Impact · empty catalogue, responder',
+    readyText: PANEL_COPY.impact.empty.catalogueOther,
+  },
   { id: 'panel-loading', label: 'Panel · loading', readyText: PANEL_COPY.title },
   { id: 'panel-error', label: 'Panel · Jira unavailable', readyText: COPY.error.title },
   { id: 'panel-no-access', label: 'Panel · no access', readyText: COPY.noAccess.title },
@@ -74,6 +109,16 @@ export const SCENARIO_META = [
     id: 'dialog-submit',
     label: 'Dialog · record a submission',
     readyText: PANEL_COPY.dialog.submission.title,
+  },
+  {
+    id: 'dialog-services',
+    label: 'Dialog · affected services',
+    readyText: PANEL_COPY.impact.dialog.filter,
+  },
+  {
+    id: 'dialog-track',
+    label: 'Dialog · track a contract clause',
+    readyText: 'Customer notice · SLA §4.2',
   },
   {
     id: 'states-gallery',

@@ -1,0 +1,120 @@
+import Button from '@atlaskit/button/new';
+import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
+import type { Board, ObligationState, PanelDialog } from '@clockwork/shared';
+import { Card, EmptyState, StateLozenge } from '@clockwork/ui-shared';
+import { useState } from 'react';
+import { PANEL_COPY } from '../../copy';
+import { DeadlineRunway, LIST_ID } from './DeadlineRunway';
+import type { Row } from './model';
+import { ObligationRow } from './ObligationRow';
+
+// Rows that need someone now stay open; waiting and finished ones fold away,
+// so the board leads with what matters (DESIGN.md §1, "calm certainty").
+const LATER: ReadonlySet<ObligationState> = new Set([
+  'not_started',
+  'submitted',
+  'amended',
+  'not_required',
+]);
+
+/** The Clocks tab: the deadline runway and every obligation (DESIGN.md S2). */
+export function ClockList({
+  board,
+  rows,
+  now,
+  zone,
+  setDialog,
+}: {
+  readonly board: Board;
+  readonly rows: readonly Row[];
+  readonly now: number;
+  readonly zone: string;
+  readonly setDialog: (dialog: PanelDialog) => void;
+}) {
+  const [explained, setExplained] = useState<ReadonlySet<string>>(new Set());
+  const [showLater, setShowLater] = useState(false);
+  const current = rows.filter((row) => !LATER.has(row.state));
+  const later = rows.filter((row) => LATER.has(row.state));
+  const folded = later.length + board.upcoming.length;
+  const toggle = (key: string) => {
+    setExplained((open) => {
+      const next = new Set(open);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  return (
+    <Stack space="space.200">
+      <DeadlineRunway rows={rows} now={now} zone={zone} />
+      {rows.length === 0 && board.upcoming.length === 0 ? (
+        <EmptyState title={PANEL_COPY.empty.title} description={PANEL_COPY.empty.description} />
+      ) : (
+        <Box id={LIST_ID} as="section" aria-label={PANEL_COPY.title}>
+          <Stack space="space.100">
+            {[...current, ...(showLater ? later : [])].map((row) => (
+              <ObligationRow
+                key={row.obligation.key}
+                row={row}
+                board={board}
+                now={now}
+                zone={zone}
+                explained={explained.has(row.obligation.key)}
+                onToggleExplain={() => {
+                  toggle(row.obligation.key);
+                }}
+                onDecide={() => {
+                  setDialog({ kind: 'decision', regimeId: row.obligation.regime.id });
+                }}
+                onChangeDecision={() => {
+                  setDialog({ kind: 'decision', regimeId: row.obligation.regime.id });
+                }}
+                onExtend={() => {
+                  setDialog({ kind: 'extend', obligationKey: row.obligation.key });
+                }}
+                onPause={() => {
+                  setDialog({ kind: 'pause', obligationKey: row.obligation.key });
+                }}
+                onResume={() => {
+                  setDialog({ kind: 'resume', obligationKey: row.obligation.key });
+                }}
+                onRecordSubmission={() => {
+                  setDialog({ kind: 'submit', obligationKey: row.obligation.key });
+                }}
+              />
+            ))}
+            {folded > 0 && (
+              <Box>
+                <Button
+                  appearance="subtle"
+                  aria-expanded={showLater}
+                  onClick={() => {
+                    setShowLater((open) => !open);
+                  }}
+                >
+                  {showLater ? PANEL_COPY.list.hideLater : PANEL_COPY.list.showLater(folded)}
+                </Button>
+              </Box>
+            )}
+            {(showLater ? board.upcoming : []).map((regime) => (
+              <Card key={regime.regimeId} quiet label={`${regime.shortName} · ${regime.name}`}>
+                <Stack space="space.050">
+                  <StateLozenge state="upcoming" />
+                  <Text as="p" weight="medium">
+                    {regime.shortName} · {regime.name}
+                  </Text>
+                  <Text as="p" size="small" color="color.text.subtle">
+                    {regime.reason === 'not_in_force'
+                      ? PANEL_COPY.upcoming.notInForce(regime.effectiveFrom)
+                      : PANEL_COPY.upcoming.notModelled}
+                  </Text>
+                </Stack>
+              </Card>
+            ))}
+          </Stack>
+        </Box>
+      )}
+    </Stack>
+  );
+}

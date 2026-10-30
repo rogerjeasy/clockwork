@@ -62,4 +62,36 @@ describe('parseEntityProfile', () => {
     };
     expect(issuesOf(input)).not.toEqual([]);
   });
+
+  describe('group structure', () => {
+    function group(parents: Record<string, string>): EntityProfileInput {
+      const base = profile();
+      const [template] = base.entities;
+      if (!template) throw new Error('fixture has an entity');
+      return {
+        ...base,
+        entities: ['payments', 'digital', 'holdings'].map((id) => ({
+          ...template,
+          id,
+          ...(parents[id] !== undefined && { parentId: parents[id] }),
+        })),
+      };
+    }
+
+    it('accepts subsidiaries that name their parent', () => {
+      expect(issuesOf(group({ payments: 'holdings', digital: 'holdings' }))).toEqual([]);
+    });
+
+    it('rejects a parent that is not in the profile', () => {
+      expect(issuesOf(group({ payments: 'acme' }))).toContain(
+        'Entity "payments" names unknown parent "acme"',
+      );
+    });
+
+    it('rejects an entity that is its own ancestor', () => {
+      expect(issuesOf(group({ payments: 'digital', digital: 'payments' }))).toContain(
+        'Entity "payments" is its own ancestor',
+      );
+    });
+  });
 });

@@ -10,3 +10,4 @@ export * from './v1/board';
 export { idempotencyKeySchema } from './v1/mutations';
 export * from './v1/events';
 export * from './v1/modal';
+export * from './v1/impact';

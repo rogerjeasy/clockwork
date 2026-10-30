@@ -65,6 +65,7 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       ownerAccount: text.nullable(),
       createdAt: text,
       createdBy: text,
+      contractId: text.optional(),
     }),
   }),
   z.object({
@@ -78,5 +79,12 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       channel: submissionChannelSchema,
       reference: text.nullable(),
     }),
+  }),
+  z.object({
+    kind: z.literal('impact_services'),
+    services: z.array(z.object({ id: text, name: text })),
+    reason: text.nullable(),
+    by: text,
+    at: text,
   }),
 ]);

@@ -128,6 +128,56 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.records.submissions).toEqual([submission.submission]);
   });
 
+  it('reads back the affected services last recorded, and a manual obligation’s contract', async () => {
+    const services = {
+      kind: 'impact_services',
+      services: [{ id: 'auth-gateway', name: 'auth-gateway' }],
+      reason: null,
+      by: 'acc-tomasz',
+      at: '2026-11-14T01:20:00.000Z',
+    } as const;
+    const manual = {
+      kind: 'manual',
+      manual: {
+        id: 'm1',
+        label: 'Customer notice · MSA §12.3',
+        counterpart: 'Acme Ltd',
+        dueAt: '2026-11-15T01:12:00.000Z',
+        ownerAccount: null,
+        createdAt: '2026-11-14T01:30:00.000Z',
+        createdBy: 'acc-tomasz',
+        contractId: 'acme-msa',
+      },
+    } as const;
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'impact.services_set',
+        payload_json: canonicalJson(services),
+        hash: 'a'.repeat(64),
+      },
+      {
+        seq: '2',
+        type: 'obligation.added',
+        payload_json: canonicalJson(manual),
+        hash: 'b'.repeat(64),
+      },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.affected).toEqual({
+      services: services.services,
+      by: 'acc-tomasz',
+      at: '2026-11-14T01:20:00.000Z',
+    });
+    expect(loaded.records.manualObligations).toEqual([manual.manual]);
+  });
+
+  it('has no affected services until someone records them', async () => {
+    await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({
+      affected: null,
+    });
+  });
+
   it('has no head for an incident without events', async () => {
     await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({ head: null });
   });

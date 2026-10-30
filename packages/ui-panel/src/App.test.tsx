@@ -4,50 +4,29 @@ import { BOARD_CHANNEL, type Board } from '@clockwork/shared';
 import { COPY } from '@clockwork/ui-shared';
 import {
   BOARDS,
+  IMPACTS,
   createFakeChannels,
   createFakePlatform,
   renderWithPlatform,
   type FakeHandlers,
 } from '@clockwork/ui-shared/testing';
-import type { ModalRequest } from '@clockwork/ui-shared';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { PANEL_COPY } from './copy';
+import { showPanel } from './testing/showPanel';
 
-/**
- * Renders the panel. A dialog it opens renders as the real modal surface, a
- * second copy of the app with the modal context, as Forge loads it; closing
- * it hands the payload back to the panel.
- */
-function show(board: Board, handlers: FakeHandlers = {}) {
-  const all: FakeHandlers = {
-    'v1.clocks.getBoard': () => ({ ok: true, data: board }),
-    ...handlers,
+const show = showPanel;
+
+/** Loading the demo answers with the impact; the board then reads as configured. */
+function demoLoads(): FakeHandlers {
+  let loaded = false;
+  return {
+    'v1.impact.loadDemo': () => {
+      loaded = true;
+      return { ok: true, data: { ...IMPACTS.demo, seed: { organizations: 'linked' } } };
+    },
+    'v1.clocks.getBoard': () => ({ ok: true, data: loaded ? BOARDS.fresh : BOARDS.missingProfile }),
   };
-  const now = Date.parse(board.generatedAt);
-  const opened: ModalRequest[] = [];
-  const closed: unknown[] = [];
-  const openModal = (request: ModalRequest) => {
-    opened.push(request);
-    const modal = renderWithPlatform(
-      <App />,
-      createFakePlatform({
-        now,
-        handlers: all,
-        onCloseModal: (payload) => {
-          closed.push(payload);
-          modal.unmount();
-          request.onClose(payload);
-        },
-      }),
-      { modal: request.context },
-    );
-  };
-  const panel = renderWithPlatform(
-    <App />,
-    createFakePlatform({ now, handlers: all, onOpenModal: openModal }),
-  );
-  return { opened, closed, unmount: panel.unmount };
 }
 
 describe('issue panel: the Clock Board', () => {
@@ -118,9 +97,9 @@ describe('issue panel: the Clock Board', () => {
   });
 
   it('offers the demo profile on a site without one, then shows the board', async () => {
-    show(BOARDS.missingProfile, { 'v1.profile.useDemo': () => ({ ok: true, data: BOARDS.fresh }) });
-    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
-    expect(await screen.findByText(PANEL_COPY.done.profile)).toBeInTheDocument();
+    show(BOARDS.missingProfile, demoLoads());
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.demo.load }));
+    expect(await screen.findByText(PANEL_COPY.done.demo.linked)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: PANEL_COPY.strip.region })).toBeInTheDocument();
   });
 
@@ -158,11 +137,35 @@ describe('issue panel: the Clock Board', () => {
     expect(extend).not.toHaveBeenCalled();
   });
 
+  it('says so when the demo loaded but the board could not be read again', async () => {
+    let reads = 0;
+    show(BOARDS.missingProfile, {
+      'v1.impact.loadDemo': () => ({
+        ok: true,
+        data: { ...IMPACTS.demo, seed: { organizations: 'linked' } },
+      }),
+      'v1.clocks.getBoard': () =>
+        (reads += 1) === 1
+          ? { ok: true, data: BOARDS.missingProfile }
+          : {
+              ok: false,
+              error: {
+                code: 'UPSTREAM_UNAVAILABLE',
+                message: 'x',
+                retryable: true,
+                requestId: 'r',
+              },
+            },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.demo.load }));
+    expect(await screen.findByText(PANEL_COPY.setup.loadedRefreshFailed)).toBeInTheDocument();
+  });
+
   it('dismisses the success notice', async () => {
-    show(BOARDS.missingProfile, { 'v1.profile.useDemo': () => ({ ok: true, data: BOARDS.fresh }) });
-    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
+    show(BOARDS.missingProfile, demoLoads());
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.demo.load }));
     await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.done.dismiss }));
-    expect(screen.queryByText(PANEL_COPY.done.profile)).toBeNull();
+    expect(screen.queryByText(PANEL_COPY.done.demo.linked)).toBeNull();
   });
 
   it('says when there are no obligations yet, and when every one is met', async () => {
@@ -203,12 +206,12 @@ describe('issue panel: the Clock Board', () => {
     };
     show(board);
     expect(await screen.findByText(PANEL_COPY.setup.descriptionOther)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: PANEL_COPY.setup.useDemo })).toBeNull();
+    expect(screen.queryByRole('button', { name: PANEL_COPY.demo.load })).toBeNull();
   });
 
   it('shows why loading the demo profile failed', async () => {
     show(BOARDS.missingProfile, {
-      'v1.profile.useDemo': () => ({
+      'v1.impact.loadDemo': () => ({
         ok: false,
         error: {
           code: 'VALIDATION',
@@ -218,7 +221,7 @@ describe('issue panel: the Clock Board', () => {
         },
       }),
     });
-    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.demo.load }));
     expect(await screen.findByText('This site already has an entity profile.')).toBeInTheDocument();
   });
 
@@ -277,9 +280,9 @@ describe('issue panel: the Clock Board', () => {
   });
 
   it('moves focus to the result of an action', async () => {
-    show(BOARDS.missingProfile, { 'v1.profile.useDemo': () => ({ ok: true, data: BOARDS.fresh }) });
-    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
-    const message = await screen.findByText(PANEL_COPY.done.profile);
+    show(BOARDS.missingProfile, demoLoads());
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.demo.load }));
+    const message = await screen.findByText(PANEL_COPY.done.demo.linked);
     expect(message.closest('[role="status"]')).toHaveFocus();
   });
 });

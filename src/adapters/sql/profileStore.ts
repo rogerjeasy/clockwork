@@ -61,5 +61,17 @@ export function createSqlProfileStore(deps: SqlProfileStoreDeps): ProfileStorePo
       );
       return affectedRows === 1;
     },
+
+    async replace(expected, next) {
+      // `updated_at` is the activation time the tick reads, so it is left alone.
+      // The stored JSON is what `get` parsed `expected` from, so it compares exactly.
+      const { affectedRows } = await deps.client.modify(
+        'UPDATE entity_profile SET profile_json = ? WHERE id = ? AND profile_json = ?',
+        JSON.stringify(next),
+        PROFILE_ID,
+        JSON.stringify(expected),
+      );
+      return affectedRows === 1;
+    },
   };
 }

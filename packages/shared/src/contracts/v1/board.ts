@@ -147,7 +147,13 @@ export const boardObligationSchema = z.object({
   clocks: z.array(clockSchema).max(20),
   source: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('rule') }),
-    z.object({ kind: z.literal('manual'), createdBy: id, createdAt: utcInstantSchema }),
+    z.object({
+      kind: z.literal('manual'),
+      createdBy: id,
+      createdAt: utcInstantSchema,
+      /** The contract clause it tracks, when added from the Impact tab. */
+      contractId: id.optional(),
+    }),
   ]),
   adjustments: z.object({
     extension: z

@@ -5,6 +5,7 @@ import { setGlobalTheme } from '@atlaskit/tokens/set-global-theme';
 import Heading from '@atlaskit/heading';
 import { startSurface } from '@clockwork/ui-shared';
 import { createFakePlatform } from '@clockwork/ui-shared/testing';
+import { PANEL_TAB_STORAGE_KEY } from '@clockwork/ui-panel';
 import { findScenario, SCENARIOS } from './scenarios';
 
 // The preview renders the real surfaces with a fake platform: ?scenario=<id>&theme=light|dark.
@@ -47,5 +48,12 @@ const platform = createFakePlatform({
   enableTheme: () =>
     setGlobalTheme({ colorMode, light: 'light', dark: 'dark' }).then(() => undefined),
 });
+
+// Each scenario opens on its own tab, whatever the last one left in storage.
+try {
+  localStorage.setItem(PANEL_TAB_STORAGE_KEY, scenario?.tab ?? 'clocks');
+} catch {
+  // Storage refused: the panel opens on Clocks.
+}
 
 void startSurface(scenario ? scenario.render() : <Index />, platform);

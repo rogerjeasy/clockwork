@@ -2,7 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AccessPort, ProjectAccess } from '../../ports/access';
 import { createCachedAccess } from './cachedAccess';
 
-const ADMIN: ProjectAccess = { roles: ['compliance'], source: 'project_admin', jiraAdmin: false };
+const ADMIN: ProjectAccess = {
+  roles: ['compliance'],
+  source: 'project_admin',
+  jiraAdmin: false,
+  canEditIssues: true,
+};
 
 function setup() {
   let now = 0;

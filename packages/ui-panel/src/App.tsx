@@ -37,13 +37,15 @@ export function App() {
   );
 }
 
-/** The Clock Board for this incident. */
+/** The Clock Board and Impact tab for this incident. */
 function Panel() {
   const query = useQuery('v1.clocks.getBoard', {});
   const client = useClient();
   const { accountId } = usePlatformContext();
   // Every action answers with the new board, so the panel updates in place.
   const [updated, setUpdated] = useState<{ board: BoardData; notice: string | null } | null>(null);
+  // Bumped by every poll and teammate signal, so the Impact tab refreshes with the board.
+  const [liveVersion, setLiveVersion] = useState(0);
   // Every board the panel asks for or receives gets a number; a board older than
   // the last one shown is dropped, whatever order the answers arrive in.
   const issued = useRef(0);
@@ -78,11 +80,15 @@ function Panel() {
     safetyPollMs: SAFETY_POLL_MS,
     onPoll: () => {
       refresh(null);
+      setLiveVersion((version) => version + 1);
     },
     onEvent: (payload) => {
       const event = boardChangedSchema.safeParse(payload);
       // The actor's own panel already shows the board its action returned.
-      if (event.success && event.data.by !== accountId) refresh(PANEL_COPY.done.teammate);
+      if (event.success && event.data.by !== accountId) {
+        refresh(PANEL_COPY.done.teammate);
+        setLiveVersion((version) => version + 1);
+      }
     },
   });
 
@@ -93,6 +99,7 @@ function Panel() {
           <Board
             board={updated?.board ?? data}
             notice={updated?.notice ?? null}
+            liveVersion={liveVersion}
             onUpdated={update}
             onDismissNotice={() => {
               setUpdated((current) => current && { ...current, notice: null });

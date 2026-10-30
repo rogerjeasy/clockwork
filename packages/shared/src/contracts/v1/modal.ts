@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { utcInstantSchema } from '../../schemas';
 import { boardSchema } from './board';
+import { impactViewSchema } from './impact';
 
 const obligationKey = z.string().min(1).max(512);
 
@@ -10,7 +12,19 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('pause'), obligationKey }),
   z.object({ kind: z.literal('resume'), obligationKey }),
   z.object({ kind: z.literal('submit'), obligationKey }),
-  z.object({ kind: z.literal('manual') }),
+  z.object({
+    kind: z.literal('manual'),
+    /** Filled from a contract clause on the Impact tab ("Track as obligation"). */
+    prefill: z
+      .object({
+        label: z.string().min(1).max(200),
+        counterpart: z.string().min(1).max(200),
+        dueAt: utcInstantSchema,
+        contractId: z.string().min(1).max(64),
+      })
+      .optional(),
+  }),
+  z.object({ kind: z.literal('services') }),
 ]);
 export type PanelDialog = z.infer<typeof panelDialogSchema>;
 
@@ -23,6 +37,8 @@ export const panelModalContextSchema = z.object({
   v: z.literal(1),
   dialog: panelDialogSchema,
   board: boardSchema,
+  /** The impact the person saw, for the affected-services dialog. */
+  impact: impactViewSchema.optional(),
 });
 export type PanelModalContext = z.infer<typeof panelModalContextSchema>;
 
@@ -32,3 +48,10 @@ export const panelModalResultSchema = z.object({
   notice: z.string().min(1).max(500),
 });
 export type PanelModalResult = z.infer<typeof panelModalResultSchema>;
+
+/** What the affected-services dialog hands back when it saved. */
+export const impactModalResultSchema = z.object({
+  impact: impactViewSchema,
+  notice: z.string().min(1).max(500),
+});
+export type ImpactModalResult = z.infer<typeof impactModalResultSchema>;

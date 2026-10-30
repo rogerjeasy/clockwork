@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "services": [
+    {
+      "id": "auth-gateway",
+      "name": "auth-gateway",
+      "criticality": "critical",
+      "dataCategories": ["personal", "cardholder", "authentication"],
+      "entityIds": ["northwind-payments"],
+      "customerIds": [
+        "liffey",
+        "burren",
+        "acme",
+        "rhein",
+        "lumiere",
+        "calanque",
+        "grachten",
+        "tulpenveld",
+        "mercado-sol",
+        "rioja",
+        "thames"
+      ],
+      "description": "Authorises card payments for merchants across the EU and UK."
+    },
+    {
+      "id": "card-vault",
+      "name": "card-vault",
+      "criticality": "critical",
+      "dataCategories": ["cardholder"],
+      "entityIds": ["northwind-digital"],
+      "customerIds": ["acme", "lumiere", "grachten", "mercado-sol", "thames", "highland", "liffey"],
+      "description": "Stores and tokenises card numbers on the shared card-processing platform."
+    },
+    {
+      "id": "merchant-portal",
+      "name": "merchant-portal",
+      "criticality": "standard",
+      "dataCategories": ["personal"],
+      "entityIds": ["northwind-payments"],
+      "customerIds": [
+        "liffey",
+        "burren",
+        "acme",
+        "rhein",
+        "lumiere",
+        "calanque",
+        "grachten",
+        "tulpenveld",
+        "mercado-sol",
+        "rioja",
+        "thames",
+        "highland"
+      ],
+      "description": "Where merchants manage their accounts, payouts and disputes."
+    },
+    {
+      "id": "reporting",
+      "name": "reporting",
+      "criticality": "standard",
+      "dataCategories": ["financial_account"],
+      "entityIds": ["northwind-payments"],
+      "customerIds": ["acme", "rhein", "tulpenveld", "rioja"],
+      "description": "Settlement and reconciliation reports for merchants."
+    }
+  ],
+  "customers": [
+    {
+      "id": "liffey",
+      "name": "Liffey Outfitters Ltd",
+      "country": "IE",
+      "orgId": null
+    },
+    {
+      "id": "burren",
+      "name": "Burren Coffee Roasters Ltd",
+      "country": "IE",
+      "orgId": null
+    },
+    {
+      "id": "acme",
+      "name": "Acme Ltd",
+      "country": "DE",
+      "orgId": null
+    },
+    {
+      "id": "rhein",
+      "name": "Rhein Mobility GmbH",
+      "country": "DE",
+      "orgId": null
+    },
+    {
+      "id": "lumiere",
+      "name": "Boulangerie Lumière SAS",
+      "country": "FR",
+      "orgId": null
+    },
+    {
+      "id": "calanque",
+      "name": "Calanque Voyages SARL",
+      "country": "FR",
+      "orgId": null
+    },
+    {
+      "id": "grachten",
+      "name": "Grachten Fietsen BV",
+      "country": "NL",
+      "orgId": null
+    },
+    {
+      "id": "tulpenveld",
+      "name": "Tulpenveld Retail BV",
+      "country": "NL",
+      "orgId": null
+    },
+    {
+      "id": "mercado-sol",
+      "name": "Mercado Sol SL",
+      "country": "ES",
+      "orgId": null
+    },
+    {
+      "id": "rioja",
+      "name": "Bodegas Rioja Alta SA",
+      "country": "ES",
+      "orgId": null
+    },
+    {
+      "id": "thames",
+      "name": "Thames Books Ltd",
+      "country": "GB",
+      "orgId": null
+    },
+    {
+      "id": "highland",
+      "name": "Highland Cycles Ltd",
+      "country": "GB",
+      "orgId": null
+    }
+  ],
+  "contracts": [
+    {
+      "id": "acme-msa",
+      "customerId": "acme",
+      "noticeHours": 24,
+      "trigger": "Security incident affecting Customer Data or the availability of the Services",
+      "channel": "Email to security@acme.example and the account manager",
+      "reference": "MSA §12.3"
+    },
+    {
+      "id": "grachten-sla",
+      "customerId": "grachten",
+      "noticeHours": 24,
+      "trigger": "Service outage lasting more than two hours",
+      "channel": "Phone call to the merchant's operations desk, confirmed by email",
+      "reference": "SLA §4.2"
+    },
+    {
+      "id": "thames-dpa",
+      "customerId": "thames",
+      "noticeHours": 48,
+      "trigger": "Personal data breach affecting the merchant's customers",
+      "channel": "Email to dpo@thamesbooks.example",
+      "reference": "DPA §9.1"
+    }
+  ]
+}

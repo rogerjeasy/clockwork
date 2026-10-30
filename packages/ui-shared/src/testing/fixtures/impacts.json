@@ -1,0 +1,2138 @@
+{
+  "demo": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "impact": {
+      "recorded": {
+        "by": "acc-tomasz",
+        "at": "2026-11-14T01:20:00.000Z"
+      },
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ],
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "customerIds": [
+            "liffey",
+            "burren",
+            "acme",
+            "rhein",
+            "lumiere",
+            "calanque",
+            "grachten",
+            "tulpenveld",
+            "mercado-sol",
+            "rioja",
+            "thames"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ],
+          "entityIds": [
+            "northwind-digital"
+          ],
+          "customerIds": [
+            "acme",
+            "lumiere",
+            "grachten",
+            "mercado-sol",
+            "thames",
+            "highland",
+            "liffey"
+          ]
+        }
+      ],
+      "customers": [
+        {
+          "key": "acme",
+          "name": "Acme Ltd",
+          "country": "DE",
+          "orgId": "3",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": true,
+          "contracts": [
+            {
+              "id": "acme-msa",
+              "noticeHours": 24,
+              "trigger": "Security incident affecting Customer Data or the availability of the Services",
+              "channel": "Email to security@acme.example and the account manager",
+              "reference": "MSA §12.3",
+              "dueAt": "2026-11-15T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "rioja",
+          "name": "Bodegas Rioja Alta SA",
+          "country": "ES",
+          "orgId": "10",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "lumiere",
+          "name": "Boulangerie Lumière SAS",
+          "country": "FR",
+          "orgId": "5",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "burren",
+          "name": "Burren Coffee Roasters Ltd",
+          "country": "IE",
+          "orgId": "2",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "calanque",
+          "name": "Calanque Voyages SARL",
+          "country": "FR",
+          "orgId": "6",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "grachten",
+          "name": "Grachten Fietsen BV",
+          "country": "NL",
+          "orgId": "7",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": [
+            {
+              "id": "grachten-sla",
+              "noticeHours": 24,
+              "trigger": "Service outage lasting more than two hours",
+              "channel": "Phone call to the merchant's operations desk, confirmed by email",
+              "reference": "SLA §4.2",
+              "dueAt": "2026-11-15T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "highland",
+          "name": "Highland Cycles Ltd",
+          "country": "GB",
+          "orgId": "12",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "liffey",
+          "name": "Liffey Outfitters Ltd",
+          "country": "IE",
+          "orgId": "1",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "mercado-sol",
+          "name": "Mercado Sol SL",
+          "country": "ES",
+          "orgId": "9",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "rhein",
+          "name": "Rhein Mobility GmbH",
+          "country": "DE",
+          "orgId": "4",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "thames",
+          "name": "Thames Books Ltd",
+          "country": "GB",
+          "orgId": "11",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": [
+            {
+              "id": "thames-dpa",
+              "noticeHours": 48,
+              "trigger": "Personal data breach affecting the merchant's customers",
+              "channel": "Email to dpo@thamesbooks.example",
+              "reference": "DPA §9.1",
+              "dueAt": "2026-11-16T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "tulpenveld",
+          "name": "Tulpenveld Retail BV",
+          "country": "NL",
+          "orgId": "8",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        }
+      ],
+      "dataCategories": [
+        {
+          "category": "personal",
+          "serviceIds": [
+            "auth-gateway"
+          ]
+        },
+        {
+          "category": "cardholder",
+          "serviceIds": [
+            "auth-gateway",
+            "card-vault"
+          ]
+        },
+        {
+          "category": "authentication",
+          "serviceIds": [
+            "auth-gateway"
+          ]
+        }
+      ],
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd",
+          "reasons": [
+            {
+              "kind": "provides",
+              "serviceIds": [
+                "auth-gateway"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd",
+          "reasons": [
+            {
+              "kind": "provides",
+              "serviceIds": [
+                "card-vault"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc.",
+          "reasons": [
+            {
+              "kind": "parent_of",
+              "entityIds": [
+                "northwind-payments",
+                "northwind-digital"
+              ]
+            }
+          ]
+        }
+      ],
+      "regulators": [
+        {
+          "regimeId": "eu-dora",
+          "regimeShortName": "DORA",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
+          "regimeId": "eu-gdpr",
+          "regimeShortName": "GDPR",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "entityIds": [
+            "northwind-payments",
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "eu-nis2",
+          "regimeShortName": "NIS2",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "entityIds": [
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "us-sec-8k",
+          "regimeShortName": "SEC",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "entityIds": [
+            "northwind-holdings"
+          ]
+        }
+      ],
+      "upcoming": [
+        {
+          "regimeId": "uk-fca-pra",
+          "regimeShortName": "FCA/PRA",
+          "effectiveFrom": "2027-03-18",
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "reason": "not_in_force"
+        }
+      ],
+      "gaps": [],
+      "summary": {
+        "services": {
+          "total": 2,
+          "critical": 2
+        },
+        "customers": {
+          "total": 12,
+          "countries": 6,
+          "euMemberStates": 5,
+          "countryUnknown": 0
+        },
+        "contracts": {
+          "total": 3,
+          "firstDueAt": "2026-11-15T01:12:00.000Z"
+        }
+      }
+    },
+    "catalogue": {
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ]
+        },
+        {
+          "id": "merchant-portal",
+          "name": "merchant-portal",
+          "criticality": "standard",
+          "dataCategories": [
+            "personal"
+          ]
+        },
+        {
+          "id": "reporting",
+          "name": "reporting",
+          "criticality": "standard",
+          "dataCategories": [
+            "financial_account"
+          ]
+        }
+      ],
+      "customers": 12
+    },
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      }
+    ],
+    "access": {
+      "canEdit": true,
+      "canLoadDemo": false,
+      "canTrack": true
+    }
+  },
+  "nothingRecorded": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "impact": {
+      "recorded": null,
+      "services": [],
+      "customers": [],
+      "dataCategories": [],
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd",
+          "reasons": [
+            {
+              "kind": "all_entities"
+            }
+          ]
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd",
+          "reasons": [
+            {
+              "kind": "all_entities"
+            }
+          ]
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc.",
+          "reasons": [
+            {
+              "kind": "all_entities"
+            }
+          ]
+        }
+      ],
+      "regulators": [
+        {
+          "regimeId": "eu-dora",
+          "regimeShortName": "DORA",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
+          "regimeId": "eu-gdpr",
+          "regimeShortName": "GDPR",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "entityIds": [
+            "northwind-payments",
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "eu-nis2",
+          "regimeShortName": "NIS2",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "entityIds": [
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "us-sec-8k",
+          "regimeShortName": "SEC",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "entityIds": [
+            "northwind-holdings"
+          ]
+        }
+      ],
+      "upcoming": [
+        {
+          "regimeId": "uk-fca-pra",
+          "regimeShortName": "FCA/PRA",
+          "effectiveFrom": "2027-03-18",
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "reason": "not_in_force"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "no_services_recorded"
+        }
+      ],
+      "summary": {
+        "services": {
+          "total": 0,
+          "critical": 0
+        },
+        "customers": {
+          "total": 0,
+          "countries": 0,
+          "euMemberStates": 0,
+          "countryUnknown": 0
+        },
+        "contracts": {
+          "total": 0,
+          "firstDueAt": null
+        }
+      }
+    },
+    "catalogue": {
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ]
+        },
+        {
+          "id": "merchant-portal",
+          "name": "merchant-portal",
+          "criticality": "standard",
+          "dataCategories": [
+            "personal"
+          ]
+        },
+        {
+          "id": "reporting",
+          "name": "reporting",
+          "criticality": "standard",
+          "dataCategories": [
+            "financial_account"
+          ]
+        }
+      ],
+      "customers": 12
+    },
+    "people": [],
+    "access": {
+      "canEdit": true,
+      "canLoadDemo": false,
+      "canTrack": true
+    }
+  },
+  "emptyCatalogueAdmin": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "impact": {
+      "recorded": null,
+      "services": [],
+      "customers": [],
+      "dataCategories": [],
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd",
+          "reasons": [
+            {
+              "kind": "all_entities"
+            }
+          ]
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd",
+          "reasons": [
+            {
+              "kind": "all_entities"
+            }
+          ]
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc.",
+          "reasons": [
+            {
+              "kind": "all_entities"
+            }
+          ]
+        }
+      ],
+      "regulators": [
+        {
+          "regimeId": "eu-dora",
+          "regimeShortName": "DORA",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
+          "regimeId": "eu-gdpr",
+          "regimeShortName": "GDPR",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "entityIds": [
+            "northwind-payments",
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "eu-nis2",
+          "regimeShortName": "NIS2",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "entityIds": [
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "us-sec-8k",
+          "regimeShortName": "SEC",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "entityIds": [
+            "northwind-holdings"
+          ]
+        }
+      ],
+      "upcoming": [
+        {
+          "regimeId": "uk-fca-pra",
+          "regimeShortName": "FCA/PRA",
+          "effectiveFrom": "2027-03-18",
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "reason": "not_in_force"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "no_services_recorded"
+        }
+      ],
+      "summary": {
+        "services": {
+          "total": 0,
+          "critical": 0
+        },
+        "customers": {
+          "total": 0,
+          "countries": 0,
+          "euMemberStates": 0,
+          "countryUnknown": 0
+        },
+        "contracts": {
+          "total": 0,
+          "firstDueAt": null
+        }
+      }
+    },
+    "catalogue": {
+      "services": [],
+      "customers": 0
+    },
+    "people": [],
+    "access": {
+      "canEdit": true,
+      "canLoadDemo": true,
+      "canTrack": true
+    }
+  },
+  "emptyCatalogueViewer": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "impact": {
+      "recorded": null,
+      "services": [],
+      "customers": [],
+      "dataCategories": [],
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd",
+          "reasons": [
+            {
+              "kind": "all_entities"
+            }
+          ]
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd",
+          "reasons": [
+            {
+              "kind": "all_entities"
+            }
+          ]
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc.",
+          "reasons": [
+            {
+              "kind": "all_entities"
+            }
+          ]
+        }
+      ],
+      "regulators": [
+        {
+          "regimeId": "eu-dora",
+          "regimeShortName": "DORA",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
+          "regimeId": "eu-gdpr",
+          "regimeShortName": "GDPR",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "entityIds": [
+            "northwind-payments",
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "eu-nis2",
+          "regimeShortName": "NIS2",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "entityIds": [
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "us-sec-8k",
+          "regimeShortName": "SEC",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "entityIds": [
+            "northwind-holdings"
+          ]
+        }
+      ],
+      "upcoming": [
+        {
+          "regimeId": "uk-fca-pra",
+          "regimeShortName": "FCA/PRA",
+          "effectiveFrom": "2027-03-18",
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "reason": "not_in_force"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "no_services_recorded"
+        }
+      ],
+      "summary": {
+        "services": {
+          "total": 0,
+          "critical": 0
+        },
+        "customers": {
+          "total": 0,
+          "countries": 0,
+          "euMemberStates": 0,
+          "countryUnknown": 0
+        },
+        "contracts": {
+          "total": 0,
+          "firstDueAt": null
+        }
+      }
+    },
+    "catalogue": {
+      "services": [],
+      "customers": 0
+    },
+    "people": [],
+    "access": {
+      "canEdit": false,
+      "canLoadDemo": false,
+      "canTrack": false
+    }
+  },
+  "gaps": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "impact": {
+      "recorded": {
+        "by": "acc-tomasz",
+        "at": "2026-11-14T01:20:00.000Z"
+      },
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ],
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "customerIds": [
+            "liffey",
+            "burren",
+            "acme",
+            "rhein",
+            "lumiere",
+            "calanque",
+            "grachten",
+            "tulpenveld",
+            "mercado-sol",
+            "rioja",
+            "thames"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ],
+          "entityIds": [
+            "northwind-digital"
+          ],
+          "customerIds": [
+            "acme",
+            "lumiere",
+            "grachten",
+            "mercado-sol",
+            "thames",
+            "highland",
+            "liffey"
+          ]
+        }
+      ],
+      "customers": [
+        {
+          "key": "acme",
+          "name": "Acme Ltd",
+          "country": "DE",
+          "orgId": "3",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": true,
+          "contracts": [
+            {
+              "id": "acme-msa",
+              "noticeHours": 24,
+              "trigger": "Security incident affecting Customer Data or the availability of the Services",
+              "channel": "Email to security@acme.example and the account manager",
+              "reference": "MSA §12.3",
+              "dueAt": "2026-11-15T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "rioja",
+          "name": "Bodegas Rioja Alta SA",
+          "country": "ES",
+          "orgId": "10",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "lumiere",
+          "name": "Boulangerie Lumière SAS",
+          "country": "FR",
+          "orgId": "5",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "burren",
+          "name": "Burren Coffee Roasters Ltd",
+          "country": "IE",
+          "orgId": "2",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "calanque",
+          "name": "Calanque Voyages SARL",
+          "country": "FR",
+          "orgId": "6",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "grachten",
+          "name": "Grachten Fietsen BV",
+          "country": "NL",
+          "orgId": "7",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": [
+            {
+              "id": "grachten-sla",
+              "noticeHours": 24,
+              "trigger": "Service outage lasting more than two hours",
+              "channel": "Phone call to the merchant's operations desk, confirmed by email",
+              "reference": "SLA §4.2",
+              "dueAt": "2026-11-15T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "highland",
+          "name": "Highland Cycles Ltd",
+          "country": null,
+          "orgId": "12",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "org:99",
+          "name": "Initech Ireland Ltd",
+          "country": null,
+          "orgId": "99",
+          "inCatalogue": false,
+          "viaServiceIds": [],
+          "namedOnIncident": true,
+          "contracts": []
+        },
+        {
+          "key": "liffey",
+          "name": "Liffey Outfitters Ltd",
+          "country": "IE",
+          "orgId": "1",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "mercado-sol",
+          "name": "Mercado Sol SL",
+          "country": "ES",
+          "orgId": "9",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "rhein",
+          "name": "Rhein Mobility GmbH",
+          "country": "DE",
+          "orgId": "4",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "thames",
+          "name": "Thames Books Ltd",
+          "country": "GB",
+          "orgId": "11",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": [
+            {
+              "id": "thames-dpa",
+              "noticeHours": 48,
+              "trigger": "Personal data breach affecting the merchant's customers",
+              "channel": "Email to dpo@thamesbooks.example",
+              "reference": "DPA §9.1",
+              "dueAt": "2026-11-16T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "tulpenveld",
+          "name": "Tulpenveld Retail BV",
+          "country": "NL",
+          "orgId": "8",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        }
+      ],
+      "dataCategories": [
+        {
+          "category": "personal",
+          "serviceIds": [
+            "auth-gateway"
+          ]
+        },
+        {
+          "category": "cardholder",
+          "serviceIds": [
+            "auth-gateway",
+            "card-vault"
+          ]
+        },
+        {
+          "category": "authentication",
+          "serviceIds": [
+            "auth-gateway"
+          ]
+        }
+      ],
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd",
+          "reasons": [
+            {
+              "kind": "provides",
+              "serviceIds": [
+                "auth-gateway"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd",
+          "reasons": [
+            {
+              "kind": "provides",
+              "serviceIds": [
+                "card-vault"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc.",
+          "reasons": [
+            {
+              "kind": "parent_of",
+              "entityIds": [
+                "northwind-payments",
+                "northwind-digital"
+              ]
+            }
+          ]
+        }
+      ],
+      "regulators": [
+        {
+          "regimeId": "eu-dora",
+          "regimeShortName": "DORA",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
+          "regimeId": "eu-gdpr",
+          "regimeShortName": "GDPR",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "entityIds": [
+            "northwind-payments",
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "eu-nis2",
+          "regimeShortName": "NIS2",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "entityIds": [
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "us-sec-8k",
+          "regimeShortName": "SEC",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "entityIds": [
+            "northwind-holdings"
+          ]
+        }
+      ],
+      "upcoming": [
+        {
+          "regimeId": "uk-fca-pra",
+          "regimeShortName": "FCA/PRA",
+          "effectiveFrom": "2027-03-18",
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "reason": "not_in_force"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "customer_country_unknown",
+          "customerKeys": [
+            "highland"
+          ]
+        },
+        {
+          "kind": "organization_not_in_catalogue",
+          "customerKeys": [
+            "org:99"
+          ]
+        }
+      ],
+      "summary": {
+        "services": {
+          "total": 2,
+          "critical": 2
+        },
+        "customers": {
+          "total": 13,
+          "countries": 6,
+          "euMemberStates": 5,
+          "countryUnknown": 2
+        },
+        "contracts": {
+          "total": 3,
+          "firstDueAt": "2026-11-15T01:12:00.000Z"
+        }
+      }
+    },
+    "catalogue": {
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ]
+        },
+        {
+          "id": "merchant-portal",
+          "name": "merchant-portal",
+          "criticality": "standard",
+          "dataCategories": [
+            "personal"
+          ]
+        },
+        {
+          "id": "reporting",
+          "name": "reporting",
+          "criticality": "standard",
+          "dataCategories": [
+            "financial_account"
+          ]
+        }
+      ],
+      "customers": 12
+    },
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      }
+    ],
+    "access": {
+      "canEdit": true,
+      "canLoadDemo": false,
+      "canTrack": true
+    }
+  },
+  "organizationsUnavailable": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "impact": {
+      "recorded": {
+        "by": "acc-tomasz",
+        "at": "2026-11-14T01:20:00.000Z"
+      },
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ],
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "customerIds": [
+            "liffey",
+            "burren",
+            "acme",
+            "rhein",
+            "lumiere",
+            "calanque",
+            "grachten",
+            "tulpenveld",
+            "mercado-sol",
+            "rioja",
+            "thames"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ],
+          "entityIds": [
+            "northwind-digital"
+          ],
+          "customerIds": [
+            "acme",
+            "lumiere",
+            "grachten",
+            "mercado-sol",
+            "thames",
+            "highland",
+            "liffey"
+          ]
+        }
+      ],
+      "customers": [
+        {
+          "key": "acme",
+          "name": "Acme Ltd",
+          "country": "DE",
+          "orgId": "3",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": [
+            {
+              "id": "acme-msa",
+              "noticeHours": 24,
+              "trigger": "Security incident affecting Customer Data or the availability of the Services",
+              "channel": "Email to security@acme.example and the account manager",
+              "reference": "MSA §12.3",
+              "dueAt": "2026-11-15T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "rioja",
+          "name": "Bodegas Rioja Alta SA",
+          "country": "ES",
+          "orgId": "10",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "lumiere",
+          "name": "Boulangerie Lumière SAS",
+          "country": "FR",
+          "orgId": "5",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "burren",
+          "name": "Burren Coffee Roasters Ltd",
+          "country": "IE",
+          "orgId": "2",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "calanque",
+          "name": "Calanque Voyages SARL",
+          "country": "FR",
+          "orgId": "6",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "grachten",
+          "name": "Grachten Fietsen BV",
+          "country": "NL",
+          "orgId": "7",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": [
+            {
+              "id": "grachten-sla",
+              "noticeHours": 24,
+              "trigger": "Service outage lasting more than two hours",
+              "channel": "Phone call to the merchant's operations desk, confirmed by email",
+              "reference": "SLA §4.2",
+              "dueAt": "2026-11-15T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "highland",
+          "name": "Highland Cycles Ltd",
+          "country": "GB",
+          "orgId": "12",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "liffey",
+          "name": "Liffey Outfitters Ltd",
+          "country": "IE",
+          "orgId": "1",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "mercado-sol",
+          "name": "Mercado Sol SL",
+          "country": "ES",
+          "orgId": "9",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "rhein",
+          "name": "Rhein Mobility GmbH",
+          "country": "DE",
+          "orgId": "4",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "thames",
+          "name": "Thames Books Ltd",
+          "country": "GB",
+          "orgId": "11",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": [
+            {
+              "id": "thames-dpa",
+              "noticeHours": 48,
+              "trigger": "Personal data breach affecting the merchant's customers",
+              "channel": "Email to dpo@thamesbooks.example",
+              "reference": "DPA §9.1",
+              "dueAt": "2026-11-16T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "tulpenveld",
+          "name": "Tulpenveld Retail BV",
+          "country": "NL",
+          "orgId": "8",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        }
+      ],
+      "dataCategories": [
+        {
+          "category": "personal",
+          "serviceIds": [
+            "auth-gateway"
+          ]
+        },
+        {
+          "category": "cardholder",
+          "serviceIds": [
+            "auth-gateway",
+            "card-vault"
+          ]
+        },
+        {
+          "category": "authentication",
+          "serviceIds": [
+            "auth-gateway"
+          ]
+        }
+      ],
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd",
+          "reasons": [
+            {
+              "kind": "provides",
+              "serviceIds": [
+                "auth-gateway"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd",
+          "reasons": [
+            {
+              "kind": "provides",
+              "serviceIds": [
+                "card-vault"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc.",
+          "reasons": [
+            {
+              "kind": "parent_of",
+              "entityIds": [
+                "northwind-payments",
+                "northwind-digital"
+              ]
+            }
+          ]
+        }
+      ],
+      "regulators": [
+        {
+          "regimeId": "eu-dora",
+          "regimeShortName": "DORA",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
+          "regimeId": "eu-gdpr",
+          "regimeShortName": "GDPR",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "entityIds": [
+            "northwind-payments",
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "eu-nis2",
+          "regimeShortName": "NIS2",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "entityIds": [
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "us-sec-8k",
+          "regimeShortName": "SEC",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "entityIds": [
+            "northwind-holdings"
+          ]
+        }
+      ],
+      "upcoming": [
+        {
+          "regimeId": "uk-fca-pra",
+          "regimeShortName": "FCA/PRA",
+          "effectiveFrom": "2027-03-18",
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "reason": "not_in_force"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "organizations_unreadable"
+        }
+      ],
+      "summary": {
+        "services": {
+          "total": 2,
+          "critical": 2
+        },
+        "customers": {
+          "total": 12,
+          "countries": 6,
+          "euMemberStates": 5,
+          "countryUnknown": 0
+        },
+        "contracts": {
+          "total": 3,
+          "firstDueAt": "2026-11-15T01:12:00.000Z"
+        }
+      }
+    },
+    "catalogue": {
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ]
+        },
+        {
+          "id": "merchant-portal",
+          "name": "merchant-portal",
+          "criticality": "standard",
+          "dataCategories": [
+            "personal"
+          ]
+        },
+        {
+          "id": "reporting",
+          "name": "reporting",
+          "criticality": "standard",
+          "dataCategories": [
+            "financial_account"
+          ]
+        }
+      ],
+      "customers": 12
+    },
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      }
+    ],
+    "access": {
+      "canEdit": true,
+      "canLoadDemo": false,
+      "canTrack": true
+    }
+  },
+  "readOnly": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "impact": {
+      "recorded": {
+        "by": "acc-tomasz",
+        "at": "2026-11-14T01:20:00.000Z"
+      },
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ],
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "customerIds": [
+            "liffey",
+            "burren",
+            "acme",
+            "rhein",
+            "lumiere",
+            "calanque",
+            "grachten",
+            "tulpenveld",
+            "mercado-sol",
+            "rioja",
+            "thames"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ],
+          "entityIds": [
+            "northwind-digital"
+          ],
+          "customerIds": [
+            "acme",
+            "lumiere",
+            "grachten",
+            "mercado-sol",
+            "thames",
+            "highland",
+            "liffey"
+          ]
+        }
+      ],
+      "customers": [
+        {
+          "key": "acme",
+          "name": "Acme Ltd",
+          "country": "DE",
+          "orgId": "3",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": true,
+          "contracts": [
+            {
+              "id": "acme-msa",
+              "noticeHours": 24,
+              "trigger": "Security incident affecting Customer Data or the availability of the Services",
+              "channel": "Email to security@acme.example and the account manager",
+              "reference": "MSA §12.3",
+              "dueAt": "2026-11-15T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "rioja",
+          "name": "Bodegas Rioja Alta SA",
+          "country": "ES",
+          "orgId": "10",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "lumiere",
+          "name": "Boulangerie Lumière SAS",
+          "country": "FR",
+          "orgId": "5",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "burren",
+          "name": "Burren Coffee Roasters Ltd",
+          "country": "IE",
+          "orgId": "2",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "calanque",
+          "name": "Calanque Voyages SARL",
+          "country": "FR",
+          "orgId": "6",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "grachten",
+          "name": "Grachten Fietsen BV",
+          "country": "NL",
+          "orgId": "7",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": [
+            {
+              "id": "grachten-sla",
+              "noticeHours": 24,
+              "trigger": "Service outage lasting more than two hours",
+              "channel": "Phone call to the merchant's operations desk, confirmed by email",
+              "reference": "SLA §4.2",
+              "dueAt": "2026-11-15T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "highland",
+          "name": "Highland Cycles Ltd",
+          "country": "GB",
+          "orgId": "12",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "liffey",
+          "name": "Liffey Outfitters Ltd",
+          "country": "IE",
+          "orgId": "1",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "mercado-sol",
+          "name": "Mercado Sol SL",
+          "country": "ES",
+          "orgId": "9",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "rhein",
+          "name": "Rhein Mobility GmbH",
+          "country": "DE",
+          "orgId": "4",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        },
+        {
+          "key": "thames",
+          "name": "Thames Books Ltd",
+          "country": "GB",
+          "orgId": "11",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway",
+            "card-vault"
+          ],
+          "namedOnIncident": false,
+          "contracts": [
+            {
+              "id": "thames-dpa",
+              "noticeHours": 48,
+              "trigger": "Personal data breach affecting the merchant's customers",
+              "channel": "Email to dpo@thamesbooks.example",
+              "reference": "DPA §9.1",
+              "dueAt": "2026-11-16T01:12:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "tulpenveld",
+          "name": "Tulpenveld Retail BV",
+          "country": "NL",
+          "orgId": "8",
+          "inCatalogue": true,
+          "viaServiceIds": [
+            "auth-gateway"
+          ],
+          "namedOnIncident": false,
+          "contracts": []
+        }
+      ],
+      "dataCategories": [
+        {
+          "category": "personal",
+          "serviceIds": [
+            "auth-gateway"
+          ]
+        },
+        {
+          "category": "cardholder",
+          "serviceIds": [
+            "auth-gateway",
+            "card-vault"
+          ]
+        },
+        {
+          "category": "authentication",
+          "serviceIds": [
+            "auth-gateway"
+          ]
+        }
+      ],
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd",
+          "reasons": [
+            {
+              "kind": "provides",
+              "serviceIds": [
+                "auth-gateway"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd",
+          "reasons": [
+            {
+              "kind": "provides",
+              "serviceIds": [
+                "card-vault"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc.",
+          "reasons": [
+            {
+              "kind": "parent_of",
+              "entityIds": [
+                "northwind-payments",
+                "northwind-digital"
+              ]
+            }
+          ]
+        }
+      ],
+      "regulators": [
+        {
+          "regimeId": "eu-dora",
+          "regimeShortName": "DORA",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
+          "regimeId": "eu-gdpr",
+          "regimeShortName": "GDPR",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "entityIds": [
+            "northwind-payments",
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "eu-nis2",
+          "regimeShortName": "NIS2",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "entityIds": [
+            "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "us-sec-8k",
+          "regimeShortName": "SEC",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "entityIds": [
+            "northwind-holdings"
+          ]
+        }
+      ],
+      "upcoming": [
+        {
+          "regimeId": "uk-fca-pra",
+          "regimeShortName": "FCA/PRA",
+          "effectiveFrom": "2027-03-18",
+          "entityIds": [
+            "northwind-payments"
+          ],
+          "reason": "not_in_force"
+        }
+      ],
+      "gaps": [],
+      "summary": {
+        "services": {
+          "total": 2,
+          "critical": 2
+        },
+        "customers": {
+          "total": 12,
+          "countries": 6,
+          "euMemberStates": 5,
+          "countryUnknown": 0
+        },
+        "contracts": {
+          "total": 3,
+          "firstDueAt": "2026-11-15T01:12:00.000Z"
+        }
+      }
+    },
+    "catalogue": {
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ]
+        },
+        {
+          "id": "merchant-portal",
+          "name": "merchant-portal",
+          "criticality": "standard",
+          "dataCategories": [
+            "personal"
+          ]
+        },
+        {
+          "id": "reporting",
+          "name": "reporting",
+          "criticality": "standard",
+          "dataCategories": [
+            "financial_account"
+          ]
+        }
+      ],
+      "customers": 12
+    },
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      }
+    ],
+    "access": {
+      "canEdit": false,
+      "canLoadDemo": false,
+      "canTrack": false
+    }
+  },
+  "noProfile": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "impact": null,
+    "catalogue": {
+      "services": [
+        {
+          "id": "auth-gateway",
+          "name": "auth-gateway",
+          "criticality": "critical",
+          "dataCategories": [
+            "personal",
+            "cardholder",
+            "authentication"
+          ]
+        },
+        {
+          "id": "card-vault",
+          "name": "card-vault",
+          "criticality": "critical",
+          "dataCategories": [
+            "cardholder"
+          ]
+        },
+        {
+          "id": "merchant-portal",
+          "name": "merchant-portal",
+          "criticality": "standard",
+          "dataCategories": [
+            "personal"
+          ]
+        },
+        {
+          "id": "reporting",
+          "name": "reporting",
+          "criticality": "standard",
+          "dataCategories": [
+            "financial_account"
+          ]
+        }
+      ],
+      "customers": 12
+    },
+    "people": [],
+    "access": {
+      "canEdit": true,
+      "canLoadDemo": false,
+      "canTrack": false
+    }
+  }
+}

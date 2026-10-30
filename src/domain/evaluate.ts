@@ -27,9 +27,10 @@ export interface Evaluation {
   readonly upcoming: readonly UpcomingRegime[];
 }
 
-type Applicability = 'out_of_scope' | 'not_in_force' | 'not_modelled' | 'in_force';
+export type Applicability = 'out_of_scope' | 'not_in_force' | 'not_modelled' | 'in_force';
 
-function applicability(regime: Regime, entity: Entity, awarenessAt: string): Applicability {
+/** Whether a regime applies to an entity for an incident its people became aware of then. */
+export function applicability(regime: Regime, entity: Entity, awarenessAt: string): Applicability {
   // An unknown fact keeps a regime in scope (fail closed); only a definite "no" removes it.
   if (evaluatePredicate(regime.applicability, entityFacts(entity)) === false) return 'out_of_scope';
   // Effective dates are calendar dates where the entity is, so a zone east of

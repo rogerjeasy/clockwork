@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { allows, allowsSubmission, type AccessFacts } from './policy';
+import { allows, allowsManual, allowsSubmission, type AccessFacts } from './policy';
 
-const as = (roles: AccessFacts['roles'], jiraAdmin = false): AccessFacts => ({ roles, jiraAdmin });
+const as = (
+  roles: AccessFacts['roles'],
+  jiraAdmin = false,
+  canEditIssues = false,
+): AccessFacts => ({
+  roles,
+  jiraAdmin,
+  canEditIssues,
+});
 
 describe('allows (DESIGN.md §4)', () => {
   it('lets everyone who can open the incident see its clocks', () => {
@@ -53,5 +61,41 @@ describe('allows (DESIGN.md §4)', () => {
     expect(allows('submission.record', as(['dpo']))).toBe(true);
     expect(allows('submission.record', as(['compliance']))).toBe(true);
     expect(allows('submission.record', as(['legal']))).toBe(false);
+  });
+
+  it('lets anyone who can edit the incident record its affected services (design D4)', () => {
+    expect(allows('impact.edit', as([], false, true))).toBe(true);
+    // Roles do not stand in for Jira's own edit permission.
+    expect(allows('impact.edit', as(['compliance']))).toBe(false);
+  });
+
+  it('lets the Account Owner reach adding and filing, for contract notices only (D17)', () => {
+    expect(allows('obligation.addManual', as(['account']))).toBe(true);
+    expect(allows('submission.record', as(['account']))).toBe(true);
+  });
+});
+
+describe('allowsManual', () => {
+  it('lets the Account Owner track a contract clause, beside Compliance and Legal', () => {
+    for (const role of ['account', 'compliance', 'legal'] as const)
+      expect(allowsManual(as([role]), true)).toBe(true);
+    expect(allowsManual(as(['dpo']), true)).toBe(false);
+  });
+
+  it('keeps other hand-added obligations to Compliance and Legal', () => {
+    expect(allowsManual(as(['account']), false)).toBe(false);
+    expect(allowsManual(as(['legal']), false)).toBe(true);
+  });
+});
+
+describe('allowsSubmission for contract notices', () => {
+  it('lets the Account Owner or the Compliance Owner file a contract notice', () => {
+    expect(allowsSubmission(as(['account']), null, true)).toBe(true);
+    expect(allowsSubmission(as(['compliance']), null, true)).toBe(true);
+    expect(allowsSubmission(as(['legal']), null, true)).toBe(false);
+  });
+
+  it('keeps other hand-added obligations to the Compliance Owner', () => {
+    expect(allowsSubmission(as(['account']), null)).toBe(false);
   });
 });

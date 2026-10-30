@@ -6,4 +6,4 @@ export {
   type FakePlatformOptions,
 } from './fakePlatform';
 export { renderWithPlatform } from './render';
-export { BOARDS } from './fixtures';
+export { BOARDS, IMPACTS } from './fixtures';

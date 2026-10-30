@@ -1,0 +1,30 @@
+[
+  {
+    "id": "summary",
+    "name": "Summary",
+    "custom": false,
+    "schema": { "type": "string", "system": "summary" }
+  },
+  {
+    "id": "customfield_10002",
+    "name": "Organizations",
+    "custom": true,
+    "schema": {
+      "type": "array",
+      "items": "sd-customerorganization",
+      "custom": "com.atlassian.servicedesk:sd-customer-organizations",
+      "customId": 10002
+    }
+  },
+  {
+    "id": "customfield_10048",
+    "name": "Affected services",
+    "custom": true,
+    "schema": {
+      "type": "array",
+      "items": "service-entity-field",
+      "custom": "com.atlassian.jira.plugins.service-entity:service-entity-field-cftype",
+      "customId": 10048
+    }
+  }
+]

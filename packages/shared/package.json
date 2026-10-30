@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./time": "./src/time/index.ts",
     "./rules": "./src/rules/index.ts",
-    "./clock": "./src/clock/index.ts"
+    "./clock": "./src/clock/index.ts",
+    "./impact": "./src/impact/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"

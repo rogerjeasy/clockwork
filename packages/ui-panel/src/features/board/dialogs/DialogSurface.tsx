@@ -2,9 +2,10 @@ import Button from '@atlaskit/button/new';
 import { cssMap } from '@atlaskit/css';
 import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
-import { panelModalContextSchema, type Board } from '@clockwork/shared';
+import { panelModalContextSchema, type Board, type ImpactView } from '@clockwork/shared';
 import { COPY, usePlatform } from '@clockwork/ui-shared';
 import { PANEL_COPY } from '../../../copy';
+import ServicesDialog from '../../impact/ServicesDialog';
 import AddObligationDialog from './AddObligationDialog';
 import ExtendDialog from './ExtendDialog';
 import PauseDialog from './PauseDialog';
@@ -17,8 +18,9 @@ const styles = cssMap({
 
 /**
  * The panel's resource, loaded by Forge into a modal: renders the one dialog
- * the panel asked for. Success closes the modal with the new board, which the
- * panel shows; cancel closes it with nothing.
+ * the panel asked for. Success closes the modal with the new board (or, for
+ * the affected services, the new impact), which the panel shows; cancel
+ * closes it with nothing.
  */
 export default function DialogSurface({ modal }: { readonly modal: unknown }) {
   const platform = usePlatform();
@@ -28,8 +30,14 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
   const done = (board: Board, notice: string) => {
     void platform.closeModal({ board, notice });
   };
+  const doneImpact = (impact: ImpactView, notice: string) => {
+    void platform.closeModal({ impact, notice });
+  };
   const context = panelModalContextSchema.safeParse(modal);
-  if (!context.success) {
+  // The services dialog needs the impact the person saw; without it, it cannot open.
+  const unreadable =
+    !context.success || (context.data.dialog.kind === 'services' && !context.data.impact);
+  if (!context.success || unreadable) {
     return (
       <Box xcss={styles.page}>
         <Stack space="space.200">
@@ -41,7 +49,7 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
       </Box>
     );
   }
-  const { dialog, board } = context.data;
+  const { dialog, board, impact } = context.data;
   switch (dialog.kind) {
     case 'decision':
       return (
@@ -82,6 +90,8 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
         />
       );
     case 'manual':
-      return <AddObligationDialog onClose={close} onDone={done} />;
+      return <AddObligationDialog prefill={dialog.prefill} onClose={close} onDone={done} />;
+    case 'services':
+      return impact && <ServicesDialog view={impact} onClose={close} onDone={doneImpact} />;
   }
 }

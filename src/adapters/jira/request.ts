@@ -19,3 +19,8 @@ export function jsonPost(body: unknown) {
     body: JSON.stringify(body),
   };
 }
+
+/** The options for a JSON update. */
+export function jsonPut(body: unknown) {
+  return { ...jsonPost(body), method: 'PUT' };
+}

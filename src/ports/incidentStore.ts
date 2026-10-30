@@ -1,4 +1,5 @@
 import type { FiredEscalations } from '../domain/escalation/escalations';
+import type { AffectedServicesRecord } from '../domain/impact/resolve';
 import type { RecordChange } from '../domain/evidence/changes';
 import type { IncidentRecords } from '../domain/obligations/records';
 
@@ -14,6 +15,8 @@ export interface LoadedIncident {
   readonly records: IncidentRecords;
   /** The escalations already recorded (see `escalationsDue`). */
   readonly escalated: FiredEscalations;
+  /** The affected services last recorded (ADR-25); null if nobody has recorded them. */
+  readonly affected: AffectedServicesRecord | null;
   /** Null for an incident with no events yet. */
   readonly head: ChainHead | null;
 }

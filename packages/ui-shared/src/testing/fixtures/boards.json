@@ -2415,7 +2415,7 @@
           "shortName": "Manual"
         },
         "kind": "manual",
-        "label": "Notify Acme Ltd under contract C-2041 §9.2",
+        "label": "Customer notice · MSA §12.3",
         "counterpart": {
           "kind": "party",
           "name": "Acme Ltd"
@@ -2438,7 +2438,8 @@
         "source": {
           "kind": "manual",
           "createdBy": "acc-tomasz",
-          "createdAt": "2026-11-14T02:05:00.000Z"
+          "createdAt": "2026-11-14T02:05:00.000Z",
+          "contractId": "acme-msa"
         },
         "adjustments": {
           "extension": null,
@@ -3703,7 +3704,7 @@
           "shortName": "Manual"
         },
         "kind": "manual",
-        "label": "Notify Acme Ltd under contract C-2041 §9.2",
+        "label": "Customer notice · MSA §12.3",
         "counterpart": {
           "kind": "party",
           "name": "Acme Ltd"
@@ -3726,7 +3727,8 @@
         "source": {
           "kind": "manual",
           "createdBy": "acc-tomasz",
-          "createdAt": "2026-11-14T02:05:00.000Z"
+          "createdAt": "2026-11-14T02:05:00.000Z",
+          "contractId": "acme-msa"
         },
         "adjustments": {
           "extension": null,
@@ -7477,7 +7479,7 @@
           "shortName": "Manual"
         },
         "kind": "manual",
-        "label": "Notify Acme Ltd under contract C-2041 §9.2",
+        "label": "Customer notice · MSA §12.3",
         "counterpart": {
           "kind": "party",
           "name": "Acme Ltd"
@@ -7500,7 +7502,8 @@
         "source": {
           "kind": "manual",
           "createdBy": "acc-tomasz",
-          "createdAt": "2026-11-14T02:05:00.000Z"
+          "createdAt": "2026-11-14T02:05:00.000Z",
+          "contractId": "acme-msa"
         },
         "adjustments": {
           "extension": null,
@@ -8827,7 +8830,7 @@
           "shortName": "Manual"
         },
         "kind": "manual",
-        "label": "Notify Acme Ltd under contract C-2041 §9.2",
+        "label": "Customer notice · MSA §12.3",
         "counterpart": {
           "kind": "party",
           "name": "Acme Ltd"
@@ -8850,7 +8853,8 @@
         "source": {
           "kind": "manual",
           "createdBy": "acc-tomasz",
-          "createdAt": "2026-11-14T02:05:00.000Z"
+          "createdAt": "2026-11-14T02:05:00.000Z",
+          "contractId": "acme-msa"
         },
         "adjustments": {
           "extension": null,
@@ -10113,7 +10117,7 @@
           "shortName": "Manual"
         },
         "kind": "manual",
-        "label": "Notify Acme Ltd under contract C-2041 §9.2",
+        "label": "Customer notice · MSA §12.3",
         "counterpart": {
           "kind": "party",
           "name": "Acme Ltd"
@@ -10136,7 +10140,8 @@
         "source": {
           "kind": "manual",
           "createdBy": "acc-tomasz",
-          "createdAt": "2026-11-14T02:05:00.000Z"
+          "createdAt": "2026-11-14T02:05:00.000Z",
+          "contractId": "acme-msa"
         },
         "adjustments": {
           "extension": null,

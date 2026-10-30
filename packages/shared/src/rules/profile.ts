@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isoDateSchema, zoneSchema } from '../schemas';
-import { calendarIdSchema, duplicates, slugSchema } from './common';
+import { calendarIdSchema, countryCodeSchema, duplicates, slugSchema } from './common';
 
 // The Entity Profile (PRODUCT.md F1): the legal entities an installation reports
 // for. Stored data, so keys are camelCase like the rest of the app's records.
@@ -15,7 +15,7 @@ const regulatorSchema = z.strictObject({
 const entitySchema = z.strictObject({
   id: slugSchema,
   name: z.string().min(1),
-  country: z.string().regex(/^[A-Z]{2}$/, 'Must be an ISO 3166 alpha-2 code'),
+  country: countryCodeSchema,
   zone: zoneSchema,
   /** The entity's public-holiday calendar, used for closed-day relief. */
   calendar: calendarIdSchema,
@@ -23,6 +23,11 @@ const entitySchema = z.strictObject({
   jurisdictions: z.array(z.string().min(2).max(8)),
   /** Keyed by the `counterpart.regulator` names that regimes use, such as `dora`. */
   regulators: z.record(slugSchema, regulatorSchema),
+  /**
+   * The group entity this one belongs to. A parent is affected whenever a
+   * subsidiary is: a listed parent reports a subsidiary's incident (SEC Item 1.05).
+   */
+  parentId: slugSchema.optional(),
 });
 
 const closureSchema = z.strictObject({
@@ -43,6 +48,22 @@ export const entityProfileSchema = z
   .superRefine((profile, ctx) => {
     for (const id of duplicates(profile.entities.map((entity) => entity.id))) {
       ctx.addIssue({ code: 'custom', message: `Duplicate entity "${id}"` });
+    }
+    const parents = new Map(profile.entities.map((entity) => [entity.id, entity.parentId]));
+    for (const entity of profile.entities) {
+      if (entity.parentId !== undefined && !parents.has(entity.parentId)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Entity "${entity.id}" names unknown parent "${entity.parentId}"`,
+        });
+      }
+      const seen = new Set<string>();
+      for (let at = entity.parentId; at !== undefined && !seen.has(at); at = parents.get(at)) {
+        if (at === entity.id) {
+          ctx.addIssue({ code: 'custom', message: `Entity "${entity.id}" is its own ancestor` });
+        }
+        seen.add(at);
+      }
     }
   });
 

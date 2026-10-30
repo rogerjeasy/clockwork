@@ -38,6 +38,19 @@ export type RecordChange =
       readonly extensionId: string | null;
       /** Accounts @mentioned in the internal comment. */
       readonly mentioned: readonly string[];
+    }
+  | {
+      /**
+       * The full set of services the incident affects, as a person recorded it
+       * (ADR-25): a fact captured, with each name as it was then. It feeds the
+       * Impact tab, not the engine.
+       */
+      readonly kind: 'impact_services';
+      readonly services: readonly { readonly id: string; readonly name: string }[];
+      /** Asked for when a service is removed. */
+      readonly reason: string | null;
+      readonly by: string;
+      readonly at: string;
     };
 
 /** The evidence event type of each kind of change. */
@@ -49,6 +62,7 @@ export const EVENT_TYPE = {
   manual: 'obligation.added',
   escalation: 'clock.escalated',
   submission: 'obligation.submitted',
+  impact_services: 'impact.services_set',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -83,6 +97,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
         submissions.push(change.submission);
         break;
       case 'escalation':
+      case 'impact_services':
         break;
     }
   }

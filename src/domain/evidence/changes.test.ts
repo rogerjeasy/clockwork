@@ -119,6 +119,19 @@ describe('foldChanges', () => {
     expect(records).toEqual(foldChanges([]));
   });
 
+  it('keeps affected services out of the records the engine evaluates', () => {
+    const records = foldChanges([
+      {
+        kind: 'impact_services',
+        services: [{ id: 'auth-gateway', name: 'auth-gateway' }],
+        reason: null,
+        by: 'acc-tomasz',
+        at: '2026-11-14T01:20:00.000Z',
+      },
+    ]);
+    expect(records).toEqual(foldChanges([]));
+  });
+
   it('ignores a resume for a pause it has not seen', () => {
     const records = foldChanges([
       { kind: 'resume', pauseId: 'p9', obligationKey: 'x', resumedAt: '2026-11-27T15:00:00.000Z' },
@@ -137,6 +150,7 @@ describe('EVENT_TYPE', () => {
       manual: 'obligation.added',
       escalation: 'clock.escalated',
       submission: 'obligation.submitted',
+      impact_services: 'impact.services_set',
     });
   });
 });

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
+import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
+import { createMemoryCatalogueStore } from '../../testing/impactFakes';
 import type { ProjectAccess } from '../../ports/access';
 import {
   createMemoryIncidentStore,
@@ -18,7 +19,12 @@ const ISSUE = {
   createdAt: '2026-11-14T01:12:00.000Z',
 };
 const NOW = '2026-11-14T02:00:00.000Z';
-const COMPLIANCE: ProjectAccess = { roles: ['compliance'], source: 'mapped', jiraAdmin: false };
+const COMPLIANCE: ProjectAccess = {
+  roles: ['compliance'],
+  source: 'mapped',
+  jiraAdmin: false,
+  canEditIssues: false,
+};
 
 function service(options: { profile?: boolean; access?: ProjectAccess; names?: 'forbidden' } = {}) {
   const incidents = createMemoryIncidentStore();
@@ -31,7 +37,7 @@ function service(options: { profile?: boolean; access?: ProjectAccess; names?: '
     profiles: createMemoryProfileStore(options.profile === false ? null : DEMO_PROFILE),
     access: fixedAccess(options.access ?? COMPLIANCE),
     regimes: BUILTIN_REGIMES,
-    demoProfile: DEMO_PROFILE,
+    catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
     now: () => NOW,
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
     events: createRecordingEvents(),
@@ -47,7 +53,7 @@ describe('getBoard without an entity profile', () => {
   it('says the profile is missing and offers the demo profile to those allowed', async () => {
     const board = await service({
       profile: false,
-      access: { roles: [], source: 'none', jiraAdmin: true },
+      access: { roles: [], source: 'none', jiraAdmin: true, canEditIssues: false },
     }).clocks.getBoard('INC-412', 'acc-tomasz');
     expect(board).toMatchObject({
       issueKey: 'INC-412',
@@ -96,7 +102,7 @@ describe('getBoard with the demo profile', () => {
 
   it('tells the caller what they may do, from the same policy the server enforces', async () => {
     const board = await service({
-      access: { roles: ['dpo'], source: 'mapped', jiraAdmin: false },
+      access: { roles: ['dpo'], source: 'mapped', jiraAdmin: false, canEditIssues: false },
     }).clocks.getBoard('INC-412', 'acc-tomasz');
     expect(board.access).toEqual({
       roles: ['dpo'],

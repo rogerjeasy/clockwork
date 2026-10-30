@@ -7,6 +7,8 @@ export interface ProjectAccess {
   readonly source: 'mapped' | 'project_admin' | 'none';
   /** Jira administrators may load the demo profile and, later, edit configuration. */
   readonly jiraAdmin: boolean;
+  /** Jira's Edit issues permission: who may record an incident's affected services. */
+  readonly canEditIssues: boolean;
 }
 
 /** Resolves roles server-side; the UI only ever hides what this denies. */

@@ -47,14 +47,22 @@ resources:
     path: static/icons
 permissions:
   scopes:
-    # GET /rest/api/3/issue/{key} for the incident's Created time and project (Jira adapter);
+    # GET /rest/api/3/issue/{key} for the incident's Created time and project (Jira adapter),
+    # and its Organizations field; GET /rest/api/3/field to find that field (organizations adapter);
     # GET /rest/api/3/mypermissions for the caller's admin permissions (access adapter);
     # GET /rest/api/3/issuetype and POST /rest/api/3/search/jql for the tick's incidents.
     - read:jira-work
-    # POST /rest/api/3/issue/{id}/comment for internal escalation comments (comment adapter).
+    # POST /rest/api/3/issue/{id}/comment for internal escalation comments (comment adapter);
+    # PUT /rest/api/3/issue/{key} to name the demo customer in the Organizations field (organizations adapter).
     - write:jira-work
     # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter).
     - read:jira-user
+    # GET/POST /rest/servicedeskapi/organization and POST /rest/servicedeskapi/servicedesk/{id}/organization:
+    # the demo seed creates its customers as JSM organisations (organizations adapter, F3 design D11).
+    # Reading the incident's Organizations field needs only read:jira-work.
+    - manage:servicedesk-customer
+    # GET /rest/servicedeskapi/servicedesk to find the incident project's service desk (organizations adapter).
+    - read:servicedesk-request
   content:
     styles:
       # Atlaskit and Compiled inject <style> tags at runtime.

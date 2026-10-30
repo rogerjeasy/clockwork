@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
+import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
+import { createMemoryCatalogueStore } from '../../testing/impactFakes';
 import {
   ConfigError,
   NotFoundError,
@@ -25,7 +26,12 @@ const ISSUE = {
   projectKey: 'INC',
   createdAt: '2026-11-25T14:00:00.000Z',
 };
-const COMPLIANCE: ProjectAccess = { roles: ['compliance'], source: 'mapped', jiraAdmin: false };
+const COMPLIANCE: ProjectAccess = {
+  roles: ['compliance'],
+  source: 'mapped',
+  jiraAdmin: false,
+  canEditIssues: false,
+};
 const SEC = 'northwind-holdings:us-sec-8k:item_1_05';
 const DORA = 'northwind-payments:eu-dora:initial';
 let keys = 0;
@@ -53,7 +59,7 @@ function service(
     ),
     access: fixedAccess(options.access ?? COMPLIANCE),
     regimes: options.regimes ?? BUILTIN_REGIMES,
-    demoProfile: DEMO_PROFILE,
+    catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
     now: () => now,
     newId: () => key(),
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
@@ -190,7 +196,9 @@ describe('recordDecision', () => {
   });
 
   it('refuses a DPO recording a classification, but not a data-risk decision', async () => {
-    const dpo = service({ access: { roles: ['dpo'], source: 'mapped', jiraAdmin: false } }).clocks;
+    const dpo = service({
+      access: { roles: ['dpo'], source: 'mapped', jiraAdmin: false, canEditIssues: false },
+    }).clocks;
     await expect(
       dpo.recordDecision(
         'INC-412',
@@ -405,7 +413,9 @@ describe('pause, resume and extend', () => {
   });
 
   it('needs a Compliance Owner or Legal Approver', async () => {
-    const { clocks } = service({ access: { roles: ['dpo'], source: 'mapped', jiraAdmin: false } });
+    const { clocks } = service({
+      access: { roles: ['dpo'], source: 'mapped', jiraAdmin: false, canEditIssues: false },
+    });
     await expect(
       clocks.extend('INC-412', 'acc-daniel', {
         obligationKey: DORA,
@@ -448,25 +458,103 @@ describe('addManual', () => {
 
   it('needs a Compliance Owner or Legal Approver', async () => {
     await expect(
-      service({ access: { roles: [], source: 'none', jiraAdmin: false } }).clocks.addManual(
-        'INC-412',
-        'acc-x',
-        {
-          label: 'x',
-          counterpart: 'y',
-          dueAt: '2026-11-26T14:00:00.000Z',
-          ownerAccountId: null,
-          idempotencyKey: key(),
-        },
-      ),
+      service({
+        access: { roles: [], source: 'none', jiraAdmin: false, canEditIssues: false },
+      }).clocks.addManual('INC-412', 'acc-x', {
+        label: 'x',
+        counterpart: 'y',
+        dueAt: '2026-11-26T14:00:00.000Z',
+        ownerAccountId: null,
+        idempotencyKey: key(),
+      }),
     ).rejects.toBeInstanceOf(PermissionError);
+  });
+});
+
+describe('addManual for a contract clause (D16, D17)', () => {
+  const ACCOUNT: ProjectAccess = {
+    roles: ['account'],
+    source: 'mapped',
+    jiraAdmin: false,
+    canEditIssues: false,
+  };
+  const notice = (contractId?: string) => ({
+    label: 'Customer notice · MSA §12.3',
+    counterpart: 'Acme Ltd',
+    dueAt: '2026-11-26T14:00:00.000Z',
+    ownerAccountId: null,
+    ...(contractId !== undefined && { contractId }),
+    idempotencyKey: key(),
+  });
+
+  it('keeps the contract it tracks, so the Impact tab can show it as tracked', async () => {
+    const board = await service().clocks.addManual('INC-412', 'acc-tomasz', notice('acme-msa'));
+    expect(board.obligations.at(-1)?.source).toEqual({
+      kind: 'manual',
+      createdBy: 'acc-tomasz',
+      createdAt: '2026-11-25T15:00:00.000Z',
+      contractId: 'acme-msa',
+    });
+  });
+
+  it('lets the Account Owner track a contract clause, and file the notice', async () => {
+    const { clocks } = service({ access: ACCOUNT });
+    const board = await clocks.addManual('INC-412', 'acc-ana', notice('acme-msa'));
+    const tracked = board.obligations.at(-1);
+    if (!tracked) throw new Error('expected the contract notice');
+    expect(tracked.actions?.recordSubmission).toBe(true);
+    const after = await clocks.recordSubmission('INC-412', 'acc-ana', {
+      obligationKey: tracked.key,
+      submittedAt: '2026-11-25T15:00:00.000Z',
+      channel: 'email',
+      reference: null,
+      idempotencyKey: key(),
+    });
+    expect(obligation(after, tracked.key)).toMatchObject({ state: 'submitted' });
+  });
+
+  it('refuses a contract the catalogue does not have, so a made-up id grants nothing', async () => {
+    await expect(
+      service({ access: ACCOUNT }).clocks.addManual('INC-412', 'acc-ana', notice('made-up')),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('refuses a notice addressed to someone other than the clause’s customer', async () => {
+    await expect(
+      service().clocks.addManual('INC-412', 'acc-tomasz', {
+        ...notice('acme-msa'),
+        counterpart: 'Globex',
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('tracks a clause once per incident', async () => {
+    const { clocks } = service();
+    await clocks.addManual('INC-412', 'acc-tomasz', notice('acme-msa'));
+    await expect(
+      clocks.addManual('INC-412', 'acc-tomasz', notice('acme-msa')),
+    ).rejects.toBeInstanceOf(RuleError);
+  });
+
+  it('keeps other hand-added obligations from the Account Owner', async () => {
+    const { clocks } = service({ access: ACCOUNT });
+    await expect(clocks.addManual('INC-412', 'acc-ana', notice())).rejects.toBeInstanceOf(
+      PermissionError,
+    );
+    const board = await clocks.getBoard('INC-412', 'acc-ana');
+    expect(board.access.can.addManual).toBe(false);
   });
 });
 
 describe('recordSubmission', () => {
   const DORA_INTERMEDIATE = 'northwind-payments:eu-dora:intermediate';
   const GDPR = 'northwind-payments:eu-gdpr:supervisory_authority';
-  const DPO: ProjectAccess = { roles: ['dpo'], source: 'mapped', jiraAdmin: false };
+  const DPO: ProjectAccess = {
+    roles: ['dpo'],
+    source: 'mapped',
+    jiraAdmin: false,
+    canEditIssues: false,
+  };
 
   /** DORA classified major at 15:00, so the initial notification is due at 19:00. */
   async function majorDora(options: Parameters<typeof service>[0] = {}) {
@@ -643,7 +731,7 @@ describe('recordSubmission', () => {
       dpo.clocks.recordSubmission('INC-412', 'acc-priya', submit()),
     ).rejects.toBeInstanceOf(PermissionError);
     const legal = await majorDora({
-      access: { roles: ['legal'], source: 'mapped', jiraAdmin: false },
+      access: { roles: ['legal'], source: 'mapped', jiraAdmin: false, canEditIssues: false },
     });
     await expect(
       legal.clocks.recordSubmission('INC-412', 'acc-daniel', submit()),
@@ -682,42 +770,5 @@ describe('recordSubmission', () => {
       }),
     );
     expect(obligation(after, manual.key)).toMatchObject({ state: 'submitted' });
-  });
-});
-
-describe('useDemoProfile', () => {
-  const ADMIN: ProjectAccess = { roles: [], source: 'none', jiraAdmin: true };
-
-  it('loads the demo profile on an installation without one', async () => {
-    const { clocks, events } = service({ profile: false, access: ADMIN });
-    const board = await clocks.useDemoProfile('INC-412', 'acc-admin');
-    expect(board.profile).toEqual({ status: 'configured', name: 'Northwind group (demo)' });
-    expect(events.sent).toEqual(['acc-admin']);
-  });
-
-  it('answers a repeated load, or a second admin, with the board', async () => {
-    const { clocks, events } = service({ access: ADMIN });
-    await expect(clocks.useDemoProfile('INC-412', 'acc-admin')).resolves.toMatchObject({
-      profile: { status: 'configured' },
-    });
-    expect(events.sent).toEqual([]);
-  });
-
-  it('never replaces a profile that is not the demo profile', async () => {
-    const own = { ...DEMO_PROFILE, name: 'Acme group' };
-    const { clocks } = service({ profile: own, access: ADMIN });
-    await expect(clocks.useDemoProfile('INC-412', 'acc-admin')).rejects.toBeInstanceOf(
-      ValidationError,
-    );
-  });
-
-  it('needs a Jira admin: project admins acting as Compliance Owner may not', async () => {
-    const { clocks } = service({
-      profile: false,
-      access: { roles: ['compliance'], source: 'project_admin', jiraAdmin: false },
-    });
-    await expect(clocks.useDemoProfile('INC-412', 'acc-priya')).rejects.toBeInstanceOf(
-      PermissionError,
-    );
   });
 });

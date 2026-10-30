@@ -8,12 +8,15 @@ export type Capability =
   | 'clock.pauseExtend'
   | 'obligation.addManual'
   | 'submission.record'
-  | 'profile.useDemo';
+  | 'profile.useDemo'
+  | 'impact.edit';
 
 /** What the access check knows about a caller on one project. */
 export interface AccessFacts {
   readonly roles: readonly Role[];
   readonly jiraAdmin: boolean;
+  /** Jira's Edit issues permission on the incident's project. */
+  readonly canEditIssues: boolean;
 }
 
 // DESIGN.md §4. Viewing needs no Clockwork role: Jira itself refuses issues the
@@ -33,8 +36,11 @@ const SUBMITTERS: Record<DecisionKind, readonly Role[]> = {
 };
 // A hand-added obligation belongs to no regime, so to the Compliance Owner.
 const MANUAL_SUBMITTERS: readonly Role[] = ['compliance'];
+// The Account Owner owns contractual customer notices (DESIGN.md §4, design D17).
+const CONTRACT_KEEPERS: readonly Role[] = ['compliance', 'legal', 'account'];
+const CONTRACT_SUBMITTERS: readonly Role[] = ['compliance', 'account'];
 const ANY_SUBMITTER: readonly Role[] = [
-  ...new Set([...Object.values(SUBMITTERS).flat(), ...MANUAL_SUBMITTERS]),
+  ...new Set([...Object.values(SUBMITTERS).flat(), ...MANUAL_SUBMITTERS, ...CONTRACT_SUBMITTERS]),
 ];
 
 const holdsAny = (facts: AccessFacts, roles: readonly Role[]) =>
@@ -56,8 +62,14 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
       // the service then checks the obligation with `allowsSubmission`.
       return holdsAny(facts, ANY_SUBMITTER);
     case 'clock.pauseExtend':
-    case 'obligation.addManual':
       return holdsAny(facts, CLOCK_KEEPERS);
+    case 'obligation.addManual':
+      // Without the obligation in hand, anyone who may add some obligation
+      // qualifies; the service then checks it with `allowsManual`.
+      return holdsAny(facts, CONTRACT_KEEPERS);
+    case 'impact.edit':
+      // Recording facts is a responder's job, not a legal action (design D4).
+      return facts.canEditIssues;
     case 'profile.useDemo':
       // Site-wide: every project's incidents would start clocks from it, so only
       // Jira admins, never roles granted by the project-admin bootstrap (D6).
@@ -66,10 +78,24 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
 }
 
 /**
+ * Whether the caller may add an obligation by hand: Compliance and Legal, and
+ * the Account Owner too when it tracks a contract clause.
+ */
+export function allowsManual(facts: AccessFacts, tracksContract: boolean): boolean {
+  return holdsAny(facts, tracksContract ? CONTRACT_KEEPERS : CLOCK_KEEPERS);
+}
+
+/**
  * Whether the caller may record the submission of an obligation, by the kind
  * of decision its regime turns on; null for a hand-added obligation, which
- * belongs to no regime and so to the Compliance Owner.
+ * belongs to no regime and so to the Compliance Owner, or to the Account
+ * Owner as well when it tracks a contract clause.
  */
-export function allowsSubmission(facts: AccessFacts, kind: DecisionKind | null): boolean {
-  return holdsAny(facts, kind === null ? MANUAL_SUBMITTERS : SUBMITTERS[kind]);
+export function allowsSubmission(
+  facts: AccessFacts,
+  kind: DecisionKind | null,
+  tracksContract = false,
+): boolean {
+  if (kind !== null) return holdsAny(facts, SUBMITTERS[kind]);
+  return holdsAny(facts, tracksContract ? CONTRACT_SUBMITTERS : MANUAL_SUBMITTERS);
 }

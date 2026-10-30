@@ -1,13 +1,18 @@
 import type { Board, BoardObligation, DecisionTarget } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { toEpochMs } from '@clockwork/shared/time';
-import { allows, allowsSubmission, type AccessFacts } from '../../domain/access/policy';
+import {
+  allows,
+  allowsManual,
+  allowsSubmission,
+  type AccessFacts,
+} from '../../domain/access/policy';
 import type { Evaluation } from '../../domain/evaluate';
 import type { IncidentRecords } from '../../domain/obligations/records';
 import type { ObligationView } from '../../domain/obligations/view';
 import type { ProjectAccess } from '../../ports/access';
 import type { JiraIssue, JiraUser } from '../../ports/jira';
-import { submissionRefusal } from './rules';
+import { submissionRefusal, tracksContract } from './rules';
 
 /** Everything one board is built from. */
 export interface BoardSource {
@@ -45,7 +50,8 @@ function toObligation(
     },
     actions: {
       recordSubmission:
-        allowsSubmission(facts, view.decisionKind) && submissionRefusal(view) === null,
+        allowsSubmission(facts, view.decisionKind, tracksContract(view)) &&
+        submissionRefusal(view) === null,
     },
     approvals: [...view.approvals],
     escalation: {
@@ -120,7 +126,7 @@ const KINDS = ['classification', 'materiality', 'data_risk'] as const;
 /** Maps the engine's evaluation to the `v1` board contract. */
 export function toBoard(source: BoardSource): Board {
   const { profile, evaluation, access } = source;
-  const facts = { roles: access.roles, jiraAdmin: access.jiraAdmin };
+  const facts: AccessFacts = access;
   return {
     issueKey: source.issue.key,
     generatedAt: source.now,
@@ -147,7 +153,9 @@ export function toBoard(source: BoardSource): Board {
       can: {
         recordDecision: profile !== null && allows('decision.record', facts),
         pauseExtend: profile !== null && allows('clock.pauseExtend', facts),
-        addManual: profile !== null && allows('obligation.addManual', facts),
+        // The board's "Add obligation" is for any obligation; contract notices
+        // are added from the Impact tab, which checks with the contract in hand.
+        addManual: profile !== null && allowsManual(facts, false),
         useDemoProfile: profile === null && allows('profile.useDemo', facts),
       },
     },

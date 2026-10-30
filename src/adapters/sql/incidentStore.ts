@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { canonicalJson, nextEvent, type Hasher } from '../../domain/evidence/chain';
 import { firedEscalations } from '../../domain/escalation/escalations';
+import { affectedServicesOf } from '../../domain/impact/affected';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
 import { IntegrityError, ValidationError } from '../../platform/errors';
 import type { IncidentStorePort } from '../../ports/incidentStore';
@@ -88,6 +89,7 @@ export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStor
       return {
         records: foldChanges(changes),
         escalated: firedEscalations(changes),
+        affected: affectedServicesOf(changes),
         head: last ? { seq: last.seq, hash: last.hash } : null,
       };
     },

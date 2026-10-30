@@ -60,6 +60,18 @@ export const MIGRATIONS: readonly Migration[] = [
       UNIQUE KEY uq_incident_event_idempotency (idempotency_key)
     )`,
   },
+  // The impact catalogue (ADR-24): one document per installation, so an edit
+  // is a single statement; `version` makes every write compare-and-set.
+  {
+    name: 'v004_impact_catalogue',
+    statement: `CREATE TABLE IF NOT EXISTS impact_catalogue (
+      id VARCHAR(36) NOT NULL PRIMARY KEY,
+      catalogue_json MEDIUMTEXT NOT NULL,
+      version INT NOT NULL,
+      schema_version INT NOT NULL,
+      updated_at VARCHAR(32) NOT NULL
+    )`,
+  },
 ];
 
 /** The part of `@forge/sql`'s migration runner this module uses. */

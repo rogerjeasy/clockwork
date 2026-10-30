@@ -34,3 +34,5 @@ export { ClockProgress, countdownText, filledSegments } from './clock/ClockMeter
 export { formatSpan, refreshEveryMs } from './clock/countdown';
 export { explainObligation, type ExplainContext, type ExplanationLine } from './clock/explain';
 export { ClockExplanation } from './clock/ClockExplanation';
+export { CriticalityLozenge } from './impact/CriticalityLozenge';
+export { Card, type CardProps } from './layout/Card';

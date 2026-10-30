@@ -1,0 +1,28 @@
+{
+  "size": 1,
+  "start": 0,
+  "limit": 50,
+  "isLastPage": true,
+  "_links": {
+    "self": "https://rogerjeasy.atlassian.net/rest/servicedeskapi/organization",
+    "base": "https://rogerjeasy.atlassian.net",
+    "context": ""
+  },
+  "values": [
+    {
+      "id": "4",
+      "uuid": "985893f1-8768-4246-8f52-cb8e7534f867",
+      "name": "Acme Ltd",
+      "created": {
+        "iso8601": "2026-10-30T21:43:29+0100",
+        "jira": "2026-10-30T21:43:29.203+0100",
+        "friendly": "Today 9:43 PM",
+        "epochMillis": 1793393009203
+      },
+      "_links": {
+        "self": "https://rogerjeasy.atlassian.net/rest/servicedeskapi/organization/4"
+      },
+      "scimManaged": false
+    }
+  ]
+}

@@ -70,4 +70,17 @@ describe('SqlProfileStore', () => {
       ConfigError,
     );
   });
+
+  it('replaces the profile only if it is still the one read, keeping its set-up time', async () => {
+    const sql = client([], 1);
+    const next = { ...DEMO_PROFILE, name: 'Northwind group (demo, 2)' };
+    await expect(store(sql).replace(DEMO_PROFILE, next)).resolves.toBe(true);
+    expect(sql.modify).toHaveBeenCalledWith(
+      'UPDATE entity_profile SET profile_json = ? WHERE id = ? AND profile_json = ?',
+      JSON.stringify(next),
+      'default',
+      JSON.stringify(DEMO_PROFILE),
+    );
+    await expect(store(client([], 0)).replace(DEMO_PROFILE, next)).resolves.toBe(false);
+  });
 });

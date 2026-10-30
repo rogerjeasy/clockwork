@@ -86,12 +86,6 @@ describe('clock and obligation mutations', () => {
       }).success,
     ).toBe(true);
   });
-
-  it('loads the demo profile with nothing but an idempotency key', () => {
-    expect(contracts['v1.profile.useDemo'].input.parse({ idempotencyKey: KEY })).toEqual({
-      idempotencyKey: KEY,
-    });
-  });
 });
 
 describe('board degradation', () => {

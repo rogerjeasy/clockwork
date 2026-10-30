@@ -15,6 +15,14 @@
       "key": "ADMINISTER",
       "name": "Administer Jira",
       "type": "GLOBAL"
+    },
+    "EDIT_ISSUES": {
+      "description": "Ability to edit issues.",
+      "havePermission": true,
+      "id": "12",
+      "key": "EDIT_ISSUES",
+      "name": "Edit Issues",
+      "type": "PROJECT"
     }
   }
 }

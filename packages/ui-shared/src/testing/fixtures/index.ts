@@ -1,5 +1,6 @@
-import { boardSchema, type Board } from '@clockwork/shared';
+import { boardSchema, impactViewSchema, type Board, type ImpactView } from '@clockwork/shared';
 import raw from './boards.json';
+import rawImpacts from './impacts.json';
 
 // Boards produced by the real engine (src/services/clocks/uiFixtures.test.ts),
 // validated against the contract so a fixture can never drift from it.
@@ -26,4 +27,26 @@ export const BOARDS = {
   submitted: parse(raw.submitted),
   /** The decided incident, seen by a responder with no Clockwork role. */
   readOnly: parse(raw.readOnly),
+} as const;
+
+// Impact views produced by the real resolver (src/services/impact/uiFixtures.test.ts).
+const parseImpact = (value: unknown): ImpactView => impactViewSchema.parse(value);
+
+export const IMPACTS = {
+  /** INC-412 with auth-gateway and card-vault recorded, and Acme Ltd named on the incident. */
+  demo: parseImpact(rawImpacts.demo),
+  /** The demo catalogue, but nobody has recorded the affected services yet. */
+  nothingRecorded: parseImpact(rawImpacts.nothingRecorded),
+  /** A site that has not described its services, seen by a Jira admin. */
+  emptyCatalogueAdmin: parseImpact(rawImpacts.emptyCatalogueAdmin),
+  /** The same site, seen by a responder who cannot load the demo. */
+  emptyCatalogueViewer: parseImpact(rawImpacts.emptyCatalogueViewer),
+  /** A customer with no country and an organisation Clockwork does not know. */
+  gaps: parseImpact(rawImpacts.gaps),
+  /** The Organizations field could not be read; the services path still works. */
+  organizationsUnavailable: parseImpact(rawImpacts.organizationsUnavailable),
+  /** The demo incident seen by someone who cannot edit it. */
+  readOnly: parseImpact(rawImpacts.readOnly),
+  /** A site with no entity profile. */
+  noProfile: parseImpact(rawImpacts.noProfile),
 } as const;

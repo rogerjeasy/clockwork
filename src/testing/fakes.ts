@@ -1,5 +1,6 @@
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { firedEscalations } from '../domain/escalation/escalations';
+import { affectedServicesOf } from '../domain/impact/affected';
 import { foldChanges, type RecordChange } from '../domain/evidence/changes';
 import { PermissionError } from '../platform/errors';
 import type { AccessPort, ProjectAccess } from '../ports/access';
@@ -32,6 +33,7 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
       return Promise.resolve({
         records: foldChanges(changes),
         escalated: firedEscalations(changes),
+        affected: affectedServicesOf(changes),
         head:
           changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
       });
@@ -81,6 +83,11 @@ export function createMemoryProfileStore(
     activatedAt: () => Promise.resolve(profile ? activatedAt : null),
     createIfMissing(next) {
       if (profile) return Promise.resolve(false);
+      profile = next;
+      return Promise.resolve(true);
+    },
+    replace(expected, next) {
+      if (JSON.stringify(profile) !== JSON.stringify(expected)) return Promise.resolve(false);
       profile = next;
       return Promise.resolve(true);
     },

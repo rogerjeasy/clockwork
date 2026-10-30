@@ -1,8 +1,8 @@
 import type { z } from 'zod';
 import { extendClock, getBoard, pauseClock, resumeClock } from './v1/clocks';
 import { recordDecision } from './v1/decisions';
+import { getImpact, loadDemoImpact, setAffectedServices } from './v1/impact';
 import { addManualObligation, recordSubmission } from './v1/obligations';
-import { useDemoProfile } from './v1/profile';
 
 /** Every callable, keyed by its versioned name. UI and backend both import this map. */
 export const contracts = {
@@ -13,7 +13,9 @@ export const contracts = {
   [extendClock.key]: extendClock,
   [addManualObligation.key]: addManualObligation,
   [recordSubmission.key]: recordSubmission,
-  [useDemoProfile.key]: useDemoProfile,
+  [getImpact.key]: getImpact,
+  [setAffectedServices.key]: setAffectedServices,
+  [loadDemoImpact.key]: loadDemoImpact,
 } as const;
 
 export type Contracts = typeof contracts;

@@ -11,7 +11,11 @@
       "sectorTags": ["payment_institution", "gdpr_controller", "uk_fca_regulated"],
       "jurisdictions": ["EU", "IE", "UK"],
       "regulators": {
-        "dora": { "name": "Central Bank of Ireland", "shortName": "CBI", "zone": "Europe/Dublin" },
+        "dora": {
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
         "gdpr": {
           "name": "Data Protection Commission",
           "shortName": "DPC",
@@ -22,7 +26,8 @@
           "shortName": "FCA",
           "zone": "Europe/London"
         }
-      }
+      },
+      "parentId": "northwind-holdings"
     },
     {
       "id": "northwind-digital",
@@ -43,7 +48,8 @@
           "shortName": "DPC",
           "zone": "Europe/Dublin"
         }
-      }
+      },
+      "parentId": "northwind-holdings"
     },
     {
       "id": "northwind-holdings",

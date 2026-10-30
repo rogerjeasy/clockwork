@@ -54,7 +54,12 @@ export function manualObligation(manual: ManualObligation, input: EvaluateInput)
     pausable: false,
     dependsOn: null,
     clocks: [],
-    source: { kind: 'manual', createdBy: manual.createdBy, createdAt: manual.createdAt },
+    source: {
+      kind: 'manual',
+      createdBy: manual.createdBy,
+      createdAt: manual.createdAt,
+      ...(manual.contractId !== undefined && { contractId: manual.contractId }),
+    },
     adjustments,
     relief: null,
     escalation: { thresholds: DEFAULT_ESCALATION_THRESHOLDS, crossed: derived.crossed, window },

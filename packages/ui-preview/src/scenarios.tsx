@@ -1,4 +1,4 @@
-import type { Board, PanelDialog } from '@clockwork/shared';
+import type { Board, ImpactView, PanelDialog } from '@clockwork/shared';
 import {
   DegradedBanner,
   EmptyState,
@@ -7,14 +7,16 @@ import {
   NoAccess,
   PageShell,
 } from '@clockwork/ui-shared';
-import { BOARDS, type FakePlatformOptions } from '@clockwork/ui-shared/testing';
-import { App as PanelApp } from '@clockwork/ui-panel';
+import { BOARDS, IMPACTS, type FakePlatformOptions } from '@clockwork/ui-shared/testing';
+import { App as PanelApp, type PanelTab } from '@clockwork/ui-panel';
 import type { ReactElement } from 'react';
 import { SCENARIO_META, type ScenarioId } from './scenarioMeta';
 
 interface ScenarioSetup {
   readonly render: () => ReactElement;
   readonly platform: FakePlatformOptions;
+  /** The panel tab it opens on; Clocks unless said. */
+  readonly tab?: PanelTab;
 }
 
 const panel = (board: Board, platform: FakePlatformOptions = {}): ScenarioSetup => ({
@@ -43,12 +45,23 @@ const failing = (code: 'UPSTREAM_UNAVAILABLE' | 'NOT_FOUND', message: string): S
   },
 });
 
+/** The panel on its Impact tab, over the decided Northwind board. */
+const impact = (view: ImpactView): ScenarioSetup => ({
+  ...panel(BOARDS.decided, {
+    handlers: {
+      'v1.clocks.getBoard': () => ({ ok: true, data: BOARDS.decided }),
+      'v1.impact.get': () => ({ ok: true, data: view }),
+    },
+  }),
+  tab: 'impact',
+});
+
 /** The panel's resource as Forge loads it into a modal, showing one dialog. */
-const dialog = (board: Board, request: PanelDialog): ScenarioSetup => ({
+const dialog = (board: Board, request: PanelDialog, view?: ImpactView): ScenarioSetup => ({
   render: () => <PanelApp />,
   platform: {
     now: Date.parse(board.generatedAt),
-    context: { modal: { v: 1, dialog: request, board } },
+    context: { modal: { v: 1, dialog: request, board, ...(view && { impact: view }) } },
   },
 });
 
@@ -65,6 +78,23 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-no-regimes': panel(BOARDS.noRegimes),
   'panel-setup': panel(BOARDS.missingProfile),
   'panel-loading': panel(BOARDS.fresh, { delayMs: Infinity }),
+  'impact-demo': impact(IMPACTS.demo),
+  'impact-gaps': impact(IMPACTS.gaps),
+  'impact-not-recorded': impact(IMPACTS.nothingRecorded),
+  'impact-organizations-unavailable': impact(IMPACTS.organizationsUnavailable),
+  'impact-read-only': impact(IMPACTS.readOnly),
+  'impact-empty-admin': impact(IMPACTS.emptyCatalogueAdmin),
+  'impact-empty-viewer': impact(IMPACTS.emptyCatalogueViewer),
+  'dialog-services': dialog(BOARDS.decided, { kind: 'services' }, IMPACTS.demo),
+  'dialog-track': dialog(BOARDS.decided, {
+    kind: 'manual',
+    prefill: {
+      label: 'Customer notice · SLA §4.2',
+      counterpart: 'Grachten Fietsen BV',
+      dueAt: '2026-11-15T01:12:00.000Z',
+      contractId: 'grachten-sla',
+    },
+  }),
   'panel-error': failing(
     'UPSTREAM_UNAVAILABLE',
     'Jira did not respond as expected. Try again in a moment.',
