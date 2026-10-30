@@ -13,6 +13,8 @@ export default defineConfig({
           environment: 'node',
         },
       },
+      // Tests of the tooling itself, e.g. that the lint bans fire.
+      { test: { name: 'tooling', include: ['config/**/*.test.ts'], environment: 'node' } },
       'packages/ui-shared/vitest.config.ts',
       'packages/ui-panel/vitest.config.ts',
     ],
