@@ -1,0 +1,213 @@
+import Button from '@atlaskit/button/new';
+import { cssMap, cx } from '@atlaskit/css';
+import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
+import { token } from '@atlaskit/tokens';
+import type { Board } from '@clockwork/shared';
+import { formatDual } from '@clockwork/shared/time';
+import {
+  ClockExplanation,
+  ClockProgress,
+  countdownText,
+  explainObligation,
+  STATE_PRESENTATION,
+  StateLozenge,
+} from '@clockwork/ui-shared';
+import { PANEL_COPY } from '../../copy';
+import { counterpartName, nameOf, ownerOf, rowId, titleOf } from './format';
+import type { Row } from './model';
+
+const R = PANEL_COPY.row;
+
+const styles = cssMap({
+  card: {
+    paddingBlock: token('space.150'),
+    paddingInline: token('space.150'),
+    borderRadius: token('radius.medium'),
+    borderWidth: token('border.width'),
+    borderStyle: 'solid',
+    borderColor: token('color.border'),
+    backgroundColor: token('elevation.surface'),
+    minWidth: '0',
+  },
+  quiet: { backgroundColor: token('color.background.neutral.subtle') },
+  text: { minWidth: '0', overflowWrap: 'anywhere' },
+  countdown: { fontVariantNumeric: 'tabular-nums' },
+  explanation: {
+    paddingBlockStart: token('space.100'),
+    borderBlockStartWidth: token('border.width'),
+    borderBlockStartStyle: 'solid',
+    borderBlockStartColor: token('color.border'),
+  },
+});
+
+export interface ObligationRowProps {
+  readonly row: Row;
+  readonly board: Board;
+  readonly now: number;
+  readonly zone: string;
+  readonly explained: boolean;
+  readonly onToggleExplain: () => void;
+  readonly onDecide: () => void;
+  readonly onChangeDecision: () => void;
+  readonly onExtend: () => void;
+  readonly onPause: () => void;
+  readonly onResume: () => void;
+}
+
+/** What waits, or why there is no countdown, in words. */
+function statusNote({ row, board, zone }: ObligationRowProps): string | null {
+  const { obligation, state } = row;
+  if (state === 'not_required' && obligation.decision)
+    return R.notRequired(obligation.decision.outcomeLabel);
+  if (obligation.missedBeforeDowngrade !== null) return R.missed;
+  if (state === 'paused' && obligation.adjustments.activePause) {
+    return R.paused(formatDual(obligation.adjustments.activePause.pausedAt, zone));
+  }
+  if (obligation.dependsOn !== null) return R.startsWhen(obligation.dependsOn.replaceAll('_', ' '));
+  if (obligation.dueAt === null && obligation.awaitingDecision) return R.awaitingAnchor;
+  if (obligation.source.kind === 'manual') {
+    return `${R.manual} · ${nameOf(board, obligation.source.createdBy)}`;
+  }
+  return null;
+}
+
+/** One obligation on the Clock Board (DESIGN.md S2). */
+export function ObligationRow(props: ObligationRowProps) {
+  const { row, board, now, zone } = props;
+  const { obligation, state, timing } = row;
+  const { can } = board.access;
+  const entity = board.entities.find((candidate) => candidate.id === obligation.entityId);
+  const owner = ownerOf(board, obligation);
+  const note = statusNote(props);
+  const quiet = state === 'submitted' || state === 'not_required';
+  // Only a confirmed, still-open deadline can be extended or paused; the server
+  // refuses the rest (provisional, finished, or missed before a downgrade).
+  const confirmedDeadline =
+    obligation.dueAt !== null &&
+    !obligation.awaitingDecision &&
+    obligation.missedBeforeDowngrade === null &&
+    !quiet &&
+    state !== 'not_started';
+  const mayDecide =
+    obligation.decisionKind !== null &&
+    board.access.decisionKinds.includes(obligation.decisionKind);
+  return (
+    <Box
+      as="article"
+      id={rowId(obligation.key)}
+      tabIndex={-1}
+      aria-label={titleOf(obligation)}
+      xcss={cx(styles.card, quiet && styles.quiet)}
+    >
+      <Stack space="space.100">
+        <Inline space="space.100" spread="space-between" alignBlock="start" shouldWrap>
+          <Box xcss={styles.text}>
+            <Stack space="space.025">
+              <Text as="p" weight="medium">
+                {titleOf(obligation)}
+              </Text>
+              <Text as="p" size="small" color="color.text.subtle">
+                {[counterpartName(obligation.counterpart), entity?.name]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            </Stack>
+          </Box>
+          <StateLozenge state={state} />
+        </Inline>
+
+        {obligation.dueAt !== null && obligation.startedAt !== null && timing !== null && (
+          <Stack space="space.075">
+            <Box xcss={styles.countdown}>
+              <Text as="p" size="large" weight="bold">
+                {countdownText({ dueAt: obligation.dueAt, timing, now })}
+              </Text>
+            </Box>
+            <ClockProgress
+              startedAt={obligation.startedAt}
+              dueAt={obligation.dueAt}
+              tone={STATE_PRESENTATION[state].tone}
+              now={now}
+              label={titleOf(obligation)}
+            />
+            <Box xcss={styles.text}>
+              <Text as="p" size="small">
+                {PANEL_COPY.strip.due(formatDual(obligation.dueAt, zone))}
+                {obligation.awaitingDecision ? ` · ${PANEL_COPY.strip.ifNotifiable}` : ''}
+              </Text>
+            </Box>
+          </Stack>
+        )}
+
+        {obligation.relief && (
+          <Box xcss={styles.text}>
+            <Text as="p" size="small" color="color.text.subtle">
+              {R.relief(formatDual(obligation.relief.latestAt, zone))}
+            </Text>
+          </Box>
+        )}
+        {note !== null && (
+          <Box xcss={styles.text}>
+            <Text as="p" size="small" color="color.text.subtle">
+              {note}
+            </Text>
+          </Box>
+        )}
+        {owner !== null && !quiet && (
+          <Text as="p" size="small" color="color.text.subtle">
+            {owner}
+            {obligation.approvals.length > 0
+              ? ` · ${R.approvers(obligation.approvals.map((role) => PANEL_COPY.roles[role]).join(', '))}`
+              : ''}
+          </Text>
+        )}
+
+        <Inline space="space.100" shouldWrap>
+          {obligation.clocks.length > 0 && (
+            <Button
+              appearance="subtle"
+              spacing="compact"
+              onClick={props.onToggleExplain}
+              aria-expanded={props.explained}
+            >
+              {props.explained ? PANEL_COPY.actions.hideExplanation : PANEL_COPY.actions.explain}
+            </Button>
+          )}
+          {obligation.awaitingDecision && mayDecide && (
+            <Button appearance="primary" spacing="compact" onClick={props.onDecide}>
+              {PANEL_COPY.actions.decide}
+            </Button>
+          )}
+          {obligation.decision !== null && mayDecide && (
+            <Button appearance="subtle" spacing="compact" onClick={props.onChangeDecision}>
+              {PANEL_COPY.actions.changeDecision}
+            </Button>
+          )}
+          {can.pauseExtend && confirmedDeadline && (
+            <Button appearance="subtle" spacing="compact" onClick={props.onExtend}>
+              {PANEL_COPY.actions.extend}
+            </Button>
+          )}
+          {can.pauseExtend && obligation.pausable && confirmedDeadline && state !== 'paused' && (
+            <Button appearance="subtle" spacing="compact" onClick={props.onPause}>
+              {PANEL_COPY.actions.pause}
+            </Button>
+          )}
+          {can.pauseExtend && state === 'paused' && (
+            <Button appearance="subtle" spacing="compact" onClick={props.onResume}>
+              {PANEL_COPY.actions.resume}
+            </Button>
+          )}
+        </Inline>
+
+        {props.explained && (
+          <Box xcss={styles.explanation}>
+            <ClockExplanation
+              lines={explainObligation(obligation, { zone, nameOf: (id) => nameOf(board, id) })}
+            />
+          </Box>
+        )}
+      </Stack>
+    </Box>
+  );
+}

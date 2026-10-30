@@ -1,0 +1,268 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Board } from '@clockwork/shared';
+import {
+  BOARDS,
+  createFakePlatform,
+  renderWithPlatform,
+  type FakeHandlers,
+} from '@clockwork/ui-shared/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { PANEL_COPY } from '../../../copy';
+import AddObligationDialog from './AddObligationDialog';
+import { toUtc } from './DueTimeFields';
+import ExtendDialog from './ExtendDialog';
+import PauseDialog from './PauseDialog';
+import RecordDecisionDialog from './RecordDecisionDialog';
+
+const SEC = 'northwind-holdings:us-sec-8k:item_1_05';
+const ok = (data: Board) => ({ ok: true as const, data });
+
+function render(ui: React.ReactElement, handlers: FakeHandlers) {
+  return renderWithPlatform(ui, createFakePlatform({ handlers }));
+}
+
+describe('toUtc', () => {
+  it('reads a local date and time in the viewer’s zone, and waits for both', () => {
+    expect(toUtc('2026-12-20', '17:30', 'America/New_York')).toBe('2026-12-20T22:30:00.000Z');
+    expect(toUtc('', '17:30', 'America/New_York')).toBeNull();
+    expect(toUtc('2026-12-20', '', 'America/New_York')).toBeNull();
+  });
+});
+
+describe('RecordDecisionDialog', () => {
+  it('lets the decider narrow the entities for a regime that covers several', async () => {
+    const record = vi.fn(() => ok(BOARDS.decided));
+    const onDone = vi.fn();
+    render(
+      <RecordDecisionDialog
+        board={BOARDS.fresh}
+        regimeId="eu-gdpr"
+        onClose={vi.fn()}
+        onDone={onDone}
+      />,
+      { 'v1.decisions.record': record },
+    );
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByLabelText('High risk to individuals'));
+    await userEvent.click(within(dialog).getByLabelText('Northwind Digital Services Ltd'));
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.decision.rationale),
+      'Card data exposed',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.decision.confirm }),
+    );
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        regimeId: 'eu-gdpr',
+        outcome: 'high_risk',
+        entityIds: ['northwind-payments'],
+      }),
+    );
+    expect(onDone).toHaveBeenCalledWith(BOARDS.decided, PANEL_COPY.done.decision);
+  });
+
+  it('switches regime and resets the outcome and entities', async () => {
+    render(
+      <RecordDecisionDialog
+        board={BOARDS.fresh}
+        regimeId={undefined}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      {},
+    );
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(
+      within(dialog).getByLabelText('SEC Form 8-K Item 1.05 material cybersecurity incident'),
+    );
+    expect(within(dialog).getByLabelText('Material cybersecurity incident')).not.toBeChecked();
+    expect(within(dialog).getByText('Northwind Holdings Inc.')).toBeInTheDocument();
+  });
+
+  it('keeps the dialog open with the server’s message when recording fails', async () => {
+    const record = vi.fn(() => ({
+      ok: false as const,
+      error: {
+        code: 'PERMISSION' as const,
+        message: 'You cannot record this decision.',
+        retryable: false,
+        requestId: 'r',
+      },
+    }));
+    render(
+      <RecordDecisionDialog
+        board={BOARDS.fresh}
+        regimeId="eu-dora"
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      {
+        'v1.decisions.record': record,
+      },
+    );
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByLabelText('Major ICT-related incident'));
+    await userEvent.type(within(dialog).getByLabelText(PANEL_COPY.dialog.decision.rationale), 'x');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.decision.confirm }),
+    );
+    expect(await within(dialog).findByText('You cannot record this decision.')).toBeInTheDocument();
+  });
+});
+
+describe('ExtendDialog', () => {
+  it('cannot be confirmed until the new deadline, grantor and reason are given', async () => {
+    render(
+      <ExtendDialog board={BOARDS.sec} obligationKey={SEC} onClose={vi.fn()} onDone={vi.fn()} />,
+      {},
+    );
+    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.extend.title });
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.extend.grantedBy),
+      'U.S. Attorney General',
+    );
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.extend.reason),
+      'Item 1.05(c)',
+    );
+    expect(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.extend.confirm }),
+    ).toBeDisabled();
+    expect(within(dialog).getByText('U.S. Attorney General')).toBeInTheDocument();
+  });
+
+  it('renders nothing for an obligation with no deadline', () => {
+    const { container } = render(
+      <ExtendDialog
+        board={BOARDS.fresh}
+        obligationKey="northwind-payments:eu-dora:final"
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      {},
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('PauseDialog', () => {
+  const paused: Board = {
+    ...BOARDS.sec,
+    obligations: BOARDS.sec.obligations.map((o) => (o.key === SEC ? { ...o, pausable: true } : o)),
+  };
+
+  it('pauses with a reason, bound to the deadline the person saw', async () => {
+    const pause = vi.fn(() => ok(paused));
+    const onDone = vi.fn();
+    render(
+      <PauseDialog
+        board={paused}
+        obligationKey={SEC}
+        resume={false}
+        onClose={vi.fn()}
+        onDone={onDone}
+      />,
+      {
+        'v1.clocks.pause': pause,
+      },
+    );
+    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.pause.title });
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.pause.reason),
+      'Law-enforcement request',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.pause.confirm }),
+    );
+    const dueAt = paused.obligations.find((o) => o.key === SEC)?.dueAt;
+    expect(pause).toHaveBeenCalledWith(
+      expect.objectContaining({
+        obligationKey: SEC,
+        expectedDueAt: dueAt,
+        reason: 'Law-enforcement request',
+      }),
+    );
+    expect(onDone).toHaveBeenCalledWith(paused, PANEL_COPY.done.pause);
+  });
+
+  it('resumes without a form', async () => {
+    const resume = vi.fn(() => ok(paused));
+    const onDone = vi.fn();
+    render(
+      <PauseDialog board={paused} obligationKey={SEC} resume onClose={vi.fn()} onDone={onDone} />,
+      {
+        'v1.clocks.resume': resume,
+      },
+    );
+    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.pause.resumeTitle });
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.pause.resumeConfirm }),
+    );
+    expect(onDone).toHaveBeenCalledWith(paused, PANEL_COPY.done.resume);
+  });
+
+  it('shows a refusal without closing', async () => {
+    const pause = vi.fn(() => ({
+      ok: false as const,
+      error: {
+        code: 'RULE' as const,
+        message: 'This clock cannot be paused.',
+        retryable: false,
+        requestId: 'r',
+      },
+    }));
+    render(
+      <PauseDialog
+        board={paused}
+        obligationKey={SEC}
+        resume={false}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      {
+        'v1.clocks.pause': pause,
+      },
+    );
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText(PANEL_COPY.dialog.pause.reason), 'x');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.pause.confirm }),
+    );
+    expect(await within(dialog).findByText('This clock cannot be paused.')).toBeInTheDocument();
+  });
+
+  it('renders nothing for an obligation with no deadline', () => {
+    const { container } = render(
+      <PauseDialog
+        board={BOARDS.fresh}
+        obligationKey="nope"
+        resume
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      {},
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('AddObligationDialog', () => {
+  it('needs what is owed, to whom and a deadline', async () => {
+    render(<AddObligationDialog onClose={vi.fn()} onDone={vi.fn()} />, {});
+    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.manual.title });
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.manual.label),
+      'Notify Acme Ltd',
+    );
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.manual.counterpart),
+      'Acme Ltd',
+    );
+    expect(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.manual.confirm }),
+    ).toBeDisabled();
+    expect(within(dialog).getAllByText('Acme Ltd').length).toBeGreaterThan(0);
+  });
+});

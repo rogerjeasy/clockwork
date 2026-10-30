@@ -10,6 +10,7 @@ export { startSurface } from './platform/startSurface';
 export { createClient, CLIENT_REQUEST_ID, type Client } from './api/client';
 export { useQuery, type Query, type QueryState } from './api/useQuery';
 export { useNow } from './api/useNow';
+export { useMutation, type Mutation } from './api/useMutation';
 export { PageShell, type PageShellProps, type Density } from './layout/PageShell';
 export { ErrorBoundary } from './layout/ErrorBoundary';
 export { LoadingSkeleton } from './states/LoadingSkeleton';
@@ -20,3 +21,15 @@ export { DegradedBanner } from './states/DegradedBanner';
 export { QueryBoundary } from './states/QueryBoundary';
 export { Timestamp } from './format/Timestamp';
 export { SourceChip } from './format/SourceChip';
+export {
+  STATE_PRESENTATION,
+  TONE_ICON_COLOR,
+  type DisplayState,
+  type StatePresentation,
+  type Tone,
+} from './clock/statePresentation';
+export { StateLozenge } from './clock/StateLozenge';
+export { ClockProgress, countdownText, filledSegments } from './clock/ClockMeter';
+export { formatSpan, refreshEveryMs } from './clock/countdown';
+export { explainObligation, type ExplainContext, type ExplanationLine } from './clock/explain';
+export { ClockExplanation } from './clock/ClockExplanation';

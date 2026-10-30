@@ -1,15 +1,140 @@
-import type { IncidentSummary } from '@clockwork/shared';
-
-/** Issue panel copy (DESIGN.md §5 S1, §7). Shared strings live in @clockwork/ui-shared. */
+/** Issue panel copy (DESIGN.md §5 S1–S2, §7). Shared strings live in @clockwork/ui-shared. */
 export const PANEL_COPY = {
   title: 'Regulatory clocks',
-  awareness: 'Awareness',
-  awarenessSource: { created: 'Created' } satisfies Record<
-    IncidentSummary['awareness']['source'],
-    string
-  >,
+  strip: {
+    region: 'Clockwork summary',
+    next: (what: string, countdown: string) => `Next: ${what} · ${countdown}`,
+    due: (at: string) => `Due ${at}`,
+    ifNotifiable: 'if notifiable',
+    noneOpen: 'No open obligations',
+    allMet: 'All obligations met',
+    nothingYet: 'No obligations yet',
+    awareness: (at: string) => `Awareness ${at} (incident created)`,
+    decisionsNeeded: (count: number) =>
+      count === 1 ? '1 decision needed' : `${String(count)} decisions needed`,
+    confirmed: (regime: string, outcome: string, by: string, at: string) =>
+      `${regime}: ${outcome} · confirmed ${at} by ${by}`,
+  },
+  access: {
+    projectAdmin:
+      'You can act as Compliance Owner, Legal Approver and DPO because you administer this project. Role mapping comes with Clockwork settings.',
+  },
+  actions: {
+    recordDecision: 'Record decision',
+    addObligation: 'Add obligation',
+    explain: 'Explain this clock',
+    hideExplanation: 'Hide explanation',
+    extend: 'Record extension',
+    pause: 'Pause clock',
+    resume: 'Resume clock',
+    decide: 'Decide',
+    changeDecision: 'Change decision',
+  },
+  row: {
+    startsWhen: (kind: string) => `Starts when the ${kind} is submitted`,
+    awaitingAnchor: 'Starts when the decision is recorded',
+    notRequired: (outcome: string) => `Not required: ${outcome}`,
+    owner: (role: string) => `Owner: ${role}`,
+    ownerAccount: (name: string) => `Owner: ${name}`,
+    approvers: (roles: string) => `Approvers: ${roles}`,
+    relief: (at: string) => `May be met by ${at} (closed-day relief)`,
+    paused: (at: string) => `Paused since ${at}`,
+    missed: 'Deadline passed before the downgrade',
+    missingRegulator: 'Regulator not set in the entity profile',
+    manual: 'Added by hand',
+  },
+  roles: {
+    compliance: 'Compliance Owner',
+    legal: 'Legal Approver',
+    dpo: 'DPO',
+    executive: 'Executive',
+    account: 'Account Owner',
+    auditor: 'Auditor',
+  },
+  runway: {
+    label: 'Deadline runway',
+    skip: 'Skip to the clock list',
+    now: 'Now',
+    marker: (what: string, at: string) => `${what}, due ${at}. Go to this clock.`,
+  },
+  degraded: {
+    peopleTitle: 'Names are not available to you',
+    peopleBody:
+      'Jira does not let you browse users, so people show as account ids. Clocks and deadlines are unaffected.',
+  },
+  live: (what: string, state: string) => `${what}: ${state}`,
+  list: {
+    showLater: (count: number) =>
+      count === 1 ? 'Show 1 waiting or closed' : `Show ${String(count)} waiting or closed`,
+    hideLater: 'Hide waiting and closed',
+  },
+  upcoming: {
+    notInForce: (date: string) => `In force from ${date}; starts no clocks yet`,
+    notModelled: 'In force; Clockwork does not model its clocks yet',
+  },
+  setup: {
+    title: 'Clockwork is not set up for this site yet',
+    descriptionAdmin:
+      'Load the Northwind demo profile to see every clock work on this incident. Your own entity profile comes with Clockwork settings.',
+    descriptionOther:
+      'A Jira admin needs to set up the entity profile before Clockwork can start clocks.',
+    useDemo: 'Use demo profile (Northwind)',
+  },
   empty: {
-    title: 'No regulatory obligations yet',
-    description: 'Clocks appear here once Clockwork evaluates this incident.',
+    title: 'No regimes apply to this entity profile',
+    description: 'Check the sector tags and jurisdictions in the entity profile.',
+  },
+  dialog: {
+    you: 'You',
+    whenConfirmed: 'When you confirm (Clockwork’s clock, not your device’s)',
+    decision: {
+      title: 'Record a decision',
+      regime: 'Regime',
+      outcome: 'Outcome',
+      entities: 'Legal entities this decision covers',
+      rationale: 'Rationale',
+      rationaleHelp: 'Say which facts the decision rests on. It is kept with the record.',
+      recordedBy: 'Recorded by',
+      recordedAt: 'Recorded at',
+      actingAs: (role: string) => `You, as ${role}`,
+      confirm: 'Record decision',
+    },
+    extend: {
+      title: 'Record an extension',
+      obligation: 'Obligation',
+      current: 'Current deadline',
+      next: 'New deadline',
+      grantedBy: 'Granted by',
+      grantedByHelp: 'Who granted it, such as the regulator or the U.S. Attorney General.',
+      reason: 'Reason',
+      confirm: 'Record extension',
+      notLater: 'The new deadline must be later than the current one.',
+    },
+    pause: {
+      title: 'Pause this clock',
+      resumeTitle: 'Resume this clock',
+      reason: 'Reason',
+      confirm: 'Pause clock',
+      resumeConfirm: 'Resume clock',
+      obligation: 'Obligation',
+    },
+    manual: {
+      title: 'Add an obligation',
+      label: 'What is owed',
+      counterpart: 'To whom',
+      due: 'Deadline',
+      confirm: 'Add obligation',
+    },
+    date: 'Date',
+    time: (zone: string) => `Time (${zone})`,
+  },
+  done: {
+    decision: 'Decision recorded. The clocks below are updated.',
+    extension: 'Extension recorded.',
+    pause: 'Clock paused.',
+    resume: 'Clock resumed.',
+    manual: 'Obligation added.',
+    profile: 'Demo profile loaded. Every regime that applies is now on the board.',
+    dismiss: 'Dismiss',
   },
 } as const;

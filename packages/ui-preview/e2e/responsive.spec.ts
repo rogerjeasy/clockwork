@@ -31,6 +31,17 @@ for (const scenario of SCENARIOS) {
         await expect(page.getByText(scenario.readyText).first()).toBeVisible();
         // startSurface degrades silently if theming fails; make sure dark really is dark.
         await expect(page.locator('html')).toHaveAttribute('data-color-mode', theme);
+        // Measure the settled screen: axe reads colours mid-fade as low contrast.
+        // Looping animations (the loading shimmer) never finish, so only finite ones count.
+        await page.waitForFunction(() =>
+          document
+            .getAnimations()
+            .every(
+              (animation) =>
+                animation.playState !== 'running' ||
+                animation.effect?.getComputedTiming().iterations === Infinity,
+            ),
+        );
 
         const { scrollWidth, clientWidth } = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,

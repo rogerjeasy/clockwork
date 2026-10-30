@@ -12,6 +12,65 @@ export const COPY = {
     unexpected:
       'Clockwork sent an unexpected response. Try again; if it keeps happening, contact your Jira admin.',
   },
+  progress: (percent: number) => `${String(percent)}% of the time elapsed`,
+  countdown: {
+    left: (span: string) => `${span} left`,
+    overdue: (span: string) => `Overdue by ${span}`,
+    target: (span: string) => `Target in ${span}`,
+    targetPassed: (span: string) => `Target passed ${span} ago`,
+  },
+  legal: {
+    cancel: 'Cancel',
+    recordHeading: 'The record this creates',
+    irreversible:
+      'This is written to the incident’s evidence log and cannot be undone. A correction is a new record.',
+  },
+  explain: {
+    clock: 'Clock',
+    status: {
+      governing: 'sets the deadline',
+      superseded: 'later, so it does not set the deadline',
+      lapsed: 'lapsed, because the decision came after it ran out',
+      awaiting_anchor: 'not started yet',
+    },
+    awareness: (at: string) => `Starts at awareness, ${at}`,
+    decision: (outcome: string, by: string, at: string) =>
+      `Starts at the decision “${outcome}” by ${by}, ${at}`,
+    decisionPending: 'Starts when the decision is recorded',
+    submission: (kind: string, at: string) => `Starts at submission of the ${kind}, ${at}`,
+    submissionPending: (kind: string) => `Starts when the ${kind} is submitted`,
+    hours: (n: number, at: string) => `+ ${String(n)} h → ${at}`,
+    days: (n: number, zone: string, at: string) =>
+      `+ ${String(n)} calendar days in ${zone} → ${at}`,
+    months: (n: number, zone: string, clamped: boolean, at: string) =>
+      `+ ${String(n)} month${n === 1 ? '' : 's'} in ${zone}${clamped ? ', clamped to the month end' : ''} → ${at}`,
+    businessDay: (n: number, date: string) => `Business day ${String(n)}: ${date}`,
+    skipped: (date: string, why: string) => `${date} skipped: ${why}`,
+    weekend: 'weekend',
+    timeOfDay: (time: string, zone: string, date: string, at: string) =>
+      `Due at ${time} in ${zone} on ${date} → ${at}`,
+    source: (ref: string, version: string) => `Source: ${ref} · rules v${version}`,
+    extended: (at: string, by: string, reason: string) =>
+      `Extended to ${at}, granted by ${by}: ${reason}`,
+    paused: (span: string) => `Paused for ${span} in total, added to the deadline`,
+    relief: (at: string, ref: string) => `A deadline on a closed day may be met by ${at} (${ref})`,
+    missed: (at: string) =>
+      `The deadline ${at} had passed unmet before the obligation was downgraded`,
+  },
+  state: {
+    needs_decision: 'Needs decision',
+    not_started: 'Not started',
+    running: 'Running',
+    due_soon: 'Due soon',
+    overdue: 'Overdue',
+    paused: 'Paused',
+    target: 'Target',
+    target_passed: 'Target passed',
+    submitted: 'Submitted',
+    amended: 'Amended',
+    not_required: 'Not required',
+    upcoming: 'Upcoming',
+  },
   noAccess: {
     title: 'You can’t see this',
     body: 'Clockwork shows only what Jira lets you see. Ask your Jira admin or this project’s admin for access.',

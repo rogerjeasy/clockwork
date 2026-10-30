@@ -1,4 +1,4 @@
-import type { Envelope, IncidentSummary } from '@clockwork/shared';
+import type { Board } from '@clockwork/shared';
 import {
   DegradedBanner,
   EmptyState,
@@ -7,8 +7,8 @@ import {
   NoAccess,
   PageShell,
 } from '@clockwork/ui-shared';
-import type { FakePlatformOptions } from '@clockwork/ui-shared/testing';
-import { App as PanelApp } from '@clockwork/ui-panel';
+import { BOARDS, type FakePlatformOptions } from '@clockwork/ui-shared/testing';
+import { App as PanelApp, ExtendDialog, RecordDecisionDialog } from '@clockwork/ui-panel';
 import type { ReactElement } from 'react';
 import { SCENARIO_META, type ScenarioId } from './scenarioMeta';
 
@@ -17,44 +17,73 @@ interface ScenarioSetup {
   readonly platform: FakePlatformOptions;
 }
 
-const AT = '2026-11-14T04:44:00.000Z';
-const summary = (): Envelope<IncidentSummary> => ({
-  ok: true,
-  data: { issueKey: 'INC-412', awareness: { at: AT, source: 'created' } },
-});
-const panel = (platform: FakePlatformOptions): ScenarioSetup => ({
+const panel = (board: Board, platform: FakePlatformOptions = {}): ScenarioSetup => ({
   render: () => <PanelApp />,
-  platform,
+  platform: {
+    now: Date.parse(board.generatedAt),
+    handlers: { 'v1.clocks.getBoard': () => ({ ok: true, data: board }) },
+    ...platform,
+  },
 });
 
-const SETUPS: Record<ScenarioId, ScenarioSetup> = {
-  'panel-success': panel({ handlers: { 'v1.incident.getSummary': summary } }),
-  'panel-offset-zone': panel({
-    context: { timezone: 'Asia/Kolkata' },
-    handlers: { 'v1.incident.getSummary': summary },
-  }),
-  'panel-loading': panel({ delayMs: Infinity, handlers: { 'v1.incident.getSummary': summary } }),
-  'panel-error': panel({
+const failing = (code: 'UPSTREAM_UNAVAILABLE' | 'NOT_FOUND', message: string): ScenarioSetup => ({
+  render: () => <PanelApp />,
+  platform: {
     handlers: {
-      'v1.incident.getSummary': () => ({
+      'v1.clocks.getBoard': () => ({
         ok: false,
         error: {
-          code: 'UPSTREAM_UNAVAILABLE',
-          message: 'Jira did not respond as expected. Try again in a moment.',
-          retryable: true,
+          code,
+          message,
+          retryable: code === 'UPSTREAM_UNAVAILABLE',
           requestId: '6f1c2a9e-3b7d-4f0a-9c55-0b8e2d71a4c3',
         },
       }),
     },
-  }),
-  'panel-no-access': panel({
-    handlers: {
-      'v1.incident.getSummary': () => ({
-        ok: false,
-        error: { code: 'NOT_FOUND', message: 'Not found', retryable: false, requestId: 'r-1' },
-      }),
-    },
-  }),
+  },
+});
+
+const noop = () => undefined;
+
+const SETUPS: Record<ScenarioId, ScenarioSetup> = {
+  'panel-fresh': panel(BOARDS.fresh),
+  'panel-decided': panel(BOARDS.decided),
+  'panel-overdue': panel(BOARDS.overdue),
+  'panel-sec': panel(BOARDS.sec, { context: { timezone: 'America/New_York' } }),
+  'panel-offset-zone': panel(BOARDS.decided, { context: { timezone: 'Asia/Kolkata' } }),
+  'panel-read-only': panel(BOARDS.readOnly),
+  'panel-missed-downgraded': panel(BOARDS.missedThenDowngraded),
+  'panel-names-unavailable': panel(BOARDS.namesUnavailable),
+  'panel-no-regimes': panel(BOARDS.noRegimes),
+  'panel-setup': panel(BOARDS.missingProfile),
+  'panel-loading': panel(BOARDS.fresh, { delayMs: Infinity }),
+  'panel-error': failing(
+    'UPSTREAM_UNAVAILABLE',
+    'Jira did not respond as expected. Try again in a moment.',
+  ),
+  'panel-no-access': failing('NOT_FOUND', 'Not found'),
+  'dialog-decision': {
+    render: () => (
+      <RecordDecisionDialog
+        board={BOARDS.fresh}
+        regimeId={undefined}
+        onClose={noop}
+        onDone={noop}
+      />
+    ),
+    platform: { now: Date.parse(BOARDS.fresh.generatedAt) },
+  },
+  'dialog-extend': {
+    render: () => (
+      <ExtendDialog
+        board={BOARDS.sec}
+        obligationKey="northwind-holdings:us-sec-8k:item_1_05"
+        onClose={noop}
+        onDone={noop}
+      />
+    ),
+    platform: { now: Date.parse(BOARDS.sec.generatedAt) },
+  },
   'states-gallery': {
     render: () => (
       <PageShell title="Shared states" density="comfortable">

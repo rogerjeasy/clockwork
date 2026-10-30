@@ -1,0 +1,108 @@
+import type { BoardClock, BoardObligation, DerivationStep } from '@clockwork/shared';
+import { formatDual, formatPlainDate } from '@clockwork/shared/time';
+import { COPY } from '../copy';
+import { formatSpan } from './countdown';
+
+/** One line of an explanation; `clock` lines head each clock's steps. */
+export interface ExplanationLine {
+  readonly kind: 'clock' | 'anchor' | 'step' | 'source' | 'note';
+  readonly text: string;
+  /** The primary source, for `source` lines. */
+  readonly href?: string;
+}
+
+export interface ExplainContext {
+  /** The viewer's zone; instants show in it with UTC alongside (DESIGN.md §7). */
+  readonly zone: string;
+  readonly nameOf: (accountId: string) => string;
+}
+
+const T = COPY.explain;
+const humanise = (kind: string) => kind.replaceAll('_', ' ');
+
+function anchorLine(clock: BoardClock, obligation: BoardObligation, ctx: ExplainContext): string {
+  const { anchor } = clock;
+  switch (anchor.event) {
+    case 'awareness':
+      return T.awareness(formatDual(anchor.at, ctx.zone));
+    case 'decision':
+      return anchor.at === null || obligation.decision === null
+        ? T.decisionPending
+        : T.decision(
+            obligation.decision.outcomeLabel,
+            ctx.nameOf(obligation.decision.decidedBy),
+            formatDual(anchor.at, ctx.zone),
+          );
+    case 'submission':
+      return anchor.at === null
+        ? T.submissionPending(humanise(anchor.of))
+        : T.submission(humanise(anchor.of), formatDual(anchor.at, ctx.zone));
+  }
+}
+
+function stepLine(step: DerivationStep, ctx: ExplainContext): string {
+  switch (step.kind) {
+    case 'add_hours':
+      return T.hours(step.hours, formatDual(step.at, ctx.zone));
+    case 'add_calendar_days':
+      return T.days(step.days, step.zone, formatDual(step.at, ctx.zone));
+    case 'add_months':
+      return T.months(step.months, step.zone, step.clamped, formatDual(step.at, ctx.zone));
+    case 'count_business_day':
+      return T.businessDay(step.n, formatPlainDate(step.date));
+    case 'skip_closed_day':
+      return T.skipped(
+        formatPlainDate(step.date),
+        step.reason.kind === 'weekend' ? T.weekend : step.reason.name,
+      );
+    case 'set_time_of_day':
+      return T.timeOfDay(
+        step.time,
+        step.zone,
+        formatPlainDate(step.date),
+        formatDual(step.at, ctx.zone),
+      );
+  }
+}
+
+function adjustmentLines(obligation: BoardObligation, ctx: ExplainContext): ExplanationLine[] {
+  const { extension, pausedMs } = obligation.adjustments;
+  const notes: string[] = [];
+  if (extension)
+    notes.push(
+      T.extended(formatDual(extension.dueAt, ctx.zone), extension.grantedBy, extension.reason),
+    );
+  if (pausedMs > 0) notes.push(T.paused(formatSpan(pausedMs)));
+  if (obligation.relief) {
+    notes.push(
+      T.relief(formatDual(obligation.relief.latestAt, ctx.zone), obligation.relief.citation.ref),
+    );
+  }
+  if (obligation.missedBeforeDowngrade !== null) {
+    notes.push(T.missed(formatDual(obligation.missedBeforeDowngrade, ctx.zone)));
+  }
+  return notes.map((text) => ({ kind: 'note', text }));
+}
+
+/**
+ * "Explain this clock": every clock of an obligation with its anchor, each
+ * arithmetic step and its source, then any extension, pause or relief. Built
+ * only from the engine's derivation, so the explanation cannot disagree with
+ * the deadline it explains.
+ */
+export function explainObligation(
+  obligation: BoardObligation,
+  ctx: ExplainContext,
+): ExplanationLine[] {
+  const lines = obligation.clocks.flatMap((clock): ExplanationLine[] => [
+    { kind: 'clock', text: `${clock.label ?? T.clock}: ${T.status[clock.status]}` },
+    { kind: 'anchor', text: anchorLine(clock, obligation, ctx) },
+    ...clock.steps.map((step): ExplanationLine => ({ kind: 'step', text: stepLine(step, ctx) })),
+    {
+      kind: 'source',
+      text: T.source(clock.citation.ref, obligation.regime.version),
+      href: clock.citation.url,
+    },
+  ]);
+  return [...lines, ...adjustmentLines(obligation, ctx)];
+}

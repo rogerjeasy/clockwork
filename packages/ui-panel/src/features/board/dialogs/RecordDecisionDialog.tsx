@@ -1,0 +1,152 @@
+import { Checkbox } from '@atlaskit/checkbox';
+import { CharacterCounter, Fieldset, HelperMessage, Label } from '@atlaskit/form';
+import { Stack } from '@atlaskit/primitives/compiled';
+import { RadioGroup } from '@atlaskit/radio';
+import TextArea from '@atlaskit/textarea';
+import type { Board } from '@clockwork/shared';
+import { useMutation } from '@clockwork/ui-shared';
+import { ConfirmLegalActionModal } from '@clockwork/ui-shared/legal';
+import { useState } from 'react';
+import { PANEL_COPY } from '../../../copy';
+
+const D = PANEL_COPY.dialog.decision;
+
+export interface RecordDecisionDialogProps {
+  readonly board: Board;
+  /** The regime to decide, when opened from one of its rows. */
+  readonly regimeId: string | undefined;
+  readonly onClose: () => void;
+  readonly onDone: (board: Board, notice: string) => void;
+}
+
+/** Records a classification, materiality or data-risk decision: the legal anchor of most clocks. */
+export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
+  const { board } = props;
+  // Every regime this person may decide, pending ones first: reclassification
+  // of a decided regime is as legitimate as a first decision.
+  const pendingIds = new Set(board.decisionsNeeded.map((target) => target.regimeId));
+  const pending = board.decidable
+    .filter((target) => board.access.decisionKinds.includes(target.decisionKind))
+    .toSorted((a, b) => Number(pendingIds.has(b.regimeId)) - Number(pendingIds.has(a.regimeId)));
+  const [regimeId, setRegimeId] = useState(props.regimeId ?? pending[0]?.regimeId ?? '');
+  const regime = pending.find((candidate) => candidate.regimeId === regimeId);
+  const [outcome, setOutcome] = useState('');
+  const [entityIds, setEntityIds] = useState<readonly string[]>(regime?.entityIds ?? []);
+  const [rationale, setRationale] = useState('');
+  // One key for this dialog: a retry after a network failure is the same request.
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const { run } = useMutation('v1.decisions.record');
+
+  const entityName = (id: string) => board.entities.find((entity) => entity.id === id)?.name ?? id;
+  const chosen = regime?.outcomes.find((candidate) => candidate.id === outcome);
+  const actingRole = board.access.roles
+    .filter((role) => role === 'compliance' || role === 'legal' || role === 'dpo')
+    .map((role) => PANEL_COPY.roles[role])[0];
+
+  function chooseRegime(id: string) {
+    setRegimeId(id);
+    setOutcome('');
+    setEntityIds(pending.find((candidate) => candidate.regimeId === id)?.entityIds ?? []);
+  }
+
+  return (
+    <ConfirmLegalActionModal
+      title={D.title}
+      confirmLabel={D.confirm}
+      canConfirm={
+        regime !== undefined &&
+        chosen !== undefined &&
+        entityIds.length > 0 &&
+        rationale.trim() !== '' &&
+        rationale.length <= 2000
+      }
+      onClose={props.onClose}
+      onConfirm={async () => {
+        const envelope = await run({
+          regimeId,
+          outcome,
+          entityIds: [...entityIds],
+          rationale,
+          idempotencyKey,
+        });
+        if (!envelope.ok) return envelope.error;
+        props.onDone(envelope.data, PANEL_COPY.done.decision);
+        return null;
+      }}
+      record={[
+        { label: D.regime, value: regime?.regimeName ?? '—' },
+        { label: D.outcome, value: chosen?.label ?? '—' },
+        { label: D.entities, value: entityIds.map(entityName).join(', ') || '—' },
+        {
+          label: D.recordedBy,
+          value: actingRole ? D.actingAs(actingRole) : PANEL_COPY.dialog.you,
+        },
+        { label: D.recordedAt, value: PANEL_COPY.dialog.whenConfirmed },
+      ]}
+    >
+      <Stack space="space.200">
+        {pending.length > 1 && (
+          <Fieldset legend={D.regime}>
+            <RadioGroup
+              name="cw-regime"
+              value={regimeId}
+              options={pending.map((candidate) => ({
+                label: candidate.regimeName,
+                value: candidate.regimeId,
+              }))}
+              onChange={(event) => {
+                chooseRegime(event.currentTarget.value);
+              }}
+            />
+          </Fieldset>
+        )}
+        {regime && (
+          <Fieldset legend={D.outcome}>
+            <RadioGroup
+              name="cw-outcome"
+              value={outcome}
+              options={regime.outcomes.map((candidate) => ({
+                label: candidate.label,
+                value: candidate.id,
+              }))}
+              onChange={(event) => {
+                setOutcome(event.currentTarget.value);
+              }}
+            />
+          </Fieldset>
+        )}
+        {regime && regime.entityIds.length > 1 && (
+          <Fieldset legend={D.entities}>
+            {regime.entityIds.map((id) => (
+              <Checkbox
+                key={id}
+                name="cw-entity"
+                value={id}
+                label={entityName(id)}
+                isChecked={entityIds.includes(id)}
+                onChange={(event) => {
+                  const { checked } = event.currentTarget;
+                  setEntityIds((current) =>
+                    checked ? [...current, id] : current.filter((e) => e !== id),
+                  );
+                }}
+              />
+            ))}
+          </Fieldset>
+        )}
+        <Stack space="space.050">
+          <Label htmlFor="cw-rationale">{D.rationale}</Label>
+          <TextArea
+            id="cw-rationale"
+            value={rationale}
+            onChange={(event) => {
+              setRationale(event.currentTarget.value);
+            }}
+          />
+          <CharacterCounter currentValue={rationale} maxCharacters={2000} inputId="cw-rationale" />
+          <HelperMessage>{D.rationaleHelp}</HelperMessage>
+        </Stack>
+      </Stack>
+    </ConfirmLegalActionModal>
+  );
+}

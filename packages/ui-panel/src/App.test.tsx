@@ -1,34 +1,103 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Board } from '@clockwork/shared';
 import { COPY } from '@clockwork/ui-shared';
-import { createFakePlatform, renderWithPlatform } from '@clockwork/ui-shared/testing';
-import { describe, expect, it } from 'vitest';
+import {
+  BOARDS,
+  createFakePlatform,
+  renderWithPlatform,
+  type FakeHandlers,
+} from '@clockwork/ui-shared/testing';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { PANEL_COPY } from './copy';
 
-const SUMMARY = {
-  issueKey: 'INC-7',
-  awareness: { at: '2026-11-14T04:44:00.000Z', source: 'created' as const },
-};
+function show(board: Board, handlers: FakeHandlers = {}) {
+  const platform = createFakePlatform({
+    now: Date.parse(board.generatedAt),
+    handlers: { 'v1.clocks.getBoard': () => ({ ok: true, data: board }), ...handlers },
+  });
+  return renderWithPlatform(<App />, platform);
+}
 
-describe('issue panel', () => {
-  it('shows the awareness anchor with its source and the empty state', async () => {
-    renderWithPlatform(
-      <App />,
-      createFakePlatform({
-        handlers: { 'v1.incident.getSummary': () => ({ ok: true, data: SUMMARY }) },
-      }),
-    );
+describe('issue panel: the Clock Board', () => {
+  it('leads with the next deadline and how long is left', async () => {
+    show(BOARDS.decided);
     expect(screen.getByRole('status', { name: COPY.loading })).toBeInTheDocument();
-    expect(await screen.findByText('2026-11-14 05:44 CET (04:44 UTC)')).toBeInTheDocument();
-    expect(screen.getByText('from Created')).toBeInTheDocument();
-    expect(screen.getByText(PANEL_COPY.empty.title)).toBeInTheDocument();
+    expect(
+      await screen.findByText('Next: DORA · Initial notification (CBI) · 54m left'),
+    ).toBeInTheDocument();
     expect(screen.getByText(COPY.disclaimer)).toBeInTheDocument();
+  });
+
+  it('puts decisions needed before running clocks, and folds waiting and finished rows', async () => {
+    show(BOARDS.decided);
+    const list = await screen.findByRole('region', { name: PANEL_COPY.title });
+    expect(within(list).queryByRole('article', { name: 'DORA · Intermediate report' })).toBeNull();
+    await userEvent.click(within(list).getByRole('button', { name: PANEL_COPY.list.showLater(6) }));
+    const titles = within(list)
+      .getAllByRole('article')
+      .map((row) => row.getAttribute('aria-label'));
+    expect(titles[0]).toBe('SEC · Form 8-K Item 1.05');
+    expect(titles[1]).toBe('DORA · Initial notification');
+    expect(titles.at(-1)).toBe('FCA/PRA · UK FCA and PRA operational incident reporting');
+  });
+
+  it('explains a clock inline, step by step, with its source', async () => {
+    show(BOARDS.decided);
+    const row = await screen.findByRole('article', { name: 'DORA · Initial notification' });
+    await userEvent.click(within(row).getByRole('button', { name: PANEL_COPY.actions.explain }));
+    expect(within(row).getByText('4 h from classification: sets the deadline')).toBeInTheDocument();
+    expect(
+      within(row).getByRole('link', { name: /CDR \(EU\) 2025\/301 Art\. 5\(1\)\(a\)/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('records a decision through the legal-action dialog and shows the new board', async () => {
+    const record = vi.fn(() => ({ ok: true as const, data: BOARDS.decided }));
+    show(BOARDS.fresh, { 'v1.decisions.record': record });
+    const strip = await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    await userEvent.click(
+      within(strip).getByRole('button', { name: PANEL_COPY.actions.recordDecision }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.decision.title });
+    await userEvent.click(within(dialog).getByLabelText('Major ICT-related incident'));
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.decision.rationale),
+      'Critical function affected',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.decision.confirm }),
+    );
+    expect(await screen.findByText(PANEL_COPY.done.decision)).toBeInTheDocument();
+    expect(record).toHaveBeenCalledWith({
+      regimeId: 'eu-dora',
+      outcome: 'major',
+      entityIds: ['northwind-payments'],
+      rationale: 'Critical function affected',
+      idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
+  });
+
+  it('offers the demo profile on a site without one, then shows the board', async () => {
+    show(BOARDS.missingProfile, { 'v1.profile.useDemo': () => ({ ok: true, data: BOARDS.fresh }) });
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
+    expect(await screen.findByText(PANEL_COPY.done.profile)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: PANEL_COPY.strip.region })).toBeInTheDocument();
+  });
+
+  it('shows a responder with no Clockwork role the same truth, without the actions', async () => {
+    show(BOARDS.readOnly);
+    await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    expect(screen.queryByRole('button', { name: PANEL_COPY.actions.recordDecision })).toBeNull();
+    expect(screen.queryByRole('button', { name: PANEL_COPY.actions.extend })).toBeNull();
+    expect(screen.queryByRole('button', { name: PANEL_COPY.actions.decide })).toBeNull();
   });
 
   it('explains missing access when Jira hides the incident', async () => {
     const platform = createFakePlatform({
       handlers: {
-        'v1.incident.getSummary': () => ({
+        'v1.clocks.getBoard': () => ({
           ok: false,
           error: { code: 'NOT_FOUND', message: 'x', retryable: false, requestId: 'r1' },
         }),
@@ -36,5 +105,142 @@ describe('issue panel', () => {
     });
     renderWithPlatform(<App />, platform);
     expect(await screen.findByText(COPY.noAccess.title)).toBeInTheDocument();
+  });
+
+  it('opens the extension dialog from a row and dismisses the notice afterwards', async () => {
+    const extend = vi.fn(() => ({ ok: true as const, data: BOARDS.sec }));
+    show(BOARDS.sec, { 'v1.clocks.extend': extend });
+    const row = await screen.findByRole('article', { name: 'SEC · Form 8-K Item 1.05' });
+    await userEvent.click(within(row).getByRole('button', { name: PANEL_COPY.actions.extend }));
+    expect(
+      await screen.findByRole('dialog', { name: PANEL_COPY.dialog.extend.title }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('dismisses the success notice', async () => {
+    show(BOARDS.missingProfile, { 'v1.profile.useDemo': () => ({ ok: true, data: BOARDS.fresh }) });
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.done.dismiss }));
+    expect(screen.queryByText(PANEL_COPY.done.profile)).toBeNull();
+  });
+
+  it('says when there are no obligations yet, and when every one is met', async () => {
+    const empty: Board = { ...BOARDS.fresh, obligations: [], decisionsNeeded: [], upcoming: [] };
+    const { unmount } = show(empty);
+    expect(await screen.findByText(PANEL_COPY.strip.nothingYet)).toBeInTheDocument();
+    expect(screen.getByText(PANEL_COPY.empty.title)).toBeInTheDocument();
+    unmount();
+    const met: Board = {
+      ...BOARDS.decided,
+      decisionsNeeded: [],
+      obligations: BOARDS.decided.obligations.map((o) => ({
+        ...o,
+        state: 'submitted' as const,
+        timing: null,
+      })),
+    };
+    show(met);
+    expect(await screen.findByText(PANEL_COPY.strip.allMet)).toBeInTheDocument();
+  });
+
+  it('moves focus from a runway marker to its row', async () => {
+    show(BOARDS.decided);
+    const marker = await screen.findByRole('button', {
+      name: /^DORA · Initial notification, due /,
+    });
+    await userEvent.click(marker);
+    expect(screen.getByRole('article', { name: 'DORA · Initial notification' })).toHaveFocus();
+  });
+
+  it('tells someone who cannot load the demo who can set Clockwork up', async () => {
+    const board: Board = {
+      ...BOARDS.missingProfile,
+      access: {
+        ...BOARDS.missingProfile.access,
+        can: { ...BOARDS.missingProfile.access.can, useDemoProfile: false },
+      },
+    };
+    show(board);
+    expect(await screen.findByText(PANEL_COPY.setup.descriptionOther)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: PANEL_COPY.setup.useDemo })).toBeNull();
+  });
+
+  it('shows why loading the demo profile failed', async () => {
+    show(BOARDS.missingProfile, {
+      'v1.profile.useDemo': () => ({
+        ok: false,
+        error: {
+          code: 'VALIDATION',
+          message: 'This site already has an entity profile.',
+          retryable: false,
+          requestId: 'r',
+        },
+      }),
+    });
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
+    expect(await screen.findByText('This site already has an entity profile.')).toBeInTheDocument();
+  });
+
+  it('keeps a deadline missed before a downgrade overdue, with no countdown to extend', async () => {
+    show(BOARDS.missedThenDowngraded);
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^Show \d+ waiting or closed$/ }),
+    );
+    const row = screen.getByRole('article', { name: 'DORA · Initial notification' });
+    expect(within(row).getByText(COPY.state.overdue)).toBeInTheDocument();
+    expect(within(row).getByText(PANEL_COPY.row.missed)).toBeInTheDocument();
+    expect(within(row).queryByRole('button', { name: PANEL_COPY.actions.extend })).toBeNull();
+  });
+
+  it('lets a decided regime be decided again from its row', async () => {
+    show(BOARDS.decided);
+    const row = await screen.findByRole('article', { name: 'DORA · Initial notification' });
+    await userEvent.click(
+      within(row).getByRole('button', { name: PANEL_COPY.actions.changeDecision }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: PANEL_COPY.dialog.decision.title });
+    expect(
+      within(dialog).getByLabelText('DORA major ICT-related incident reporting'),
+    ).toBeChecked();
+    expect(
+      within(dialog).getByText(PANEL_COPY.dialog.decision.actingAs('Compliance Owner')),
+    ).toBeInTheDocument();
+  });
+
+  it('offers a DPO only the data-risk regimes they may decide', async () => {
+    const dpo: Board = {
+      ...BOARDS.fresh,
+      access: {
+        ...BOARDS.fresh.access,
+        roles: ['dpo'],
+        source: 'mapped',
+        decisionKinds: ['data_risk'],
+      },
+    };
+    show(dpo);
+    const strip = await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    await userEvent.click(
+      within(strip).getByRole('button', { name: PANEL_COPY.actions.recordDecision }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByLabelText('DORA major ICT-related incident reporting')).toBeNull();
+    expect(
+      within(dialog).getByLabelText('Unlikely to result in a risk to individuals'),
+    ).toBeInTheDocument();
+  });
+
+  it('says when names are unavailable and keeps the board', async () => {
+    show(BOARDS.namesUnavailable);
+    expect(await screen.findByText(PANEL_COPY.degraded.peopleTitle)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: PANEL_COPY.strip.region })).toBeInTheDocument();
+  });
+
+  it('moves focus to the result of an action', async () => {
+    show(BOARDS.missingProfile, { 'v1.profile.useDemo': () => ({ ok: true, data: BOARDS.fresh }) });
+    await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
+    const message = await screen.findByText(PANEL_COPY.done.profile);
+    expect(message.closest('[role="status"]')).toHaveFocus();
   });
 });

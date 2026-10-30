@@ -1,19 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { createFakePlatform } from '../testing/fakePlatform';
 import type { Platform } from '../platform/types';
+import { BOARDS } from '../testing';
 import { CLIENT_REQUEST_ID, createClient } from './client';
 
-const SUMMARY = {
-  issueKey: 'INC-7',
-  awareness: { at: '2026-11-14T04:44:00.000Z', source: 'created' as const },
-};
+const SUMMARY = BOARDS.missingProfile;
 
 describe('createClient', () => {
   it('returns the parsed envelope for a valid response', async () => {
     const platform = createFakePlatform({
-      handlers: { 'v1.incident.getSummary': () => ({ ok: true, data: SUMMARY }) },
+      handlers: { 'v1.clocks.getBoard': () => ({ ok: true, data: SUMMARY }) },
     });
-    await expect(createClient(platform).invoke('v1.incident.getSummary', {})).resolves.toEqual({
+    await expect(createClient(platform).invoke('v1.clocks.getBoard', {})).resolves.toEqual({
       ok: true,
       data: SUMMARY,
     });
@@ -27,9 +25,9 @@ describe('createClient', () => {
       requestId: 'r9',
     } as const;
     const platform = createFakePlatform({
-      handlers: { 'v1.incident.getSummary': () => ({ ok: false, error }) },
+      handlers: { 'v1.clocks.getBoard': () => ({ ok: false, error }) },
     });
-    await expect(createClient(platform).invoke('v1.incident.getSummary', {})).resolves.toEqual({
+    await expect(createClient(platform).invoke('v1.clocks.getBoard', {})).resolves.toEqual({
       ok: false,
       error,
     });
@@ -40,9 +38,7 @@ describe('createClient', () => {
       ...createFakePlatform(),
       invoke: () => Promise.resolve({ ok: true, data: { issueKey: 42 } }),
     };
-    await expect(
-      createClient(platform).invoke('v1.incident.getSummary', {}),
-    ).resolves.toMatchObject({
+    await expect(createClient(platform).invoke('v1.clocks.getBoard', {})).resolves.toMatchObject({
       ok: false,
       error: { code: 'INTERNAL', retryable: true, requestId: CLIENT_REQUEST_ID },
     });
@@ -53,9 +49,7 @@ describe('createClient', () => {
       ...createFakePlatform(),
       invoke: () => Promise.reject(new Error('offline')),
     };
-    await expect(
-      createClient(platform).invoke('v1.incident.getSummary', {}),
-    ).resolves.toMatchObject({
+    await expect(createClient(platform).invoke('v1.clocks.getBoard', {})).resolves.toMatchObject({
       ok: false,
       error: { code: 'UPSTREAM_UNAVAILABLE', retryable: true },
     });
