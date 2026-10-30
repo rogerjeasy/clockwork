@@ -1,0 +1,500 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d{4}\\.\\d{2}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "short_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12
+    },
+    "jurisdiction": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 8
+    },
+    "effective_from": {
+      "type": "string"
+    },
+    "effective_to": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "citations": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "id",
+          "ref",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "applicability": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "decision_kind": {
+          "type": "string",
+          "enum": [
+            "classification",
+            "materiality",
+            "data_risk"
+          ]
+        },
+        "outcomes": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notifiable": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "notifiable"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "decision_kind",
+        "outcomes"
+      ],
+      "additionalProperties": false
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "counterpart": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "regulator": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "regulator"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "party": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "party"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "owner_role": {
+            "type": "string",
+            "enum": [
+              "compliance",
+              "legal",
+              "dpo",
+              "executive",
+              "account",
+              "auditor"
+            ]
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "compliance",
+                "legal",
+                "dpo",
+                "executive",
+                "account",
+                "auditor"
+              ]
+            }
+          },
+          "when": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            }
+          },
+          "clocks": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anchor": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "event": {
+                          "type": "string",
+                          "const": "awareness"
+                        }
+                      },
+                      "required": [
+                        "event"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "event": {
+                          "type": "string",
+                          "const": "decision"
+                        }
+                      },
+                      "required": [
+                        "event"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "event": {
+                          "type": "string",
+                          "const": "submission"
+                        },
+                        "of": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]*$"
+                        }
+                      },
+                      "required": [
+                        "event",
+                        "of"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "duration": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "hours",
+                        "calendar_days",
+                        "business_days",
+                        "months"
+                      ]
+                    },
+                    "calendar": {
+                      "type": "string",
+                      "enum": [
+                        "weekends",
+                        "us-federal",
+                        "ie-public"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                "due_time_of_day": {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                },
+                "backstop": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "mode": {
+                  "default": "hard",
+                  "type": "string",
+                  "enum": [
+                    "hard",
+                    "soft"
+                  ]
+                },
+                "pausable": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "citation": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                }
+              },
+              "required": [
+                "id",
+                "anchor",
+                "duration",
+                "citation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "due": {
+            "default": "earliest",
+            "type": "string",
+            "const": "earliest"
+          },
+          "closed_day_relief": {
+            "type": "object",
+            "properties": {
+              "until": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              "unless": {
+                "$ref": "#/$defs/__schema0"
+              },
+              "citation": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              }
+            },
+            "required": [
+              "until",
+              "citation"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "counterpart",
+          "owner_role",
+          "approvals",
+          "clocks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "escalation_thresholds": {
+      "default": [
+        0.5,
+        0.75,
+        0.9
+      ],
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "exclusiveMaximum": 1
+      }
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "name",
+    "short_name",
+    "jurisdiction",
+    "effective_from",
+    "effective_to",
+    "citations",
+    "applicability",
+    "trigger",
+    "obligations"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "fact": {
+                  "type": "string",
+                  "enum": [
+                    "entity.sectorTags",
+                    "entity.jurisdictions",
+                    "entity.country"
+                  ]
+                },
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "anyOf",
+                    "noneOf"
+                  ]
+                },
+                "value": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "fact",
+                "op",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "fact": {
+                  "type": "string",
+                  "enum": [
+                    "entity.sectorTags",
+                    "entity.jurisdictions",
+                    "entity.country"
+                  ]
+                },
+                "op": {
+                  "type": "string",
+                  "const": "eq"
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "boolean"
+                  ]
+                }
+              },
+              "required": [
+                "fact",
+                "op",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/__schema0"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

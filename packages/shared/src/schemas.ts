@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isUtcInstant } from './time';
+import { isIsoDate, isUtcInstant, isValidZone } from './time';
 
 /** A Jira issue key such as `INC-412`. */
 export const issueKeySchema = z
@@ -11,3 +11,15 @@ export const issueKeySchema = z
 export const utcInstantSchema = z.iso
   .datetime()
   .refine(isUtcInstant, 'Must be a real ISO-8601 instant in UTC');
+
+/** Clockwork roles, mapped to Jira project roles or groups (DESIGN.md §4). */
+export const roleSchema = z.enum(['compliance', 'legal', 'dpo', 'executive', 'account', 'auditor']);
+export type Role = z.infer<typeof roleSchema>;
+
+/** A `yyyy-MM-dd` calendar date that exists. */
+export const isoDateSchema = z.string().refine(isIsoDate, 'Must be a real yyyy-MM-dd date');
+
+/** An IANA time-zone name. */
+export const zoneSchema = z
+  .string()
+  .refine(isValidZone, 'Must be an IANA time zone such as Europe/Dublin');

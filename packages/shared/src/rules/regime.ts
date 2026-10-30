@@ -1,0 +1,194 @@
+import { z } from 'zod';
+import { isoDateSchema, roleSchema } from '../schemas';
+import { calendarIdSchema, duplicates, slugSchema as slug } from './common';
+import { predicateSchema } from './predicate';
+
+// The regime rule document (ARCHITECTURE.md §7.1). Keys are snake_case because
+// rule documents are a stored data format that people read and edit as JSON.
+
+const isoDate = isoDateSchema;
+const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Must be HH:mm');
+
+export const decisionKindSchema = z.enum(['classification', 'materiality', 'data_risk']);
+export type DecisionKind = z.infer<typeof decisionKindSchema>;
+
+const citationSchema = z.strictObject({ id: slug, ref: z.string().min(1), url: z.url() });
+
+/** What starts a clock: awareness, the regime's decision, or submitting another obligation. */
+export const anchorSchema = z.discriminatedUnion('event', [
+  z.strictObject({ event: z.literal('awareness') }),
+  z.strictObject({ event: z.literal('decision') }),
+  z.strictObject({ event: z.literal('submission'), of: slug }),
+]);
+export type Anchor = z.infer<typeof anchorSchema>;
+
+const durationSchema = z.strictObject({
+  amount: z.int().positive(),
+  unit: z.enum(['hours', 'calendar_days', 'business_days', 'months']),
+  calendar: calendarIdSchema.optional(),
+});
+
+const clockSchema = z.strictObject({
+  id: slug,
+  label: z.string().min(1).optional(),
+  anchor: anchorSchema,
+  duration: durationSchema,
+  /** Local time of day the deadline falls at, for day-based durations. */
+  due_time_of_day: timeOfDay.optional(),
+  /**
+   * Runs before the decision and governs only if the decision is recorded
+   * before it elapses; otherwise it lapses (CDR (EU) 2025/301 Art. 5(2)).
+   */
+  backstop: z.boolean().default(false),
+  /** `soft` clocks have a target, not a statutory deadline, and never go overdue. */
+  mode: z.enum(['hard', 'soft']).default('hard'),
+  pausable: z.boolean().default(false),
+  citation: slug,
+});
+
+/** Lets a deadline on a closed day be met by a set time on the next open day. */
+const closedDayReliefSchema = z.strictObject({
+  until: timeOfDay,
+  unless: predicateSchema.optional(),
+  citation: slug,
+});
+
+const obligationSchema = z.strictObject({
+  kind: slug,
+  label: z.string().min(1),
+  /** A regulator from the entity profile, or a named party such as affected data subjects. */
+  counterpart: z.union([
+    z.strictObject({ regulator: slug }),
+    z.strictObject({ party: z.string().min(1) }),
+  ]),
+  owner_role: roleSchema,
+  approvals: z.array(roleSchema),
+  /** Outcomes that make this obligation required; defaults to every notifiable outcome. */
+  when: z.array(slug).min(1).optional(),
+  clocks: z.array(clockSchema).min(1),
+  due: z.literal('earliest').default('earliest'),
+  closed_day_relief: closedDayReliefSchema.optional(),
+});
+
+const triggerSchema = z.strictObject({
+  decision_kind: decisionKindSchema,
+  outcomes: z
+    .array(z.strictObject({ id: slug, label: z.string().min(1), notifiable: z.boolean() }))
+    .min(2),
+});
+
+/** Fractions of a clock's duration at which owners are chased by default (PRODUCT.md F4). */
+export const DEFAULT_ESCALATION_THRESHOLDS = [0.5, 0.75, 0.9] as const;
+
+const regimeShape = z.strictObject({
+  $schema: z.string().optional(),
+  id: slug,
+  version: z.string().regex(/^\d{4}\.\d{2}$/, 'Must be yyyy.MM'),
+  name: z.string().min(1),
+  short_name: z.string().min(1).max(12),
+  jurisdiction: z.string().min(2).max(8),
+  effective_from: isoDate,
+  effective_to: isoDate.nullable(),
+  citations: z.array(citationSchema).min(1),
+  applicability: predicateSchema,
+  trigger: triggerSchema,
+  obligations: z.array(obligationSchema),
+  escalation_thresholds: z
+    .array(z.number().gt(0).lt(1))
+    .default([...DEFAULT_ESCALATION_THRESHOLDS]),
+});
+
+type Shape = z.infer<typeof regimeShape>;
+
+type Issue = (message: string) => void;
+type ShapeClock = Shape['obligations'][number]['clocks'][number];
+
+function checkClock(
+  clock: ShapeClock,
+  kinds: readonly string[],
+  citations: ReadonlySet<string>,
+  issue: Issue,
+): void {
+  if (!citations.has(clock.citation)) issue(`Unknown citation "${clock.citation}"`);
+  if (clock.anchor.event === 'submission' && !kinds.includes(clock.anchor.of)) {
+    issue(`Unknown obligation kind "${clock.anchor.of}"`);
+  }
+  if (clock.duration.unit === 'hours' && clock.due_time_of_day !== undefined) {
+    issue('A time of day applies only to day and month durations');
+  }
+  if (clock.duration.unit === 'business_days' && clock.duration.calendar === undefined) {
+    issue('Business-day durations need a calendar');
+  }
+  // A backstop runs before the decision, so only an awareness anchor makes sense.
+  if (clock.backstop && clock.anchor.event !== 'awareness') {
+    issue('A backstop clock must be anchored on awareness');
+  }
+}
+
+/** Obligation kinds that depend, directly or not, on their own submission. */
+function kindsInCycles(regime: Shape): string[] {
+  const dependsOn = new Map(
+    regime.obligations.map((obligation) => [
+      obligation.kind,
+      obligation.clocks.flatMap((clock) =>
+        clock.anchor.event === 'submission' ? [clock.anchor.of] : [],
+      ),
+    ]),
+  );
+  const reaches = (from: string, target: string, seen: Set<string>): boolean =>
+    (dependsOn.get(from) ?? []).some(
+      (next) => next === target || (!seen.has(next) && reaches(next, target, seen.add(next))),
+    );
+  return regime.obligations.map((o) => o.kind).filter((kind) => reaches(kind, kind, new Set()));
+}
+
+/** Cross-references that a field-by-field schema cannot express. */
+function crossCheck(regime: Shape, ctx: z.RefinementCtx): void {
+  const issue: Issue = (message) => {
+    ctx.addIssue({ code: 'custom', message });
+  };
+  const citationIds = regime.citations.map((citation) => citation.id);
+  const citations = new Set(citationIds);
+  const kinds = regime.obligations.map((obligation) => obligation.kind);
+  const outcomes = new Set(regime.trigger.outcomes.map((outcome) => outcome.id));
+
+  if (regime.effective_to !== null && regime.effective_to < regime.effective_from) {
+    issue('effective_to is before effective_from');
+  }
+  if (
+    regime.escalation_thresholds.some(
+      (value, index, all) => index > 0 && value <= (all[index - 1] ?? 0),
+    )
+  ) {
+    issue('Escalation thresholds must be strictly increasing');
+  }
+  for (const kind of duplicates(kinds)) issue(`Duplicate obligation kind "${kind}"`);
+  for (const id of duplicates(citationIds)) issue(`Duplicate citation "${id}"`);
+  for (const obligation of regime.obligations) {
+    for (const id of obligation.when ?? []) {
+      if (!outcomes.has(id)) issue(`Unknown outcome "${id}"`);
+    }
+    const relief = obligation.closed_day_relief;
+    if (relief && !citations.has(relief.citation)) issue(`Unknown citation "${relief.citation}"`);
+    for (const id of duplicates(obligation.clocks.map((clock) => clock.id))) {
+      issue(`Duplicate clock "${id}" in "${obligation.kind}"`);
+    }
+    for (const clock of obligation.clocks) checkClock(clock, kinds, citations, issue);
+  }
+  const cyclic = kindsInCycles(regime);
+  if (cyclic.length > 0) issue(`Obligations depend on each other in a cycle: ${cyclic.join(', ')}`);
+}
+
+/** A validated regime rule document. */
+export const regimeSchema = regimeShape.superRefine(crossCheck);
+
+export type Regime = z.output<typeof regimeSchema>;
+export type RegimeInput = z.input<typeof regimeSchema>;
+export type RegimeObligation = Regime['obligations'][number];
+export type RegimeClock = RegimeObligation['clocks'][number];
+export type Citation = Regime['citations'][number];
+
+/** Validates an unknown value as a regime document. */
+export function parseRegime(input: unknown): z.ZodSafeParseResult<Regime> {
+  return regimeSchema.safeParse(input);
+}

@@ -6,3 +6,5 @@ test-results
 package-lock.json
 docs/superpowers
 .forge
+# Generated from the zod schema; its drift test compares the exact bytes.
+rules/schema
