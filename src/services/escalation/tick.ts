@@ -98,7 +98,7 @@ export function createTickService(deps: TickDeps): TickService {
       // Whatever was recorded is never offered again, so it is chased now, even
       // when a later step failed; that failure still reaches the report.
       if (chased.length > 0) {
-        await deps.comments.addInternal(incident.id, escalationComment(chased, now));
+        await deps.comments.addInternal(incident.id, escalationComment(chased, now, profile));
       }
     }
     return chased.length;

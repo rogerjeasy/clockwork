@@ -53,6 +53,19 @@ function crossedAt(window: EscalationWindow, threshold: number): number {
 }
 
 /**
+ * The thresholds worth chasing. A clock still awaiting its decision may never
+ * bind (most incidents are not notifiable), so its owner is told once, at the
+ * first threshold, that a decision is needed, and again only if it runs out.
+ * Once the decision makes the clock binding, every threshold counts again.
+ */
+function chaseable(obligation: ObligationView): readonly number[] {
+  const { crossed, thresholds } = obligation.escalation;
+  if (!obligation.awaitingDecision) return crossed;
+  const first = Math.min(...thresholds);
+  return crossed.filter((threshold) => threshold === first || threshold >= 1);
+}
+
+/**
  * The obligations to chase now: one escalation each, at the highest threshold
  * crossed, when nothing as high is recorded for the same window. A tick that
  * runs late chases once, at the current level. Thresholds crossed before
@@ -66,9 +79,11 @@ export function escalationsDue(
 ): Escalation[] {
   const sinceMs = toEpochMs(since);
   return evaluation.obligations.flatMap((obligation) => {
-    const { window, crossed } = obligation.escalation;
+    const { window } = obligation.escalation;
     if (window === null) return [];
-    const recent = crossed.filter((threshold) => crossedAt(window, threshold) >= sinceMs);
+    const recent = chaseable(obligation).filter(
+      (threshold) => crossedAt(window, threshold) >= sinceMs,
+    );
     if (recent.length === 0) return [];
     // A regime may list its thresholds in any order.
     const threshold = Math.max(...recent);

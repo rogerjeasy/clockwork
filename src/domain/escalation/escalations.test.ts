@@ -3,6 +3,7 @@ import { evaluate } from '../evaluate';
 import { BUILTIN_REGIMES, DEMO_PROFILE } from '../rules/builtin';
 import type { RecordChange } from '../evidence/changes';
 import type { Regime } from '@clockwork/shared/rules';
+import type { Decision } from '../obligations/decisions';
 import type { Extension, Pause } from '../obligations/records';
 import { escalationsDue, firedEscalations, type Escalation } from './escalations';
 
@@ -21,7 +22,7 @@ const major = {
 
 function at(
   now: string,
-  decisions = [major],
+  decisions: readonly Decision[] = [major],
   records: { pauses?: readonly Pause[]; extensions?: readonly Extension[] } = {},
   regimes: readonly Regime[] = BUILTIN_REGIMES,
 ) {
@@ -190,5 +191,44 @@ describe('escalationsDue', () => {
         (escalation) => escalation.threshold,
       ),
     ).toEqual([1]);
+  });
+
+  it('chases a clock awaiting its decision once, then again only when it is overdue', () => {
+    // GDPR Art. 33 runs 72 h from awareness (01:12) while the DPO assesses (ADR-17).
+    const GDPR = 'northwind-payments:eu-gdpr:supervisory_authority';
+    const gdpr = (due: readonly Escalation[]) =>
+      due.filter((escalation) => escalation.obligation.key === GDPR);
+    // At 90 % elapsed nothing was chased yet: it chases once, at the first threshold.
+    const late = gdpr(escalationsDue(at('2026-11-16T22:00:00.000Z', []), new Map(), LONG_AGO));
+    expect(late.map((escalation) => escalation.threshold)).toEqual([0.5]);
+    const fired = firedEscalations(record(late));
+    expect(gdpr(escalationsDue(at('2026-11-16T23:00:00.000Z', []), fired, LONG_AGO))).toEqual([]);
+    expect(
+      gdpr(escalationsDue(at('2026-11-17T01:30:00.000Z', []), fired, LONG_AGO)).map(
+        (escalation) => escalation.threshold,
+      ),
+    ).toEqual([1]);
+  });
+
+  it('chases every threshold again once the decision makes the clock binding', () => {
+    const GDPR = 'northwind-payments:eu-gdpr:supervisory_authority';
+    const risk = {
+      ...major,
+      id: 'd2',
+      regimeId: 'eu-gdpr',
+      kind: 'data_risk' as const,
+      outcome: 'risk',
+      decidedAt: '2026-11-16T12:00:00.000Z',
+    };
+    const before = escalationsDue(at('2026-11-16T12:00:00.000Z', []), new Map(), LONG_AGO).filter(
+      (escalation) => escalation.obligation.key === GDPR,
+    );
+    expect(before.map((escalation) => escalation.threshold)).toEqual([0.5]);
+    const after = escalationsDue(
+      at('2026-11-16T12:05:00.000Z', [risk]),
+      firedEscalations(record(before)),
+      LONG_AGO,
+    ).filter((escalation) => escalation.obligation.key === GDPR);
+    expect(after.map((escalation) => escalation.threshold)).toEqual([0.75]);
   });
 });

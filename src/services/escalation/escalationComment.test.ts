@@ -1,3 +1,4 @@
+import type { EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
 import { escalationsDue, type Escalation } from '../../domain/escalation/escalations';
 import { evaluate } from '../../domain/evaluate';
@@ -27,9 +28,14 @@ const empty: IncidentRecord = {
   manualObligations: [],
 };
 
-function escalation(key: string, now: string, incident: Partial<IncidentRecord> = {}): Escalation {
+function escalation(
+  key: string,
+  now: string,
+  incident: Partial<IncidentRecord> = {},
+  profile: EntityProfile = DEMO_PROFILE,
+): Escalation {
   const evaluation = evaluate({
-    profile: DEMO_PROFILE,
+    profile,
     regimes: BUILTIN_REGIMES,
     now,
     incident: { ...empty, ...incident },
@@ -91,7 +97,9 @@ describe('escalationComment', () => {
   it('says what is due, to whom, when in the regulator’s zone and UTC, and mentions the owner', () => {
     const now = '2026-11-14T04:50:00.000Z';
     const due = escalation(DORA, now, { decisions: [major] });
-    expect(text(escalationComment([{ escalation: due, mention: 'acc-tomasz' }], now))).toBe(
+    expect(
+      text(escalationComment([{ escalation: due, mention: 'acc-tomasz' }], now, DEMO_PROFILE)),
+    ).toBe(
       [
         '⏱ DORA · Initial notification to CBI: due 2026-11-14 05:44 GMT (05:44 UTC), in 54 min. 75% of the time has passed. Owner: Compliance Owner, @acc-tomasz',
         'The Clockwork panel on this incident has the full board.',
@@ -100,14 +108,33 @@ describe('escalationComment', () => {
   });
 
   it('says when a deadline has passed, and names the role when no one can be mentioned', () => {
-    const now = '2026-11-17T02:00:00.000Z';
-    const due = escalation(GDPR, now);
-    expect(text(escalationComment([{ escalation: due, mention: null }], now))).toContain(
-      '⏱ GDPR · Supervisory authority notification to DPC: overdue since 2026-11-17 01:12 GMT (01:12 UTC). Owner: DPO',
+    const now = '2026-11-14T06:00:00.000Z';
+    const due = escalation(DORA, now, { decisions: [major] });
+    expect(
+      text(escalationComment([{ escalation: due, mention: null }], now, DEMO_PROFILE)),
+    ).toContain(
+      '⏱ DORA · Initial notification to CBI: overdue since 2026-11-14 05:44 GMT (05:44 UTC). Owner: Compliance Owner\n',
     );
   });
 
-  it('leaves out the owner when an obligation has none, and names the party it is owed to', () => {
+  it('asks for the decision on a clock that runs before it', () => {
+    const now = '2026-11-16T14:00:00.000Z';
+    const due = escalation(GDPR, now);
+    expect(
+      text(escalationComment([{ escalation: due, mention: 'acc-priya' }], now, DEMO_PROFILE)),
+    ).toContain(
+      '⏱ GDPR · Supervisory authority notification to DPC: a decision is needed. If notifiable, it is due 2026-11-17 01:12 GMT (01:12 UTC), in 11 h 12 min. Owner: DPO, @acc-priya',
+    );
+    const late = '2026-11-17T02:00:00.000Z';
+    const overdue = escalation(GDPR, late);
+    expect(
+      text(escalationComment([{ escalation: overdue, mention: null }], late, DEMO_PROFILE)),
+    ).toContain(
+      '⏱ GDPR · Supervisory authority notification to DPC: overdue since 2026-11-17 01:12 GMT (01:12 UTC) if notifiable, and the decision is still needed. Owner: DPO',
+    );
+  });
+
+  it('leaves out the owner when an obligation has none, and shows the deadline in the entity’s zone', () => {
     const now = '2026-11-14T20:00:00.000Z';
     const due = escalation('manual:m1', now, {
       manualObligations: [
@@ -122,11 +149,42 @@ describe('escalationComment', () => {
         },
       ],
     });
-    expect(text(escalationComment([{ escalation: due, mention: null }], now))).toContain(
-      '⏱ Manual · Notify Acme Ltd to Acme Ltd: due 2026-11-14 21:00 UTC, in 1 h 00 min. 90% of the time has passed.\n',
+    // A hand-added deadline belongs to no entity, so it reads in the first entity's zone.
+    expect(
+      text(escalationComment([{ escalation: due, mention: null }], now, DEMO_PROFILE)),
+    ).toContain(
+      '⏱ Manual · Notify Acme Ltd to Acme Ltd: due 2026-11-14 21:00 GMT (21:00 UTC), in 1 h 00 min. 90% of the time has passed.\n',
     );
-    expect(text(escalationComment([{ escalation: due, mention: 'acc-sam' }], now))).toContain(
-      'passed. Owner: @acc-sam\n',
+    expect(
+      text(escalationComment([{ escalation: due, mention: 'acc-sam' }], now, DEMO_PROFILE)),
+    ).toContain('passed. Owner: @acc-sam\n');
+  });
+
+  it('reads a deadline whose regulator is not set in the entity’s own zone, without a recipient', () => {
+    const now = '2026-11-14T04:50:00.000Z';
+    // Northwind Payments with its DORA regulator removed from the profile.
+    const profile: EntityProfile = {
+      ...DEMO_PROFILE,
+      entities: DEMO_PROFILE.entities.map((entity) =>
+        entity.id === 'northwind-payments'
+          ? {
+              ...entity,
+              regulators: Object.fromEntries(
+                Object.entries(entity.regulators).filter(([regime]) => regime !== 'dora'),
+              ),
+            }
+          : entity,
+      ),
+    };
+    const due = escalation(DORA, now, { decisions: [major] }, profile);
+    expect(text(escalationComment([{ escalation: due, mention: null }], now, profile))).toContain(
+      '⏱ DORA · Initial notification: due 2026-11-14 05:44 GMT (05:44 UTC), in 54 min.',
     );
+    // A profile without entities has no home zone, so the deadline reads in UTC.
+    expect(
+      text(
+        escalationComment([{ escalation: due, mention: null }], now, { ...profile, entities: [] }),
+      ),
+    ).toContain('due 2026-11-14 05:44 UTC, in 54 min.');
   });
 });
