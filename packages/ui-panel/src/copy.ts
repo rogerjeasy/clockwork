@@ -1,3 +1,5 @@
+import { ROLE_LABELS } from '@clockwork/shared';
+
 /** Issue panel copy (DESIGN.md §5 S1–S2, §7). Shared strings live in @clockwork/ui-shared. */
 export const PANEL_COPY = {
   title: 'Regulatory clocks',
@@ -43,14 +45,7 @@ export const PANEL_COPY = {
     missingRegulator: 'Regulator not set in the entity profile',
     manual: 'Added by hand',
   },
-  roles: {
-    compliance: 'Compliance Owner',
-    legal: 'Legal Approver',
-    dpo: 'DPO',
-    executive: 'Executive',
-    account: 'Account Owner',
-    auditor: 'Auditor',
-  },
+  roles: ROLE_LABELS,
   runway: {
     label: 'Deadline runway',
     skip: 'Skip to the clock list',

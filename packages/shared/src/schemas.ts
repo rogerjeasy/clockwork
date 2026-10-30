@@ -16,6 +16,16 @@ export const utcInstantSchema = z.iso
 export const roleSchema = z.enum(['compliance', 'legal', 'dpo', 'executive', 'account', 'auditor']);
 export type Role = z.infer<typeof roleSchema>;
 
+/** How each role is named to people, on every surface and in comments. */
+export const ROLE_LABELS = {
+  compliance: 'Compliance Owner',
+  legal: 'Legal Approver',
+  dpo: 'DPO',
+  executive: 'Executive',
+  account: 'Account Owner',
+  auditor: 'Auditor',
+} as const satisfies Record<Role, string>;
+
 /** A `yyyy-MM-dd` calendar date that exists. */
 export const isoDateSchema = z.string().refine(isIsoDate, 'Must be a real yyyy-MM-dd date');
 
