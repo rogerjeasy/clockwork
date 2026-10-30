@@ -1,0 +1,399 @@
+# Clockwork — the regulatory clock for incidents
+
+**Project description for Codegeist 2026.** Category: Apps for Specialized Industries (financial services, critical infrastructure, healthcare, listed companies). Bonus tracks: Best Agents (rovo:agent + rovo:action + rovo:skill), Best app with Atlassian MCP (rovo:mcp), Best Teamwork Graph integration (API), Best Marketplace published app.
+
+Written 30 Oct 2026. Regulatory facts below were checked against primary or law-firm sources on that date; each is cited in section 17. Everything marked **[call]** is a design decision I made for you and can be changed.
+
+---
+
+## 1. One paragraph
+
+Clockwork is a Forge app for Jira Service Management that turns a major incident into a managed set of legal obligations. The moment an incident crosses a regulatory threshold, Clockwork works out which regimes apply to this company and this incident, starts every statutory clock from its legally correct anchor, shows one countdown board inside the incident, drafts each regulator's notification in that regulator's structure from the live incident record, routes it to a named approver, and keeps an append-only evidence trail that an auditor or supervisor can read a year later. It knows what you owe because it reads the context around the incident: affected services, the customers behind them, where those customers are, what data the services hold, and what you promised them in contracts. It runs entirely on Atlassian.
+
+**Tagline:** When the incident starts, so do the clocks. Clockwork makes sure you see them.
+
+---
+
+## 2. The problem
+
+### 2.1 A patchwork of clocks that start at different moments
+
+A single serious outage or breach at a regulated company triggers several reporting duties at once, each with its own definition of "serious", its own start event and its own deadline:
+
+| Regime                                                                             | Who                                                                     | Trigger                                                                                                                                                        | Clocks                                                                                                                                                         | Anchor                              |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| DORA (EU 2022/2554; CDR 2025/301)                                                  | ~22,000 EU financial entities (secondary estimate)                      | ICT incident classified **major** (RTS 2024/1772: critical function affected plus either malicious unauthorised access or material impact on 2+ of 6 criteria) | Initial notification **4h from classification and no later than 24h from awareness**; intermediate **72h after initial**; final **1 month after intermediate** | Classification time; awareness time |
+| NIS2 (EU 2022/2555)                                                                | ~100,000–160,000 essential and important entities (secondary estimates) | **Significant** incident                                                                                                                                       | Early warning **24h**; notification **72h**; final report **1 month** after notification                                                                       | Awareness                           |
+| GDPR Art. 33/34                                                                    | Any controller                                                          | Personal data breach likely to risk rights                                                                                                                     | Supervisory authority **72h**; data subjects **without undue delay** if high risk                                                                              | Awareness                           |
+| SEC Form 8-K Item 1.05                                                             | US-listed registrants                                                   | Incident determined **material**                                                                                                                               | **4 business days** from the materiality determination (which must itself be made "without unreasonable delay")                                                | Materiality determination           |
+| NYDFS 23 NYCRR 500.17                                                              | NY-licensed financial companies                                         | Cybersecurity incident                                                                                                                                         | Notice **72h** from determination; extortion payment **24h**; written explanation **30 days**                                                                  | Determination; payment              |
+| HIPAA Breach Notification Rule                                                     | US covered entities and business associates                             | Breach of unsecured PHI                                                                                                                                        | Individuals and HHS (500+) **60 calendar days**; <500 annual log by 1 March; media if 500+ in a state                                                          | Discovery                           |
+| UK FCA PS26/2 and PRA PS7/26 (effective **18 Mar 2027**)                           | UK regulated firms                                                      | Operational incident meets threshold                                                                                                                           | Initial **24h** from threshold determination (payment service providers keep **4h** from detection); intermediate; final **30 working days** after resolution  | Threshold determination; detection  |
+| UK NIS Regulations 2018 (Cyber Security and Resilience Bill will move to 24h/72h)  | UK operators of essential services                                      | Significant impact                                                                                                                                             | **72h**                                                                                                                                                        | Awareness                           |
+| OSFI Advisory (Canada)                                                             | Federally regulated financial institutions                              | Reportable technology or cyber incident                                                                                                                        | **24h** or sooner                                                                                                                                              | Determination                       |
+| MAS Notice on Technology Risk Management (Singapore)                               | MAS-regulated FIs                                                       | Relevant IT incident                                                                                                                                           | **1 hour**; root-cause report **14 days**                                                                                                                      | Discovery                           |
+| CERT-In Directions 2022 (India)                                                    | All service providers, intermediaries, bodies corporate                 | Listed cyber incident types                                                                                                                                    | **6 hours**                                                                                                                                                    | Notice of incident                  |
+| Australia SOCI Act and Cyber Security Act 2024                                     | Critical infrastructure; organisations making ransom payments           | Significant impact / other impact / ransom payment                                                                                                             | **12h** / **72h**; ransomware payment report **72h** to ASD                                                                                                    | Awareness; payment                  |
+| US CIRCIA (final rule with OMB since 1 Oct 2026, publication expected by end 2026) | 16 critical infrastructure sectors                                      | Covered cyber incident / ransom payment                                                                                                                        | Expected **72h** / **24h**                                                                                                                                     | To be confirmed on publication      |
+| Customer contracts                                                                 | Everyone                                                                | Contractual security-incident clause                                                                                                                           | Typically **24h–72h** to the customer                                                                                                                          | As written                          |
+
+The incident commander lives in Jira Service Management with the responders. The person who knows these clocks lives in Legal or Compliance with a spreadsheet, and is usually asleep when the incident starts. The classification decision, which is the anchor for most of the clocks, is rarely time-stamped at all. When the supervisor later asks "when did you classify this as major and why", the answer is reconstructed from Slack.
+
+### 2.2 What exists today, and why it is not enough
+
+- **Incident tooling** (JSM itself, incident.io, PagerDuty, ServiceNow ITSM) manages the response and stakeholder comms. incident.io's DORA guidance amounts to custom fields and an export. None computes jurisdiction-specific obligations or clocks from the incident's own context.
+- **Privacy breach tools** (OneTrust Incident & Breach Response, with templates for roughly 300 jurisdictions) are built for personal-data breach law and sit outside the engineering incident. They do not speak DORA, NIS2, SEC, OSFI or MAS, and they are not where the responders are.
+- **GRC suites** (Vanta, Drata, ServiceNow IRM) track controls and policies, not live incident clocks.
+- **Atlassian Marketplace**: searches for DORA, NIS2, regulatory incident notification and deadline tracking return only generic incident add-ons (JSM Incident Timeline, System Alert Manager, AfterIncident). Nothing does this.
+
+### 2.3 Why now
+
+DORA has applied since 17 January 2025 and its reporting templates (ITS 2025/302) and time limits (CDR 2025/301) were only fixed in February 2025. NIS2 transposition is landing country by country through 2025–2026. The UK's unified regime takes effect 18 March 2027. CIRCIA's final rule is at the White House. OSFI shortened its window from 72 to 24 hours. Regulators are converging on "hours, not days", and the number of overlapping regimes a single company faces is growing every year. Compliance teams are buying now, and the Atlassian estate they already run incidents in has no answer.
+
+---
+
+## 3. Who it is for
+
+### 3.1 Target segments (buyers)
+
+1. **EU and UK financial entities**: banks, payment and e-money institutions, investment firms, insurers, crypto-asset service providers, trading venues, and the ICT providers that serve them. DORA plus NIS2 plus GDPR plus national regimes, with the FCA/PRA regime arriving in 2027.
+2. **Critical infrastructure operators** under NIS2, UK NIS, SOCI and (soon) CIRCIA: energy, transport, water, health, digital infrastructure, managed service providers.
+3. **US-listed companies** of any sector facing SEC Item 1.05, often with NYDFS and state breach laws on top.
+4. **Healthcare organisations and health-tech vendors** under HIPAA and GDPR.
+5. **Global companies** operating in Singapore, India, Canada or Australia, where clocks of 1, 6, 12 and 24 hours exist.
+
+Entry wedge **[call]**: EU/UK financial services and fintech on JSM Premium. They have the sharpest clocks (4 hours), the most regimes at once, budget, and a named owner (Head of Operational Resilience or CISO) who is personally accountable.
+
+### 3.2 Personas (users)
+
+- **Maya, Incident Commander (SRE lead)** at a payments company. She declares and runs the incident in JSM. She must not become a lawyer at 02:00. She needs to see, inside the incident she is already looking at, that classifying it as "major" starts a four-hour clock, and who must act.
+- **Tomasz, Head of Operational Resilience (compliance owner)**. He owns the regulatory relationship. He needs to be paged when a clock starts, to confirm the classification, to review drafts against the regulator's template, and to prove afterwards that everything was on time.
+- **Priya, General Counsel / Legal approver**. Signs every outbound regulator or customer notification. Needs a side-by-side of the draft, the incident facts it was drawn from, and the redline since the last version.
+- **Daniel, Data Protection Officer**. Decides whether personal data is involved and whether GDPR Art. 33/34 clocks run. Needs the data categories of affected services in front of him.
+- **Elena, CISO / executive sponsor**. Wants a wall view of all open obligations across incidents, and metrics for the board.
+- **Auditor / supervisor (read-only)**. Months later, needs the evidence pack: when was it classified, by whom, with what facts, what was sent to whom, when, and what changed between versions.
+
+---
+
+## 4. Product principles
+
+1. **Clocks are code, drafts are AI.** Deadlines, anchors, business-day arithmetic and regime applicability are deterministic, versioned rules with citations. The language model never computes a deadline and never decides a classification. It drafts, summarises, cross-checks and explains.
+2. **Humans anchor the clocks.** The classification or materiality decision is a human act, time-stamped, with the facts shown at the time. That timestamp is the legal anchor and is immutable. The awareness time may be edited freely before the first decision; afterwards only a Compliance Owner can change it, through an explicit "Correct anchor" action with a rationale that recomputes the affected clocks and leaves an evidence event.
+3. **Fail closed.** If applicability cannot be determined, Clockwork shows the question, not silence. If a draft cannot be grounded in incident facts, it says which fields are missing.
+4. **Evidence before everything.** Every clock event, draft version, approval, export and acknowledgement is an append-only, hash-chained record. The product is only as good as what it can prove later.
+5. **Permission-aware by construction.** Graph queries and product reads run as the invoking user. Legal drafts are visible only to the roles that may see them. The Rovo agent and MCP tools inherit the caller's permissions.
+6. **Runs on Atlassian.** No egress. Forge LLMs via Bedrock, Forge SQL, KVS, Realtime, Teamwork Graph. Regulator submission is by export, never by calling a third-party API from the app (v1). This is a feature for the buyer, not a limitation.
+7. **Guidance, not legal advice.** Every rule shows its source article and version date. The UI says so. Customers can edit and extend rules.
+
+---
+
+## 5. Features
+
+Grouped by the journey: configure, detect, decide, traverse, count down, draft, approve, prove, learn.
+
+### F1. Entity Profile and Regime Library
+
+- **Entity Profile** (admin, once): legal entity (or several), jurisdictions of incorporation and operation, sector tags (credit institution, PSP, insurer, essential entity, covered entity, SEC registrant, NY-licensed), supervisory authorities and their contact channels, business calendars (SEC business days with US federal holidays; UK working days), time zone of record, data residency notes.
+- **Regime Library**: each regime is a versioned rule document with: applicability predicate over the entity profile and incident facts, trigger definition, clock definitions (duration, anchor event, calendar type, dependency on another submission, pause/extension rules such as law-enforcement delay under HIPAA or the SEC's Attorney General national-security delay), required content fields (mapped to the regulator's template, e.g. DORA ITS 2025/302 Annex I fields, GDPR Art. 33(3) items, SEC Item 1.05 elements, HIPAA 45 CFR 164.404(c) content), submission channel (portal, email, form) and citations.
+- v1 ships 14 regimes (table in section 2.1) plus **Contractual notification** rules read from customer records. Rules are data, editable in the admin UI with a change log; Clockwork ships updates as app versions.
+- **Readiness check**: a dashboard showing which regimes the profile activates, which have missing contacts or calendars, and when rules were last updated.
+
+### F2. Classification Assistant
+
+- Lives in the incident. Shows the active regimes' trigger tests as a checklist with the facts needed (duration so far, clients affected and %, transactions, geography, data categories, criticality of service, malicious access confirmed?).
+- Pre-fills facts from the incident: start time, affected services, linked customer organisations and their countries, Assets data classification tags.
+- Forge LLMs **propose** a classification per regime with reasoning that cites the facts; a Compliance Owner, a Legal Approver or, for data-risk decisions, the DPO **confirms** with one click. The modal lists the legal entities the decision applies to, defaulting to every entity the Impact Graph marks as affected. The confirmation writes an immutable **Decision Record** (who, when, which facts, which rule version). For SEC, the same flow records the **materiality determination** meeting and outcome.
+- Reclassification and de-classification are first-class, with reason and evidence (DORA requires justification when downgrading).
+- Workflow guard: a Forge `jira:workflowValidator` blocks transitions to Resolved/Closed while any obligation is open or unacknowledged **[call]**. Four-eyes before "Mark submitted" is enforced inside the app, since recording a submission is a Clockwork action, not a Jira transition.
+
+### F3. Impact Graph
+
+- One panel answering: what does this incident touch, and therefore whom do we owe?
+- Traversal: incident → affected services (JSM Affected Services API, Compass components) → customer organisations and their countries (JSM organisations, Assets) → data categories held by those services (Assets attributes or Confluence data inventory) → contracts with notification clauses (Assets or Jira "Contract" issues) → regulators from the Entity Profile.
+- Teamwork Graph API (Cypher) adds relationships the REST APIs do not expose directly: related work items, linked Confluence runbooks and decisions, people and teams who own the services, deployments and pull requests in the window before the incident (for the root-cause section of final reports).
+- Output: a visual graph plus a plain-language summary ("Affects 2 critical services, 14 EU customer organisations in 5 member states, cardholder data in scope, 3 contracts with 24h clauses"). Every statement links to its source object.
+
+### F4. Obligation Engine and Clock Board
+
+- On classification, the engine instantiates **Obligations** (one per regime per required submission) and **Clocks** with absolute due times computed from the anchor, calendar and dependency (an intermediate report's clock starts when the initial is marked submitted).
+- Clock Board in the incident (issue panel) and across incidents (project page and global page): countdowns, owner, state (needs decision, not started, running, due soon, overdue, paused, submitted, amended, closed), the anchor event with its evidence link, and the next action.
+- Escalation ladder: at configurable thresholds (e.g. 50%, 75%, 90%, overdue) Clockwork posts an internal comment that @mentions the owner, which makes Jira notify them by email and in-product; raising a JSM Operations alert to on-call responders is a stretch item pending scope verification. Realtime updates the board for everyone watching without refresh.
+- Soft clocks: obligations with no fixed statutory period (GDPR Art. 34 "without undue delay", the SEC's pre-determination period, OSFI's "or sooner") run as soft clocks with a target and a `Target` state; they never become overdue.
+- Manual obligations: anything the library does not cover can be added by hand (counterpart, due time, owner) and is tracked, drafted and evidenced like any other.
+- Regimes carry effective dates; a regime that is not yet in force (UK FCA/PRA before 18 Mar 2027) is shown as upcoming and starts no clocks.
+- Business-day and time-zone correctness: SEC uses US business days; UK uses working days; others are calendar hours. The due time is shown in the regulator's time zone and the user's.
+- Dependent and conditional clocks: ransom-payment clocks start only when a payment is recorded; data-subject notification runs only if the DPO marks high risk; HIPAA media notice only when 500+ in one state.
+- **Pause and extension** records with justification (law-enforcement request, regulator-granted extension), shown on the timeline.
+
+### F5. Notification Composer
+
+- One draft per obligation, structured field-by-field to the regulator's template (DORA ITS Annex I fields; NIS2 early-warning minimal set: suspected malicious cause, cross-border impact; GDPR Art. 33(3) list; SEC Item 1.05 elements; HIPAA content; contractual letter).
+- Forge LLMs (Claude via Bedrock, default `claude-sonnet-5` **[call]**) fill fields only from incident facts, the Impact Graph summary and prior submissions, with each field showing its sources. Missing facts are flagged, not invented. Tone and length rules per regulator.
+- PII and secrets redaction pass before anything leaves the incident view; reviewer sees redactions.
+- Versioning with diff; the intermediate and final drafts inherit from earlier submissions and highlight what changed, as the regulations expect.
+- Export: PDF and structured JSON for every draft; DORA exports follow the ITS field list so compliance staff can paste or upload into the national portal. Submission is recorded manually (channel, timestamp, regulator reference number, who submitted) and that record closes the clock.
+- Amendments: SEC 8-K/A, DORA reclassification, GDPR phased notification are modelled as follow-on obligations.
+
+### F6. Approval Workflow
+
+- Roles mapped to Jira groups or project roles: Compliance Owner, Legal Approver, DPO, Executive, Account Owner (owns contractual customer notices). Each regime declares which roles must approve.
+- Approval is a signed action with the draft hash. Any edit after approval invalidates it and says so. Four-eyes enforced by validator before "Mark submitted".
+- Side-by-side review: draft, source facts, previous version diff, regulator checklist.
+
+### F7. Evidence Vault
+
+- Append-only event log per incident (hash-chained; each entry includes previous hash), covering: facts captured, classification proposals and decisions, clock creation and state changes, drafts and versions, approvals, exports, submissions, acknowledgements, pauses.
+- A Confluence **Regulatory Record** page per incident, generated and kept current, with the timeline and links. Permission-restricted to the compliance space.
+- **Evidence Pack** export (ZIP: PDF timeline, all submitted documents, decision records, JSON log) for supervisors and auditors.
+- Auditors work from the restricted Confluence Regulatory Records space and the exported Evidence Pack. Clockwork never shows a user data about an incident they cannot open in Jira.
+
+### F8. Rovo agent "Clockwork"
+
+- Conversational access for every persona, grounded in the engine, never free-form legal opinion.
+- Actions (rovo:action, also used by MCP): `list_open_obligations(incidentKey?)`, `explain_regime(regimeId, incidentKey)`, `classification_status(incidentKey)`, `impact_summary(incidentKey)`, `draft_notification(obligationId)`, `what_changed_since(obligationId)`, `evidence_pack(incidentKey)`, `simulate(scenario)`.
+- Conversation starters: "What do we owe and when for INC-412?", "Which notification is due first and who must approve it?", "Does this incident meet DORA's major criteria yet?", "Which customers have contractual 24-hour clauses here?", "Draft the NIS2 early warning", "What changed since the initial notification?", "Show me everything overdue across all incidents", "Run a tabletop for a ransomware scenario at our Irish entity".
+- rovo:skill `regulatory-incident-clocks` (SKILL.md) so other Rovo agents, including an incident-management agent, can invoke the actions with correct usage guidance.
+
+### F9. MCP server (rovo:mcp)
+
+- Exposes the six read and draft actions as tools at `mcp.atlassian.com/forge/<appId>` so a Slack incident bot, Claude or Cursor used by the response team can ask "what do we owe" during the bridge, with the invoking user's permissions. The drill and evidence-pack triggers are not exposed, so an external agent can never create incidents. Ships an open-source `skill.md` describing safe use.
+
+### F10. Drill Mode (tabletop)
+
+- Run a simulated incident against the real Entity Profile and regimes: the clocks run on a virtual timeline (default 60×, so a four-hour clock elapses in four minutes) driven by chained async events, which means escalations, drafts, approvals and evidence events really fire, all marked DRILL, and a drill report is written. DORA (Art. 24–26) and NIS2 expect resilience testing; this makes the test a button. It is also the safest live demo.
+
+### F11. Portfolio and Metrics
+
+- Global page: all incidents with open obligations, time-to-classify, time-to-first-notification versus deadline, overdue count, regimes most triggered, approval latency. Exportable for board reporting.
+
+### F12. Zero-config onboarding and demo seed
+
+- On install, Clockwork provisions: the JSM fields it needs (Regulatory classification, Awareness time, Classification time), the roles, a Confluence space "Regulatory Records", and, if the admin opts in, a demo Entity Profile ("Northwind Payments Ltd", Ireland and UK, SEC-listed parent) with 12 customer organisations across 6 countries, 4 services with data tags, 3 contracts and 2 historical incidents, created as real JSM organisations, Assets objects where Assets is available (otherwise Clockwork's own service records), Confluence pages and Jira issues. Judges can run the full flow in two minutes.
+
+### Out of scope for v1 (non-goals)
+
+- Direct API submission to regulator portals.
+- Legal advice or jurisdictional completeness beyond the shipped regimes.
+- Replacing JSM incident management, Statuspage or customer comms tooling.
+- Personal-data discovery or DSAR handling.
+
+---
+
+## 6. User journeys
+
+### Journey A: DORA payments outage (the demo)
+
+1. 01:12 Maya declares INC-412 "Card authorisation failures, EU" in JSM, links affected service `auth-gateway`.
+2. Clockwork's panel appears: "No obligations yet. Awareness recorded 01:12. DORA major test: critical function yes; duration 0h; clients affected unknown." It asks for clients affected and whether malicious access is suspected.
+3. 01:40 Facts fill in (Impact Graph: 14 EU customer organisations, 5 member states, cardholder data in scope). The assistant proposes "DORA: major (material impact on clients and geography; critical function affected)". Tomasz, notified by Clockwork's @mention, confirms at 01:44. Decision Record written.
+4. Clocks start: DORA initial due 05:44 (4h from classification), NIS2 early warning due 01:12 next day, GDPR assessment pending DPO, SEC materiality meeting requested, 3 contractual notices due within 24h. The UK FCA/PRA regime appears as upcoming (effective 18 Mar 2027) with no clock.
+5. 01:50 The DORA initial notification draft is ready, field by field, with sources. Priya approves at 02:30 after one edit. Export; Tomasz submits on the national portal at 02:41 and records the reference. The clock closes; the intermediate clock starts (due 02:41 + 72h).
+6. Rovo: "What do we owe next?" → "NIS2 early warning in 22h 10m (owner Tomasz); contractual notices to Acme, Globex, Initech in 21h; GDPR decision pending Daniel."
+7. Day 30: final report draft inherits from the intermediate and highlights changes; evidence pack exported for the supervisor.
+
+### Journey B: Ransomware at a hospital group (US + EU)
+
+HIPAA breach presumption, 60-day individual notices and HHS portal; GDPR 72h for the EU clinic; NYDFS 24h extortion-payment notice when a payment is recorded; CIRCIA placeholder. The DPO panel shows data categories per service; the Impact Graph shows which clinics' systems were touched.
+
+### Journey C: SEC materiality at a US-listed SaaS
+
+No fixed clock until the materiality determination; Clockwork tracks the "without unreasonable delay" expectation, schedules the determination meeting, records the outcome, then runs the 4-business-day clock with the US holiday calendar, and drafts Item 1.05 content (nature, scope, timing, material impact or reasonably likely impact), with an 8-K/A follow-on if facts change.
+
+---
+
+## 7. Architecture
+
+### 7.1 Forge modules (manifest sketch)
+
+```yaml
+modules:
+  jira:issuePanel:        # Clock Board + Classification Assistant + Composer (Custom UI)
+  jira:projectPage:       # Incident portfolio for the JSM project
+  jira:globalPage:        # Org-wide obligations wall, Regime Library, Entity Profile, Drill Mode
+  jira:adminPage:         # Setup, roles, calendars, demo seed
+  jira:customField:       # Regulatory classification, Awareness time, Classification time (string/datetime)
+  jira:workflowValidator: # Block resolve/close while obligations open (four-eyes is enforced in the app)
+  trigger:                # avi:forge:installed:app, avi:jira:created:issue, avi:jira:updated:issue (incident projects)
+  scheduledTrigger:       # every 5 min: clock evaluation + escalations; nightly: regime rule sanity
+  consumer:               # async events: draft generation, impact traversal, evidence pack build
+  sql:                    # Forge SQL: regimes, obligations, clocks, decisions, drafts, evidence log
+  llm:                    # Forge LLMs (claude)
+  rovo:agent / action / skill / mcp
+  confluence:contentAction or REST usage: Regulatory Record pages
+permissions:
+  scopes: read:jira-work, write:jira-work, read:incident:jira-service-management,
+          write:incident:jira-service-management, read:servicedesk-request, read:cmdb-object:jira (Assets),
+          read:confluence-content.all, write:confluence-content, read:graph:jira, read:graph:confluence,
+          storage:app
+  # Forge Realtime needs no module; confirm any scope requirement in the spike.
+  # No external egress declared → eligible for Runs on Atlassian.
+```
+
+### 7.2 Components
+
+- **Rule Engine** (TypeScript, pure functions, 100% unit-tested): evaluates applicability predicates, instantiates obligations, computes due times with calendars and time zones, handles dependencies, pauses and amendments. Rules stored in Forge SQL as versioned JSON with citations; a JSON Schema validates them.
+- **Context Resolver**: gathers incident facts from Jira/JSM REST (fields, affected services, organisations, Assets objects) and Teamwork Graph API (Cypher neighbourhoods) and produces a normalised **Incident Context** document with provenance per fact. Falls back gracefully when the graph is unavailable (preview) and says so.
+- **Classification Service**: runs rule tests over the context; asks Forge LLMs for a proposal with reasons when facts are ambiguous; writes Decision Records.
+- **Composer Service**: per-regime templates; Forge LLMs `chat()` with tools (`get_fact`, `list_sources`) so every field is grounded; redaction pass; versioning and diff.
+- **Evidence Service**: append-only `evidence_event` table with SHA-256 chaining; Confluence page renderer; ZIP pack builder (async).
+- **Notifier**: internal Jira comments with @mentions (which trigger Jira notifications), Forge Realtime channel per incident and per project; JSM Operations alerts are a stretch item pending scope verification.
+- **UI**: Custom UI (React) with Atlassian Design System; AG Grid for the portfolio and regime tables **[call]**; the Clock Board uses live countdowns and a timeline component.
+- **Rovo layer**: actions call the same services; agent prompt restricts answers to engine output and cites objects.
+
+### 7.3 Data model (Forge SQL)
+
+- `entity_profile(id, name, legal_entities[], jurisdictions[], sector_tags[], regulators[], calendars, tz)`
+- `incident(issue_key, entity_ids[], is_drill, awareness_at)`
+- `regime(id, version, name, citation, applicability_json, trigger_json, clocks_json, content_schema_json, channel, active)`
+- `incident_context(incident_key, captured_at, facts_json, provenance_json)`
+- `decision_record(id, incident_key, regime_id, type[classification|materiality|reclassification|data_risk], outcome, decided_by, decided_at, facts_hash, rule_version)`
+- `obligation(id, incident_key, regime_id, kind[initial|intermediate|final|early_warning|notice|customer], owner_role, state)`
+- `clock(id, obligation_id, anchor_event, anchor_at, duration, calendar, due_at, paused_at, resumed_at, extension_json, closed_at)`
+- `draft(id, obligation_id, version, fields_json, sources_json, redactions_json, created_by, created_at, hash)`
+- `approval(id, draft_id, role, approver, approved_at, hash)`
+- `submission(id, obligation_id, channel, submitted_by, submitted_at, regulator_ref, draft_id)`
+- `evidence_event(seq, incident_key, type, payload_json, actor, at, prev_hash, hash)`
+- `contract_clause(id, org_id, hours, channel, source_ref)`
+
+### 7.4 Teamwork Graph usage (API path)
+
+Cypher examples the Context Resolver runs as the user:
+
+- Incident → linked work items → owning teams and people (for the "who to involve" and final-report root-cause sections).
+- Service → Confluence pages (runbooks, data inventory, prior decisions about the service).
+- Window before incident → deployments and pull requests touching the service (root cause and "measures taken").
+  Per Atlassian's current docs the app uses the API path only (not a connector) **[call]**; access requires allowlisting of the app ID and org-admin install, requested in week one. All graph reads degrade to REST when unavailable.
+
+### 7.5 Security and trust model
+
+- All product reads `asUser`; app-level writes only for its own fields, comments and evidence pages.
+- Drafts and evidence restricted by role (Jira project roles mapped in admin); the Regulatory Records space has restricted permissions set by the app on creation.
+- Forge LLMs keep data inside Atlassian; prompts contain only the Incident Context and templates; no training; moderation per Atlassian.
+- Hash-chained evidence; export includes the chain so integrity can be verified offline.
+- Clear disclaimer and per-rule citations; rule edits are logged.
+
+---
+
+## 8. Why Forge and Atlassian specifically
+
+The incident already lives in JSM; the services, customers and data tags already live in JSM, Assets and Confluence; the people and the history already live in the Teamwork Graph. Clockwork does not need an integration project because the context it needs is the customer's existing Atlassian estate. Forge gives it a security story the buyer can approve in one meeting (Runs on Atlassian, no egress, Atlassian-hosted Claude), and Rovo plus MCP give every responder and every external agent the same grounded answers. No standalone RegTech tool can say any of that.
+
+---
+
+## 9. Mapping to the judging criteria
+
+- **Technological Implementation (20%)**: deep, non-trivial use of JSM (incidents, affected services, organisations, Assets), Forge SQL, scheduled and async execution, workflow validators, custom fields, Realtime, Forge LLMs with tool-grounded drafting, Teamwork Graph API, Rovo agent/actions/skill, MCP. Deterministic rule engine with full test coverage.
+- **Design (20%)**: a complete product with onboarding, admin, roles, approvals, exports, auditor view and drill mode; native ADS UI; zero-config seed.
+- **Potential Impact (20%)**: a named, regulated, paying audience with statutory deadlines measured in hours and fines measured in percent of turnover; cited regimes and dates; no Marketplace competitor.
+- **Innovation (20%)**: first product to derive regulatory obligations from incident context, anchor clocks on recorded human decisions, and make the evidence trail the product; first regulatory tool inside the responders' incident; agent and MCP surfaces nobody in RegTech has.
+- **Presentation (20%)**: the demo has a visible moment of truth (clocks start) and a human story (Maya and Tomasz), under three minutes.
+
+Bonus tracks: Rovo agent + skill + actions (Best Agents), rovo:mcp with skill.md (Best MCP), Teamwork Graph API (Best TWG), Marketplace submission (Best Marketplace).
+
+---
+
+## 10. Demo video script (2:45)
+
+1. 0:00–0:20 Hook: "At 01:12 a payments outage starts. By 05:44 you must have told your regulator, in their format, or face a fine. Nobody on the bridge knows that." One real number on screen: DORA 4 hours.
+2. 0:20–0:50 Declare INC-412 in JSM. Clockwork panel: awareness recorded; Impact Graph fills: 14 EU customers, 5 member states, cardholder data. Assistant proposes "DORA major", Tomasz confirms. Clocks start.
+3. 0:50–1:30 Clock Board: DORA 4h, NIS2 24h, GDPR pending DPO, SEC materiality meeting, 3 contractual 24h notices. Open the DORA draft: fields with sources; approve; export; record submission; intermediate clock starts.
+4. 1:30–1:55 Rovo: "What do we owe next and who approves?" Then in Claude (MCP): same question from the bridge.
+5. 1:55–2:20 Evidence Pack and Confluence Regulatory Record; drill mode in 10 seconds.
+6. 2:20–2:45 Architecture card (Forge modules on screen, Runs on Atlassian), bonus tracks named, who buys it, Marketplace listing.
+
+---
+
+## 11. Go-to-market
+
+- **Marketplace listing**: the hackathon build is listed free with licensing disabled, so installs from the judges' sharing link are never gated **[call]**; paid tiers (by regulated entities and regimes, per site per month, with a free Drill Mode tier) follow in a later version. JSM Premium is required for Assets-based features; Standard is supported with a reduced Impact Graph.
+- **Channels**: Atlassian Solution Partners in financial services (DACH, Benelux, Nordics, UK, Ireland); operational-resilience consultancies who run DORA programmes; Atlassian's own FS vertical team.
+- **Design partners**: three EU fintechs or payment institutions already on JSM for incidents; offer free during the hackathon in exchange for a quote in the video.
+- **Expansion**: regime packs sold as add-ons (APAC, LATAM), connector to regulator portals once APIs exist, customer status-page integration.
+
+---
+
+## 12. Success metrics
+
+- Time from classification to first approved draft under 30 minutes in drills.
+- 100% of clocks with a time-stamped human anchor and evidence.
+- Zero overdue regulator submissions for design partners over 6 months.
+- Evidence pack accepted by a supervisor without follow-up questions.
+
+---
+
+## 13. Risks and mitigations
+
+- **Rule correctness**: encode from primary texts with citations and version dates; show "guidance, verify with counsel"; make rules editable; ship a test suite per regime; pay a regulatory lawyer for a two-hour review before submission **[call]**.
+- **Teamwork Graph preview and allowlisting**: request in week one; every graph read has a REST fallback; the video shows the graph path.
+- **JSM feature availability** (Major incident, Assets need Premium): support plain fields and a "Part" of the flow without Assets; detect edition at install.
+- **LLM hallucination in drafts**: tool-grounded generation only, missing facts flagged, human approval mandatory, hashes on approved text.
+- **Forge execution limits**: heavy work (impact traversal, pack build, drafts) runs on async events; UI never waits on an LLM call longer than its timeout, Realtime pushes completion.
+- **Scope creep**: v1 is the 14 regimes plus contracts, one demo profile, one incident type. Everything else is roadmap.
+
+---
+
+## 14. Roadmap after the hackathon
+
+- Regulator portal connectors where APIs exist; email submission with receipts.
+- More regimes (state breach laws, PSD3, Japan FSA, Brazil LGPD/BCB, Hong Kong HKMA, UAE).
+- Statuspage and customer-notification automation driven by contractual clocks.
+- Post-incident review integration: feed JSM PIR into the final report.
+- Agent connector so Clockwork can be assigned follow-up obligations as work items and chase approvers.
+
+---
+
+## 15. Scope tiers and the cut line **[call]**
+
+The plan assumes judges install Clockwork from the sharing link onto their own site, where no Assets schema, services, organisations or Confluence space exist and the Teamwork Graph API is not allowlisted. The REST-only path with the seeded demo is therefore the primary judged path; the Teamwork Graph path is demonstrated in the video on the builder's site.
+
+- **Tier 1, must ship:** Journey A end to end; DORA, NIS2, GDPR and SEC with full composer templates and golden tests; Entity Profile and Regime Library; Classification Assistant with Decision Records; Impact Graph (REST sources); Clock Board with escalations and Realtime; Composer with approvals, exports and submission records; Evidence Vault with Confluence record and pack; Rovo agent with the eight actions; rovo:mcp; admin wizard and demo seed; Marketplace submission.
+- **Tier 2, ship if time allows:** the remaining ten regimes as active clocks with the generic notice template (full templates later); Drill Mode on the virtual clock; portfolio metrics; Teamwork Graph API enrichment behind a flag; workflow validator.
+- **Tier 3, roadmap:** JSM Operations alerts, dashboard gadget, portal connectors.
+
+A regime shipped with applicability and clocks but only the generic template counts as active and is labelled "generic template" in the UI.
+
+## 16. Build plan outline (for the implementation plan that follows)
+
+1. Forge scaffold, Forge SQL schema, rule engine with tests (DORA, NIS2, GDPR, SEC first).
+2. Context Resolver (JSM REST, Assets, organisations) and Impact Graph UI; Teamwork Graph API behind a feature flag.
+3. Classification Assistant with Decision Records; workflow validator.
+4. Obligation Engine, Clock Board, scheduled evaluation, escalations, Realtime.
+5. Composer with Forge LLMs tool-grounding, versioning, approvals, exports.
+6. Evidence Vault, Confluence record, Evidence Pack.
+7. Rovo agent, actions, skill; rovo:mcp; skill.md.
+8. Remaining regimes, Drill Mode, portfolio metrics, demo seed, admin.
+9. Marketplace listing, video, Devpost submission.
+
+---
+
+## 17. Decisions made for you (change any)
+
+- Name "Clockwork"; Specialized Industries category; four bonus tracks.
+- Teamwork Graph via the API path only; no connector in v1.
+- Zero egress in v1; submissions recorded manually after export.
+- Default model `claude-sonnet-5` for drafting, `claude-haiku-4-5` for summaries; no temperature parameters (required for Sonnet 5).
+- Workflow validator blocks resolution while obligations are open.
+- Custom UI with Atlassian Design System and AG Grid for tables.
+- Demo entity "Northwind Payments Ltd" (Ireland, UK branch, US-listed parent) so DORA, NIS2, GDPR and SEC fire in one incident and the UK regime shows as upcoming.
+- Multiple legal entities per Entity Profile; every incident evaluates all entities unless the Classify tab narrows "Entities affected".
+- Licensing disabled in the hackathon build; nothing is gated for judges.
+- Draft exports and evidence packs attach to the restricted Confluence Regulatory Record, never to the Jira issue; the issue gets a link comment only.
+- Drills run on a virtual clock through chained async events so real escalations and evidence fire in compressed time.
+
+---
+
+## 18. Sources
+
+- Codegeist 2026 overview and rules: https://codegeist2026.devpost.com , https://codegeist2026.devpost.com/rules
+- DORA time limits (CDR 2025/301): https://advisera.com/cdr-2025-301/time-limits-for-the-initial-notification-and-for-the-intermediate-and-final-reports/ ; reporting template (ITS 2025/302): https://www.springlex.eu/en/packages/dora/its-ir-regulation/article-1/ ; ESMA operational instructions (Sept 2026): https://www.esma.europa.eu/sites/default/files/2026-09/DORA_Incident_reporting_-_Operational_instructions.pdf ; classification (RTS 2024/1772) summary: https://www.cm-alliance.com/cybersecurity-blog/how-to-classify-a-major-ict-related-incident-under-dora and https://www.fma.gv.at/en/dora-ict-related-incidents/ ; DORA entity count (secondary): https://sbs-software.com/fr/insights/risque-regulation-reporting/registre-dora-conformite-reglementaire-europe/
+- NIS2 timelines: https://timelex.eu/fr/node/635 ; entity estimates (secondary): https://b2b-europe.telekom.com/fileadmin/user_upload/downloads/NIS2_ePaper.pdf , https://www.ey.com/en_ie/are-you-ready-for-nis2-how-will-it-impact-your-organisation-are-you-prepared
+- SEC Form 8-K Item 1.05: https://www.mofo.com/resources/insights/240625-u-s-sec-issues-updated-guidance-on-cybersecurity-disclosure ; https://hunton.com/insights/legal/sec-finalizes-cybersecurity-disclosure-requirements
+- NYDFS 500.17: https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17 ; https://www.bakerlaw.com/insights/nydfs-significantly-amends-cybersecurity-regulation/
+- HIPAA Breach Notification Rule: https://www.accountablehq.com/post/hipaa-breach-notification-rule-60-day-deadline-and-hhs-ocr-requirements
+- UK FCA PS26/2 and PRA PS7/26: https://www.sidley.com/en/insights/newsupdates/2026/04/uk-operational-incident-and-third-party-reporting ; https://www.cov.com/en/news-and-insights/insights/2026/04/uk-regulators-finalise-unified-operational-incident-and-third-party-reporting-regime ; UK NIS and the Cyber Security and Resilience Bill: https://www.traverssmith.com/knowledge/knowledge-container/the-uk-s-new-cyber-security-and-resilience-bill/
+- OSFI advisory: https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting
+- MAS TRM notice (secondary summaries): https://www.pinsentmasons.com/out-law/news/new-it-security-incident-reporting-rules-in-singapore-set-out-for-financial-services-industry ; CERT-In 2022 directions: https://www.nishithdesai.com/generateHTML/5507/4
+- Australia SOCI and Cyber Security Act 2024: https://www.ashurst.com/en/insights/mandatory-cyber-incident-reporting-now-live-for-australias-critical-infrastructure ; https://www.allens.com.au/insights-news/insights/2024/10/new-cyber-incident-response-obligations-for-australian-organisations/
+- CIRCIA status: https://www.hunton.com/privacy-and-cybersecurity-law-blog/cisa-plans-to-finalize-cyber-incident-reporting-regulations-in-september-2026 ; https://www.paubox.com/blog/circia-final-rule-white-house-deadlines-set-scope-open
+- Competitors: incident.io DORA post https://incident.io/blog/dora-compliance-incident-management ; OneTrust Incident & Breach Response https://aem-int.onetrust.com/products/privacy-incident-management ; Marketplace searches (JSM Incident Timeline https://marketplace.atlassian.com/apps/1234673 , System Alert Manager https://marketplace.atlassian.com/apps/2245091284 , AfterIncident https://marketplace.atlassian.com/apps/155684436 )
+- Forge platform: Forge LLMs models https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-models/ ; @forge/llm reference https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-api-reference/ ; llm module https://developer.atlassian.com/platform/forge/manifest-reference/modules/llm/ ; workflow validator https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-workflow-validator/ ; JSM Affected Services API https://developer.atlassian.com/cloud/incidents/rest/api-group-affected-services/ ; Jira events https://developer.atlassian.com/platform/forge/events-reference/jira ; rovo:mcp https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/ ; rovo:skill https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-skill/ ; Teamwork Graph API https://developer.atlassian.com/platform/teamwork-graph/call-the-teamwork-graph-api/ and limitations https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/ ; Forge Realtime https://developer.atlassian.com/platform/forge/realtime/ ; JSM major incidents https://support.atlassian.com/jira-service-management-cloud/docs/what-are-major-incidents/

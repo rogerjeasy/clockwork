@@ -1,0 +1,357 @@
+# Clockwork — Product and UX Design
+
+Version 1.0, 30 Oct 2026. Companion to `PRODUCT.md` (project description) and `ARCHITECTURE.md` (technical architecture). This document describes what people see and do. Anything marked **[call]** is a decision made for you that can be changed.
+
+---
+
+## 1. Design intent
+
+Clockwork is used at the worst moment of someone's week. The design goal is calm certainty: in one glance, inside the incident they are already looking at, a responder sees what the company owes, to whom, by when, who must act, and what to do next. Everything else is one click deeper.
+
+Five principles drive every screen:
+
+1. **Native, not bolted on.** Clockwork looks and behaves like Jira Service Management. It uses the Atlassian Design System (ADS) components and tokens, Jira's lozenges, avatars and date formats, and the incident's own layout rhythm. Judges and buyers must feel it is part of the product.
+2. **One glance, then one click.** Every surface has a summary strip that answers "are we fine?" before any detail. Detail is progressive.
+3. **Time is the hero.** Countdowns are large, legible, dual-format (relative and absolute), and state-colored with icons and text, never color alone.
+4. **Evidence is visible.** Every fact shows where it came from. Every clock shows its anchor. Every draft field shows its sources. Nothing appears without provenance.
+5. **Humans decide, the UI makes deciding easy.** Classification, approval and submission are explicit, confirmable actions with a preview of the record they create. AI proposals are clearly labelled as proposals.
+
+---
+
+## 2. Design system
+
+- **Foundation:** Atlassian Design System via `@atlaskit/*` React components inside Forge Custom UI. Design tokens only (`color.text`, `color.background.danger`, `space.200`, etc.); no raw hex. Dark mode comes free from tokens.
+- **Typography:** ADS defaults (Atlassian Sans). Countdown numerals use the ADS heading scale with `font-variant-numeric: tabular-nums` so digits do not jitter.
+- **Components used:** `Lozenge` (states), `Badge` (counts), `Tag` (fact chips with source), `Avatar`/`AvatarGroup` (owners), `Button`/`SplitButton` (actions), `ModalDialog` (confirmations), `SectionMessage` (banners), `Tabs`, `DynamicTable` (small lists), `Tooltip`, `InlineDialog`, `ProgressBar` (clock progress), `EmptyState`, `Spinner`/`Skeleton`, `Toggle`, `Select`, `DatePicker`/`DateTimePicker`, `Form`, `Banner`, `Timeline` (custom, built from ADS primitives). AG Grid (Community) for the two dense tables: the Obligations wall and the Regime Library **[call]**, themed with ADS tokens.
+- **Iconography:** ADS icons. Clock states use distinct icons: `WatchIcon` (running), `WarningIcon` (due soon), `CrossCircleIcon` (overdue), `PauseIcon` (paused), `CheckCircleIcon` (submitted), `LockIcon` (closed), `QuestionCircleIcon` (needs decision).
+- **State colour semantics (ADS tokens):**
+
+| State                                      | Lozenge appearance                                           | Background token                        | Icon          |
+| ------------------------------------------ | ------------------------------------------------------------ | --------------------------------------- | ------------- |
+| Needs decision                             | `moved` (purple)                                             | `color.background.discovery`            | question      |
+| Not started                                | `default`                                                    | neutral                                 | clock outline |
+| Running (>50% remaining)                   | `inprogress` (blue)                                          | `color.background.information`          | watch         |
+| Due soon (<25% remaining or <2h)           | `moved`→ use `warning` custom via `color.background.warning` | `color.background.warning`              | warning       |
+| Overdue                                    | `removed` (red)                                              | `color.background.danger`               | cross circle  |
+| Paused                                     | `default` with pause icon                                    | `color.background.neutral`              | pause         |
+| Submitted                                  | `success` (green)                                            | `color.background.success`              | check circle  |
+| Amended                                    | `inprogress`                                                 | information                             | refresh       |
+| Target (soft clock, no statutory deadline) | `new` (teal)                                                 | `color.background.accent.teal.subtlest` | target        |
+| Upcoming (regime not yet in force)         | `default`                                                    | neutral                                 | calendar      |
+| Closed                                     | `default`                                                    | neutral                                 | lock          |
+
+- **Motion:** none decorative. Countdown digits tick without animation. State changes use a 150 ms fade. Respects `prefers-reduced-motion`.
+- **Density:** Issue panel is compact (ADS `space.100` rhythm). Global pages are comfortable (`space.200`).
+
+---
+
+## 3. Information architecture
+
+```
+Jira Service Management
+├─ Incident (work item)                          [jira:issuePanel]  ← primary surface
+│   ├─ Summary strip (always visible)
+│   └─ Tabs: Clocks · Classify · Impact · Drafts · Evidence
+├─ Project → Clockwork                            [jira:projectPage]
+│   └─ Incidents with obligations · project readiness
+└─ Apps → Clockwork                               [jira:globalPage]
+    ├─ Obligations wall (all incidents)
+    ├─ Regime Library
+    ├─ Entity Profile
+    ├─ Drill Mode
+    └─ Metrics
+Jira settings → Apps → Clockwork                  [jira:adminPage]
+    ├─ Setup wizard · Roles · Calendars · Demo data · Health
+Confluence → space "Regulatory Records"           (generated pages, one per incident)
+Rovo → agent "Clockwork"                          (chat in Jira, Confluence, Rovo)
+External agents → MCP tools                       (six read/draft actions, user-scoped)
+Confluence → "Regulatory Records"                (auditors read here; evidence packs attached)
+```
+
+Navigation rule: the incident panel is the home for anything about one incident; the global page is the home for anything across incidents or about configuration of rules; the admin page is the home for installation-level setup. No surface duplicates another's editing capability.
+
+---
+
+## 4. Roles and what each sees
+
+| Capability                           | Responder | Compliance Owner      | Legal Approver | DPO                    | Executive    | Auditor                                          | Jira admin |
+| ------------------------------------ | --------- | --------------------- | -------------- | ---------------------- | ------------ | ------------------------------------------------ | ---------- |
+| See summary strip and clocks         | ✓         | ✓                     | ✓              | ✓                      | ✓            | —                                                | ✓          |
+| Enter facts for classification       | ✓         | ✓                     |                | ✓ (data facts)         |              |                                                  |            |
+| Confirm classification / materiality |           | ✓                     | ✓              | ✓ (data-risk decision) |              |                                                  |            |
+| View drafts                          |           | ✓                     | ✓              | ✓ (GDPR/HIPAA)         | summary only | ✓ (submitted versions, on the Confluence record) |            |
+| Edit drafts                          |           | ✓                     | ✓              | ✓ (own regimes)        |              |                                                  |            |
+| Approve                              |           | ✓ (where regime says) | ✓              | ✓ (own regimes)        |              |                                                  |            |
+| Record submission                    |           | ✓                     |                | ✓ (own regimes)        |              |                                                  |            |
+| Pause / extend a clock               |           | ✓                     | ✓              |                        |              |                                                  |            |
+| Export evidence pack                 |           | ✓                     | ✓              | ✓                      | ✓            | ✓ (download from the Confluence record)          |            |
+| Edit Entity Profile / regimes        |           | ✓                     |                |                        |              |                                                  | ✓          |
+| Roles, calendars, demo seed          |           |                       |                |                        |              |                                                  | ✓          |
+
+Roles are Jira project roles or groups mapped in admin **[call]**. A user with no Clockwork role sees the summary strip and clocks (read-only) so the whole response team shares the same truth. A sixth role, **Account Owner**, owns contractual customer notices and has the Compliance Owner's capabilities limited to `customer` obligations. **Auditors** never see a Clockwork surface for an incident they cannot open in Jira; their surface is the restricted Confluence Regulatory Records space, where submitted drafts and evidence packs are attached.
+
+---
+
+## 5. Screens
+
+Wireframes are schematic. Widths: issue panel 480–720 px; global pages fluid.
+
+### S1. Incident panel — summary strip (always visible)
+
+```
+┌─ Clockwork ─────────────────────────────────────────────────────────┐
+│ ⏱ 4 obligations · next due DORA initial in 2h 14m (05:44 CET)       │
+│ [● Needs decision 1] [● Running 3] [● Submitted 0]   Owner: Tomasz  │
+│ Classification: DORA major (confirmed 01:44 by T. Nowak)  ⓘ         │
+│                                        [Open Clockwork ▾] [Ask Rovo] │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+- The strip never shows more than three counts and one next-due item.
+- Before classification: "No obligations yet · awareness recorded 01:12 · 2 facts needed to assess DORA" with a `Classify` button.
+- When everything is submitted: "All obligations met · final report due in 27d".
+- The strip is also what the Jira mobile app and the Rovo agent summarise.
+
+### S2. Tab: Clocks (Clock Board, per incident)
+
+```
+Clocks                                          [Pause] [Add manual obligation]
+──────────────────────────────────────────────────────────────────────────────
+DORA · Initial notification            ▰▰▰▰▰▰▱▱▱▱  2h 14m left   ● Running
+  Due 05:44 CET (04:44 UTC) · anchored on Classification 01:44 ⓘ · Owner Tomasz
+  Approvers: Legal (Priya)                                 [Open draft →]
+──────────────────────────────────────────────────────────────────────────────
+NIS2 · Early warning                   ▰▱▱▱▱▱▱▱▱▱  22h 10m left  ● Running
+  Due 01:12 +1d CET · anchored on Awareness 01:12 ⓘ · Owner Tomasz
+                                                           [Open draft →]
+──────────────────────────────────────────────────────────────────────────────
+GDPR · Supervisory authority           —  Needs decision     ● Needs decision
+  Waiting for DPO: personal data at risk?                   [Decide →]
+──────────────────────────────────────────────────────────────────────────────
+Contract · Acme Ltd (24h clause)        ▰▰▱▱▱▱▱▱▱▱  21h 03m left  ● Running
+  Source: Contract C-2041 §9.2 ⓘ · Owner Account Owner (J. Lee)   [Open draft →]
+──────────────────────────────────────────────────────────────────────────────
+GDPR · Data subjects (Art. 34)          target 48h · 46h left     ● Target
+  No statutory deadline ("without undue delay") · Owner Daniel      [Open draft →]
+──────────────────────────────────────────────────────────────────────────────
+SEC · Item 1.05                         —  Not started       ● Needs decision
+  Materiality determination not yet made · meeting requested 02:00 [Record →]
+```
+
+- Each row: regime badge (colour-coded per regime family, but state is carried by the lozenge), obligation kind, progress bar (elapsed/duration), relative time left, absolute due time in regulator time zone and user time zone (tooltip), anchor chip (hover shows the anchor event and evidence link), owner, approvers, primary action.
+- Sorting: needs-decision first, then by due time. Overdue rows pin to top with a danger section message.
+- Countdown rounding: ≥1 day shows "27d 3h"; ≥1 hour shows "2h 14m"; <1 hour shows "47m"; <5 minutes shows "4m 30s" and updates every second. `aria-live="polite"` region updates at most once per minute unless under 5 minutes.
+- Row actions menu: Open draft, Record submission, Pause/extend, Reassign owner, View evidence, Explain this clock (opens an inline explanation with citation).
+- Soft clocks (obligations with no statutory period) show a target instead of a due time, a `Target` lozenge and never turn red. Upcoming regimes (not yet in force) appear as a grey row with the effective date and no clock.
+- "Add manual obligation" uses the built-in `manual` regime with a generic notice template; it needs a counterpart, a due time and an owner.
+
+### S3. Tab: Classify (Classification Assistant)
+
+```
+Classify                                          Rule versions: DORA 2025.02 · NIS2 2025.01
+──────────────────────────────────────────────────────────────────────────────
+Facts                                                           Source
+ Awareness time            01:12 CET (incident created)        Jira ⓘ
+ Critical function affected  Yes · Card authorisation           Service tag ⓘ
+ Duration so far           0h 32m                                computed
+ Clients affected          [ 14 organisations · ~11% ]  ✎        Impact Graph ⓘ
+ Member states affected    IE, DE, FR, NL, ES (5)                Impact Graph ⓘ
+ Transactions affected     [ unknown ]  ✎  ← needed for DORA     —
+ Data categories           Cardholder data                       Assets ⓘ
+ Malicious access confirmed [ No ▾ ]                              responder
+──────────────────────────────────────────────────────────────────────────────
+Proposals (AI, not decisions)
+ ┌ DORA ──────────────────────────────────────────────┐
+ │ Likely MAJOR. Critical function affected; material  │
+ │ impact on clients (≥ threshold) and geographical    │
+ │ spread (>2 member states). Transactions unknown.    │
+ │ Basis: RTS 2024/1772 Art. 1, 3, 5, 8.   [Why?]      │
+ │                               [Confirm major…] [Not major…] │
+ └─────────────────────────────────────────────────────┘
+ ┌ NIS2 ──────────── Likely SIGNIFICANT  [Confirm…] ┐
+ ┌ GDPR ──────────── Needs DPO decision  [Ask DPO]  ┐
+ ┌ SEC ───────────── Materiality meeting [Schedule] ┐
+```
+
+- Facts are editable chips; editing a fact records who changed it and when. Facts derived from the Impact Graph show a refresh button.
+- The proposal card is labelled "Proposal" with a sparkle icon and a tooltip "Generated from the facts above. A compliance owner must confirm."
+- **Confirm modal** shows the Decision Record that will be written: regime, outcome, the legal entities it applies to (defaults to all affected entities from the Impact Graph, editable), decider, timestamp (now, in UTC and local), facts snapshot hash, rule version, and a free-text rationale (required for downgrades). Primary button: "Confirm and start clocks". Secondary: cancel. The modal states which clocks will start and their due times.
+- After confirmation the card turns into a Decision Record summary with "Reclassify…" available to the same roles.
+
+### S4. Tab: Impact (Impact Graph)
+
+```
+Impact                                              [Refresh] [Graph source: TWG + JSM ⓘ]
+──────────────────────────────────────────────────────────────────────────────
+Summary
+ Affects 2 critical services, 14 EU customer organisations in 5 member states,
+ cardholder data in scope, 3 contracts with 24h notification clauses,
+ 0 personal data categories flagged (DPO to confirm).
+ Regulators in scope: Central Bank of Ireland (DORA), NCSC-IE (NIS2), DPC (GDPR), SEC.
+──────────────────────────────────────────────────────────────────────────────
+[ graph canvas ]
+   INC-412 ── affects ──► auth-gateway ── used by ──► Acme Ltd (DE) ──► contract 24h
+            └─ affects ──► card-vault  ── holds ───► cardholder data
+            └─ related ──► INC-388 (Mar 2026, same service) · PR #4412 (deployed 00:50)
+──────────────────────────────────────────────────────────────────────────────
+Details (tabs): Services · Customers · Data · Contracts · Related work
+```
+
+- The canvas is read-only, pannable, with node types styled by ADS colour families; clicking a node opens the Jira/Assets/Confluence object in a new tab.
+- Every summary sentence has a source chip; hovering shows the object and the query that produced it.
+- Degraded state banner: "Teamwork Graph unavailable, showing JSM and Assets data only" when the graph API is not reachable or not yet allowlisted.
+
+### S5. Tab: Drafts (Notification Composer)
+
+```
+Drafts        [DORA initial ▾]   Version 3 (draft) · v2 approved by Priya 02:30 · [Diff v2→v3]
+──────────────────────────────────────────────────────────────────────────────
+Template: DORA ITS 2025/302 Annex I — initial notification fields          Facts
+┌───────────────────────────────────────────────────────────┐  ┌──────────────┐
+│ 1.1 Type of report           Initial notification         │  │ Awareness    │
+│ 1.2 Entity name              Northwind Payments Ltd  ⓘ    │  │ 01:12 CET    │
+│ 2.1 Incident reference       INC-412                 ⓘ    │  │ Services (2) │
+│ 2.2 Date/time of detection   2026-11-14 01:12 CET    ⓘ    │  │ Customers 14 │
+│ 2.3 Date/time classified     2026-11-14 01:44 CET    ⓘ    │  │ ...          │
+│ 2.4 Description              Card authorisation … ⓘ ⓘ ⓘ   │  └──────────────┘
+│ 2.5 Classification criteria  Clients ✓ Geography ✓ …  ⓘ   │
+│ 2.9 Member states affected   IE, DE, FR, NL, ES      ⓘ    │  Missing facts (1)
+│ 2.11 Transactions affected   [MISSING — enter in Classify] │  · Transactions
+└───────────────────────────────────────────────────────────┘
+Redactions (2): account numbers in description masked · [show]
+Approvals: Legal ✓ required                                   [Request approval]
+[Regenerate from facts] [Export PDF] [Export JSON] [Record submission…]
+```
+
+- Each field value is editable inline; AI-filled values carry a sparkle marker until a human edits them; sources appear as small ⓘ chips listing the incident objects used.
+- Missing facts are explicit, never invented; the export button is disabled while required fields are missing and says why.
+- Version history is a side panel with author, time and a one-line change summary; the diff view highlights changes field by field, which is what regulators expect between initial, intermediate and final.
+- Regenerate never overwrites human-edited fields without a confirm step listing them.
+
+### S6. Approval review (modal or full-page from Drafts)
+
+Two columns: left the draft (read-only, field by field), right the facts and sources panel and the regulator checklist for that submission. Top: "What changed since v2" toggle. Bottom: "Approve as Legal" with a required attestation checkbox ("I have reviewed the facts and the draft") and optional comment. The approval is bound to the draft hash shown beside the button.
+
+### S7. Record submission (modal)
+
+Fields: channel (portal, email, form, other), submitted at (defaults now, editable), submitted by, regulator reference, attach confirmation (optional file). Shows the clock this closes and any dependent clock it starts ("Starts: DORA intermediate, due 72h after this time"). Confirm writes the submission and the evidence event.
+
+### S8. Tab: Evidence
+
+```
+Evidence                                     [Export evidence pack] [Open Confluence record]
+──────────────────────────────────────────────────────────────────────────────
+01:12  Incident created · awareness recorded                    system      #a91f…
+01:40  Facts captured from Impact Graph (14 orgs, 5 MS)          system      #c0d2…
+01:44  Classification: DORA major · T. Nowak · rule 2025.02       decision    #4e77…
+01:44  Clocks started: DORA initial (due 05:44), NIS2 EW …        system      #9b10…
+01:50  Draft v1 generated (DORA initial)                          draft       #11aa…
+02:30  Approved by P. Varga (Legal) · draft v2 hash 7f3e…         approval    #d5c3…
+02:41  Submitted via CBI portal · ref CBI-2026-00412 · T. Nowak   submission  #e8e8…
+02:41  Clock started: DORA intermediate (due 02:41 +72h)          system      #f001…
+──────────────────────────────────────────────────────────────────────────────
+Chain verified ✓ (hash of last event 1b2c…)
+```
+
+- Each event expands to its payload. Hash chips copy on click. "Verify chain" recomputes client-side and shows a green check.
+- Exports and evidence packs are attached to the restricted Confluence Regulatory Record; the incident receives a link comment only, so responders without a draft role never see draft content.
+
+### S9. Project page
+
+A table of incidents in this project with: key, summary, classification, open obligations, next due, state lozenge, owner; filters by state and regime. A right-hand "Project readiness" card lists missing configuration (e.g. "Regulatory fields not on the Incident screen — fix in Jira settings").
+
+### S10. Global page
+
+- **Obligations wall:** AG Grid with grouping by state and regime, columns as in S2 plus incident key and project; row click opens the incident panel in a side drawer. Saved views: Overdue, Due in 24h, Awaiting approval, Awaiting decision.
+- **Regime Library:** list of regimes with jurisdiction, version, last updated, active toggle; detail view shows the rule in readable form (applicability, triggers, clocks, content fields) with citations, a "View JSON" toggle and a change log. Editing is form-based with validation; custom regimes can be cloned from a built-in one.
+- **Entity Profile:** wizard-style form (legal entities, jurisdictions, sector tags, regulators and contacts, calendars, time zone). A "Regimes activated" preview updates live as tags change.
+- **Drill Mode:** choose a scenario (ransomware, outage, data exfiltration), an entity and a time-compression factor (default 60×); Clockwork creates a sandbox incident tagged DRILL and runs it on a virtual clock, so a four-hour clock elapses in four minutes while escalations, drafts and evidence events really fire; a drill report is produced at the end. Drill artefacts are visually marked (purple "DRILL" banner on every surface) and never counted in metrics.
+- **Metrics:** cards for time-to-classify, time-to-first-notification vs deadline, overdue count, regimes triggered, approval latency; date range; export CSV.
+
+### S11. Admin page (setup wizard)
+
+1. Permissions check (scopes granted, Assets available, Teamwork Graph access status with a copyable support-ticket template for allowlisting).
+2. Entity Profile (or "load demo profile").
+3. Roles mapping (Compliance Owner, Legal Approver, DPO, Executive, Auditor → project roles/groups).
+4. Jira fields: shows the three app fields and the instruction "Add these fields to the Incident screen" with a deep link, plus a live check that flips green once done.
+5. Confluence space: create "Regulatory Records" with restricted permissions, or pick an existing space.
+6. Demo data: seed "Northwind Payments" with customers, services, contracts and two past incidents; a "Remove demo data" button.
+7. Health: last scheduled run, queue backlog, migrations status, rule library version.
+
+### S12. Confluence "Regulatory Record" page
+
+Generated per incident in the restricted space. Sections: header card (incident, classification, decider, timestamps), obligations table with outcomes, submission list with references, approvals, a timeline, and links. Updated by the app on each evidence event (debounced). A footer states "Generated by Clockwork; the evidence chain hash as of this update is …".
+
+### S13. Rovo agent conversation design
+
+- **Persona:** precise, brief, never speculative. Answers are lists of obligations with due time, owner and link, or direct answers with the rule citation. It does not give legal opinions; when asked "should we report?", it answers with the trigger test status and who decides.
+- **Conversation starters (8):** "What do we owe and when for this incident?", "Which notification is due first and who approves it?", "Does this incident meet DORA's major criteria yet?", "Which customers have contractual notification clauses here?", "Draft the NIS2 early warning", "What changed since the initial notification?", "Show everything overdue across all incidents", "Run a drill: ransomware at our Irish entity".
+- **Answer format:** headline sentence, then a compact list; always ends with the next action and its owner. Times shown in the user's time zone with UTC in brackets.
+- **Write actions** (`draft_notification`, `simulate`) reply with what was created and a link; they never approve or submit.
+- **Errors:** "I can't see that incident" (permissions), "Clockwork isn't set up for this project yet (ask an admin)", "Teamwork Graph is unavailable, I used JSM data only".
+- **Follow-up prompt:** suggests the next obligation or missing fact.
+
+---
+
+## 6. Interaction patterns
+
+- **Escalation messages** (Jira comment, visible to the team): "⏱ Clockwork: DORA initial notification is due in 60 minutes (05:44 CET). Owner: Tomasz Nowak. Draft v3 awaiting Legal approval." Comments are restricted to the internal audience, never customer-visible on JSM portals.
+- **Realtime:** when another user confirms a classification or approves a draft, open panels update in place with a quiet toast ("Approved by Priya Varga, 02:30").
+- **Loading:** skeleton rows; the summary strip renders first from cached state.
+- **Empty states:** panel before setup: "Clockwork is installed but not configured for this project" with an admin link; panel on non-incident issue types: hidden by display condition.
+- **Degraded:** banners for Teamwork Graph unavailable, Forge LLMs unavailable ("Drafting is paused; clocks continue"), queue backlog.
+- **Destructive or legal actions** (confirm classification, approve, record submission, pause clock, remove demo data) always use a modal with the record preview; none is reversible without a new record.
+- **Drill artefacts** carry a persistent purple banner and a `DRILL` prefix in every string the agent produces.
+
+---
+
+## 7. Content and copy
+
+- Plain language, second person, no legal jargon beyond the regime's own terms; regime terms are shown as written in the regulation ("major ICT-related incident", "significant incident", "material").
+- Citations format: `DORA Art. 19(4) · CDR (EU) 2025/301 Art. 3 · v2025.02`.
+- Timestamps: `2026-11-14 05:44 CET (04:44 UTC)` in the user's time zone; the UTC part carries its own date when it differs. Zone labels are the common abbreviation (`CET`, `BST`, `EST`, `AEDT`), `GMT` for zero-offset civil time, and `UTC+05:30` where no abbreviation exists. Relative times only alongside absolute ones.
+- The phrase "Guidance, not legal advice. Rules carry their source and version; confirm with counsel." appears once per surface in a muted footer and on every exported document.
+- Never "AI decided"; always "Proposal" and "Confirmed by".
+
+---
+
+## 8. Accessibility
+
+- Target WCAG 2.1 AA (the app is sold to organisations under the EAA and public-sector rules).
+- Full keyboard operation; focus order follows reading order; modals trap focus; row action menus are reachable.
+- Countdowns: `aria-live="polite"`, throttled; state communicated by icon + text + colour.
+- Contrast via ADS tokens; no custom colours.
+- Graph canvas has an equivalent "Details" tab with the same information in tables.
+- Reduced motion respected; no auto-playing animation.
+
+---
+
+## 9. Demo seed ("Northwind Payments Ltd")
+
+- Entity: Irish payment institution, UK branch, parent listed on NASDAQ; regulators: CBI (DORA), NCSC-IE (NIS2), DPC (GDPR), SEC; FCA/PRA shown as upcoming (effective 18 Mar 2027).
+- The seed creates real JSM organisations (with a `country` property), Assets objects where Assets exists (otherwise Clockwork's own service records), Confluence pages and the two past incidents as Jira issues with evidence chains.
+- Services (4): auth-gateway (critical, cardholder data), card-vault (critical), merchant-portal, reporting.
+- Customer organisations (12) across IE, DE, FR, NL, ES, UK with 3 contracts carrying 24h or 48h clauses.
+- Past incidents (2): one resolved DORA major with a complete evidence chain; one non-major.
+- Live demo incident: INC-412 "Card authorisation failures, EU" created by the presenter.
+
+---
+
+## 10. Design QA checklist (Design criterion)
+
+- [ ] Every surface renders within the Jira shell with ADS tokens in light and dark mode.
+- [ ] The summary strip answers "are we fine?" in one line on every incident.
+- [ ] Every number on screen has a source chip or an anchor chip.
+- [ ] Every legal action shows the record it creates before it is taken.
+- [ ] Missing facts are shown as missing; nothing is invented.
+- [ ] Degraded modes have banners and the clocks keep running.
+- [ ] Keyboard-only walkthrough of Journey A passes.
+- [ ] Install → seeded demo → first clock in under two minutes.
+
+---
+
+## 11. Open design decisions
+
+- Whether the Clock Board should also exist as a Jira dashboard gadget (Forge `jira:dashboardGadget`) for executives. Deferred **[call]**.
+- Whether customers' contractual notifications should be sent via JSM customer notifications directly. v1 drafts only **[call]**.
+- Visual treatment of regime families (colour per family vs neutral). Default neutral with a small jurisdiction flag glyph **[call]**.

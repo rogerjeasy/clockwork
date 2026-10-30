@@ -1,0 +1,43 @@
+# UI standards
+
+## Stack
+
+Custom UI, not UI Kit (ADR-5): React 18, Vite, Compiled 1.x, `@atlaskit/*` components and tokens, `@forge/bridge`. React and Compiled are pinned to what Atlaskit supports (ADR-16); do not upgrade either until Atlaskit's shared dependencies accept the new version. AG Grid Community is used only for the Obligations wall and the Regime Library; it is lazy-loaded and themed with ADS tokens.
+
+Atlaskit injects styles at runtime, so the manifest declares `permissions.content.styles: ['unsafe-inline']` (confirmed in the Forge permissions reference). In `cssMap`, use `token('space.300')`; the `@atlaskit/tokens` Babel plugin, run by Compiled, turns it into a static CSS variable.
+
+## One design system, reused everywhere
+
+- The `ui-shared` package holds every app-level component: `PageShell`, `SummaryStrip`, `ClockCountdown`, `StateLozenge`, `SourceChip`, `DataTable` (the AG Grid wrapper with a card layout for narrow widths), the state components (`LoadingSkeleton`, `EmptyState`, `ErrorState`, `DegradedBanner`, `NoAccess`), `ConfirmLegalActionModal` and the disclaimer footer. Surface packages compose these and do not restyle Atlaskit locally.
+- Every surface renders inside `PageShell`, which provides the title, actions slot, content area, disclaimer footer, error boundary and loading skeleton. Header layout, spacing scale and action placement are the same on every page.
+- Clock-state colours, icons and labels come from one map in `ui-shared` (the table in `DESIGN.md` §2). Never declare them again elsewhere.
+- Style only with ADS tokens: `token()`, `cssMap` from `@atlaskit/css`, and the Compiled primitives from `@atlaskit/primitives/compiled` (`Box`, `Stack`, `Inline`, `Grid`, passing `xcss={styles.key}`). Do not use the older `xcss()` function. No hex or rgb values, no raw pixel spacing, no custom fonts. Atlassian's `eslint-plugin-design-system` and `eslint-plugin-ui-styling-standard` enforce this. Dark mode comes from tokens; test both themes.
+- Data access goes through one typed `invoke` client in `ui-shared` that takes a `v1` contract and returns the envelope. Components never call `@forge/bridge` directly.
+
+## Responsive, with no overflow and no overlap
+
+Custom UI runs in an iframe whose width Jira decides. The issue panel can be about 300 px wide on a phone or in a narrow sidebar; global and admin pages run from phone to wide desktop. Design for the container's width, not the device.
+
+- Build mobile-first. Because Custom UI runs in an iframe, media queries measure the container, so use the ADS breakpoints and responsive helpers: compact below `xs` (480 px), medium `xs`–`md` (480–1023 px), wide from `md` (1024 px).
+- Content never has a fixed width; use `max-width` and fluid sizing. Flex and grid children get `min-width: 0`. Long strings (issue keys, citations, hashes, names) wrap with `overflow-wrap: anywhere` or truncate with a tooltip showing the full value.
+- On compact widths `DataTable` switches to stacked cards. Horizontal scrolling is allowed only inside a table container, never on the page.
+- Modals use ADS sizes and go full-width on compact. Sticky bars never cover content.
+- Interactive targets are at least 24 × 24 px (WCAG 2.2 AA); primary actions on compact widths are 44 px tall.
+- Use Atlaskit's layering for popups and modals; no ad-hoc `z-index` values.
+- Check every screen with Playwright at 360, 768, 1024 and 1440 px, in light and dark. The test asserts that the root's `scrollWidth` is not greater than its `clientWidth` and that no element extends past the viewport. A screen is not done until this passes.
+
+## Every data view has every state
+
+Loading (a skeleton, not a lone spinner), empty (with the next action), error (a user-safe message and a retry), degraded (a banner, keep showing what still works) and no access (say who can grant it). The summary strip renders first, from cached state.
+
+## Accessibility (WCAG 2.1 AA minimum)
+
+Everything works by keyboard, with visible focus and a focus order that follows reading order. Modals trap focus. Countdowns use a throttled `aria-live="polite"`. State is shown by icon, text and colour together, never colour alone. Automated axe checks report zero violations.
+
+## Copy and formatting
+
+Follow `DESIGN.md` §7. Each package has one copy catalogue. One helper formats times, as in `2026-11-14 05:44 CET (04:44 UTC)`; relative times appear only next to absolute ones. Countdowns use tabular numerals. Say "Proposal" and "Confirmed by", never "AI decided".
+
+## Performance
+
+Each surface has an initial JavaScript budget, set during the foundation and enforced in CI. Code-split per tab, lazy-load AG Grid, and drive all countdowns from one shared timer instead of one per component.
