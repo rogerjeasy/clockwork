@@ -99,6 +99,17 @@ describe('ensureOk', () => {
     }).toThrow(ErrorType);
   });
 
+  it('does not invite a retry for errors that will not go away', () => {
+    expect(() => {
+      ensureOk(response(400));
+    }).toThrow(
+      expect.objectContaining({
+        retryable: false,
+        message: expect.not.stringContaining('Try again'),
+      }),
+    );
+  });
+
   it('accepts 2xx', () => {
     expect(() => {
       ensureOk(response(204));

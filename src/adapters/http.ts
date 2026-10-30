@@ -44,7 +44,8 @@ function delayFor(
 }
 
 /**
- * Sends a request, retrying 429, 5xx and network failures with exponential
+ * Sends an idempotent request (GET, or a write carrying an idempotency key),
+ * retrying 429, 5xx and network failures with exponential
  * backoff and jitter (honouring Retry-After). Returns the last response; callers
  * decide what a non-2xx status means with `ensureOk`.
  */
@@ -70,6 +71,15 @@ export async function requestWithRetry(
     }
     opts.logger.warn('upstream.retry', { attempt, ...(response && { status: response.status }) });
     await opts.sleep(delayFor(attempt, response, opts));
+  }
+}
+
+/** Reads a JSON body; a body that is not JSON (e.g. a gateway's HTML error page) means the upstream is unavailable. */
+export async function readJson(response: ResponseLike): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch (error) {
+    throw new UpstreamUnavailable(undefined, { cause: error });
   }
 }
 

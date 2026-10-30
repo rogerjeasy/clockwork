@@ -44,12 +44,22 @@ export class NotFoundError extends AppError {
   }
 }
 
+const UPSTREAM_MESSAGE = {
+  retryable: 'Jira did not respond as expected. Try again in a moment.',
+  final:
+    'Jira returned a response Clockwork could not use. If this keeps happening, contact your Jira admin.',
+} as const;
+
 export class UpstreamUnavailable extends AppError {
-  constructor(
-    message = 'Jira did not respond as expected. Try again in a moment.',
-    options?: { cause?: unknown; retryable?: boolean },
-  ) {
-    super('UPSTREAM_UNAVAILABLE', message, options?.retryable ?? true, options);
+  constructor(message?: string, options?: { cause?: unknown; retryable?: boolean }) {
+    const retryable = options?.retryable ?? true;
+    // Only invite a retry when one can help; the UI hides Retry for non-retryable errors.
+    super(
+      'UPSTREAM_UNAVAILABLE',
+      message ?? UPSTREAM_MESSAGE[retryable ? 'retryable' : 'final'],
+      retryable,
+      options,
+    );
   }
 }
 

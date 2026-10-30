@@ -4,7 +4,13 @@ import { route, type Route } from '@forge/api';
 import { z } from 'zod';
 import { UpstreamUnavailable } from '../../platform/errors';
 import type { JiraPort } from '../../ports/jira';
-import { ensureOk, requestWithRetry, type ResponseLike, type RetryOptions } from '../http';
+import {
+  ensureOk,
+  readJson,
+  requestWithRetry,
+  type ResponseLike,
+  type RetryOptions,
+} from '../http';
 
 // GET /rest/api/3/issue/{key}: only the fields requested are validated.
 const issueBodySchema = z.object({
@@ -26,7 +32,7 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
         deps.http,
       );
       ensureOk(response);
-      const body = issueBodySchema.safeParse(await response.json());
+      const body = issueBodySchema.safeParse(await readJson(response));
       const createdAt = body.success ? toUtcInstant(body.data.fields.created) : null;
       if (!body.success || createdAt === null)
         throw new UpstreamUnavailable(undefined, { retryable: false, cause: body.error });

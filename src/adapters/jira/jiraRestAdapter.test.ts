@@ -1,6 +1,11 @@
 import { route, type Route } from '@forge/api';
 import { describe, expect, it, vi } from 'vitest';
-import { NotFoundError, PermissionError, UpstreamUnavailable } from '../../platform/errors';
+import {
+  NotFoundError,
+  PermissionError,
+  RateLimited,
+  UpstreamUnavailable,
+} from '../../platform/errors';
 import type { ResponseLike } from '../http';
 import created from './fixtures/issue-created.json';
 import malformed from './fixtures/issue-malformed.json';
@@ -63,6 +68,33 @@ describe('JiraRestAdapter.getIssue', () => {
       jsonResponse(200, { key: 'INC-7', fields: { created: '2026-11-14T05:44:00.000' } }),
     );
     await expect(adapter.getIssue('INC-7')).rejects.toBeInstanceOf(UpstreamUnavailable);
+  });
+
+  it('treats a body that is not JSON (an HTML error page) as Jira being unavailable', async () => {
+    const html: ResponseLike = {
+      status: 200,
+      ok: true,
+      headers: { get: () => null },
+      json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+    };
+    const { adapter } = adapterReturning(html);
+    await expect(adapter.getIssue('INC-7')).rejects.toBeInstanceOf(UpstreamUnavailable);
+  });
+
+  it('gives up with RateLimited when Jira keeps answering 429', async () => {
+    const limited = jsonResponse(429, {});
+    const { adapter, requestJira } = adapterReturning(limited, limited, limited);
+    await expect(adapter.getIssue('INC-7')).rejects.toBeInstanceOf(RateLimited);
+    expect(requestJira).toHaveBeenCalledTimes(3);
+  });
+
+  it('gives up with a retryable UpstreamUnavailable when Jira keeps failing', async () => {
+    const down = jsonResponse(503, {});
+    const { adapter } = adapterReturning(down, down, down);
+    await expect(adapter.getIssue('INC-7')).rejects.toMatchObject({
+      code: 'UPSTREAM_UNAVAILABLE',
+      retryable: true,
+    });
   });
 
   it('retries a transient 503 and then succeeds', async () => {
