@@ -193,26 +193,44 @@ Proposals (AI, not decisions)
 
 ### S4. Tab: Impact (Impact Graph)
 
+As built in F3 (REST only). The summary strip stays above the tab bar (`Clocks · Impact`), and the tab's code loads the first time it is opened.
+
 ```
-Impact                                              [Refresh] [Graph source: TWG + JSM ⓘ]
+Sources: Jira and the Clockwork catalogue              [Refresh] [Edit affected services]
+──────────────────────────────────────────────────────────────────────────────
+⚠ Part of the picture is missing                   (only when there are gaps)
+  No country is recorded for Highland Cycles Ltd, …
 ──────────────────────────────────────────────────────────────────────────────
 Summary
- Affects 2 critical services, 14 EU customer organisations in 5 member states,
- cardholder data in scope, 3 contracts with 24h notification clauses,
- 0 personal data categories flagged (DPO to confirm).
- Regulators in scope: Central Bank of Ireland (DORA), NCSC-IE (NIS2), DPC (GDPR), SEC.
+ 2 affected services, all critical
+   Source: recorded by Tomasz Nowak, 2026-11-14 01:20 GMT (01:20 UTC)
+ 12 customer organisations in 6 countries, 5 of them EU member states
+   Source: Clockwork catalogue · Organizations field
+ Data in scope: personal data, cardholder data, authentication credentials
+ 3 contracts may require a customer notice; if triggered, the first is due 2026-11-15 01:12 GMT
+ Regulators in scope: CBI (DORA), DPC (GDPR), NCSC-IE (NIS2), SEC
+ Upcoming: FCA/PRA from 2027-03-18
 ──────────────────────────────────────────────────────────────────────────────
-[ graph canvas ]
-   INC-412 ── affects ──► auth-gateway ── used by ──► Acme Ltd (DE) ──► contract 24h
-            └─ affects ──► card-vault  ── holds ───► cardholder data
-            └─ related ──► INC-388 (Mar 2026, same service) · PR #4412 (deployed 00:50)
+INC-412
+│ Affected services
+│   auth-gateway [Critical] Personal data · Cardholder data · Authentication credentials
+│     [11 customers ▾] → Acme Ltd · Germany [24 h notice] …
+│ Named on the incident
+│   Initech Ireland Ltd · country unknown
+│ Legal entities and regulators
+│   Northwind Payments Ltd [CBI · DORA] [DPC · GDPR]   Provides auth-gateway
+│   Northwind Holdings Inc. [SEC]   Parent of Northwind Payments Ltd and …
 ──────────────────────────────────────────────────────────────────────────────
-Details (tabs): Services · Customers · Data · Contracts · Related work
+Details (tabs): Services · Customers · Data · Contracts
 ```
 
-- The canvas is read-only, pannable, with node types styled by ADS colour families; clicking a node opens the Jira/Assets/Confluence object in a new tab.
-- Every summary sentence has a source chip; hovering shows the object and the query that produced it.
-- Degraded state banner: "Teamwork Graph unavailable, showing JSM and Assets data only" when the graph API is not reachable or its scopes are not granted.
+- **The map is a tree, not a canvas** (F3 design D9): nested lists with token border lines, readable from 300 px to 1440 px and navigable by keyboard and screen reader. Customer lists fold per service; the toggle's name starts with its visible text ("11 customers of auth-gateway"). A pannable canvas returns, if ever, when Teamwork Graph adds edges a tree cannot show.
+- **Every summary sentence names its source in full**, as text under the sentence rather than a chip that truncates.
+- **Gaps are shown, never hidden**: no services recorded (every entity treated as affected), a service no longer in the catalogue, a customer with no country, an organisation named on the incident that the catalogue lacks, an unreadable Organizations field (degraded: the services path still works), a missing regulator. Gaps that hide whom we may owe are warnings; the rest are information.
+- **Contracts are possibly owed, never owed** (D15): each shows its trigger wording, channel and "If triggered, due …". `Track as obligation` opens Add obligation pre-filled (label, customer, due time) and the obligation keeps the clause's id, so the contract then shows its state and "Tracked on the Clocks tab" (D8, D16). The Account Owner may track and file contract notices (D17).
+- **Edit affected services** opens in the Forge modal: a filterable checklist of catalogue services with criticality and data categories; removing a service asks why. Anyone who can edit the incident may use it (`impact.edit`); each save is an evidence event (ADR-25).
+- **Empty catalogue**: "Clockwork does not know your services and customers yet", with `Load demo data (Northwind)` for a Jira admin and who to ask for everyone else.
+- Teamwork Graph enrichment (related work, deployments, owners) and its degraded banner arrive with the Tier 2 graph work.
 
 ### S5. Tab: Drafts (Notification Composer)
 
@@ -352,9 +370,9 @@ Generated per incident in the restricted space. Sections: header card (incident,
   - **Northwind Payments Ltd**: Irish payment institution with a UK branch. Reports under DORA to the CBI and under GDPR to the DPC; the FCA/PRA regime shows as upcoming (effective 18 Mar 2027).
   - **Northwind Digital Services Ltd**: Irish managed ICT services subsidiary that runs the shared card-processing platform; a NIS2 essential entity reporting to NCSC-IE, and a GDPR controller. NIS2 sits here, not with the payment institution, because DORA applies instead of NIS2 to financial entities (NIS2 Recital 28).
   - **Northwind Holdings Inc.**: the NASDAQ-listed parent, reporting under SEC Form 8-K Item 1.05.
-- The seed creates real JSM organisations (with a `country` property), Assets objects where Assets exists (otherwise Clockwork's own service records), Confluence pages and the two past incidents as Jira issues with evidence chains.
+- `Load demo data (Northwind)` (one button on the setup state and on an empty Impact tab, Jira admins only) loads the entity profile, the impact catalogue (`rules/demo/northwind-impact.json`), creates the twelve customers as real JSM organisations on the incident's service desk, links the current incident to auth-gateway and card-vault, and names Acme Ltd in its Organizations field. It is idempotent and never touches a site's own profile or catalogue. When the admin may not create organisations (not an agent on that service desk), the customers stay Clockwork-only and the panel says why. Confluence pages and the two past incidents with evidence chains arrive with F7 and F12.
 - Services (4): auth-gateway (critical, cardholder data), card-vault (critical), merchant-portal, reporting.
-- Customer organisations (12) across IE, DE, FR, NL, ES, UK with 3 contracts carrying 24h or 48h clauses.
+- Customer organisations (12) across IE, DE, FR, NL, ES and GB with 3 contracts: Acme Ltd (MSA §12.3, 24 h, security incident affecting customer data or availability), Grachten Fietsen BV (SLA §4.2, 24 h, outage over two hours) and Thames Books Ltd (DPA §9.1, 48 h, personal data breach).
 - Past incidents (2): one resolved DORA major with a complete evidence chain; one non-major.
 - Live demo incident: INC-412 "Card authorisation failures, EU" created by the presenter.
 
