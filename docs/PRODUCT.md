@@ -223,7 +223,9 @@ modules:
 permissions:
   scopes: read:jira-work, write:jira-work, read:incident:jira-service-management,
           write:incident:jira-service-management, read:servicedesk-request, read:cmdb-object:jira (Assets),
-          read:confluence-content.all, write:confluence-content, read:graph:jira, read:graph:confluence,
+          read:confluence-content.all, write:confluence-content,
+          read:graph:issue:jira, read:graph:user:atlassian, read:graph:team:atlassian,
+          read:graph:page:confluence, read:graph:pull-request:external, read:graph:deployment:external,
           storage:app
   # Forge Realtime needs no module; confirm any scope requirement in the spike.
   # No external egress declared → eligible for Runs on Atlassian.
@@ -257,12 +259,12 @@ permissions:
 
 ### 7.4 Teamwork Graph usage (API path)
 
-Cypher examples the Context Resolver runs as the user:
+Graph reads the Context Resolver runs as the user (persisted Cypher, or a curated field where one exists):
 
 - Incident → linked work items → owning teams and people (for the "who to involve" and final-report root-cause sections).
 - Service → Confluence pages (runbooks, data inventory, prior decisions about the service).
 - Window before incident → deployments and pull requests touching the service (root cause and "measures taken").
-  Per Atlassian's current docs the app uses the API path only (not a connector) **[call]**; access requires allowlisting of the app ID and org-admin install, requested in week one. All graph reads degrade to REST when unavailable.
+  Per Atlassian's current docs the app uses the API path only (not a connector) **[call]**; access needs an org-admin install and one `read:graph:*` scope per object type read; there is no allowlisting since the API entered preview on 15 Oct 2026. Ad-hoc runtime Cypher is closed to new apps, so each traversal is registered as a persisted query. All graph reads degrade to REST when unavailable.
 
 ### 7.5 Security and trust model
 
@@ -324,7 +326,8 @@ Bonus tracks: Rovo agent + skill + actions (Best Agents), rovo:mcp with skill.md
 ## 13. Risks and mitigations
 
 - **Rule correctness**: encode from primary texts with citations and version dates; show "guidance, verify with counsel"; make rules editable; ship a test suite per regime; pay a regulatory lawyer for a two-hour review before submission **[call]**.
-- **Teamwork Graph preview and allowlisting**: request in week one; every graph read has a REST fallback; the video shows the graph path.
+- **Teamwork Graph preview**: no allowlisting since 15 Oct 2026, but the admin grants each `read:graph:*` scope and a missing scope returns empty results, not an error; every graph read has a REST fallback; the video shows the graph path.
+- **Marketplace listing as an individual**: Atlassian support confirmed (ECOHELP-179580, 30 Oct 2026) that an individual can register a developer space and publish a free app without a business entity; listing questions go to the Marketplace support form.
 - **JSM feature availability** (Major incident, Assets need Premium): support plain fields and a "Part" of the flow without Assets; detect edition at install.
 - **LLM hallucination in drafts**: tool-grounded generation only, missing facts flagged, human approval mandatory, hashes on approved text.
 - **Forge execution limits**: heavy work (impact traversal, pack build, drafts) runs on async events; UI never waits on an LLM call longer than its timeout, Realtime pushes completion.
@@ -344,7 +347,7 @@ Bonus tracks: Rovo agent + skill + actions (Best Agents), rovo:mcp with skill.md
 
 ## 15. Scope tiers and the cut line **[call]**
 
-The plan assumes judges install Clockwork from the sharing link onto their own site, where no Assets schema, services, organisations or Confluence space exist and the Teamwork Graph API is not allowlisted. The REST-only path with the seeded demo is therefore the primary judged path; the Teamwork Graph path is demonstrated in the video on the builder's site.
+The plan assumes judges install Clockwork from the sharing link onto their own site, where no Assets schema, services, organisations or Confluence space exist and the Teamwork Graph holds only what the seed creates, and only if the judge grants the graph scopes. The REST-only path with the seeded demo is therefore the primary judged path; the Teamwork Graph path is demonstrated in the video on the builder's site.
 
 - **Tier 1, must ship:** Journey A end to end; DORA, NIS2, GDPR and SEC with full composer templates and golden tests; Entity Profile and Regime Library; Classification Assistant with Decision Records; Impact Graph (REST sources); Clock Board with escalations and Realtime; Composer with approvals, exports and submission records; Evidence Vault with Confluence record and pack; Rovo agent with the eight actions; rovo:mcp; admin wizard and demo seed; Marketplace submission.
 - **Tier 2, ship if time allows:** the remaining ten regimes as active clocks with the generic notice template (full templates later); Drill Mode on the virtual clock; portfolio metrics; Teamwork Graph API enrichment behind a flag; workflow validator.

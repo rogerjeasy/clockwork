@@ -29,7 +29,7 @@ Version 1.0, 30 Oct 2026. Companion to `PRODUCT.md` and `DESIGN.md`. Platform fa
    Executives   │        │  ├─ KVS (config)                                  │
    Auditors     │        │  ├─ Forge LLMs (Claude via Bedrock)               │
                 │        │  ├─ Forge Realtime                                │
-                │        │  └─ Teamwork Graph API (Cypher, preview)          │
+                │        │  └─ Teamwork Graph API (preview)                  │
                 │        ├─► Confluence (Regulatory Records space)           │
                 │        ├─► Rovo (agent, actions, skill)                    │
                 │        └─► Atlassian MCP server (rovo:mcp)  ◄── Claude /   │
@@ -207,8 +207,13 @@ permissions:
     - write:confluence-content
     - write:confluence-space
     - read:confluence-space.summary
-    - read:graph:jira
-    - read:graph:confluence
+    # Teamwork Graph: one scope per object type a query touches, intermediate hops included (section 8).
+    - read:graph:issue:jira              # JiraWorkItem: the incident, linked and prior incidents
+    - read:graph:user:atlassian          # AtlassianUser: assignees and owners
+    - read:graph:team:atlassian          # AtlassianTeam: owning teams
+    - read:graph:page:confluence         # ConfluencePage: runbooks, data inventory
+    - read:graph:pull-request:external   # curated jiraWorkItemLinkedExternalPullRequests
+    - read:graph:deployment:external     # curated jiraWorkItemLinkedExternalDeployments
     - storage:app
   # No `external` block. This is deliberate (ADR-3).
 ```
@@ -652,9 +657,11 @@ Produces the Incident Context with provenance for each fact.
 | `customers.*` (orgs, countries)                                   | JSM organizations REST + organization properties (country)                            | Assets AQL `objectType = Customer`     | organizations on the incident via the Organizations field; org → country from org property `country` **[call]** |
 | `data.*` (categories per service)                                 | Assets attribute `dataCategories` on Service objects                                  | Confluence data inventory page (table) | DPO confirms                                                                                                    |
 | `contracts.*` (clauses)                                           | `contract_clause` table seeded from Assets `Contract` objects                         | manual                                 | hours and channel                                                                                               |
-| `related.*` (prior incidents, deployments, PRs, runbooks, owners) | Teamwork Graph API (Cypher, `asUser`)                                                 | Jira issue links; Confluence search    | degraded flag when TWG unavailable                                                                              |
+| `related.*` (prior incidents, deployments, PRs, runbooks, owners) | Teamwork Graph API (curated fields and persisted Cypher, `asUser`)                    | Jira issue links; Confluence search    | degraded flag when TWG unavailable                                                                              |
 
-Example Cypher (run via `api.asUser().requestTeamworkGraph`):
+Graph reads use a curated GraphQL field where one exists (`jiraWorkItemLinkedExternalDeployments`, `jiraWorkItemLinkedExternalPullRequests`) and persisted Cypher otherwise. Ad-hoc runtime Cypher (`cypherQuery`) is closed to apps that did not use it during the EAP, which includes Clockwork (developer changelog, 15 Oct 2026). A persisted query is registered once against the app id (`POST /gateway/api/twg/cypher-queries` by an app contributor, with a `paramsSchema`); registering identical Cypher returns the same `queryKey`, so it is safe on every deploy. It runs through `api.asUser().requestTeamworkGraph` as `customQuery(queryKey, queryParams, first)`, with `first` capped at 25, and returns `QUERY_NOT_FOUND` (retryable) for about a minute after registration. Parameters set values only, never labels or relationship types, so each traversal shape is its own registered query. Query keys live in the typed config module.
+
+Example persisted Cypher, with `paramsSchema` `[{ name: 'incidentAri', type: 'ARI', required: true }]`:
 
 ```cypher
 MATCH (i:JiraWorkItem {ari: $incidentAri})-[r]-(x)
@@ -663,6 +670,8 @@ RETURN x LIMIT 50
 ```
 
 Relationship names must be confirmed against the Teamwork Graph object and relationship references during the spike; the resolver treats unknown relationship types as empty results, not errors.
+
+A scope the admin did not grant is not an error either: the object type is treated as unreadable, a missing scope on any hop empties the whole path, and a traversal that can return several types returns only the granted ones. An empty graph result therefore never counts as proof of absence. The Admin health check runs a probe query against the seeded incident, whose links are known, to report whether graph access works.
 
 Caching: the latest context per incident is stored; the resolver refreshes on issue update events (debounced 60 s) and on demand. Traversal runs on the `impact` queue; the UI shows the last context and a "refreshing" marker.
 
@@ -778,23 +787,23 @@ MCP (`rovo:mcp`, ≤50 tools): exposes the six read or draft actions; `cw-simula
 
 ## 17. Failure modes and degraded behaviour
 
-| Failure                                          | Behaviour                                                                                                    |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Teamwork Graph API not allowlisted / unavailable | Context marked degraded; REST sources only; banner in UI and agent answers                                   |
-| JSM Affected Services API (beta) changes         | Adapter isolated; fallback to Assets `Service` objects and a manual services picker                          |
-| Assets not available (Standard plan)             | Service criticality and data tags from Jira labels/components; contracts manual                              |
-| Forge LLMs unavailable or rate-limited           | Drafting and proposals paused with banner; deterministic checklist and clocks continue; retries with backoff |
-| Workflow validator (preview) unavailable         | Soft guard only: the summary strip warns and the agent flags open obligations on resolution                  |
-| Scheduled tick skipped                           | Next tick catches up; escalations computed from thresholds crossed, not from "now == threshold"              |
-| Duplicate consumer invocation                    | `requestId` idempotency in KVS                                                                               |
-| Clock rule edited mid-incident                   | Existing obligations keep their `regime_version`; new version applies to new incidents; UI shows version     |
-| Confluence unavailable                           | Record update retried; evidence remains in SQL (source of truth)                                             |
+| Failure                                              | Behaviour                                                                                                    |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Teamwork Graph API unavailable or scopes not granted | Context marked degraded; REST sources only; banner in UI and agent answers; `QUERY_NOT_FOUND` retried        |
+| JSM Affected Services API (beta) changes             | Adapter isolated; fallback to Assets `Service` objects and a manual services picker                          |
+| Assets not available (Standard plan)                 | Service criticality and data tags from Jira labels/components; contracts manual                              |
+| Forge LLMs unavailable or rate-limited               | Drafting and proposals paused with banner; deterministic checklist and clocks continue; retries with backoff |
+| Workflow validator (preview) unavailable             | Soft guard only: the summary strip warns and the agent flags open obligations on resolution                  |
+| Scheduled tick skipped                               | Next tick catches up; escalations computed from thresholds crossed, not from "now == threshold"              |
+| Duplicate consumer invocation                        | `requestId` idempotency in KVS                                                                               |
+| Clock rule edited mid-incident                       | Existing obligations keep their `regime_version`; new version applies to new incidents; UI shows version     |
+| Confluence unavailable                               | Record update retried; evidence remains in SQL (source of truth)                                             |
 
 ---
 
 ## 17a. Judging environment assumptions
 
-Judges install from the Forge sharing link onto a site Clockwork has never seen. Consequences for the architecture: the install trigger must provision fields, roles defaults and the Confluence space without admin intervention beyond adding fields to screens; the seed must create real JSM organisations, Assets objects where Assets exists (else Clockwork's own service records), Confluence pages and two past incidents; the Teamwork Graph adapter must degrade silently (banner only) because allowlisting is per app and the API is preview; Rovo features require Rovo on the judge's site, so every agent capability also exists as a UI surface; nothing is licence-gated (ADR-11). The builder's own site (JSM Premium, Rovo, Confluence, org admin, Teamwork Graph allowlisted) is used for the video.
+Judges install from the Forge sharing link onto a site Clockwork has never seen. Consequences for the architecture: the install trigger must provision fields, roles defaults and the Confluence space without admin intervention beyond adding fields to screens; the seed must create real JSM organisations, Assets objects where Assets exists (else Clockwork's own service records), Confluence pages and two past incidents; the Teamwork Graph adapter must degrade silently (banner only) because the API is preview, the installing admin may withhold any graph scope, and a fresh site holds only the graph data the seed creates; Rovo features require Rovo on the judge's site, so every agent capability also exists as a UI surface; nothing is licence-gated (ADR-11). The builder's own site (JSM Premium, Rovo, Confluence, org admin, every Teamwork Graph scope granted) is used for the video.
 
 ## 18. Observability
 
@@ -818,7 +827,7 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 
 ## 20. Architecture decision records
 
-- **ADR-1 Teamwork Graph via API, not connector.** Atlassian's overview states an app can use one path at a time. Clockwork consumes relationships; it does not own external data. Consequence: allowlist request needed; REST fallbacks mandatory.
+- **ADR-1 Teamwork Graph via API, not connector.** Atlassian's overview states an app can use one path at a time. Clockwork consumes relationships; it does not own external data. Consequence: per-object-type `read:graph:*` scopes, org-admin install, curated fields or persisted Cypher (no ad-hoc Cypher), REST fallbacks mandatory. No allowlisting: the API has been open to every Forge app since it entered preview on 15 Oct 2026 (confirmed by Atlassian support, ECOHELP-179580).
 - **ADR-2 Forge SQL as system of record; KVS for config and idempotency keys.** Relational queries (obligations across incidents, joins to drafts and approvals) and transactional chain appends need SQL; KVS is faster for small config.
 - **ADR-3 Zero egress in v1.** Buyers in regulated sectors approve "Runs on Atlassian" apps faster; regulator portals have inconsistent APIs; exports plus manual submission record are sufficient and auditable.
 - **ADR-4 Deterministic engine with the LLM confined to drafting and explaining.** Legal deadlines must be reproducible and testable; model output is advisory and hash-bound at approval.
@@ -840,7 +849,7 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 ## 21. Open technical questions (need a spike or a decision)
 
 1. Exact JSM incident issue type names and the `Major incident` toggle's field id on the target site; the `displayConditions` and the awareness default depend on it.
-2. Teamwork Graph relationship names for work item ↔ document ↔ service traversal, and whether JSM services and organizations are reachable through the graph or only via REST.
+2. Teamwork Graph relationship names for work item ↔ document ↔ service traversal, and whether JSM services and organizations are reachable through the graph or only via REST. Also whether a persisted query registered on one site runs on every site and in every Forge environment, and how a deploy script supplies the contributor identity that registration needs.
 3. Realtime numeric limits per installation (publishes per second) to size the tick's batching.
 4. Whether `jira:workflowValidator` is acceptable for the judges' test site (company-managed JSM project required) or the soft guard should be default.
 5. DORA numeric thresholds and NIS2 significance criteria must be transcribed from EUR-Lex by someone with the texts open; the engine is ready for them.
@@ -859,5 +868,5 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 - Rovo agent: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/ ; action: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/ ; skill: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-skill/ ; MCP: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/
 - Jira custom field: https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-custom-field/ ; workflow validator: https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-workflow-validator/ ; Jira events: https://developer.atlassian.com/platform/forge/events-reference/jira
 - JSM Affected Services: https://developer.atlassian.com/cloud/incidents/rest/api-group-affected-services/ ; JSM organizations: https://developer.atlassian.com/cloud/jira/service-desk/rest/api-group-organization/ ; Assets objects: https://developer.atlassian.com/cloud/assets/rest/api-group-object/
-- Teamwork Graph API: https://developer.atlassian.com/platform/teamwork-graph/call-the-teamwork-graph-api/ ; overview (one path at a time): https://developer.atlassian.com/platform/teamwork-graph/ ; limitations: https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/
+- Teamwork Graph API: https://developer.atlassian.com/platform/teamwork-graph/call-the-teamwork-graph-api/ ; overview (one path at a time): https://developer.atlassian.com/platform/teamwork-graph/ ; limitations: https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/ ; scopes and moving off the EAP scopes: https://developer.atlassian.com/platform/teamwork-graph/scopes/ ; preview announcement: https://developer.atlassian.com/changelog/#CHANGE-3448 ; curated queries: https://developer.atlassian.com/platform/teamwork-graph/curated-queries/ ; persisted Cypher: https://developer.atlassian.com/platform/teamwork-graph/persisted-cypher-queries/ ; migrating from raw Cypher: https://developer.atlassian.com/platform/teamwork-graph/migrate-from-raw-cypher/
 - Forge Realtime: https://developer.atlassian.com/platform/forge/realtime/ ; platform quotas index: https://developer.atlassian.com/platform/forge/platform-quotas-and-limits/

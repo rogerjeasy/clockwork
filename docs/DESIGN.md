@@ -199,7 +199,7 @@ Details (tabs): Services · Customers · Data · Contracts · Related work
 
 - The canvas is read-only, pannable, with node types styled by ADS colour families; clicking a node opens the Jira/Assets/Confluence object in a new tab.
 - Every summary sentence has a source chip; hovering shows the object and the query that produced it.
-- Degraded state banner: "Teamwork Graph unavailable, showing JSM and Assets data only" when the graph API is not reachable or not yet allowlisted.
+- Degraded state banner: "Teamwork Graph unavailable, showing JSM and Assets data only" when the graph API is not reachable or its scopes are not granted.
 
 ### S5. Tab: Drafts (Notification Composer)
 
@@ -270,7 +270,7 @@ A table of incidents in this project with: key, summary, classification, open ob
 
 ### S11. Admin page (setup wizard)
 
-1. Permissions check (scopes granted, Assets available, Teamwork Graph access status with a copyable support-ticket template for allowlisting).
+1. Permissions check (scopes granted, Assets available, Teamwork Graph access status from a probe query on the seeded incident, with a link to Connected apps > Permissions where an org admin grants the graph scopes).
 2. Entity Profile (or "load demo profile").
 3. Roles mapping (Compliance Owner, Legal Approver, DPO, Executive, Auditor → project roles/groups).
 4. Jira fields: shows the three app fields and the instruction "Add these fields to the Incident screen" with a deep link, plus a live check that flips green once done.
