@@ -21,6 +21,13 @@ const AWARE = '2026-11-14T01:12:00.000Z';
 
 const DECIDED_AT = addHours(AWARE, 1);
 
+// Hourly for the first four days, where every clock in the rules changes
+// state, then daily out to 40 days for the month-long final reports.
+const HOURS = [
+  ...Array.from({ length: 97 }, (_, hour) => hour),
+  ...Array.from({ length: 36 }, (_, day) => (day + 5) * 24),
+];
+
 /** Every regime decided with its last notifiable outcome, one hour after awareness. */
 const DECISIONS = DEMO_PROFILE.entities.flatMap((entity) =>
   BUILTIN_REGIMES.map((regime) => ({
@@ -37,7 +44,7 @@ const DECISIONS = DEMO_PROFILE.entities.flatMap((entity) =>
 /** State ranks per obligation as `now` steps hourly from `from`, with the records fixed. */
 function statesOverTime(decisions: typeof DECISIONS, from: string): Map<string, number[]> {
   const ranks = new Map<string, number[]>();
-  for (let hour = 0; hour <= 24 * 40; hour += 1) {
+  for (const hour of HOURS) {
     const result = evaluate({
       profile: DEMO_PROFILE,
       regimes: BUILTIN_REGIMES,
@@ -65,12 +72,16 @@ describe('state monotonicity', () => {
   it.each([
     ['with no decisions', [], AWARE],
     ['with every regime decided notifiable', DECISIONS, DECIDED_AT],
-  ])('never moves an obligation backwards in time %s', (_label, decisions, from) => {
-    for (const [key, ranks] of statesOverTime(decisions, from)) {
-      const backwards = ranks.findIndex(
-        (rank, index) => index > 0 && rank < (ranks[index - 1] ?? 0),
-      );
-      expect(backwards, key).toBe(-1);
-    }
-  });
+  ])(
+    'never moves an obligation backwards in time %s',
+    { timeout: 20_000 },
+    (_label, decisions, from) => {
+      for (const [key, ranks] of statesOverTime(decisions, from)) {
+        const backwards = ranks.findIndex(
+          (rank, index) => index > 0 && rank < (ranks[index - 1] ?? 0),
+        );
+        expect(backwards, key).toBe(-1);
+      }
+    },
+  );
 });

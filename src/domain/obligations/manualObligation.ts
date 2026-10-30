@@ -14,11 +14,17 @@ export function manualObligation(manual: ManualObligation, input: EvaluateInput)
   const { incident, now } = input;
   const key = manualObligationKey(manual.id);
   // A hand-set due time is not a statutory clock, so it is never paused, only extended.
-  const { dueAt, adjustments } = adjustDue(manual.dueAt, { key, pausable: false, ...incident });
+  const { dueAt, adjustments } = adjustDue(manual.dueAt, {
+    key,
+    clockId: null,
+    pausable: false,
+    ...incident,
+  });
   const window = { clockId: 'manual', startedAt: manual.createdAt, dueAt };
   const derived = deriveState({
     submitted: incident.submissions.some((submission) => submission.obligationKey === key),
     notRequired: false,
+    missedBeforeDowngrade: false,
     awaitingDecision: false,
     activePause: adjustments.activePause,
     window,
@@ -39,6 +45,7 @@ export function manualObligation(manual: ManualObligation, input: EvaluateInput)
     decisionKind: null,
     awaitingDecision: false,
     decision: null,
+    missedBeforeDowngrade: null,
     state: derived.state,
     timing: derived.timing,
     startedAt: manual.createdAt,

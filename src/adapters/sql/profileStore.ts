@@ -1,0 +1,50 @@
+import { parseEntityProfile } from '@clockwork/shared/rules';
+import { z } from 'zod';
+import { ConfigError } from '../../platform/errors';
+import type { ProfileStorePort } from '../../ports/profileStore';
+import type { SqlClient } from './client';
+
+// One profile per installation (Forge SQL is per installation), kept in one row.
+const PROFILE_ID = 'default';
+const SCHEMA_VERSION = 1;
+const UNREADABLE =
+  'Clockwork could not read this site’s entity profile. Ask your Jira admin to set it up again.';
+const rowSchema = z.object({ profile_json: z.string() });
+
+export interface SqlProfileStoreDeps {
+  readonly client: SqlClient;
+  readonly now: () => string;
+}
+
+export function createSqlProfileStore(deps: SqlProfileStoreDeps): ProfileStorePort {
+  return {
+    async get() {
+      const [row] = await deps.client.select(
+        'SELECT profile_json FROM entity_profile WHERE id = ?',
+        PROFILE_ID,
+      );
+      if (row === undefined) return null;
+      const parsed = rowSchema.safeParse(row);
+      let json: unknown;
+      try {
+        json = parsed.success ? JSON.parse(parsed.data.profile_json) : null;
+      } catch (cause) {
+        throw new ConfigError(UNREADABLE, { cause });
+      }
+      const profile = parseEntityProfile(json);
+      if (!profile.success) throw new ConfigError(UNREADABLE, { cause: profile.error });
+      return profile.data;
+    },
+
+    async createIfMissing(profile) {
+      const { affectedRows } = await deps.client.modify(
+        'INSERT IGNORE INTO entity_profile (id, profile_json, schema_version, updated_at) VALUES (?, ?, ?, ?)',
+        PROFILE_ID,
+        JSON.stringify(profile),
+        SCHEMA_VERSION,
+        deps.now(),
+      );
+      return affectedRows === 1;
+    },
+  };
+}

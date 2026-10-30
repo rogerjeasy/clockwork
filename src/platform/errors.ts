@@ -71,3 +71,29 @@ export class RateLimited extends AppError {
     super('RATE_LIMITED', message, true, options);
   }
 }
+
+/** An action the regime rules do not allow, such as pausing a clock that is not pausable. */
+export class RuleError extends AppError {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super('RULE', message, false, options);
+  }
+}
+
+/** Clockwork is not set up for this yet, such as an installation with no entity profile. */
+export class ConfigError extends AppError {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super('CONFIG', message, false, options);
+  }
+}
+
+/** Stored evidence could not be read back as written: never shown as if it were fine. */
+export class IntegrityError extends AppError {
+  constructor(options?: { cause?: unknown }) {
+    super(
+      'INTEGRITY',
+      'Clockwork could not read this incident’s evidence log. Nothing was changed; contact your Jira admin.',
+      false,
+      options,
+    );
+  }
+}

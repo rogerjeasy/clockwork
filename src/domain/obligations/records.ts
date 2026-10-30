@@ -21,6 +21,13 @@ export interface Pause {
 export interface Extension {
   readonly id: string;
   readonly obligationKey: string;
+  /**
+   * The clock whose deadline was extended. The extension applies only while
+   * that clock governs: a later decision that makes another clock govern
+   * (classification after a backstop) is not silently extended. Null when the
+   * deadline was set by hand.
+   */
+  readonly clockId: string | null;
   readonly dueAt: string;
   readonly grantedAt: string;
   readonly grantedBy: string;
@@ -48,9 +55,8 @@ export function manualObligationKey(id: string): string {
   return `manual:${id}`;
 }
 
-/** Everything recorded about one incident that the engine needs. */
-export interface IncidentRecord {
-  readonly awarenessAt: string;
+/** Everything recorded for one incident. */
+export interface IncidentRecords {
   /** The legal entities evaluated for this incident; null means every entity (ADR-12). */
   readonly entityIds: readonly string[] | null;
   readonly decisions: readonly Decision[];
@@ -58,6 +64,11 @@ export interface IncidentRecord {
   readonly pauses: readonly Pause[];
   readonly extensions: readonly Extension[];
   readonly manualObligations: readonly ManualObligation[];
+}
+
+/** Everything the engine needs about one incident: its records and awareness anchor. */
+export interface IncidentRecord extends IncidentRecords {
+  readonly awarenessAt: string;
 }
 
 export interface EvaluateInput {

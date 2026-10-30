@@ -1,0 +1,75 @@
+// Forge SQL schema, changed only by appending a numbered migration; an applied
+// migration is never edited (docs/standards/engineering.md, "Data"). The runner
+// can apply DDL and crash before recording it, so every statement is idempotent.
+//
+// Instants are stored as the exact ISO-8601 strings the app hashes: Forge SQL
+// returns DATETIME values in another format, which would break the evidence
+// chain. Payloads are TEXT, as the docs advise against JSON columns.
+
+export interface Migration {
+  readonly name: string;
+  readonly statement: string;
+}
+
+export const MIGRATIONS: readonly Migration[] = [
+  {
+    name: 'v001_evidence_event',
+    statement: `CREATE TABLE IF NOT EXISTS evidence_event (
+      issue_key VARCHAR(255) NOT NULL,
+      seq BIGINT NOT NULL,
+      type VARCHAR(64) NOT NULL,
+      payload_json MEDIUMTEXT NOT NULL,
+      actor VARCHAR(128) NOT NULL,
+      at VARCHAR(32) NOT NULL,
+      prev_hash CHAR(64) NOT NULL,
+      hash CHAR(64) NOT NULL,
+      idempotency_key VARCHAR(64) NOT NULL,
+      schema_version INT NOT NULL,
+      PRIMARY KEY (issue_key, seq),
+      UNIQUE KEY uq_evidence_idempotency (idempotency_key)
+    )`,
+  },
+  {
+    name: 'v002_entity_profile',
+    statement: `CREATE TABLE IF NOT EXISTS entity_profile (
+      id VARCHAR(36) NOT NULL PRIMARY KEY,
+      profile_json MEDIUMTEXT NOT NULL,
+      schema_version INT NOT NULL,
+      updated_at VARCHAR(32) NOT NULL
+    )`,
+  },
+  // Replaces evidence_event (v001), which was keyed by issue key and lost its
+  // chain when an issue moved project. v001 is never edited or dropped; it held
+  // only development test data and is no longer read.
+  {
+    name: 'v003_incident_event',
+    statement: `CREATE TABLE IF NOT EXISTS incident_event (
+      issue_id VARCHAR(32) NOT NULL,
+      seq BIGINT NOT NULL,
+      issue_key VARCHAR(255) NOT NULL,
+      type VARCHAR(64) NOT NULL,
+      payload_json MEDIUMTEXT NOT NULL,
+      actor VARCHAR(128) NOT NULL,
+      at VARCHAR(32) NOT NULL,
+      prev_hash CHAR(64) NOT NULL,
+      hash CHAR(64) NOT NULL,
+      idempotency_key VARCHAR(64) NOT NULL,
+      request_hash CHAR(64) NOT NULL,
+      schema_version INT NOT NULL,
+      PRIMARY KEY (issue_id, seq),
+      UNIQUE KEY uq_incident_event_idempotency (idempotency_key)
+    )`,
+  },
+];
+
+/** The part of `@forge/sql`'s migration runner this module uses. */
+export interface MigrationRunnerLike {
+  enqueue(name: string, statement: string): MigrationRunnerLike;
+  run(): Promise<string[]>;
+}
+
+/** Enqueues every migration and applies those not yet recorded; returns the names applied. */
+export function runMigrations(runner: MigrationRunnerLike): Promise<string[]> {
+  for (const { name, statement } of MIGRATIONS) runner.enqueue(name, statement);
+  return runner.run();
+}

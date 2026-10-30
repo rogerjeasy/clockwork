@@ -6,14 +6,32 @@ modules:
         function: resolver-panel
       title: Clockwork
       icon: resource:icons;clock.svg
-      viewportSize: medium
+      # No viewportSize: Forge then sizes the panel to its content, so the board never scrolls inside a fixed box.
       displayConditions:
         issueType:
           - Incident
           - '[System] Incident'
+  # Forge SQL: the evidence log and the entity profile. Adding it forced a major version.
+  sql:
+    - key: main
+      engine: mysql
+  # Schema migrations run on install and major upgrades, and hourly so that a
+  # migration shipped in a minor version is applied within the hour.
+  trigger:
+    - key: cw-migrate-on-install
+      function: migrations
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+  scheduledTrigger:
+    - key: cw-migrate-hourly
+      function: migrations
+      interval: hour
   function:
     - key: resolver-panel
       handler: handlers/panel.handler
+    - key: migrations
+      handler: handlers/migrations.run
 resources:
   - key: ui-panel
     path: packages/ui-panel/dist
@@ -21,8 +39,11 @@ resources:
     path: static/icons
 permissions:
   scopes:
-    # GET /rest/api/3/issue/{key} for the incident's Created time (Jira adapter).
+    # GET /rest/api/3/issue/{key} for the incident's Created time and project (Jira adapter);
+    # GET /rest/api/3/mypermissions for the caller's admin permissions (access adapter).
     - read:jira-work
+    # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter).
+    - read:jira-user
   content:
     styles:
       # Atlaskit and Compiled inject <style> tags at runtime.

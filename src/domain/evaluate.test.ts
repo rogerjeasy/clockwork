@@ -57,6 +57,7 @@ const byKey = (result: ReturnType<typeof run>, key: string) => {
 };
 
 const DORA_INITIAL = `${PAYMENTS}:eu-dora:initial`;
+const DORA_INITIAL_KEY = DORA_INITIAL;
 const DORA_INTERMEDIATE = `${PAYMENTS}:eu-dora:intermediate`;
 
 describe('evaluate: before any decision', () => {
@@ -158,6 +159,55 @@ describe('evaluate: after decisions', () => {
     ]);
   });
 
+  it('keeps a deadline missed before a downgrade visible as overdue', () => {
+    const late = decide('eu-dora', PAYMENTS, 'not_major', '2026-11-14T07:00:00.000Z');
+    const result = run({ decisions: [major, late] }, '2026-11-14T08:00:00.000Z');
+    expect(byKey(result, DORA_INITIAL)).toMatchObject({
+      state: 'overdue',
+      decision: late,
+      missedBeforeDowngrade: '2026-11-14T05:44:00.000Z',
+      // The window shown is the one that was missed, never the current backstop.
+      startedAt: '2026-11-14T01:44:00.000Z',
+      dueAt: '2026-11-14T05:44:00.000Z',
+      escalation: {
+        crossed: [],
+        window: {
+          clockId: 'from_classification',
+          startedAt: '2026-11-14T01:44:00.000Z',
+          dueAt: '2026-11-14T05:44:00.000Z',
+        },
+      },
+    });
+    // The intermediate had no deadline yet, so the downgrade simply clears it.
+    expect(byKey(result, DORA_INTERMEDIATE)).toMatchObject({
+      state: 'not_required',
+      missedBeforeDowngrade: null,
+    });
+  });
+
+  it('clears an obligation downgraded before its deadline', () => {
+    const early = decide('eu-dora', PAYMENTS, 'not_major', '2026-11-14T03:00:00.000Z');
+    expect(
+      byKey(run({ decisions: [major, early] }, '2026-11-14T08:00:00.000Z'), DORA_INITIAL),
+    ).toMatchObject({
+      state: 'not_required',
+      missedBeforeDowngrade: null,
+    });
+  });
+
+  it('does not treat a deadline met before the downgrade as missed', () => {
+    const late = decide('eu-dora', PAYMENTS, 'not_major', '2026-11-14T07:00:00.000Z');
+    const submissions = [
+      { id: 's1', obligationKey: DORA_INITIAL, submittedAt: '2026-11-14T05:00:00.000Z' },
+    ];
+    expect(
+      byKey(
+        run({ decisions: [major, late], submissions }, '2026-11-14T08:00:00.000Z'),
+        DORA_INITIAL,
+      ).state,
+    ).toBe('submitted');
+  });
+
   it('closes a submitted obligation and starts the one that depends on it', () => {
     const result = run({
       decisions: [major],
@@ -228,6 +278,7 @@ describe('evaluate: closed-day relief (CDR (EU) 2025/301 Art. 5(4)-(5))', () => 
     const extension = {
       id: 'x1',
       obligationKey: DORA_INITIAL,
+      clockId: null,
       dueAt: '2026-11-14T10:00:00.000Z',
       grantedAt: '2026-11-13T23:00:00.000Z',
       grantedBy: 'acc-priya',
@@ -267,6 +318,7 @@ describe('evaluate: pauses, extensions and manual obligations', () => {
     const extension = {
       id: 'x1',
       obligationKey: SEC,
+      clockId: null,
       dueAt: '2027-01-01T22:30:00.000Z',
       grantedAt: '2026-11-30T15:00:00.000Z',
       grantedBy: 'acc-priya',
@@ -288,6 +340,7 @@ describe('evaluate: pauses, extensions and manual obligations', () => {
     const extend = (id: string, dueAt: string, grantedAt: string) => ({
       id,
       obligationKey: SEC,
+      clockId: null,
       dueAt,
       grantedAt,
       grantedBy: 'acc-priya',
@@ -333,6 +386,28 @@ describe('evaluate: pauses, extensions and manual obligations', () => {
       pausable: true,
       dueAt: '2026-12-03T22:30:00.000Z',
       adjustments: { pausedMs: 86_400_000 },
+    });
+  });
+
+  it('drops an extension once a different clock governs the obligation', () => {
+    // Extended while only the 24 h backstop ran; classification then makes the 4 h clock govern.
+    const extension = {
+      id: 'x1',
+      obligationKey: DORA_INITIAL_KEY,
+      clockId: 'from_awareness',
+      dueAt: '2026-11-16T01:12:00.000Z',
+      grantedAt: '2026-11-14T02:00:00.000Z',
+      grantedBy: 'CBI',
+      reason: 'Regulator agreed',
+    };
+    const major = decide('eu-dora', 'northwind-payments', 'major', '2026-11-14T03:00:00.000Z');
+    const result = run(
+      { awarenessAt: '2026-11-14T01:12:00.000Z', decisions: [major], extensions: [extension] },
+      '2026-11-14T03:30:00.000Z',
+    );
+    expect(byKey(result, DORA_INITIAL_KEY)).toMatchObject({
+      dueAt: '2026-11-14T07:00:00.000Z',
+      adjustments: { extension: null },
     });
   });
 

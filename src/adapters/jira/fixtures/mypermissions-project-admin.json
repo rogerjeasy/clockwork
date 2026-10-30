@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "ADMINISTER_PROJECTS": {
+      "description": "Ability to administer a project in Jira.",
+      "havePermission": true,
+      "id": "23",
+      "key": "ADMINISTER_PROJECTS",
+      "name": "Administer Projects",
+      "type": "PROJECT"
+    },
+    "ADMINISTER": {
+      "description": "Create and administer projects, issue types, fields, workflows, and schemes for all projects.",
+      "havePermission": false,
+      "id": "0",
+      "key": "ADMINISTER",
+      "name": "Administer Jira",
+      "type": "GLOBAL"
+    }
+  }
+}

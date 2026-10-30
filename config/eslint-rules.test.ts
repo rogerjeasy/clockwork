@@ -23,7 +23,7 @@ type Case = readonly [file: string, source: string];
 const BANNED: readonly Case[] = [
   // Pure domain.
   ['src/domain/clock.ts', '@forge/api'],
-  ['src/domain/clock.ts', '../services/incident/getIncidentSummary'],
+  ['src/domain/clock.ts', '../services/clocks/clockService'],
   ['src/domain/clock.ts', '../platform/errors'],
   ['src/domain/clock.ts', 'luxon'],
   // Services depend on ports, not adapters or Forge.
@@ -31,7 +31,7 @@ const BANNED: readonly Case[] = [
   ['src/services/x/svc.ts', '../../platform/defineHandler'],
   ['src/services/x/svc.ts', '@forge/api'],
   ['src/ports/jira.ts', '../adapters/http'],
-  ['src/adapters/jira/a.ts', '../../services/incident/getIncidentSummary'],
+  ['src/adapters/jira/a.ts', '../../services/clocks/clockService'],
   ['src/platform/p.ts', '../adapters/http'],
   // Backend never imports UI; nothing imports the preview.
   ['src/handlers/panel.ts', '@clockwork/ui-shared'],

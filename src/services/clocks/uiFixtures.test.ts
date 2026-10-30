@@ -1,0 +1,180 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { Board } from '@clockwork/shared';
+import type { EntityProfile } from '@clockwork/shared/rules';
+import { describe, expect, it } from 'vitest';
+import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
+import type { ProjectAccess } from '../../ports/access';
+import { createMemoryIncidentStore, createMemoryProfileStore, fakeJira } from '../../testing/fakes';
+import { createClockService } from './clockService';
+
+// The boards the UI tests and the preview render, produced by the real engine
+// and service so screens are always built against true output. Regenerate with
+// UPDATE_UI_FIXTURES=1 after an intentional change.
+
+const FILE = fileURLToPath(
+  new URL('../../../packages/ui-shared/src/testing/fixtures/boards.json', import.meta.url),
+);
+const COMPLIANCE: ProjectAccess = {
+  roles: ['compliance', 'legal', 'dpo'],
+  source: 'project_admin',
+  jiraAdmin: true,
+};
+const VIEWER: ProjectAccess = { roles: [], source: 'none', jiraAdmin: false };
+const PEOPLE = [
+  { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
+  { accountId: 'acc-daniel', displayName: 'Daniel Byrne' },
+];
+
+interface Step {
+  readonly at: string;
+  readonly by: string;
+  readonly act: (clocks: ReturnType<typeof createClockService>, key: string) => Promise<Board>;
+}
+
+async function board(options: {
+  readonly awarenessAt: string;
+  readonly now: string;
+  readonly steps?: readonly Step[];
+  readonly profile?: boolean | EntityProfile;
+  readonly access?: ProjectAccess;
+  readonly names?: 'forbidden';
+}): Promise<Board> {
+  let now = options.awarenessAt;
+  let ids = 0;
+  let access = COMPLIANCE;
+  const clocks = createClockService({
+    jira: fakeJira(
+      { id: '10412', key: 'INC-412', projectKey: 'INC', createdAt: options.awarenessAt },
+      options.names ?? PEOPLE,
+    ),
+    incidents: createMemoryIncidentStore(),
+    profiles: createMemoryProfileStore(
+      options.profile === false
+        ? null
+        : options.profile === true || options.profile === undefined
+          ? DEMO_PROFILE
+          : options.profile,
+    ),
+    access: { forProject: () => Promise.resolve(access) },
+    regimes: BUILTIN_REGIMES,
+    demoProfile: DEMO_PROFILE,
+    now: () => now,
+    newId: () => `id-${String((ids += 1))}`,
+    sha256: (input) => createHash('sha256').update(input).digest('hex'),
+  });
+  for (const step of options.steps ?? []) {
+    now = step.at;
+    await step.act(clocks, `00000000-0000-4000-8000-${String((ids += 1)).padStart(12, '0')}`);
+  }
+  now = options.now;
+  access = options.access ?? COMPLIANCE;
+  return clocks.getBoard('INC-412', 'acc-viewer');
+}
+
+const decide = (
+  regimeId: string,
+  outcome: string,
+  entityIds: string[],
+  at: string,
+  by = 'acc-tomasz',
+): Step => ({
+  at,
+  by,
+  act: (clocks, key) =>
+    clocks.recordDecision('INC-412', by, {
+      regimeId,
+      outcome,
+      entityIds,
+      rationale: 'Assessed on the incident bridge.',
+      idempotencyKey: key,
+    }),
+});
+
+const NORTHWIND_DECISIONS: readonly Step[] = [
+  decide('eu-dora', 'major', ['northwind-payments'], '2026-11-14T01:44:00.000Z'),
+  decide('eu-nis2', 'significant', ['northwind-digital'], '2026-11-14T01:50:00.000Z'),
+  decide(
+    'eu-gdpr',
+    'risk',
+    ['northwind-payments', 'northwind-digital'],
+    '2026-11-14T01:55:00.000Z',
+    'acc-daniel',
+  ),
+  {
+    at: '2026-11-14T02:05:00.000Z',
+    by: 'acc-tomasz',
+    act: (clocks, key) =>
+      clocks.addManual('INC-412', 'acc-tomasz', {
+        label: 'Notify Acme Ltd under contract C-2041 §9.2',
+        counterpart: 'Acme Ltd',
+        dueAt: '2026-11-15T01:12:00.000Z',
+        ownerAccountId: null,
+        idempotencyKey: key,
+      }),
+  },
+];
+
+async function generate(): Promise<Record<string, Board>> {
+  const awarenessAt = '2026-11-14T01:12:00.000Z';
+  return {
+    fresh: await board({ awarenessAt, now: '2026-11-14T02:00:00.000Z' }),
+    decided: await board({
+      awarenessAt,
+      now: '2026-11-14T04:50:00.000Z',
+      steps: NORTHWIND_DECISIONS,
+    }),
+    overdue: await board({
+      awarenessAt,
+      now: '2026-11-14T06:30:00.000Z',
+      steps: NORTHWIND_DECISIONS,
+    }),
+    sec: await board({
+      awarenessAt: '2026-11-24T14:00:00.000Z',
+      now: '2026-11-27T15:00:00.000Z',
+      steps: [decide('us-sec-8k', 'material', ['northwind-holdings'], '2026-11-25T15:00:00.000Z')],
+    }),
+    missingProfile: await board({ awarenessAt, now: '2026-11-14T02:00:00.000Z', profile: false }),
+    missedThenDowngraded: await board({
+      awarenessAt,
+      now: '2026-11-14T08:00:00.000Z',
+      steps: [
+        decide('eu-dora', 'major', ['northwind-payments'], '2026-11-14T01:44:00.000Z'),
+        decide('eu-dora', 'not_major', ['northwind-payments'], '2026-11-14T07:00:00.000Z'),
+      ],
+    }),
+    namesUnavailable: await board({
+      awarenessAt,
+      now: '2026-11-14T04:50:00.000Z',
+      steps: NORTHWIND_DECISIONS,
+      names: 'forbidden',
+    }),
+    noRegimes: await board({
+      awarenessAt,
+      now: '2026-11-14T02:00:00.000Z',
+      profile: {
+        ...DEMO_PROFILE,
+        entities: DEMO_PROFILE.entities.map((entity) => ({
+          ...entity,
+          sectorTags: [],
+          jurisdictions: ['XX'],
+        })),
+      },
+    }),
+    readOnly: await board({
+      awarenessAt,
+      now: '2026-11-14T04:50:00.000Z',
+      steps: NORTHWIND_DECISIONS,
+      access: VIEWER,
+    }),
+  };
+}
+
+describe('UI board fixtures', () => {
+  it('match what the engine and service produce', async () => {
+    const generated = `${JSON.stringify(await generate(), null, 2)}\n`;
+    if (process.env['UPDATE_UI_FIXTURES'] === '1') writeFileSync(FILE, generated);
+    expect(readFileSync(FILE, 'utf8')).toBe(generated);
+  });
+});

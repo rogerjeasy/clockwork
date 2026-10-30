@@ -1,0 +1,61 @@
+import type { Decision } from '../obligations/decisions';
+import type { Extension, IncidentRecords, ManualObligation, Pause } from '../obligations/records';
+
+// Forge SQL has no transactions, so each legal action is stored as exactly one
+// evidence event whose payload is the change itself (ADR-20). The incident's
+// records are then a fold over its events: writing a record and its evidence
+// can never half-succeed, and the record cannot drift from the evidence.
+
+/** One recorded fact, each a legal action with its own evidence event. */
+export type RecordChange =
+  | { readonly kind: 'decision'; readonly decision: Decision; readonly rationale: string }
+  | { readonly kind: 'pause'; readonly pause: Pause }
+  | {
+      readonly kind: 'resume';
+      readonly pauseId: string;
+      readonly obligationKey: string;
+      readonly resumedAt: string;
+    }
+  | { readonly kind: 'extension'; readonly extension: Extension }
+  | { readonly kind: 'manual'; readonly manual: ManualObligation };
+
+/** The evidence event type of each kind of change. */
+export const EVENT_TYPE = {
+  decision: 'decision.recorded',
+  pause: 'clock.paused',
+  resume: 'clock.resumed',
+  extension: 'clock.extended',
+  manual: 'obligation.added',
+} as const satisfies Record<RecordChange['kind'], string>;
+
+/** Rebuilds an incident's records from its changes, oldest first. */
+export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
+  const decisions: Decision[] = [];
+  const pauses: Pause[] = [];
+  const extensions: Extension[] = [];
+  const manualObligations: ManualObligation[] = [];
+  for (const change of changes) {
+    switch (change.kind) {
+      case 'decision':
+        decisions.push(change.decision);
+        break;
+      case 'pause':
+        pauses.push(change.pause);
+        break;
+      case 'resume': {
+        const index = pauses.findIndex((pause) => pause.id === change.pauseId);
+        const paused = pauses[index];
+        // Only the first resume counts: a repeated one cannot move a recorded pause.
+        if (paused?.resumedAt === null) pauses[index] = { ...paused, resumedAt: change.resumedAt };
+        break;
+      }
+      case 'extension':
+        extensions.push(change.extension);
+        break;
+      case 'manual':
+        manualObligations.push(change.manual);
+        break;
+    }
+  }
+  return { entityIds: null, decisions, submissions: [], pauses, extensions, manualObligations };
+}

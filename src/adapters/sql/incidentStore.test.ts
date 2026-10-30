@@ -1,0 +1,178 @@
+import { createHash } from 'node:crypto';
+import { describe, expect, it, vi } from 'vitest';
+import { canonicalJson, GENESIS_HASH, nextEvent } from '../../domain/evidence/chain';
+import type { RecordChange } from '../../domain/evidence/changes';
+import { IntegrityError, ValidationError } from '../../platform/errors';
+import type { SqlClient, SqlParam } from './client';
+import { createSqlIncidentStore } from './incidentStore';
+
+const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
+
+const record = {
+  id: 'd1',
+  regimeId: 'eu-dora',
+  entityIds: ['northwind-payments'],
+  kind: 'classification' as const,
+  outcome: 'major',
+  decidedAt: '2026-11-14T01:44:00.000Z',
+  decidedBy: 'acc-tomasz',
+};
+const decision: RecordChange = {
+  kind: 'decision',
+  rationale: 'Critical function affected',
+  decision: record,
+};
+
+/** A SQL client that answers from a script, in order, and records every call. */
+function scripted(...answers: unknown[]) {
+  const calls: { query: string; params: SqlParam[] }[] = [];
+  const next = () => answers.shift();
+  const client: SqlClient = {
+    select: vi.fn((query: string, ...params: SqlParam[]) => {
+      calls.push({ query, params });
+      return Promise.resolve(next() as unknown[]);
+    }),
+    modify: vi.fn((query: string, ...params: SqlParam[]) => {
+      calls.push({ query, params });
+      return Promise.resolve(next() as { affectedRows: number });
+    }),
+  };
+  return { client, calls };
+}
+
+const store = (client: SqlClient) => createSqlIncidentStore({ client, sha256 });
+const append = {
+  issueId: '10042',
+  issueKey: 'INC-412',
+  expectedHead: null,
+  idempotencyKey: 'k-1',
+  requestHash: 'r'.repeat(64),
+  change: decision,
+  actor: 'acc-tomasz',
+  at: '2026-11-14T01:44:00.000Z',
+};
+
+describe('SqlIncidentStore.load', () => {
+  it('folds the incident’s events, oldest first, and reports the chain head', async () => {
+    // BIGINT columns come back as strings (Forge SQL data types).
+    const { client, calls } = scripted([
+      {
+        seq: '1',
+        type: 'decision.recorded',
+        payload_json: canonicalJson(decision),
+        hash: 'a'.repeat(64),
+      },
+      {
+        seq: '2',
+        type: 'note.added',
+        payload_json: '{"text":"from a later version"}',
+        hash: 'b'.repeat(64),
+      },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.records.decisions).toEqual([record]);
+    expect(loaded.head).toEqual({ seq: 2, hash: 'b'.repeat(64) });
+    expect(calls[0]).toEqual({
+      query:
+        'SELECT seq, type, payload_json, hash FROM incident_event WHERE issue_id = ? ORDER BY seq',
+      params: ['10042'],
+    });
+  });
+
+  it('has no head for an incident without events', async () => {
+    await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({ head: null });
+  });
+
+  it.each([
+    [
+      'a payload that is not JSON',
+      { seq: '1', type: 'decision.recorded', payload_json: '{not json', hash: 'a'.repeat(64) },
+    ],
+    [
+      'a change that does not validate',
+      {
+        seq: '1',
+        type: 'decision.recorded',
+        payload_json: '{"kind":"decision"}',
+        hash: 'a'.repeat(64),
+      },
+    ],
+    ['a row without the stored shape', { seq: 1 }],
+  ])('refuses to show records from %s', async (_label, row) => {
+    await expect(store(scripted([row]).client).load('10042')).rejects.toBeInstanceOf(
+      IntegrityError,
+    );
+  });
+});
+
+describe('SqlIncidentStore.findApplied', () => {
+  it('finds the issue and request content an idempotency key was used for', async () => {
+    const { client, calls } = scripted([{ issue_id: '10042', request_hash: 'r'.repeat(64) }]);
+    await expect(store(client).findApplied('k-1')).resolves.toEqual({
+      issueId: '10042',
+      requestHash: 'r'.repeat(64),
+    });
+    expect(calls[0]?.query).toBe(
+      'SELECT issue_id, request_hash FROM incident_event WHERE idempotency_key = ?',
+    );
+    await expect(store(scripted([]).client).findApplied('k-1')).resolves.toBeNull();
+  });
+});
+
+describe('SqlIncidentStore.append', () => {
+  it('writes the change as the event right after the expected head, in one INSERT', async () => {
+    const { client, calls } = scripted({ affectedRows: 1 });
+    await expect(store(client).append(append)).resolves.toBe('appended');
+    const expected = nextEvent(
+      null,
+      {
+        issueKey: 'INC-412',
+        type: 'decision.recorded',
+        payload: decision,
+        actor: 'acc-tomasz',
+        at: append.at,
+      },
+      sha256,
+    );
+    expect(calls[0]?.query).toMatch(/^INSERT IGNORE INTO incident_event/);
+    expect(calls[0]?.params).toEqual([
+      '10042',
+      '1',
+      'INC-412',
+      'decision.recorded',
+      canonicalJson(decision),
+      'acc-tomasz',
+      append.at,
+      GENESIS_HASH,
+      expected.hash,
+      'k-1',
+      'r'.repeat(64),
+      1,
+    ]);
+  });
+
+  it('chains onto the expected head', async () => {
+    const { client, calls } = scripted({ affectedRows: 1 });
+    await store(client).append({ ...append, expectedHead: { seq: 4, hash: 'b'.repeat(64) } });
+    expect(calls[0]?.params[1]).toBe('5');
+    expect(calls[0]?.params[7]).toBe('b'.repeat(64));
+  });
+
+  it('reports a conflict when another write took that place in the chain', async () => {
+    const { client } = scripted({ affectedRows: 0 }, []);
+    await expect(store(client).append(append)).resolves.toBe('conflict');
+  });
+
+  it('reports a duplicate when the idempotency key is already used', async () => {
+    const { client } = scripted({ affectedRows: 0 }, [{ found: 1 }]);
+    await expect(store(client).append(append)).resolves.toBe('duplicate');
+  });
+
+  it('refuses a value too long for its column rather than letting INSERT IGNORE truncate it', async () => {
+    const { client } = scripted();
+    await expect(
+      store(client).append({ ...append, actor: 'x'.repeat(129) }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    expect(client.modify).not.toHaveBeenCalled();
+  });
+});

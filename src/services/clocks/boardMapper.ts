@@ -1,0 +1,130 @@
+import type { Board, BoardObligation, DecisionTarget } from '@clockwork/shared';
+import type { EntityProfile, Regime } from '@clockwork/shared/rules';
+import { allows } from '../../domain/access/policy';
+import type { Evaluation } from '../../domain/evaluate';
+import type { ObligationView } from '../../domain/obligations/view';
+import type { ProjectAccess } from '../../ports/access';
+import type { JiraIssue, JiraUser } from '../../ports/jira';
+
+/** Everything one board is built from. */
+export interface BoardSource {
+  readonly issue: JiraIssue;
+  readonly profile: EntityProfile | null;
+  readonly regimes: readonly Regime[];
+  readonly evaluation: Evaluation;
+  readonly access: ProjectAccess;
+  readonly people: readonly JiraUser[];
+  readonly degraded: readonly 'people'[];
+  readonly now: string;
+}
+
+function toObligation(view: ObligationView, regimes: readonly Regime[]): BoardObligation {
+  const outcomes = regimes.find((regime) => regime.id === view.regime.id)?.trigger.outcomes ?? [];
+  return {
+    ...view,
+    approvals: [...view.approvals],
+    escalation: {
+      thresholds: [...view.escalation.thresholds],
+      crossed: [...view.escalation.crossed],
+      window: view.escalation.window,
+    },
+    decision: view.decision && {
+      id: view.decision.id,
+      outcome: view.decision.outcome,
+      // Recorded decisions are validated against the regime, so the label exists.
+      outcomeLabel:
+        outcomes.find((outcome) => outcome.id === view.decision?.outcome)?.label ??
+        view.decision.outcome,
+      decidedAt: view.decision.decidedAt,
+      decidedBy: view.decision.decidedBy,
+    },
+    clocks: view.clocks.map((clock) => ({
+      ...clock,
+      anchor:
+        clock.anchor.event === 'decision'
+          ? { event: 'decision', at: clock.anchor.at }
+          : clock.anchor,
+      steps: [...clock.steps],
+      citation: { ref: clock.citation.ref, url: clock.citation.url },
+    })),
+    adjustments: {
+      ...view.adjustments,
+      activePause: view.adjustments.activePause && {
+        pausedAt: view.adjustments.activePause.pausedAt,
+        reason: view.adjustments.activePause.reason,
+      },
+    },
+    relief: view.relief && {
+      latestAt: view.relief.latestAt,
+      closedDays: [...view.relief.closedDays],
+      citation: { ref: view.relief.citation.ref, url: view.relief.citation.url },
+    },
+  };
+}
+
+/** Regimes and entities matching `include`, as decision targets, in regime order. */
+function decisionTargets(
+  regimes: readonly Regime[],
+  obligations: readonly ObligationView[],
+  include: (obligation: ObligationView) => boolean,
+): DecisionTarget[] {
+  return regimes.flatMap((regime) => {
+    const entityIds = [
+      ...new Set(
+        obligations.flatMap((o) =>
+          o.regime.id === regime.id && o.entityId !== null && include(o) ? [o.entityId] : [],
+        ),
+      ),
+    ];
+    if (entityIds.length === 0) return [];
+    return [
+      {
+        regimeId: regime.id,
+        regimeName: regime.name,
+        regimeShortName: regime.short_name,
+        decisionKind: regime.trigger.decision_kind,
+        entityIds,
+        outcomes: [...regime.trigger.outcomes],
+      },
+    ];
+  });
+}
+
+const KINDS = ['classification', 'materiality', 'data_risk'] as const;
+
+/** Maps the engine's evaluation to the `v1` board contract. */
+export function toBoard(source: BoardSource): Board {
+  const { profile, evaluation, access } = source;
+  const facts = { roles: access.roles, jiraAdmin: access.jiraAdmin };
+  return {
+    issueKey: source.issue.key,
+    generatedAt: source.now,
+    awareness: { at: source.issue.createdAt, source: 'created' },
+    profile: profile ? { status: 'configured', name: profile.name } : { status: 'missing' },
+    entities: (profile?.entities ?? []).map((entity) => ({ id: entity.id, name: entity.name })),
+    people: [...source.people],
+    degraded: [...source.degraded],
+    decidable: decisionTargets(source.regimes, evaluation.obligations, () => true),
+    decisionsNeeded: decisionTargets(
+      source.regimes,
+      evaluation.obligations,
+      (o) => o.awaitingDecision,
+    ),
+    obligations: evaluation.obligations.map((view) => toObligation(view, source.regimes)),
+    upcoming: evaluation.upcoming.map((regime) => ({
+      ...regime,
+      entityIds: [...regime.entityIds],
+    })),
+    access: {
+      roles: [...access.roles],
+      source: access.source,
+      decisionKinds: KINDS.filter((kind) => allows('decision.record', facts, kind)),
+      can: {
+        recordDecision: profile !== null && allows('decision.record', facts),
+        pauseExtend: profile !== null && allows('clock.pauseExtend', facts),
+        addManual: profile !== null && allows('obligation.addManual', facts),
+        useDemoProfile: profile === null && allows('profile.useDemo', facts),
+      },
+    },
+  };
+}

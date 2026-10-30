@@ -6,7 +6,12 @@ import { ValidationError } from './errors';
 // objects keep unknown keys so platform additions never break parsing.
 const forgeContextSchema = z.looseObject({
   accountId: z.string().min(1).optional(),
-  extension: z.looseObject({ issue: z.looseObject({ key: issueKeySchema }).optional() }).optional(),
+  extension: z
+    .looseObject({
+      issue: z.looseObject({ key: issueKeySchema }).optional(),
+      project: z.looseObject({ key: z.string().min(1).max(255) }).optional(),
+    })
+    .optional(),
 });
 
 /** The trusted, platform-provided context of one invocation. */
@@ -14,6 +19,8 @@ export interface RequestContext {
   readonly accountId: string | undefined;
   /** The issue the module is rendered on. Throws when the module has none. */
   issueKey(): string;
+  /** The project the module is rendered in. Throws when the module has none. */
+  projectKey(): string;
 }
 
 export function parseRequestContext(raw: unknown): RequestContext {
@@ -26,6 +33,11 @@ export function parseRequestContext(raw: unknown): RequestContext {
     issueKey: () => {
       const key = extension?.issue?.key;
       if (key === undefined) throw new ValidationError('This action needs an issue.');
+      return key;
+    },
+    projectKey: () => {
+      const key = extension?.project?.key;
+      if (key === undefined) throw new ValidationError('This action needs a project.');
       return key;
     },
   };

@@ -4,6 +4,13 @@
   "self": "https://example.atlassian.net/rest/api/3/issue/10042",
   "key": "INC-7",
   "fields": {
-    "created": "2026-11-14T05:44:00.000+0100"
+    "created": "2026-11-14T05:44:00.000+0100",
+    "project": {
+      "self": "https://example.atlassian.net/rest/api/3/project/10000",
+      "id": "10000",
+      "key": "INC",
+      "name": "Incidents",
+      "projectTypeKey": "service_desk"
+    }
   }
 }

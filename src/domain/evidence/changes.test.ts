@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import { EVENT_TYPE, foldChanges, type RecordChange } from './changes';
+
+const decision = {
+  id: 'd1',
+  regimeId: 'eu-dora',
+  entityIds: ['northwind-payments'],
+  kind: 'classification' as const,
+  outcome: 'major',
+  decidedAt: '2026-11-14T01:44:00.000Z',
+  decidedBy: 'acc-tomasz',
+};
+const pause = {
+  id: 'p1',
+  obligationKey: 'northwind-holdings:us-sec-8k:item_1_05',
+  pausedAt: '2026-11-26T15:00:00.000Z',
+  resumedAt: null,
+  reason: 'Law-enforcement request',
+};
+const extension = {
+  id: 'x1',
+  obligationKey: pause.obligationKey,
+  clockId: null,
+  dueAt: '2027-01-01T22:30:00.000Z',
+  grantedAt: '2026-11-30T15:00:00.000Z',
+  grantedBy: 'U.S. Attorney General',
+  reason: 'Item 1.05(c)',
+};
+const manual = {
+  id: 'm1',
+  label: 'Notify Acme Ltd',
+  counterpart: 'Acme Ltd',
+  dueAt: '2026-11-15T01:12:00.000Z',
+  ownerAccount: null,
+  createdAt: '2026-11-14T01:30:00.000Z',
+  createdBy: 'acc-tomasz',
+};
+
+describe('foldChanges', () => {
+  it('starts from no records', () => {
+    expect(foldChanges([])).toEqual({
+      entityIds: null,
+      decisions: [],
+      submissions: [],
+      pauses: [],
+      extensions: [],
+      manualObligations: [],
+    });
+  });
+
+  it('rebuilds the records from the changes in order', () => {
+    const changes: RecordChange[] = [
+      { kind: 'decision', decision, rationale: 'Critical function affected' },
+      { kind: 'pause', pause },
+      {
+        kind: 'resume',
+        pauseId: 'p1',
+        obligationKey: pause.obligationKey,
+        resumedAt: '2026-11-27T15:00:00.000Z',
+      },
+      { kind: 'extension', extension },
+      { kind: 'manual', manual },
+    ];
+    expect(foldChanges(changes)).toEqual({
+      entityIds: null,
+      decisions: [decision],
+      submissions: [],
+      pauses: [{ ...pause, resumedAt: '2026-11-27T15:00:00.000Z' }],
+      extensions: [extension],
+      manualObligations: [manual],
+    });
+  });
+
+  it('keeps the first resume of a pause, so a repeated resume cannot move it', () => {
+    const records = foldChanges([
+      { kind: 'pause', pause },
+      {
+        kind: 'resume',
+        pauseId: 'p1',
+        obligationKey: pause.obligationKey,
+        resumedAt: '2026-11-27T15:00:00.000Z',
+      },
+      {
+        kind: 'resume',
+        pauseId: 'p1',
+        obligationKey: pause.obligationKey,
+        resumedAt: '2026-11-28T15:00:00.000Z',
+      },
+    ]);
+    expect(records.pauses[0]?.resumedAt).toBe('2026-11-27T15:00:00.000Z');
+  });
+
+  it('ignores a resume for a pause it has not seen', () => {
+    const records = foldChanges([
+      { kind: 'resume', pauseId: 'p9', obligationKey: 'x', resumedAt: '2026-11-27T15:00:00.000Z' },
+    ]);
+    expect(records.pauses).toEqual([]);
+  });
+});
+
+describe('EVENT_TYPE', () => {
+  it('names one evidence event type per kind of change', () => {
+    expect(EVENT_TYPE).toEqual({
+      decision: 'decision.recorded',
+      pause: 'clock.paused',
+      resume: 'clock.resumed',
+      extension: 'clock.extended',
+      manual: 'obligation.added',
+    });
+  });
+});

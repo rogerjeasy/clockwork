@@ -1,0 +1,59 @@
+import { decisionKindSchema } from '@clockwork/shared/rules';
+import { z } from 'zod';
+
+// Validates stored change payloads at the edge (docs/standards/engineering.md).
+// Readers are tolerant of added fields, so a later schema version can add data
+// without breaking this one.
+
+const text = z.string().min(1);
+
+export const recordChangeSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('decision'),
+    rationale: z.string(),
+    decision: z.object({
+      id: text,
+      regimeId: text,
+      entityIds: z.array(text),
+      kind: decisionKindSchema,
+      outcome: text,
+      decidedAt: text,
+      decidedBy: text,
+    }),
+  }),
+  z.object({
+    kind: z.literal('pause'),
+    pause: z.object({
+      id: text,
+      obligationKey: text,
+      pausedAt: text,
+      resumedAt: text.nullable(),
+      reason: z.string(),
+    }),
+  }),
+  z.object({ kind: z.literal('resume'), pauseId: text, obligationKey: text, resumedAt: text }),
+  z.object({
+    kind: z.literal('extension'),
+    extension: z.object({
+      id: text,
+      obligationKey: text,
+      clockId: text.nullable(),
+      dueAt: text,
+      grantedAt: text,
+      grantedBy: z.string(),
+      reason: z.string(),
+    }),
+  }),
+  z.object({
+    kind: z.literal('manual'),
+    manual: z.object({
+      id: text,
+      label: text,
+      counterpart: text,
+      dueAt: text,
+      ownerAccount: text.nullable(),
+      createdAt: text,
+      createdBy: text,
+    }),
+  }),
+]);

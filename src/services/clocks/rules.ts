@@ -1,0 +1,176 @@
+import type { InputOf } from '@clockwork/shared';
+import { toEpochMs } from '@clockwork/shared/time';
+import { allows, type Capability } from '../../domain/access/policy';
+import type { RecordChange } from '../../domain/evidence/changes';
+import type { ObligationView } from '../../domain/obligations/view';
+import { entityFacts, evaluatePredicate } from '../../domain/rules/predicate';
+import { NotFoundError, PermissionError, RuleError, ValidationError } from '../../platform/errors';
+import type { Context } from './clockService';
+
+// The rules a legal action must satisfy, checked against the incident as
+// loaded; the append then lands right after that state or is re-validated.
+
+const STALE = 'This deadline changed since you opened it. Review the new deadline and try again.';
+const ACTIVE: ReadonlySet<ObligationView['state']> = new Set([
+  'running',
+  'due_soon',
+  'overdue',
+  'target',
+  'target_passed',
+  'paused',
+]);
+
+/** Throws unless the caller may take the action (DESIGN.md §4). */
+export function requireCapability(
+  context: Context,
+  capability: Capability,
+  kind?: Parameters<typeof allows>[2],
+): void {
+  const facts = { roles: context.access.roles, jiraAdmin: context.access.jiraAdmin };
+  if (!allows(capability, facts, kind)) throw new PermissionError();
+}
+
+/**
+ * The obligation an action targets, with a confirmed, running deadline. A
+ * provisional deadline (decision pending), a finished obligation, or one
+ * missed before a downgrade has nothing a pause or extension could act on.
+ */
+function runningObligation(context: Context, key: string): ObligationView & { dueAt: string } {
+  const found = context.evaluation.obligations.find((obligation) => obligation.key === key);
+  if (!found) throw new NotFoundError('This obligation does not exist on this incident.');
+  if (found.awaitingDecision) {
+    throw new RuleError('Record the decision first: this deadline is provisional until then.');
+  }
+  if (found.dueAt === null || !ACTIVE.has(found.state) || found.missedBeforeDowngrade !== null) {
+    throw new RuleError('This obligation has no running deadline to change.');
+  }
+  return { ...found, dueAt: found.dueAt };
+}
+
+export function decisionChange(
+  context: Context,
+  accountId: string,
+  input: InputOf<'v1.decisions.record'>,
+  id: string,
+): RecordChange {
+  const regime = context.regimes.find((candidate) => candidate.id === input.regimeId);
+  if (!regime) throw new ValidationError('This regime is not in the rule library.');
+  requireCapability(context, 'decision.record', regime.trigger.decision_kind);
+  if (!regime.trigger.outcomes.some((outcome) => outcome.id === input.outcome)) {
+    throw new ValidationError(`${regime.short_name} does not define this outcome.`);
+  }
+  const profile = context.profile;
+  for (const entityId of input.entityIds) {
+    const entity = profile?.entities.find((candidate) => candidate.id === entityId);
+    if (!entity || evaluatePredicate(regime.applicability, entityFacts(entity)) === false) {
+      throw new ValidationError(
+        `${regime.short_name} does not apply to one of the chosen entities.`,
+      );
+    }
+  }
+  // A regime that applies but is not yet in force starts no clocks, so a
+  // decision on it would anchor nothing.
+  if (context.evaluation.upcoming.some((upcoming) => upcoming.regimeId === regime.id)) {
+    throw new ValidationError(`${regime.short_name} is not in force for this incident yet.`);
+  }
+  return {
+    kind: 'decision',
+    decision: {
+      id,
+      regimeId: regime.id,
+      entityIds: input.entityIds,
+      kind: regime.trigger.decision_kind,
+      outcome: input.outcome,
+      decidedAt: context.now,
+      decidedBy: accountId,
+    },
+    rationale: input.rationale,
+  };
+}
+
+export function pauseChange(
+  context: Context,
+  input: InputOf<'v1.clocks.pause'>,
+  id: string,
+): RecordChange {
+  requireCapability(context, 'clock.pauseExtend');
+  const obligation = runningObligation(context, input.obligationKey);
+  if (!obligation.pausable) {
+    throw new RuleError(
+      'This clock cannot be paused: its rule allows no pause. Record an extension instead.',
+    );
+  }
+  if (obligation.adjustments.activePause)
+    throw new ValidationError('This clock is already paused.');
+  if (obligation.timing === 'overdue') throw new RuleError('An overdue deadline cannot be paused.');
+  if (obligation.dueAt !== input.expectedDueAt) throw new ValidationError(STALE);
+  return {
+    kind: 'pause',
+    pause: {
+      id,
+      obligationKey: obligation.key,
+      pausedAt: context.now,
+      resumedAt: null,
+      reason: input.reason,
+    },
+  };
+}
+
+export function resumeChange(context: Context, input: InputOf<'v1.clocks.resume'>): RecordChange {
+  requireCapability(context, 'clock.pauseExtend');
+  const active = runningObligation(context, input.obligationKey).adjustments.activePause;
+  if (!active) throw new ValidationError('This clock is not paused.');
+  return {
+    kind: 'resume',
+    pauseId: active.id,
+    obligationKey: input.obligationKey,
+    resumedAt: context.now,
+  };
+}
+
+export function extensionChange(
+  context: Context,
+  input: InputOf<'v1.clocks.extend'>,
+  id: string,
+): RecordChange {
+  requireCapability(context, 'clock.pauseExtend');
+  const obligation = runningObligation(context, input.obligationKey);
+  if (obligation.dueAt !== input.expectedDueAt) throw new ValidationError(STALE);
+  if (toEpochMs(input.newDueAt) <= toEpochMs(obligation.dueAt)) {
+    throw new ValidationError('An extension must move the deadline later.');
+  }
+  return {
+    kind: 'extension',
+    extension: {
+      id,
+      obligationKey: obligation.key,
+      // Bound to the clock that governs now (ADR-21): another clock taking over drops it.
+      clockId: obligation.escalation.window?.clockId ?? null,
+      dueAt: input.newDueAt,
+      grantedAt: context.now,
+      grantedBy: input.grantedBy,
+      reason: input.reason,
+    },
+  };
+}
+
+export function manualChange(
+  context: Context,
+  accountId: string,
+  input: InputOf<'v1.obligations.addManual'>,
+  id: string,
+): RecordChange {
+  requireCapability(context, 'obligation.addManual');
+  return {
+    kind: 'manual',
+    manual: {
+      id,
+      label: input.label,
+      counterpart: input.counterpart,
+      dueAt: input.dueAt,
+      ownerAccount: input.ownerAccountId,
+      createdAt: context.now,
+      createdBy: accountId,
+    },
+  };
+}

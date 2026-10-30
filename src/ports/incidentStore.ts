@@ -1,0 +1,52 @@
+import type { RecordChange } from '../domain/evidence/changes';
+import type { IncidentRecords } from '../domain/obligations/records';
+
+export type { IncidentRecords, RecordChange };
+
+/** The last event of an incident's chain: what the next write must follow. */
+export interface ChainHead {
+  readonly seq: number;
+  readonly hash: string;
+}
+
+export interface LoadedIncident {
+  readonly records: IncidentRecords;
+  /** Null for an incident with no events yet. */
+  readonly head: ChainHead | null;
+}
+
+/** A request already applied under an idempotency key. */
+export interface AppliedRequest {
+  readonly issueId: string;
+  readonly requestHash: string;
+}
+
+export interface AppendRequest {
+  /** Jira's issue id: stable when an issue moves project, unlike its key. */
+  readonly issueId: string;
+  readonly issueKey: string;
+  /** The head the change was validated against; the write lands right after it or not at all. */
+  readonly expectedHead: ChainHead | null;
+  readonly idempotencyKey: string;
+  /** Hash of the request's content, so a reused key with other content is refused. */
+  readonly requestHash: string;
+  readonly change: RecordChange;
+  /** The account that took the action, or `system`. */
+  readonly actor: string;
+  readonly at: string;
+}
+
+/**
+ * Stores an incident's evidence chain, from which its records are rebuilt
+ * (ADR-20). Each legal action is one append, so the record and its evidence
+ * are written together or not at all (docs/standards/api.md).
+ */
+export interface IncidentStorePort {
+  load(issueId: string): Promise<LoadedIncident>;
+  findApplied(idempotencyKey: string): Promise<AppliedRequest | null>;
+  /**
+   * `appended`, `conflict` when another write moved the head (reload and
+   * re-validate), or `duplicate` when the idempotency key is already used.
+   */
+  append(request: AppendRequest): Promise<'appended' | 'conflict' | 'duplicate'>;
+}

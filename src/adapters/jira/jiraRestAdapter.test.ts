@@ -9,27 +9,16 @@ import {
 import type { ResponseLike } from '../http';
 import created from './fixtures/issue-created.json';
 import malformed from './fixtures/issue-malformed.json';
+import usersBulk from './fixtures/users-bulk.json';
 import { createJiraRestAdapter } from './jiraRestAdapter';
-
-function jsonResponse(status: number, body: unknown): ResponseLike {
-  return {
-    status,
-    ok: status < 300,
-    headers: { get: () => null },
-    json: () => Promise.resolve(body),
-  };
-}
+import { instantRetries, jsonResponse } from '../../testing/http';
 
 function adapterReturning(...responses: ResponseLike[]) {
   const requestJira = vi.fn<(r: Route) => Promise<ResponseLike>>();
   for (const r of responses) requestJira.mockResolvedValueOnce(r);
   const adapter = createJiraRestAdapter({
     requestJira,
-    http: {
-      sleep: () => Promise.resolve(),
-      random: () => 0,
-      logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
-    },
+    http: instantRetries(),
   });
   return { adapter, requestJira };
 }
@@ -38,11 +27,13 @@ describe('JiraRestAdapter.getIssue', () => {
   it('asks Jira only for the fields it needs and returns created time in UTC', async () => {
     const { adapter, requestJira } = adapterReturning(jsonResponse(200, created));
     await expect(adapter.getIssue('INC-7')).resolves.toEqual({
+      id: '10042',
       key: 'INC-7',
+      projectKey: 'INC',
       createdAt: '2026-11-14T04:44:00.000Z',
     });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
-      route`/rest/api/3/issue/${'INC-7'}?fields=created`.value,
+      route`/rest/api/3/issue/${'INC-7'}?fields=created,project`.value,
     );
   });
 
@@ -65,7 +56,11 @@ describe('JiraRestAdapter.getIssue', () => {
 
   it('rejects a created time without an offset, because its zone would be a guess', async () => {
     const { adapter } = adapterReturning(
-      jsonResponse(200, { key: 'INC-7', fields: { created: '2026-11-14T05:44:00.000' } }),
+      jsonResponse(200, {
+        id: '10042',
+        key: 'INC-7',
+        fields: { created: '2026-11-14T05:44:00.000', project: { key: 'INC' } },
+      }),
     );
     await expect(adapter.getIssue('INC-7')).rejects.toBeInstanceOf(UpstreamUnavailable);
   });
@@ -104,5 +99,43 @@ describe('JiraRestAdapter.getIssue', () => {
     );
     await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ key: 'INC-7' });
     expect(requestJira).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('JiraRestAdapter.getUsers', () => {
+  it('returns display names for the account ids, read in one bulk call', async () => {
+    const { adapter, requestJira } = adapterReturning(jsonResponse(200, usersBulk));
+    await expect(
+      adapter.getUsers(['5b10a2844c20165700ede21g', '5b10ac8d82e05b22cc7d4ef5']),
+    ).resolves.toEqual([
+      { accountId: '5b10a2844c20165700ede21g', displayName: 'Mia Krystof' },
+      { accountId: '5b10ac8d82e05b22cc7d4ef5', displayName: 'Priya Varga' },
+    ]);
+    expect(requestJira.mock.calls[0]?.[0].value).toBe(
+      '/rest/api/3/user/bulk?maxResults=50&accountId=5b10a2844c20165700ede21g&accountId=5b10ac8d82e05b22cc7d4ef5',
+    );
+  });
+
+  it('makes no call for an empty list and asks once per batch of 50', async () => {
+    const empty = adapterReturning();
+    await expect(empty.adapter.getUsers([])).resolves.toEqual([]);
+    expect(empty.requestJira).not.toHaveBeenCalled();
+    const page = { values: [] };
+    const many = adapterReturning(jsonResponse(200, page), jsonResponse(200, page));
+    await many.adapter.getUsers(Array.from({ length: 51 }, (_, i) => `acc-${String(i)}`));
+    expect(many.requestJira).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops duplicate ids before asking', async () => {
+    const { adapter, requestJira } = adapterReturning(jsonResponse(200, { values: [] }));
+    await adapter.getUsers(['a', 'a']);
+    expect(requestJira.mock.calls[0]?.[0].value).toBe(
+      '/rest/api/3/user/bulk?maxResults=50&accountId=a',
+    );
+  });
+
+  it('rejects a body that does not match what Jira documents', async () => {
+    const { adapter } = adapterReturning(jsonResponse(200, { values: [{ accountId: 1 }] }));
+    await expect(adapter.getUsers(['a'])).rejects.toBeInstanceOf(UpstreamUnavailable);
   });
 });

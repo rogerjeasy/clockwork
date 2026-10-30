@@ -27,4 +27,19 @@ describe('parseRequestContext', () => {
     const ctx = parseRequestContext({ accountId: 'a-1' });
     expect(() => ctx.issueKey()).toThrow(ValidationError);
   });
+
+  it('reads the project the module is rendered in', () => {
+    const ctx = parseRequestContext({
+      accountId: 'a-1',
+      extension: {
+        issue: { key: 'INC-7' },
+        project: { key: 'INC', id: '10000', type: 'service_desk' },
+      },
+    });
+    expect(ctx.projectKey()).toBe('INC');
+  });
+
+  it('throws only when a project is asked for on a module without one', () => {
+    expect(() => parseRequestContext({ accountId: 'a-1' }).projectKey()).toThrow(ValidationError);
+  });
 });

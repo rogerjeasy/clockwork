@@ -1,13 +1,11 @@
+import type { Capability } from '../domain/access/policy';
+
 /** Who is calling, as established by the Forge invocation context. */
 export interface Caller {
   readonly accountId: string;
 }
 
-/**
- * Every action a caller can be allowed to take (the matrix in DESIGN.md §4).
- * Each callable names exactly one.
- */
-export type Capability = 'incident.view';
+export type { Capability };
 
 export type Policy = (caller: Caller, scope: unknown) => Promise<boolean>;
 

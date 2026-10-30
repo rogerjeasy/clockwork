@@ -5,11 +5,26 @@ import { createHandlerFactory } from './defineHandler';
 import { NotFoundError, PermissionError } from './errors';
 import type { Logger } from './logger';
 
-const contract = contracts['v1.incident.getSummary'];
+const contract = contracts['v1.clocks.getBoard'];
 const OUTPUT = {
   issueKey: 'INC-7',
-  awareness: { at: '2026-11-14T04:44:00.000Z', source: 'created' },
-} as const;
+  generatedAt: '2026-11-14T04:44:00.000Z',
+  awareness: { at: '2026-11-14T04:44:00.000Z', source: 'created' as const },
+  profile: { status: 'missing' as const },
+  entities: [],
+  people: [],
+  degraded: [],
+  decidable: [],
+  decisionsNeeded: [],
+  obligations: [],
+  upcoming: [],
+  access: {
+    roles: [],
+    source: 'none' as const,
+    decisionKinds: [],
+    can: { recordDecision: false, pauseExtend: false, addManual: false, useDemoProfile: false },
+  },
+};
 const CONTEXT = { accountId: 'acc-1', extension: { issue: { key: 'INC-7' } } };
 
 function setup(overrides: { allow?: boolean } = {}) {
@@ -17,9 +32,7 @@ function setup(overrides: { allow?: boolean } = {}) {
   const ticks = [100, 142.4];
   const define = createHandlerFactory({
     logger,
-    authorizer: createAuthorizer({
-      'incident.view': () => Promise.resolve(overrides.allow ?? true),
-    }),
+    authorizer: { can: () => Promise.resolve(overrides.allow ?? true) },
     newRequestId: () => 'req-1',
     now: () => ticks.shift() ?? 0,
   });
@@ -42,7 +55,7 @@ describe('defineHandler', () => {
     });
     expect(run).toHaveBeenCalledWith({ issueKey: 'INC-7' });
     expect(logger.info).toHaveBeenCalledWith('handler.completed', {
-      handler: 'v1.incident.getSummary',
+      handler: 'v1.clocks.getBoard',
       requestId: 'req-1',
       issueKey: 'INC-7',
       durationMs: 42,
@@ -150,7 +163,7 @@ describe('defineHandler without an issue scope', () => {
     const logger: Logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
     const define = createHandlerFactory({
       logger,
-      authorizer: createAuthorizer({ 'incident.view': () => Promise.resolve(true) }),
+      authorizer: { can: () => Promise.resolve(true) },
       newRequestId: () => 'req-2',
       now: () => 0,
     });
@@ -165,7 +178,7 @@ describe('defineHandler without an issue scope', () => {
       data: OUTPUT,
     });
     expect(logger.info).toHaveBeenCalledWith('handler.completed', {
-      handler: 'v1.incident.getSummary',
+      handler: 'v1.clocks.getBoard',
       requestId: 'req-2',
       durationMs: 0,
       outcome: 'ok',
@@ -176,7 +189,7 @@ describe('defineHandler without an issue scope', () => {
     const logger: Logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
     const define = createHandlerFactory({
       logger,
-      authorizer: createAuthorizer({ 'incident.view': () => Promise.resolve(true) }),
+      authorizer: { can: () => Promise.resolve(true) },
       newRequestId: () => 'req-3',
       now: () => 0,
     });
@@ -201,7 +214,14 @@ describe('defineHandler without an issue scope', () => {
 describe('createAuthorizer', () => {
   it('passes the caller and scope to the capability policy', async () => {
     const policy = vi.fn(() => Promise.resolve(true));
-    const authorizer = createAuthorizer({ 'incident.view': policy });
+    const deny = () => Promise.resolve(false);
+    const authorizer = createAuthorizer({
+      'incident.view': policy,
+      'decision.record': deny,
+      'clock.pauseExtend': deny,
+      'obligation.addManual': deny,
+      'profile.useDemo': deny,
+    });
     await expect(
       authorizer.can('incident.view', { accountId: 'a' }, { issueKey: 'INC-1' }),
     ).resolves.toBe(true);

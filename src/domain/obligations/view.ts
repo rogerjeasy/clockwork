@@ -59,6 +59,12 @@ export interface ObligationView {
   /** True while the decision is pending; clocks with known anchors still run (design D2). */
   readonly awaitingDecision: boolean;
   readonly decision: Decision | null;
+  /**
+   * The deadline that had already passed, unmet, when a later decision made the
+   * obligation not required. A downgrade can end an obligation; it can never
+   * hide that a deadline was missed first.
+   */
+  readonly missedBeforeDowngrade: string | null;
   readonly state: ObligationState;
   readonly timing: Timing | null;
   readonly startedAt: string | null;
@@ -95,6 +101,8 @@ export interface EscalationWindow {
 
 export interface AdjustInput {
   readonly key: string;
+  /** The governing clock; extensions of any other clock are ignored. Null for manual deadlines. */
+  readonly clockId: string | null;
   /** Pauses count only on a clock the rule marks pausable; others are ignored. */
   readonly pausable: boolean;
   readonly pauses: readonly Pause[];
@@ -115,7 +123,11 @@ export function adjustDue(
     : [];
   const extension =
     input.extensions
-      .filter((candidate) => candidate.obligationKey === input.key)
+      .filter(
+        (candidate) =>
+          candidate.obligationKey === input.key &&
+          (candidate.clockId === null || candidate.clockId === input.clockId),
+      )
       .toSorted((a, b) => toEpochMs(a.grantedAt) - toEpochMs(b.grantedAt))
       .at(-1) ?? null;
   let pausedMs = 0;
@@ -132,6 +144,8 @@ export function adjustDue(
 export interface StateInput {
   readonly submitted: boolean;
   readonly notRequired: boolean;
+  /** Not required now, but its deadline passed unmet before the downgrade. */
+  readonly missedBeforeDowngrade: boolean;
   readonly awaitingDecision: boolean;
   readonly activePause: Pause | null;
   /** The governing window, or null when no clock can run yet. */
@@ -155,6 +169,10 @@ export interface DerivedState {
 export function deriveState(input: StateInput): DerivedState {
   const quiet = (state: ObligationState): DerivedState => ({ state, timing: null, crossed: [] });
   if (input.submitted) return quiet('submitted');
+  // Shown as overdue but not chased again: the owner was chased before the downgrade.
+  if (input.notRequired && input.missedBeforeDowngrade) {
+    return { state: 'overdue', timing: 'overdue', crossed: [] };
+  }
   if (input.notRequired) return quiet('not_required');
   if (input.activePause) return quiet('paused');
   if (!input.window) return quiet(input.awaitingDecision ? 'needs_decision' : 'not_started');

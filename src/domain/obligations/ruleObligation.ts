@@ -6,6 +6,7 @@ import {
   citationOf,
   computeClocks,
   governingClock,
+  type ClockInput,
   type ClockView,
   type GoverningClock,
 } from './clocks';
@@ -46,12 +47,50 @@ function recognisedDecisions(regime: Regime, decisions: readonly Decision[]): De
   );
 }
 
-function resolve({ entity, regime, obligation, input }: RuleContext): DecisionResolution {
+interface Decided {
+  readonly required: readonly string[];
+  readonly decisions: readonly Decision[];
+  readonly resolution: DecisionResolution;
+}
+
+function resolve({ entity, regime, obligation, input }: RuleContext): Decided {
   const required =
     obligation.when ??
     regime.trigger.outcomes.filter((outcome) => outcome.notifiable).map((outcome) => outcome.id);
   const decisions = recognisedDecisions(regime, input.incident.decisions);
-  return resolveDecision(decisions, regime.id, entity.id, required);
+  return {
+    required,
+    decisions,
+    resolution: resolveDecision(decisions, regime.id, entity.id, required),
+  };
+}
+
+type ClockBase = Omit<ClockInput, 'decision' | 'now'>;
+
+/**
+ * The deadline that was already running, and passed unmet, when a later
+ * decision made the obligation not required. It is recomputed from the
+ * decisions before the downgrade, with extensions and pauses applied.
+ */
+function missedBeforeDowngrade(
+  ctx: RuleContext,
+  key: string,
+  decided: Decided,
+  base: ClockBase,
+): EscalationWindow | null {
+  const { resolution } = decided;
+  if (resolution.status !== 'not_required') return null;
+  const downgradedAt = toEpochMs(resolution.decision.decidedAt);
+  const earlier = decided.decisions.filter((d) => toEpochMs(d.decidedAt) < downgradedAt);
+  const prior = resolveDecision(earlier, ctx.regime.id, ctx.entity.id, decided.required);
+  if (prior.status !== 'required') return null;
+  const clocks = computeClocks({
+    ...base,
+    decision: { anchorAt: prior.anchorAt, id: prior.decision.id },
+    now: resolution.decision.decidedAt,
+  });
+  const { window } = timed(clocks, key, ctx);
+  return window && toEpochMs(window.dueAt) < downgradedAt ? window : null;
 }
 
 function counterpartOf(counterpart: RegimeObligation['counterpart'], entity: Entity): Counterpart {
@@ -122,6 +161,7 @@ function timed(clocks: readonly ClockView[], key: string, ctx: RuleContext): Tim
   if (!governing) return { governing, window: null, adjustments: NO_ADJUSTMENTS };
   const { dueAt, adjustments } = adjustDue(governing.dueAt, {
     key,
+    clockId: governing.id,
     pausable: governing.pausable,
     ...ctx.input.incident,
   });
@@ -146,27 +186,37 @@ export function ruleObligation(ctx: RuleContext): ObligationView {
   const { entity, regime, obligation, input } = ctx;
   const { incident, now } = input;
   const key = obligationKey(entity.id, regime.id, obligation.kind);
-  const resolution = resolve(ctx);
+  const decided = resolve(ctx);
+  const { resolution } = decided;
   const counterpart = counterpartOf(obligation.counterpart, entity);
-  const clocks = computeClocks({
+  const base: ClockBase = {
     obligation,
     citations: regime.citations,
     awarenessAt: incident.awarenessAt,
+    submissionAt: (kind) => submissionAt(ctx, kind),
+    zone: counterpart.kind === 'regulator' ? counterpart.zone : entity.zone,
+    closures: input.profile.closures,
+  };
+  const clocks = computeClocks({
+    ...base,
     decision:
       resolution.status === 'required'
         ? { anchorAt: resolution.anchorAt, id: resolution.decision.id }
         : null,
-    submissionAt: (kind) => submissionAt(ctx, kind),
-    zone: counterpart.kind === 'regulator' ? counterpart.zone : entity.zone,
-    closures: input.profile.closures,
     now,
   });
-  const { governing, window, adjustments } = timed(clocks, key, ctx);
+  const missed = missedBeforeDowngrade(ctx, key, decided, base);
+  const timedNow = timed(clocks, key, ctx);
+  const { governing, adjustments } = timedNow;
+  // A deadline missed before a downgrade is what the row shows: never the
+  // backstop that happens to govern now, which would read as a live countdown.
+  const window = missed ?? timedNow.window;
   const dueAt = window?.dueAt ?? null;
   const mode = obligation.clocks.every((clock) => clock.mode === 'soft') ? 'soft' : 'hard';
   const derived = deriveState({
     submitted: incident.submissions.some((submission) => submission.obligationKey === key),
     notRequired: resolution.status === 'not_required',
+    missedBeforeDowngrade: missed !== null,
     awaitingDecision: resolution.status === 'undecided',
     activePause: adjustments.activePause,
     window,
@@ -187,6 +237,7 @@ export function ruleObligation(ctx: RuleContext): ObligationView {
     decisionKind: regime.trigger.decision_kind,
     awaitingDecision: resolution.status === 'undecided',
     decision: resolution.status === 'undecided' ? null : resolution.decision,
+    missedBeforeDowngrade: missed?.dueAt ?? null,
     state: derived.state,
     timing: derived.timing,
     startedAt: window?.startedAt ?? null,
@@ -197,7 +248,7 @@ export function ruleObligation(ctx: RuleContext): ObligationView {
     clocks,
     source: { kind: 'rule' },
     adjustments,
-    relief: reliefOf(ctx, dueAt, adjustments),
+    relief: missed ? null : reliefOf(ctx, dueAt, adjustments),
     escalation: { thresholds: regime.escalation_thresholds, crossed: derived.crossed, window },
   };
 }

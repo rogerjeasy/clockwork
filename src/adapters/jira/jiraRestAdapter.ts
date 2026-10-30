@@ -3,7 +3,7 @@ import { toUtcInstant } from '@clockwork/shared/time';
 import { route, type Route } from '@forge/api';
 import { z } from 'zod';
 import { UpstreamUnavailable } from '../../platform/errors';
-import type { JiraPort } from '../../ports/jira';
+import type { JiraPort, JiraUser } from '../../ports/jira';
 import {
   ensureOk,
   readJson,
@@ -14,9 +14,17 @@ import {
 
 // GET /rest/api/3/issue/{key}: only the fields requested are validated.
 const issueBodySchema = z.object({
+  id: z.string().regex(/^\d+$/),
   key: issueKeySchema,
-  fields: z.object({ created: z.string() }),
+  fields: z.object({ created: z.string(), project: z.object({ key: z.string().min(1) }) }),
 });
+
+// GET /rest/api/3/user/bulk returns a page of users. Jira does not document a
+// maximum number of accountId parameters, so ids are sent in modest batches.
+const usersBodySchema = z.object({
+  values: z.array(z.object({ accountId: z.string(), displayName: z.string() })),
+});
+const USERS_PER_REQUEST = 50;
 
 export interface JiraRestAdapterDeps {
   /** `api.asUser().requestJira` in production, so Jira applies the caller's permissions. */
@@ -28,7 +36,7 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
   return {
     async getIssue(issueKey) {
       const response = await requestWithRetry(
-        () => deps.requestJira(route`/rest/api/3/issue/${issueKey}?fields=created`),
+        () => deps.requestJira(route`/rest/api/3/issue/${issueKey}?fields=created,project`),
         deps.http,
       );
       ensureOk(response);
@@ -36,7 +44,36 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
       const createdAt = body.success ? toUtcInstant(body.data.fields.created) : null;
       if (!body.success || createdAt === null)
         throw new UpstreamUnavailable(undefined, { retryable: false, cause: body.error });
-      return { key: body.data.key, createdAt };
+      return {
+        id: body.data.id,
+        key: body.data.key,
+        projectKey: body.data.fields.project.key,
+        createdAt,
+      };
+    },
+
+    async getUsers(accountIds) {
+      const unique = [...new Set(accountIds)];
+      const users: JiraUser[] = [];
+      for (let start = 0; start < unique.length; start += USERS_PER_REQUEST) {
+        const batch = unique.slice(start, start + USERS_PER_REQUEST);
+        const query = new URLSearchParams([
+          ['maxResults', String(USERS_PER_REQUEST)],
+          ...batch.map((id): [string, string] => ['accountId', id]),
+        ]);
+        const response = await requestWithRetry(
+          () => deps.requestJira(route`/rest/api/3/user/bulk?${query}`),
+          deps.http,
+        );
+        ensureOk(response);
+        const body = usersBodySchema.safeParse(await readJson(response));
+        if (!body.success)
+          throw new UpstreamUnavailable(undefined, { retryable: false, cause: body.error });
+        users.push(
+          ...body.data.values.map(({ accountId, displayName }) => ({ accountId, displayName })),
+        );
+      }
+      return users;
     },
   };
 }
