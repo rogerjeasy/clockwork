@@ -130,6 +130,7 @@ export const PANEL_COPY = {
     resume: 'Clock resumed.',
     manual: 'Obligation added.',
     profile: 'Demo profile loaded. Every regime that applies is now on the board.',
+    teammate: 'A teammate changed this incident. The board is up to date.',
     dismiss: 'Dismiss',
   },
 } as const;

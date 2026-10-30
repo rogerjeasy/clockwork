@@ -8,3 +8,4 @@ export {
 } from './registry';
 export * from './v1/board';
 export { idempotencyKeySchema } from './v1/mutations';
+export * from './v1/events';

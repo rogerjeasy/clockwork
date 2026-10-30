@@ -13,6 +13,7 @@ import type { ProjectAccess } from '../../ports/access';
 import {
   createMemoryIncidentStore,
   createMemoryProfileStore,
+  createRecordingEvents,
   fakeJira,
   fixedAccess,
 } from '../../testing/fakes';
@@ -39,6 +40,7 @@ function service(
 ) {
   let now = '2026-11-25T15:00:00.000Z';
   const incidents = createMemoryIncidentStore();
+  const events = createRecordingEvents();
   const clocks = createClockService({
     jira: fakeJira(ISSUE),
     incidents,
@@ -55,10 +57,12 @@ function service(
     now: () => now,
     newId: () => key(),
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
+    events,
   });
   return {
     clocks,
     incidents,
+    events,
     setNow: (at: string) => {
       now = at;
     },
@@ -106,12 +110,23 @@ describe('recordDecision', () => {
     });
   });
 
+  it('tells other open panels the board changed, naming who changed it', async () => {
+    const { clocks, events } = service();
+    await clocks.recordDecision(
+      'INC-412',
+      'acc-tomasz',
+      decide('us-sec-8k', 'material', ['northwind-holdings']),
+    );
+    expect(events.sent).toEqual(['acc-tomasz']);
+  });
+
   it('answers a retried request with the board instead of applying it twice', async () => {
-    const { clocks, incidents } = service();
+    const { clocks, incidents, events } = service();
     const input = decide('us-sec-8k', 'material', ['northwind-holdings']);
     await clocks.recordDecision('INC-412', 'acc-tomasz', input);
     const again = await clocks.recordDecision('INC-412', 'acc-tomasz', input);
     expect(incidents.applied).toHaveLength(1);
+    expect(events.sent).toHaveLength(1);
     expect(obligation(again, SEC)).toMatchObject({ state: 'running' });
   });
 
@@ -452,16 +467,18 @@ describe('useDemoProfile', () => {
   const ADMIN: ProjectAccess = { roles: [], source: 'none', jiraAdmin: true };
 
   it('loads the demo profile on an installation without one', async () => {
-    const { clocks } = service({ profile: false, access: ADMIN });
+    const { clocks, events } = service({ profile: false, access: ADMIN });
     const board = await clocks.useDemoProfile('INC-412', 'acc-admin');
     expect(board.profile).toEqual({ status: 'configured', name: 'Northwind group (demo)' });
+    expect(events.sent).toEqual(['acc-admin']);
   });
 
   it('answers a repeated load, or a second admin, with the board', async () => {
-    const { clocks } = service({ access: ADMIN });
+    const { clocks, events } = service({ access: ADMIN });
     await expect(clocks.useDemoProfile('INC-412', 'acc-admin')).resolves.toMatchObject({
       profile: { status: 'configured' },
     });
+    expect(events.sent).toEqual([]);
   });
 
   it('never replaces a profile that is not the demo profile', async () => {

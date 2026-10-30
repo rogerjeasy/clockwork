@@ -6,7 +6,12 @@ import type { EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
 import type { ProjectAccess } from '../../ports/access';
-import { createMemoryIncidentStore, createMemoryProfileStore, fakeJira } from '../../testing/fakes';
+import {
+  createMemoryIncidentStore,
+  createMemoryProfileStore,
+  fakeJira,
+  createRecordingEvents,
+} from '../../testing/fakes';
 import { createClockService } from './clockService';
 
 // The boards the UI tests and the preview render, produced by the real engine
@@ -63,6 +68,7 @@ async function board(options: {
     now: () => now,
     newId: () => `id-${String((ids += 1))}`,
     sha256: (input) => createHash('sha256').update(input).digest('hex'),
+    events: createRecordingEvents(),
   });
   for (const step of options.steps ?? []) {
     now = step.at;

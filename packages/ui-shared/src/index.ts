@@ -11,6 +11,7 @@ export { createClient, CLIENT_REQUEST_ID, type Client } from './api/client';
 export { useQuery, type Query, type QueryState } from './api/useQuery';
 export { useNow } from './api/useNow';
 export { useMutation, type Mutation } from './api/useMutation';
+export { useLiveUpdates, type LiveUpdates } from './api/useLiveUpdates';
 export { PageShell, type PageShellProps, type Density } from './layout/PageShell';
 export { ErrorBoundary } from './layout/ErrorBoundary';
 export { LoadingSkeleton } from './states/LoadingSkeleton';

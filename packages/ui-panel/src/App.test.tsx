@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { Board } from '@clockwork/shared';
+import { BOARD_CHANNEL, type Board } from '@clockwork/shared';
 import { COPY } from '@clockwork/ui-shared';
 import {
   BOARDS,
+  createFakeChannels,
   createFakePlatform,
   renderWithPlatform,
   type FakeHandlers,
@@ -242,5 +243,93 @@ describe('issue panel: the Clock Board', () => {
     await userEvent.click(await screen.findByRole('button', { name: PANEL_COPY.setup.useDemo }));
     const message = await screen.findByText(PANEL_COPY.done.profile);
     expect(message.closest('[role="status"]')).toHaveFocus();
+  });
+});
+
+describe('issue panel: live updates', () => {
+  function live(accountId = 'acc-me') {
+    const channels = createFakeChannels();
+    let current: Board = BOARDS.fresh;
+    const getBoard = vi.fn(() => ({ ok: true as const, data: current }));
+    const platform = createFakePlatform({
+      now: Date.parse(BOARDS.fresh.generatedAt),
+      channels,
+      handlers: { 'v1.clocks.getBoard': getBoard },
+    });
+    renderWithPlatform(<App />, platform, { accountId });
+    return {
+      getBoard,
+      change: (board: Board) => {
+        current = board;
+      },
+      publish: (payload: unknown) => {
+        act(() => {
+          channels.publish(BOARD_CHANNEL, payload);
+        });
+      },
+    };
+  }
+
+  it('updates in place when a teammate changes the incident, and says so', async () => {
+    const { change, publish } = live();
+    await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    change(BOARDS.decided);
+    publish({ type: 'board.changed', by: 'acc-teammate' });
+    expect(await screen.findByText(PANEL_COPY.done.teammate)).toBeInTheDocument();
+    expect(
+      await screen.findByText('Next: DORA · Initial notification (CBI) · 54m left'),
+    ).toBeInTheDocument();
+  });
+
+  it('ignores the echo of its own action and anything that is not a board signal', async () => {
+    const { getBoard, publish } = live('acc-me');
+    await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    publish({ type: 'board.changed', by: 'acc-me' });
+    publish({ type: 'something.else' });
+    publish('not json');
+    await act(() => Promise.resolve());
+    expect(getBoard).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(PANEL_COPY.done.teammate)).toBeNull();
+  });
+
+  it('applies the later of two overlapping refreshes, whichever answers first', async () => {
+    const channels = createFakeChannels();
+    const answers: ((board: Board) => void)[] = [];
+    let first = true;
+    const platform = createFakePlatform({
+      now: Date.parse(BOARDS.fresh.generatedAt),
+      channels,
+      handlers: {
+        'v1.clocks.getBoard': () => {
+          if (first) {
+            first = false;
+            return { ok: true as const, data: BOARDS.fresh };
+          }
+          return new Promise((resolve) => {
+            answers.push((board) => {
+              resolve({ ok: true as const, data: board });
+            });
+          });
+        },
+      },
+    });
+    renderWithPlatform(<App />, platform, { accountId: 'acc-me' });
+    await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    act(() => {
+      channels.publish(BOARD_CHANNEL, { type: 'board.changed', by: 'acc-a' });
+      channels.publish(BOARD_CHANNEL, { type: 'board.changed', by: 'acc-b' });
+    });
+    await act(() => Promise.resolve());
+    expect(answers).toHaveLength(2);
+    // The earlier refresh answers first; the later one, with the newer board, must still apply.
+    await act(async () => {
+      answers[0]?.(BOARDS.fresh);
+      await Promise.resolve();
+      answers[1]?.(BOARDS.decided);
+      await Promise.resolve();
+    });
+    expect(
+      await screen.findByText('Next: DORA · Initial notification (CBI) · 54m left'),
+    ).toBeInTheDocument();
   });
 });

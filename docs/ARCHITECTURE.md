@@ -621,10 +621,12 @@ Caching: the latest context per incident is stored; the resolver refreshes on is
 
 ## 13. Realtime
 
-- Channels: `incident:{issueKey}` (contextOverrides to the issue) and `project:{projectId}`.
-- Backend publishes JSON events `{type: 'clock.updated'|'decision.recorded'|'draft.created'|'approval.recorded'|'submission.recorded'|'context.refreshed'|'escalation', issueKey, summary}` after each state change; payloads carry ids, not full records; the UI re-fetches.
-- Frontend subscribes via the UI bridge on mount, unsubscribes on unmount; falls back to a 60 s poll when Realtime is unavailable.
-- Numeric Realtime limits (publishes/s per installation) must be checked on the limits page before launch; the tick batches one publish per incident per run.
+- One channel, `clockwork:board:v1` (`BOARD_CHANNEL` in `@clockwork/shared`). Forge scopes it by default to the module and issue the panel is open on, so the name carries no id.
+- After every successful legal action, and when the demo profile is loaded, the resolver publishes `{type: 'board.changed', by: accountId}`. The payload carries no incident data: panels re-fetch the board through the resolver, which checks access as usual. A failed publish is logged and never fails the action.
+- Panels subscribe through the platform interface on mount and unsubscribe on unmount. They ignore the echo of their own account's action, re-fetch on a teammate's, and show "A teammate changed this incident".
+- A signal can be lost (a refused publish or a dropped socket), so panels also poll every 5 minutes while subscribed, and every 60 s when subscribing fails.
+- Every board a panel asks for or receives is numbered. A board older than the one shown is dropped, whatever order the answers arrive in.
+- Only resolvers publish (see the tick in section 12). Realtime needs no manifest module or scope.
 
 ---
 
@@ -759,12 +761,12 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 
 1. Exact JSM incident issue type names and the `Major incident` toggle's field id on the target site; the `displayConditions` and the awareness default depend on it.
 2. Teamwork Graph relationship names for work item ↔ document ↔ service traversal, and whether JSM services and organizations are reachable through the graph or only via REST. Also whether a persisted query registered on one site runs on every site and in every Forge environment, and how a deploy script supplies the contributor identity that registration needs.
-3. Realtime numeric limits per installation (publishes per second) to size the tick's batching.
+3. Realtime numeric limits per installation (publishes per second). Only resolvers publish, one signal per human action, so the volume is low; still check before launch.
 4. Whether `jira:workflowValidator` is acceptable for the judges' test site (company-managed JSM project required) or the soft guard should be default.
 5. DORA numeric thresholds and NIS2 significance criteria must be transcribed from EUR-Lex by someone with the texts open for the F2 checklist. The time limits themselves (CDR 2025/301 Art. 5, NIS2 Art. 23(4), Form 8-K B.1) were checked against the primary texts on 30 Oct 2026 and are encoded.
 6. Confluence space permission API coverage for restricting the Regulatory Records space to mapped roles at creation time.
 7. Whether JSM services can be created by REST for the demo seed; if not, the seed uses Assets `Service` objects (or Clockwork's own service records on Standard plans) as the services source and documents the manual step.
-8. Whether Forge Realtime requires a scope or manifest entry in the current release.
+8. Settled (F4.3): Forge Realtime needs no scope or manifest entry, and accepts a publish only from a function the frontend invoked.
 
 ---
 

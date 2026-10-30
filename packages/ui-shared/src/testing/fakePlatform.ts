@@ -13,6 +13,36 @@ export interface FakePlatformOptions {
   /** Resolves calls after this many ms; `Infinity` keeps them loading forever. */
   readonly delayMs?: number;
   readonly enableTheme?: () => Promise<void>;
+  /** Realtime channels to publish on in tests; `unavailable` makes subscribing fail. */
+  readonly channels?: FakeChannels | 'unavailable';
+}
+
+/** In-memory Realtime: what a test publishes reaches every subscriber of that channel. */
+export interface FakeChannels {
+  publish(channel: string, payload: unknown): void;
+  subscribe(channel: string, onEvent: (payload: unknown) => void): () => void;
+  listeners(channel: string): number;
+}
+
+export function createFakeChannels(): FakeChannels {
+  const subscribers = new Map<string, Set<(payload: unknown) => void>>();
+  const of = (channel: string) => {
+    const set = subscribers.get(channel) ?? new Set();
+    subscribers.set(channel, set);
+    return set;
+  };
+  return {
+    publish(channel, payload) {
+      for (const onEvent of of(channel)) onEvent(payload);
+    },
+    subscribe(channel, onEvent) {
+      of(channel).add(onEvent);
+      return () => {
+        of(channel).delete(onEvent);
+      };
+    },
+    listeners: (channel) => of(channel).size,
+  };
 }
 
 /** A platform for tests and the preview: canned responses, frozen time, no Forge. */
@@ -34,6 +64,12 @@ export function createFakePlatform(options: FakePlatformOptions = {}): Platform 
       return handler(payload);
     },
     enableTheme: options.enableTheme ?? (() => Promise.resolve()),
+    subscribe(channel, onEvent) {
+      if (options.channels === 'unavailable') {
+        return Promise.reject(new Error('Realtime is unavailable'));
+      }
+      return Promise.resolve(options.channels?.subscribe(channel, onEvent) ?? (() => undefined));
+    },
     now: () => options.now ?? Date.UTC(2026, 10, 14, 6, 44),
   };
 }

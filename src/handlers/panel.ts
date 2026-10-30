@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { contracts } from '@clockwork/shared';
 import api from '@forge/api';
+import { publish } from '@forge/realtime';
 import Resolver from '@forge/resolver';
 import sql from '@forge/sql';
 import { z } from 'zod';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
+import { createBoardEvents } from '../adapters/realtime/boardEvents';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
@@ -43,6 +45,7 @@ const clocks = createClockService({
   now: nowIso,
   newId: randomUUID,
   sha256,
+  events: createBoardEvents({ publish, logger }),
 });
 
 const projectScope = z.object({ projectKey: z.string() });

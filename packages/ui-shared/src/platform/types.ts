@@ -17,6 +17,11 @@ export interface Platform {
   getContext(): Promise<PlatformContext>;
   invoke(key: ContractKey, payload: unknown): Promise<unknown>;
   enableTheme(): Promise<void>;
+  /**
+   * Listens on a Realtime channel scoped to the current issue. Resolves with a
+   * function that stops listening; rejects when Realtime is unavailable.
+   */
+  subscribe(channel: string, onEvent: (payload: unknown) => void): Promise<() => void>;
   /** Epoch milliseconds. Injected so screenshots and tests can freeze time. */
   now(): number;
 }

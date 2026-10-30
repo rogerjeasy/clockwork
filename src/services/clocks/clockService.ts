@@ -4,6 +4,7 @@ import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import type { RecordChange } from '../../domain/evidence/changes';
 import { evaluate, type Evaluation } from '../../domain/evaluate';
 import { ConfigError, UpstreamUnavailable, ValidationError } from '../../platform/errors';
+import type { BoardEventsPort } from '../../ports/boardEvents';
 import type { AccessPort, ProjectAccess } from '../../ports/access';
 import type { ChainHead, IncidentRecords, IncidentStorePort } from '../../ports/incidentStore';
 import type { JiraIssue, JiraPort, JiraUser } from '../../ports/jira';
@@ -29,6 +30,7 @@ export interface ClockServiceDeps {
   readonly now: () => string;
   readonly newId: () => string;
   readonly sha256: Hasher;
+  readonly events: BoardEventsPort;
 }
 
 /** Reading and acting on the Clock Board of one incident. Each method returns the new board. */
@@ -143,7 +145,10 @@ export function createClockService(deps: ClockServiceDeps): ClockService {
         actor: accountId,
         at: context.now,
       });
-      if (outcome === 'appended') return board(await load(issueKey, accountId));
+      if (outcome === 'appended') {
+        await deps.events.boardChanged(accountId);
+        return board(await load(issueKey, accountId));
+      }
     }
     throw new UpstreamUnavailable(BUSY);
   }
@@ -214,6 +219,7 @@ export function createClockService(deps: ClockServiceDeps): ClockService {
       // Never replaces a profile, which may already anchor live obligations; a
       // repeat, or a second admin, finding the demo profile in place is fine.
       const created = await deps.profiles.createIfMissing(deps.demoProfile);
+      if (created) await deps.events.boardChanged(accountId);
       const current = created ? deps.demoProfile : await deps.profiles.get();
       if (canonicalJson(current) !== canonicalJson(deps.demoProfile)) {
         throw new ValidationError('This site already has its own entity profile.');

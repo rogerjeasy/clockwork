@@ -3,6 +3,7 @@ import { firedEscalations } from '../domain/escalation/escalations';
 import { foldChanges, type RecordChange } from '../domain/evidence/changes';
 import { PermissionError } from '../platform/errors';
 import type { AccessPort, ProjectAccess } from '../ports/access';
+import type { BoardEventsPort } from '../ports/boardEvents';
 import type { AppendRequest, IncidentStorePort } from '../ports/incidentStore';
 import type { JiraIssue, JiraPort, JiraUser } from '../ports/jira';
 import type { ProfileStorePort } from '../ports/profileStore';
@@ -102,5 +103,17 @@ export function fakeJira(
       users === 'forbidden'
         ? Promise.reject(new PermissionError())
         : Promise.resolve(users.filter((user) => ids.includes(user.accountId))),
+  };
+}
+
+/** Records who each board-changed signal was sent for. */
+export function createRecordingEvents(): BoardEventsPort & { readonly sent: string[] } {
+  const sent: string[] = [];
+  return {
+    sent,
+    boardChanged(by) {
+      sent.push(by);
+      return Promise.resolve();
+    },
   };
 }

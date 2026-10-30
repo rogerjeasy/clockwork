@@ -7,6 +7,7 @@ import {
   createMemoryProfileStore,
   fakeJira,
   fixedAccess,
+  createRecordingEvents,
 } from '../../testing/fakes';
 import { createClockService } from './clockService';
 
@@ -33,6 +34,7 @@ function service(options: { profile?: boolean; access?: ProjectAccess; names?: '
     demoProfile: DEMO_PROFILE,
     now: () => NOW,
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
+    events: createRecordingEvents(),
     newId: (() => {
       let n = 0;
       return () => `id-${String((n += 1))}`;
