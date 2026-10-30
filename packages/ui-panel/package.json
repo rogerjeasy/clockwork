@@ -14,7 +14,19 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@atlaskit/button": "25.6.1",
+    "@atlaskit/checkbox": "19.3.1",
+    "@atlaskit/datetime-picker": "19.4.2",
+    "@atlaskit/dropdown-menu": "21.0.5",
+    "@atlaskit/form": "18.3.1",
+    "@atlaskit/icon": "38.0.2",
     "@atlaskit/primitives": "22.6.0",
+    "@atlaskit/radio": "10.2.6",
+    "@atlaskit/section-message": "10.2.6",
+    "@atlaskit/textarea": "10.3.0",
+    "@atlaskit/textfield": "10.3.0",
+    "@atlaskit/tooltip": "24.4.3",
+    "@atlaskit/visually-hidden": "4.4.0",
     "@clockwork/shared": "0.1.0",
     "@clockwork/ui-shared": "0.1.0",
     "react": "18.3.1"
