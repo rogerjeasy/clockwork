@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { SAMPLE_BOARD } from '../testing/sampleBoard';
-import { panelModalContextSchema, panelModalResultSchema } from './v1/modal';
+import { SAMPLE_DRAFTS } from '../testing/sampleDrafts';
+import {
+  draftsModalResultSchema,
+  panelModalContextSchema,
+  panelModalResultSchema,
+} from './v1/modal';
 
 describe('panel modal contract', () => {
   it('carries which dialog to open and the board the person saw', () => {
@@ -40,5 +45,20 @@ describe('panel modal contract', () => {
     ).toBe(true);
     expect(panelModalResultSchema.safeParse(undefined).success).toBe(false);
     expect(panelModalResultSchema.safeParse({ notice: 'x' }).success).toBe(false);
+  });
+});
+
+describe('draft dialogs (F5 D8)', () => {
+  it('carry the notice the person saw, and hand back the saved view', () => {
+    const context = {
+      v: 1,
+      dialog: { kind: 'draftField', obligationKey: 'a:b:c', fieldId: '2.4' },
+      board: SAMPLE_BOARD,
+      drafts: SAMPLE_DRAFTS,
+    };
+    expect(panelModalContextSchema.safeParse(context).success).toBe(true);
+    expect(
+      draftsModalResultSchema.safeParse({ drafts: SAMPLE_DRAFTS, notice: 'Saved' }).success,
+    ).toBe(true);
   });
 });

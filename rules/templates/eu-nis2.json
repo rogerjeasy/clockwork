@@ -1,0 +1,184 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "eu-nis2",
+  "version": "2026.10",
+  "name": "NIS2 significant incident report",
+  "citations": [
+    {
+      "id": "law",
+      "ref": "Directive (EU) 2022/2555 (NIS2), Article 23(4)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+    }
+  ],
+  "fields": [
+    {
+      "id": "suspected_unlawful_or_malicious",
+      "label": "Suspected unlawful or malicious acts",
+      "description": "Whether the significant incident is suspected of being caused by unlawful or malicious acts.",
+      "citation": "law",
+      "type": "boolean",
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.maliciousIntent", "fact.incident.unauthorisedAccess"],
+        "guidance": "Say whether unlawful or malicious acts are suspected; a suspicion is enough."
+      }
+    },
+    {
+      "id": "possible_cross_border_impact",
+      "label": "Possible cross-border impact",
+      "description": "Whether the significant incident could have a cross-border impact. Art. 23(1) also requires entities to report any information enabling the CSIRT or competent authority to determine any cross-border impact.",
+      "citation": "law",
+      "type": "boolean",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.memberStates", "impact.countries"],
+        "guidance": "Say whether the incident could affect other Member States."
+      }
+    },
+    {
+      "id": "initial_assessment",
+      "label": "Initial assessment of the significant incident",
+      "description": "An initial assessment of the significant incident, including its severity and impact.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [
+          "impact.services",
+          "impact.customers",
+          "fact.incident.serviceUnavailableMinutes"
+        ],
+        "guidance": "Severity and impact so far, and what is still being established."
+      }
+    },
+    {
+      "id": "indicators_of_compromise",
+      "label": "Indicators of compromise",
+      "description": "The indicators of compromise, where available.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Hashes, addresses, domains or other indicators, where available."
+      }
+    },
+    {
+      "id": "detailed_description",
+      "label": "Detailed description of the incident",
+      "description": "A detailed description of the incident, including its severity and impact.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.summary", "impact.services", "impact.customers"],
+        "guidance": "The incident, its severity and its impact, from first sign to resolution."
+      }
+    },
+    {
+      "id": "threat_or_root_cause",
+      "label": "Type of threat or root cause",
+      "description": "The type of threat or root cause that is likely to have triggered the incident.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "The type of threat or the root cause that is likely to have triggered the incident."
+      }
+    },
+    {
+      "id": "mitigation_measures",
+      "label": "Applied and ongoing mitigation measures",
+      "description": "Applied and ongoing mitigation measures.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Measures applied and ongoing."
+      }
+    },
+    {
+      "id": "cross_border_impact",
+      "label": "Cross-border impact",
+      "description": "The cross-border impact of the incident, where applicable.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.memberStates", "impact.countries"],
+        "guidance": "Where applicable, the cross-border impact."
+      }
+    }
+  ],
+  "reports": [
+    {
+      "id": "early_warning",
+      "label": "Early warning",
+      "obligation_kinds": ["early_warning"],
+      "fields": [
+        {
+          "field": "suspected_unlawful_or_malicious",
+          "required": "conditional",
+          "condition": "where applicable"
+        },
+        {
+          "field": "possible_cross_border_impact",
+          "required": "conditional",
+          "condition": "where applicable"
+        }
+      ]
+    },
+    {
+      "id": "incident_notification",
+      "label": "Incident notification",
+      "obligation_kinds": ["notification"],
+      "fields": [
+        {
+          "field": "suspected_unlawful_or_malicious",
+          "required": "conditional",
+          "condition": "where applicable, shall update the information referred to in point (a)"
+        },
+        {
+          "field": "possible_cross_border_impact",
+          "required": "conditional",
+          "condition": "where applicable, shall update the information referred to in point (a)"
+        },
+        {
+          "field": "initial_assessment",
+          "required": "mandatory"
+        },
+        {
+          "field": "indicators_of_compromise",
+          "required": "conditional",
+          "condition": "where available"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "label": "Final",
+      "obligation_kinds": ["final"],
+      "fields": [
+        {
+          "field": "detailed_description",
+          "required": "mandatory"
+        },
+        {
+          "field": "threat_or_root_cause",
+          "required": "mandatory"
+        },
+        {
+          "field": "mitigation_measures",
+          "required": "mandatory"
+        },
+        {
+          "field": "cross_border_impact",
+          "required": "conditional",
+          "condition": "where applicable"
+        }
+      ]
+    }
+  ]
+}

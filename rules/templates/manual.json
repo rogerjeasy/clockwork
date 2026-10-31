@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "manual",
+  "version": "2026.10",
+  "name": "Notice under a contract or other commitment",
+  "citations": [
+    {
+      "id": "contract",
+      "ref": "The notification clause of the agreement or commitment this obligation tracks"
+    }
+  ],
+  "fields": [
+    {
+      "id": "recipient",
+      "label": "Recipient",
+      "description": "Who the notice is owed to.",
+      "citation": "contract",
+      "type": "text",
+      "fill": { "kind": "source", "source": "obligation.counterpart" }
+    },
+    {
+      "id": "reference",
+      "label": "Our reference",
+      "description": "The reference the recipient can quote back to you.",
+      "citation": "contract",
+      "type": "text",
+      "fill": { "kind": "source", "source": "incident.key" }
+    },
+    {
+      "id": "aware_at",
+      "label": "When we became aware",
+      "description": "When you became aware of the incident.",
+      "citation": "contract",
+      "type": "datetime",
+      "fill": { "kind": "source", "source": "incident.awarenessAt" }
+    },
+    {
+      "id": "what_happened",
+      "label": "What happened",
+      "description": "What happened, in terms the recipient understands.",
+      "citation": "contract",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "guidance": "Plain words, facts only; say what is still being established.",
+        "look_at": ["incident.summary", "impact.services"]
+      }
+    },
+    {
+      "id": "affected_services",
+      "label": "Services affected",
+      "description": "The services the incident affects.",
+      "citation": "contract",
+      "type": "long_text",
+      "fill": { "kind": "source", "source": "impact.services" }
+    },
+    {
+      "id": "impact_on_recipient",
+      "label": "What it means for you",
+      "description": "How the incident affects the recipient, including any of their data.",
+      "citation": "contract",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["impact.dataCategories"] }
+    },
+    {
+      "id": "actions",
+      "label": "What we are doing",
+      "description": "The actions taken and planned, and anything the recipient should do.",
+      "citation": "contract",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "next_update",
+      "label": "Next update",
+      "description": "When the recipient will hear from you next.",
+      "citation": "contract",
+      "type": "datetime",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "description": "Who the recipient can contact, and how.",
+      "citation": "contract",
+      "type": "text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": [] }
+    }
+  ],
+  "reports": [
+    {
+      "id": "notice",
+      "label": "Notice",
+      "obligation_kinds": ["manual"],
+      "fields": [
+        { "field": "recipient", "required": "mandatory" },
+        { "field": "reference", "required": "mandatory" },
+        { "field": "aware_at", "required": "mandatory" },
+        { "field": "what_happened", "required": "mandatory" },
+        { "field": "affected_services", "required": "mandatory" },
+        { "field": "impact_on_recipient", "required": "mandatory" },
+        { "field": "actions", "required": "mandatory" },
+        { "field": "next_update", "required": "optional" },
+        { "field": "contact", "required": "mandatory" }
+      ]
+    }
+  ]
+}

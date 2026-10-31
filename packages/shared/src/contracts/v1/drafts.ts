@@ -1,0 +1,154 @@
+import { z } from 'zod';
+import { FIELD_TYPES, REQUIREMENTS } from '../../rules/templateTypes';
+import { issueKeySchema, utcInstantSchema } from '../../schemas';
+import { defineContract } from '../define';
+import { obligationStateSchema } from './board';
+import { idempotencyKeySchema } from './mutations';
+
+// The Drafts tab (DESIGN.md S5, F5): an incident's notices, field by field,
+// each value with where it came from. Tolerant objects; closed enums
+// (docs/standards/api.md). Draft values reach only callers with a draft role.
+
+const id = z.string().min(1).max(200);
+const text = z.string().min(1).max(1500);
+const hash = z.string().regex(/^[0-9a-f]{64}$/);
+
+/** A field's value: text, a number, yes/no, or a list of choice codes or countries. */
+export const draftValueSchema = z.union([
+  z.string().max(10_000),
+  z.number(),
+  z.boolean(),
+  z.array(z.string().max(200)).max(100),
+]);
+
+const sourceSchema = z.object({
+  path: id,
+  label: text,
+  /** Where a person supplies it when it is missing. */
+  supplyAt: z.enum(['incident', 'profile', 'impact', 'classify', 'decision', 'submission']),
+});
+
+export const draftFieldSchema = z.object({
+  id,
+  label: text,
+  /** What the law asks for, in its words. */
+  description: z.string().min(1).max(1500),
+  type: z.enum(FIELD_TYPES),
+  choices: z.array(z.object({ code: id, label: text })).optional(),
+  contact: z.boolean(),
+  guidance: text.nullable(),
+  required: z.enum(REQUIREMENTS),
+  condition: text.nullable(),
+  value: draftValueSchema.nullable(),
+  origin: z.enum(['filled', 'edited', 'person', 'missing']),
+  sources: z.array(sourceSchema),
+  missing: z.array(sourceSchema),
+  /** For a person's field: the sources to look at, with what Clockwork knows of each. */
+  lookAt: z.array(sourceSchema.extend({ value: draftValueSchema.nullable() })),
+  /** A filled value the facts now give differently than the saved version. */
+  changedSince: z.object({ fresh: draftValueSchema.nullable() }).nullable(),
+  /** Text that should not leave the incident unreviewed (F5 D7). */
+  findings: z.array(
+    z.object({ kind: z.enum(['card', 'iban', 'email', 'phone']), start: z.int(), end: z.int() }),
+  ),
+});
+export type DraftFieldView = z.infer<typeof draftFieldSchema>;
+
+const versionSchema = z.object({
+  number: z.int().positive(),
+  savedAt: utcInstantSchema,
+  savedBy: id,
+  contentHash: hash,
+});
+
+export const draftsViewSchema = z.object({
+  issueKey: issueKeySchema,
+  generatedAt: utcInstantSchema,
+  /** The obligations whose notices the caller may see, in board order. */
+  obligations: z
+    .array(
+      z.object({
+        key: id,
+        title: text,
+        counterpart: text,
+        entityName: text.nullable(),
+        state: obligationStateSchema,
+        dueAt: utcInstantSchema.nullable(),
+        awaitingDecision: z.boolean(),
+        /** False when Clockwork has no template for it (a regime added later). */
+        hasTemplate: z.boolean(),
+        latestVersion: z.int().positive().nullable(),
+      }),
+    )
+    .max(300),
+  selected: z
+    .object({
+      obligationKey: id,
+      template: z.object({
+        regime: id,
+        version: id,
+        name: text,
+        report: z.object({ id, label: text }),
+        citation: z.object({ ref: text, url: z.url().optional() }),
+      }),
+      fields: z.array(draftFieldSchema).max(200),
+      /** The saved version shown; null before the first save. */
+      version: versionSchema.nullable(),
+      versions: z.array(versionSchema).max(500),
+    })
+    .nullable(),
+  people: z.array(z.object({ accountId: id, displayName: text })).max(100),
+});
+export type DraftsView = z.infer<typeof draftsViewSchema>;
+
+export const getDrafts = defineContract({
+  version: 'v1',
+  area: 'drafts',
+  action: 'get',
+  input: z.strictObject({ obligationKey: id.nullable() }),
+  output: draftsViewSchema,
+});
+
+export const saveDraft = defineContract({
+  version: 'v1',
+  area: 'drafts',
+  action: 'save',
+  input: z.strictObject({
+    obligationKey: id,
+    /** The version the edits were made on; null for the first save. A newer one refuses the save. */
+    basedOn: z.int().positive().nullable(),
+    /** Changed fields only; null goes back to Clockwork's fill, or empties a person's field. */
+    edits: z
+      .record(z.string().min(1).max(64), draftValueSchema.nullable())
+      .refine((edits) => Object.keys(edits).length <= 100, 'At most 100 fields per save.'),
+    /** Update every field Clockwork fills to today's facts, leaving what people wrote. */
+    refill: z.boolean(),
+    /** Text fields whose flagged details (F5 D7) are replaced by a note of what was removed. */
+    mask: z.array(z.string().min(1).max(64)).max(200).optional(),
+    idempotencyKey: idempotencyKeySchema,
+  }),
+  output: draftsViewSchema,
+});
+
+export const compareDrafts = defineContract({
+  version: 'v1',
+  area: 'drafts',
+  action: 'compare',
+  input: z.strictObject({
+    obligationKey: id,
+    from: z.int().positive(),
+    to: z.int().positive(),
+  }),
+  output: z.object({
+    changes: z
+      .array(
+        z.object({
+          fieldId: id,
+          label: text,
+          before: draftValueSchema.nullable(),
+          after: draftValueSchema.nullable(),
+        }),
+      )
+      .max(200),
+  }),
+});

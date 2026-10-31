@@ -249,6 +249,8 @@ export const boardSchema = z.object({
       pauseExtend: z.boolean(),
       addManual: z.boolean(),
       useDemoProfile: z.boolean(),
+      /** May open the Drafts tab: holds a role that drafts some notice (F5 D6). Added after v1 shipped. */
+      draft: z.boolean().optional(),
     }),
   }),
 });

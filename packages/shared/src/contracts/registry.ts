@@ -4,6 +4,7 @@ import { getClassification, recordFact } from './v1/classify';
 import { recordDecision } from './v1/decisions';
 import { getImpact, loadDemoImpact, setAffectedServices } from './v1/impact';
 import { addManualObligation, recordSubmission } from './v1/obligations';
+import { compareDrafts, getDrafts, saveDraft } from './v1/drafts';
 import { getWall } from './v1/wall';
 
 /** Every callable, keyed by its versioned name. UI and backend both import this map. */
@@ -21,6 +22,9 @@ export const contracts = {
   [setAffectedServices.key]: setAffectedServices,
   [loadDemoImpact.key]: loadDemoImpact,
   [getWall.key]: getWall,
+  [getDrafts.key]: getDrafts,
+  [saveDraft.key]: saveDraft,
+  [compareDrafts.key]: compareDrafts,
 } as const;
 
 export type Contracts = typeof contracts;

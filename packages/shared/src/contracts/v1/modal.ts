@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { utcInstantSchema } from '../../schemas';
 import { boardSchema } from './board';
 import { classifyViewSchema, incidentFactPathSchema } from './classify';
+import { draftsViewSchema } from './drafts';
 import { impactViewSchema } from './impact';
 
 const obligationKey = z.string().min(1).max(512);
@@ -41,6 +42,10 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
     path: incidentFactPathSchema,
     entityId: z.string().min(1).max(64).nullable(),
   }),
+  /** Edits one field of a notice (F5 D8). */
+  z.object({ kind: z.literal('draftField'), obligationKey, fieldId: z.string().min(1).max(64) }),
+  /** Compares two saved versions of a notice. */
+  z.object({ kind: z.literal('draftCompare'), obligationKey }),
 ]);
 export type PanelDialog = z.infer<typeof panelDialogSchema>;
 
@@ -57,6 +62,8 @@ export const panelModalContextSchema = z.object({
   impact: impactViewSchema.optional(),
   /** The classification the person saw, for the fact and decision dialogs. */
   classify: classifyViewSchema.optional(),
+  /** The notice the person saw, for the draft dialogs. */
+  drafts: draftsViewSchema.optional(),
 });
 export type PanelModalContext = z.infer<typeof panelModalContextSchema>;
 
@@ -80,3 +87,10 @@ export const classifyModalResultSchema = z.object({
   notice: z.string().min(1).max(500),
 });
 export type ClassifyModalResult = z.infer<typeof classifyModalResultSchema>;
+
+/** What a draft dialog hands back when it saved. */
+export const draftsModalResultSchema = z.object({
+  drafts: draftsViewSchema,
+  notice: z.string().min(1).max(500),
+});
+export type DraftsModalResult = z.infer<typeof draftsModalResultSchema>;

@@ -5,3 +5,5 @@ export * from './regime';
 export * from './profile';
 export * from './jsonSchema';
 export * from './checklist';
+export * from './draftSources';
+export * from './template';

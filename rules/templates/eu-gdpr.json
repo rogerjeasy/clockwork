@@ -1,0 +1,194 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "eu-gdpr",
+  "version": "2026.10",
+  "name": "GDPR personal data breach notification",
+  "citations": [
+    {
+      "id": "law",
+      "ref": "Regulation (EU) 2016/679 (GDPR), Articles 33 and 34",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+    }
+  ],
+  "fields": [
+    {
+      "id": "nature_of_breach",
+      "label": "Nature of the personal data breach",
+      "description": "Describe the nature of the personal data breach.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.summary", "impact.dataCategories"],
+        "guidance": "What happened to the personal data: confidentiality, integrity or availability, and how."
+      }
+    },
+    {
+      "id": "categories_of_data_subjects",
+      "label": "Categories of data subjects concerned",
+      "description": "The categories of data subjects concerned.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.customers"],
+        "guidance": "For example customers, employees or children."
+      }
+    },
+    {
+      "id": "approximate_number_of_data_subjects",
+      "label": "Approximate number of data subjects concerned",
+      "description": "The approximate number of data subjects concerned.",
+      "citation": "law",
+      "type": "number",
+      "fill": {
+        "kind": "source",
+        "source": "fact.incident.individualsAffected"
+      }
+    },
+    {
+      "id": "categories_of_personal_data_records",
+      "label": "Categories of personal data records concerned",
+      "description": "The categories of personal data records concerned.",
+      "citation": "law",
+      "type": "text",
+      "fill": {
+        "kind": "source",
+        "source": "impact.dataCategories"
+      }
+    },
+    {
+      "id": "approximate_number_of_personal_data_records",
+      "label": "Approximate number of personal data records concerned",
+      "description": "The approximate number of personal data records concerned.",
+      "citation": "law",
+      "type": "number",
+      "fill": {
+        "kind": "person",
+        "look_at": []
+      }
+    },
+    {
+      "id": "contact_point",
+      "label": "Data protection officer or other contact point",
+      "description": "Communicate the name and contact details of the data protection officer or other contact point where more information can be obtained.",
+      "citation": "law",
+      "type": "long_text",
+      "contact": true,
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "The data protection officer or another contact point, with how to reach them."
+      }
+    },
+    {
+      "id": "likely_consequences",
+      "label": "Likely consequences of the breach",
+      "description": "Describe the likely consequences of the personal data breach.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.specialCategoryData", "fact.incident.vulnerableIndividuals"],
+        "guidance": "What could happen to the people affected."
+      }
+    },
+    {
+      "id": "measures_taken_or_proposed",
+      "label": "Measures taken or proposed",
+      "description": "Describe the measures taken or proposed to be taken by the controller to address the personal data breach, including, where appropriate, measures to mitigate its possible adverse effects.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Measures to address the breach and to mitigate its possible adverse effects."
+      }
+    },
+    {
+      "id": "reasons_for_delay",
+      "label": "Reasons for the delay",
+      "description": "Where the notification to the supervisory authority is not made within 72 hours, it shall be accompanied by reasons for the delay.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Only when notifying after 72 hours: why."
+      }
+    }
+  ],
+  "reports": [
+    {
+      "id": "supervisory_authority",
+      "label": "Supervisory authority",
+      "obligation_kinds": ["supervisory_authority"],
+      "fields": [
+        {
+          "field": "nature_of_breach",
+          "required": "mandatory"
+        },
+        {
+          "field": "categories_of_data_subjects",
+          "required": "conditional",
+          "condition": "where possible"
+        },
+        {
+          "field": "approximate_number_of_data_subjects",
+          "required": "conditional",
+          "condition": "where possible"
+        },
+        {
+          "field": "categories_of_personal_data_records",
+          "required": "conditional",
+          "condition": "where possible"
+        },
+        {
+          "field": "approximate_number_of_personal_data_records",
+          "required": "conditional",
+          "condition": "where possible"
+        },
+        {
+          "field": "contact_point",
+          "required": "mandatory"
+        },
+        {
+          "field": "likely_consequences",
+          "required": "mandatory"
+        },
+        {
+          "field": "measures_taken_or_proposed",
+          "required": "mandatory"
+        },
+        {
+          "field": "reasons_for_delay",
+          "required": "conditional",
+          "condition": "where the notification is not made within 72 hours"
+        }
+      ]
+    },
+    {
+      "id": "data_subjects",
+      "label": "Data subjects",
+      "obligation_kinds": ["data_subjects"],
+      "fields": [
+        {
+          "field": "nature_of_breach",
+          "required": "mandatory"
+        },
+        {
+          "field": "contact_point",
+          "required": "mandatory"
+        },
+        {
+          "field": "likely_consequences",
+          "required": "mandatory"
+        },
+        {
+          "field": "measures_taken_or_proposed",
+          "required": "mandatory"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "us-sec-8k",
+  "version": "2026.10",
+  "name": "SEC Form 8-K Item 1.05",
+  "citations": [
+    {
+      "id": "law",
+      "ref": "SEC Form 8-K, Item 1.05 and its Instructions",
+      "url": "https://www.sec.gov/files/form8-k.pdf"
+    }
+  ],
+  "fields": [
+    {
+      "id": "nature",
+      "label": "Nature of the incident",
+      "description": "Describe the material aspects of the nature of the incident.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.summary"],
+        "guidance": "The material aspects of the nature of the incident; not specific technical details that would impede the response."
+      }
+    },
+    {
+      "id": "scope",
+      "label": "Scope of the incident",
+      "description": "Describe the material aspects of the scope of the incident.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.services", "impact.customers"],
+        "guidance": "The material aspects of its scope."
+      }
+    },
+    {
+      "id": "timing",
+      "label": "Timing of the incident",
+      "description": "Describe the material aspects of the timing of the incident.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.awarenessAt", "decision.decidedAt"],
+        "guidance": "The material aspects of its timing."
+      }
+    },
+    {
+      "id": "material_impact",
+      "label": "Material impact or reasonably likely material impact",
+      "description": "The material impact or reasonably likely material impact on the registrant, including its financial condition and results of operations.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.investorImpactUsd"],
+        "guidance": "The material impact or reasonably likely material impact, including on financial condition and results of operations."
+      }
+    },
+    {
+      "id": "information_not_determined_statement",
+      "label": "Statement that information is not determined or unavailable",
+      "description": "To the extent the information called for in Item 1.05(a) is not determined or is unavailable at the time of filing, a statement to this effect; an amendment (8-K/A) with it is due within four business days after it is determined or available.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Say what has not been determined or is unavailable; amend the 8-K within four business days once it is known."
+      }
+    }
+  ],
+  "reports": [
+    {
+      "id": "item_1_05",
+      "label": "Item 1 05",
+      "obligation_kinds": ["item_1_05"],
+      "fields": [
+        {
+          "field": "nature",
+          "required": "mandatory"
+        },
+        {
+          "field": "scope",
+          "required": "mandatory"
+        },
+        {
+          "field": "timing",
+          "required": "mandatory"
+        },
+        {
+          "field": "material_impact",
+          "required": "mandatory"
+        },
+        {
+          "field": "information_not_determined_statement",
+          "required": "conditional",
+          "condition": "to the extent that the information called for in Item 1.05(a) is not determined or is unavailable at the time of the required filing"
+        }
+      ]
+    }
+  ]
+}
