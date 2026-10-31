@@ -25,6 +25,7 @@ describe('panel modal contract', () => {
         approvedDraft: { version: 1, contentHash: 'b'.repeat(64) },
       },
       { kind: 'draftApprove', obligationKey: 'a:b:c' },
+      { kind: 'draftWithdraw', obligationKey: 'a:b:c', role: 'legal' },
       { kind: 'manual' },
     ]) {
       expect(panelModalContextSchema.safeParse({ v: 1, dialog, board: SAMPLE_BOARD }).success).toBe(

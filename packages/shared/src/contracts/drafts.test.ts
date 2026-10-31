@@ -114,3 +114,60 @@ describe('v1.drafts.approve (F6)', () => {
     expect(contracts['v1.drafts.approve'].output.parse(view)).toEqual(view);
   });
 });
+
+describe('v1.drafts.withdrawApproval (F6.2 R1)', () => {
+  const withdraw = contracts['v1.drafts.withdrawApproval'].input;
+  const valid = {
+    obligationKey: 'a:b:c',
+    version: 3,
+    role: 'legal',
+    reason: '  Wrong member state in 2.6.  ',
+    idempotencyKey: KEY,
+  };
+
+  it('takes the version, the role and the reason, trimmed', () => {
+    expect(withdraw.parse(valid).reason).toBe('Wrong member state in 2.6.');
+  });
+
+  it('refuses a blank or long reason and unknown keys', () => {
+    expect(withdraw.safeParse({ ...valid, reason: '  ' }).success).toBe(false);
+    expect(withdraw.safeParse({ ...valid, reason: 'x'.repeat(1001) }).success).toBe(false);
+    expect(withdraw.safeParse({ ...valid, by: 'acc-priya' }).success).toBe(false);
+  });
+});
+
+describe('v1.drafts.requestApproval (F6.2 R2)', () => {
+  const request = contracts['v1.drafts.requestApproval'];
+
+  it('takes the version to approve, and answers whether Jira notified anyone', () => {
+    expect(
+      request.input.safeParse({ obligationKey: 'a:b:c', version: 3, idempotencyKey: KEY }).success,
+    ).toBe(true);
+    expect(request.input.safeParse({ obligationKey: 'a:b:c', version: 3 }).success).toBe(false);
+    expect(request.output.safeParse({ drafts: SAMPLE_DRAFTS, notified: true }).success).toBe(true);
+  });
+
+  it('lets the drafts view carry withdrawals, the last request and whether one can be made', () => {
+    const selected = SAMPLE_DRAFTS.selected;
+    if (!selected) throw new Error('sample drafts open a notice');
+    const at = '2026-11-14T02:30:00.000Z';
+    const view = {
+      ...SAMPLE_DRAFTS,
+      selected: {
+        ...selected,
+        approval: {
+          required: ['legal' as const],
+          approvals: [],
+          canApproveAs: [],
+          blocked: 'four_eyes' as const,
+          withdrawals: [
+            { version: 1, role: 'legal' as const, by: 'acc-priya', at, reason: 'Wrong state.' },
+          ],
+          requested: { version: 1, by: 'acc-tomasz', at, mentioned: ['acc-priya'] },
+          canRequest: false,
+        },
+      },
+    };
+    expect(contracts['v1.drafts.get'].output.parse(view)).toEqual(view);
+  });
+});

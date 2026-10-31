@@ -60,6 +60,8 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('draftCompare'), obligationKey }),
   /** Reviews the latest saved version of a notice and approves it (DESIGN.md S6, F6 A7). */
   z.object({ kind: z.literal('draftApprove'), obligationKey }),
+  /** Takes back the caller's own approval of the latest version in one role (F6.2 R1). */
+  z.object({ kind: z.literal('draftWithdraw'), obligationKey, role: roleSchema }),
 ]);
 export type PanelDialog = z.infer<typeof panelDialogSchema>;
 

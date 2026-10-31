@@ -30,6 +30,9 @@ export const wallObligationSchema = boardObligationSchema.pick({
   startedAt: true,
   dueAt: true,
   mode: true,
+  // Who must approve the notice and how far its approval has come (F6.2 R6).
+  approvals: true,
+  approval: true,
 });
 export type WallObligation = z.infer<typeof wallObligationSchema>;
 

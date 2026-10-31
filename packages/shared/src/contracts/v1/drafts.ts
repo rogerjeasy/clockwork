@@ -81,6 +81,33 @@ export const approvalViewSchema = z.object({
     // Up to one per role per version: 500 versions times the six roles.
     .max(3000),
   canApproveAs: z.array(roleSchema).max(6),
+  /** Approvals taken back before filing, with the reason (F6.2 R1). Added after v1 shipped. */
+  withdrawals: z
+    .array(
+      z.object({
+        version: z.int().positive(),
+        role: roleSchema,
+        by: id,
+        at: utcInstantSchema,
+        reason: z.string().min(1).max(1000),
+      }),
+    )
+    .max(3000)
+    .optional(),
+  /** The latest request for approval of this notice (F6.2 R2). Added after v1 shipped. */
+  requested: z
+    .object({
+      version: z.int().positive(),
+      by: id,
+      at: utcInstantSchema,
+      mentioned: z.array(id).max(10),
+      /** False when Jira did not post the comment, so nobody was asked (F6.2 R4). */
+      notified: z.boolean().optional(),
+    })
+    .nullable()
+    .optional(),
+  /** Whether the caller may request approval of the latest version now. Added after v1 shipped. */
+  canRequest: z.boolean().optional(),
   blocked: z
     .enum([
       'not_required',
@@ -212,6 +239,41 @@ export const approveDraft = defineContract({
     idempotencyKey: idempotencyKeySchema,
   }),
   output: draftsViewSchema,
+});
+
+/**
+ * Takes back the caller's own approval of a version, with the reason, while
+ * the notice is not yet filed (F6.2 R1).
+ */
+export const withdrawApproval = defineContract({
+  version: 'v1',
+  area: 'drafts',
+  action: 'withdrawApproval',
+  input: z.strictObject({
+    obligationKey: id,
+    version: z.int().positive(),
+    role: roleSchema,
+    reason: z.string().trim().min(1).max(1000),
+    idempotencyKey: idempotencyKeySchema,
+  }),
+  output: draftsViewSchema,
+});
+
+/**
+ * Asks for approval of the latest version in an internal comment that
+ * @mentions who could give it (F6.2 R2). `notified` is false when the request
+ * was recorded but Jira refused the comment.
+ */
+export const requestApproval = defineContract({
+  version: 'v1',
+  area: 'drafts',
+  action: 'requestApproval',
+  input: z.strictObject({
+    obligationKey: id,
+    version: z.int().positive(),
+    idempotencyKey: idempotencyKeySchema,
+  }),
+  output: z.object({ drafts: draftsViewSchema, notified: z.boolean() }),
 });
 
 /** The formats a notice is exported in (F5.2 E5, E6). */
