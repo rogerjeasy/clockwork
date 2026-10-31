@@ -88,6 +88,32 @@ export const DRAFTS_COPY = {
       no_role: (roles: string) => `Approval needs: ${roles}.`,
     },
     review: 'Review and approve',
+    request: 'Request approval',
+    requested: (by: string, at: string, whom: string) =>
+      `Approval requested by ${by}, ${at}, from ${whom}.`,
+    requestUnposted: (by: string, at: string) =>
+      `${by} asked for approval ${at}, but Jira did not post the comment, so nobody was notified.`,
+    withdrawn: (name: string, version: number, role: string, at: string, reason: string) =>
+      `${name} withdrew approval of version ${String(version)} as ${role}, ${at}: ${reason}`,
+    withdraw: 'Withdraw my approval',
+    // Starts with the visible text, so voice control finds the button by what it says.
+    withdrawRole: (role: string) => `Withdraw my approval as ${role}`,
+    askedFrom: (whom: string) => `Approval requested from ${whom}.`,
+    notNotified:
+      'The request is recorded, but Jira did not post the comment. Reach the approvers directly.',
+  },
+  withdraw: {
+    title: 'Withdraw your approval',
+    help: 'The notice will need approval again before it is filed. Your approval stays in the record, marked as withdrawn.',
+    reason: 'Why you are withdrawing it',
+    confirm: 'Withdraw approval',
+    notice: 'Notice',
+    version: 'Version',
+    role: 'Approved as',
+    reasonRecord: 'Reason',
+    by: 'Withdrawn by',
+    at: 'Withdrawn at',
+    done: (n: number) => `Your approval of version ${String(n)} is withdrawn.`,
   },
   approve: {
     title: 'Review and approve',

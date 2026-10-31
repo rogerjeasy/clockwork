@@ -16,6 +16,7 @@ import { DueCell, IncidentCell, ObligationCell, ownerText, TimeLeftCell } from '
 import { ALL, ChoiceFilter } from '../ChoiceFilter';
 import { PageFrame } from '../PageFrame';
 import {
+  approvalRows,
   countViews,
   filterRows,
   inView,
@@ -71,13 +72,14 @@ function Wall({ view }: { view: WallView }) {
   const [projectKey, setProjectKey] = useState(ALL);
   const [mine, setMine] = useState(false);
 
-  const all = wallRows(view, now);
-  const rows = filterRows(all, {
+  const filter = {
     regimeId: regimeId === ALL ? null : regimeId,
     projectKey: projectKey === ALL ? null : projectKey,
     mine: mine ? (accountId ?? null) : null,
-  });
-  const counts = countViews(rows, now);
+  };
+  const rows = filterRows(wallRows(view, now), filter);
+  const approvals = filterRows(approvalRows(view, now), filter);
+  const counts = countViews(rows, now, approvals);
   const filtered = regimeId !== ALL || projectKey !== ALL || mine;
   const regimes = uniqueBy(
     view.incidents.flatMap((i) =>
@@ -130,7 +132,7 @@ function Wall({ view }: { view: WallView }) {
               <DataTable
                 label={C.wall.views[id]}
                 columns={cols}
-                items={rows.filter((row) => inView(row, id, now))}
+                items={id === 'approval' ? approvals : rows.filter((row) => inView(row, id, now))}
                 itemKey={(row) => row.id}
                 cardLabel={(row) => row.incident.issueKey}
                 empty={

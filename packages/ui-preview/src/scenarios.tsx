@@ -218,6 +218,13 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     },
   ),
   'panel-submitted-unapproved': panel(BOARDS.submittedUnapproved),
+  'drafts-requested': draftsTab(DRAFTS.requested, BOARDS.decided),
+  'drafts-withdrawn': draftsTab(DRAFTS.withdrawn, BOARDS.decided),
+  'dialog-draft-withdraw': dialog(
+    BOARDS.decided,
+    { kind: 'draftWithdraw', obligationKey: DORA_INITIAL, role: 'legal' },
+    { drafts: DRAFTS.approved },
+  ),
   'dialog-submit-draft': dialog(BOARDS.decided, {
     kind: 'submit',
     obligationKey: DORA_INITIAL,
@@ -256,6 +263,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   ),
   'wall-demo': page(WALLS.demo, 'jira:globalPage'),
   'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),
+  'wall-approval': page(WALLS.demo, 'jira:globalPage'),
   'wall-empty': page(WALLS.empty, 'jira:globalPage'),
   'wall-not-configured': page(WALLS.noProfile, 'jira:globalPage'),
   'project-demo': page(WALLS.project, 'jira:projectPage'),

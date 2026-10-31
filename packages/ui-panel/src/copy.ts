@@ -46,8 +46,6 @@ export const PANEL_COPY = {
     ownerAccount: (name: string) => `Owner: ${name}`,
     approvers: (roles: string) => `Approvers: ${roles}`,
     needsApproval: (roles: string) => `Needs approval: ${roles}`,
-    awaitingApproval: (roles: string, n: number) =>
-      `Awaiting approval: ${roles} · version ${String(n)}`,
     approved: (who: string, n: number) => `Approved by ${who} · version ${String(n)}`,
     approvedBy: (name: string, role: string) => `${name} (${role})`,
     filedUnapproved: (roles: string, reason: string) =>

@@ -1,6 +1,15 @@
 import { WALLS } from '@clockwork/ui-shared/testing';
 import { describe, expect, it } from 'vitest';
-import { countViews, filterRows, inView, incidentSummaries, wallRows, type WallRow } from './model';
+import {
+  approvalRows,
+  awaitingApproval,
+  countViews,
+  filterRows,
+  inView,
+  incidentSummaries,
+  wallRows,
+  type WallRow,
+} from './model';
 
 // The fixtures are evaluated at 04:50 UTC on 14 Nov 2026.
 const NOW = Date.UTC(2026, 10, 14, 4, 50);
@@ -88,11 +97,21 @@ describe('views (F4.4 D2)', () => {
     expect(rows.filter((row) => inView(row, 'undecided', NOW))).toHaveLength(2);
   });
 
+  it('awaiting approval: notices saved and still missing an approval, decided or not (F6.2 R6)', () => {
+    const awaiting = approvalRows(WALLS.demo, NOW);
+    expect(awaiting.map(describeRow)).toEqual([
+      'INC-420 DORA Initial notification needs_decision',
+      'INC-412 DORA Initial notification due_soon',
+    ]);
+    expect(awaiting.every((row) => inView(row, 'approval', NOW))).toBe(true);
+  });
+
   it('counts every view at once', () => {
-    expect(countViews(rows, NOW)).toEqual({
+    expect(countViews(rows, NOW, approvalRows(WALLS.demo, NOW))).toEqual({
       attention: 4,
       due24h: 3,
       undecided: 2,
+      approval: 2,
       all: rows.length,
     });
   });
@@ -147,5 +166,30 @@ describe('incidentSummaries (S9)', () => {
       ['NIS2', 'Not a significant incident'],
       ['SEC', 'Not material'],
     ]);
+  });
+});
+
+describe('awaitingApproval (F6.2 R6)', () => {
+  const obligationOf = (key: string) => {
+    const row = rows.find(
+      (r) =>
+        r.kind === 'obligation' && r.incident.issueKey === 'INC-412' && r.obligation.key === key,
+    );
+    if (row?.kind !== 'obligation') throw new Error(`no row for ${key}`);
+    return row.obligation;
+  };
+
+  it('names the saved version and the roles still to approve it', () => {
+    expect(awaitingApproval(obligationOf('northwind-payments:eu-dora:initial'))).toEqual({
+      version: 2,
+      roles: ['legal'],
+    });
+  });
+
+  it('is null once approved, before anything is saved, or with no approval required', () => {
+    expect(awaitingApproval(obligationOf('northwind-digital:eu-nis2:early_warning'))).toBeNull();
+    expect(
+      awaitingApproval(obligationOf('northwind-payments:eu-gdpr:supervisory_authority')),
+    ).toBeNull();
   });
 });

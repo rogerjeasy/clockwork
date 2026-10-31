@@ -1,9 +1,10 @@
 import { cssMap } from '@atlaskit/css';
 import Link from '@atlaskit/link';
 import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
-import type { WallView } from '@clockwork/shared';
+import { ROLE_LABELS, type WallView } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import {
+  COPY,
   counterpartName,
   countdownText,
   obligationTitle,
@@ -12,7 +13,7 @@ import {
 } from '@clockwork/ui-shared';
 import type { MouseEvent } from 'react';
 import { PAGES_COPY } from '../copy';
-import type { WallRow } from './wall/model';
+import { awaitingApproval, type WallRow } from './wall/model';
 
 const C = PAGES_COPY.row;
 
@@ -72,6 +73,7 @@ export function ObligationCell({ row, view }: { row: WallRow; view: WallView }) 
   }
   const { obligation } = row;
   const entity = view.entities.find((candidate) => candidate.id === obligation.entityId);
+  const awaiting = awaitingApproval(obligation);
   return (
     <Box xcss={styles.text}>
       <Stack space="space.025">
@@ -81,6 +83,14 @@ export function ObligationCell({ row, view }: { row: WallRow; view: WallView }) 
         <Text as="span" size="small" color="color.text.subtle">
           {[counterpartName(obligation.counterpart), entity?.name].filter(Boolean).join(' · ')}
         </Text>
+        {awaiting && (
+          <Text as="span" size="small">
+            {COPY.approval.awaiting(
+              awaiting.roles.map((role) => ROLE_LABELS[role]).join(', '),
+              awaiting.version,
+            )}
+          </Text>
+        )}
       </Stack>
     </Box>
   );

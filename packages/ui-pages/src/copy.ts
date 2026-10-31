@@ -11,6 +11,7 @@ export const PAGES_COPY = {
       attention: 'Needs attention',
       due24h: 'Due in 24 h',
       undecided: 'Awaiting decision',
+      approval: 'Awaiting approval',
       all: 'All open',
     },
     viewTab: (label: string, count: number) => `${label} (${String(count)})`,
@@ -27,6 +28,11 @@ export const PAGES_COPY = {
         title: 'Every incident has its decisions',
         description:
           'Incidents that still need a classification or materiality decision appear here.',
+      },
+      approval: {
+        title: 'No notice is waiting for approval',
+        description:
+          'Notices saved in an incident’s Drafts tab that still need an approval appear here.',
       },
       all: {
         title: 'No open obligations',

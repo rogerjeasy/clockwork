@@ -20,6 +20,11 @@ export const COPY = {
   obligation: {
     missingRegulator: 'Regulator not set in the entity profile',
   },
+  approval: {
+    /** A saved notice still missing approvals: on the board and on the wall (F6.2 R6). */
+    awaiting: (roles: string, version: number) =>
+      `Awaiting approval: ${roles} · version ${String(version)}`,
+  },
   countdown: {
     left: (span: string) => `${span} left`,
     overdue: (span: string) => `Overdue by ${span}`,

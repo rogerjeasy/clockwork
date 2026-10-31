@@ -1,5 +1,11 @@
-import type { ObligationState, WallIncident, WallObligation, WallView } from '@clockwork/shared';
-import { boardOrder, liveState, type Timing } from '@clockwork/shared/clock';
+import type {
+  ObligationState,
+  Role,
+  WallIncident,
+  WallObligation,
+  WallView,
+} from '@clockwork/shared';
+import { approvalNeeds, boardOrder, liveState, type Timing } from '@clockwork/shared/clock';
 
 interface RowBase {
   /** Unique across the wall: the incident and the obligation, or the incident's decision. */
@@ -28,8 +34,27 @@ export interface DecisionRow extends RowBase {
 
 export type WallRow = ObligationRow | DecisionRow;
 
-export type WallViewId = 'attention' | 'due24h' | 'undecided' | 'all';
-export const VIEW_IDS: readonly WallViewId[] = ['attention', 'due24h', 'undecided', 'all'];
+export type WallViewId = 'attention' | 'due24h' | 'undecided' | 'approval' | 'all';
+export const VIEW_IDS: readonly WallViewId[] = [
+  'attention',
+  'due24h',
+  'undecided',
+  'approval',
+  'all',
+];
+
+/**
+ * A notice saved and still missing an approval its rule requires (F6.2 R6):
+ * the version and the roles; null when approved, unsaved or needing none.
+ */
+export function awaitingApproval(
+  obligation: WallObligation,
+): { readonly version: number; readonly roles: readonly Role[] } | null {
+  const needs = approvalNeeds(obligation);
+  const version = needs?.version ?? null;
+  if (!needs || version === null || needs.missing.length === 0) return null;
+  return { version, roles: needs.missing };
+}
 
 const ATTENTION: ReadonlySet<ObligationState> = new Set([
   'overdue',
@@ -65,33 +90,63 @@ function decisionRow(
   };
 }
 
+/** One obligation as a row of its own, its state re-derived at `nowIso`. */
+function obligationRow(
+  incident: WallIncident,
+  obligation: WallObligation,
+  nowIso: string,
+): ObligationRow {
+  const { state, timing } = liveState(obligation, nowIso);
+  return {
+    kind: 'obligation',
+    id: `${incident.issueKey}|${obligation.key}`,
+    incident,
+    obligation,
+    state,
+    timing,
+    startedAt: obligation.startedAt,
+    dueAt: obligation.dueAt,
+  };
+}
+
+const inBoardOrder = (rows: readonly WallRow[]) =>
+  rows.toSorted((a, b) =>
+    boardOrder(
+      { key: a.id, state: a.state, dueAt: a.dueAt },
+      { key: b.id, state: b.state, dueAt: b.dueAt },
+    ),
+  );
+
 /** Every open obligation across incidents at `now` (epoch ms), in board order (DESIGN.md S2). */
 export function wallRows(view: WallView, now: number): WallRow[] {
   const nowIso = new Date(now).toISOString();
-  return view.incidents
-    .flatMap((incident): WallRow[] => {
-      const live = incident.obligations.map((o) => ({ ...o, live: liveState(o, nowIso) }));
-      const undecided = live.filter((o) => o.awaitingDecision);
-      const decided = live
+  return inBoardOrder(
+    view.incidents.flatMap((incident): WallRow[] => {
+      const undecided = incident.obligations
+        .filter((o) => o.awaitingDecision)
+        .map((o) => ({ ...o, live: liveState(o, nowIso) }));
+      const decided = incident.obligations
         .filter((o) => !o.awaitingDecision)
-        .map(({ live: { state, timing }, ...obligation }): ObligationRow => ({
-          kind: 'obligation',
-          id: `${incident.issueKey}|${obligation.key}`,
-          incident,
-          obligation,
-          state,
-          timing,
-          startedAt: obligation.startedAt,
-          dueAt: obligation.dueAt,
-        }));
+        .map((o) => obligationRow(incident, o, nowIso));
       return undecided.length > 0 ? [decisionRow(incident, undecided), ...decided] : decided;
-    })
-    .toSorted((a, b) =>
-      boardOrder(
-        { key: a.id, state: a.state, dueAt: a.dueAt },
-        { key: b.id, state: b.state, dueAt: b.dueAt },
-      ),
-    );
+    }),
+  );
+}
+
+/**
+ * The _Awaiting approval_ view (F6.2 R6): one row per open obligation whose
+ * saved notice still lacks an approval, decided or not, since a notice is
+ * often drafted and put to its approvers while the decision is being made.
+ */
+export function approvalRows(view: WallView, now: number): WallRow[] {
+  const nowIso = new Date(now).toISOString();
+  return inBoardOrder(
+    view.incidents.flatMap((incident) =>
+      incident.obligations
+        .filter((o) => awaitingApproval(o) !== null)
+        .map((o) => obligationRow(incident, o, nowIso)),
+    ),
+  );
 }
 
 /** Whether a row belongs in a saved view (F4.4 D2). */
@@ -108,17 +163,25 @@ export function inView(row: WallRow, view: WallViewId, now: number): boolean {
     }
     case 'undecided':
       return row.kind === 'decision';
+    case 'approval':
+      return row.kind === 'obligation' && awaitingApproval(row.obligation) !== null;
     case 'all':
       return true;
   }
 }
 
-export function countViews(rows: readonly WallRow[], now: number): Record<WallViewId, number> {
+/** How many rows each view holds; the approval view counts its own rows (`approvalRows`). */
+export function countViews(
+  rows: readonly WallRow[],
+  now: number,
+  approvals: readonly WallRow[],
+): Record<WallViewId, number> {
   const count = (view: WallViewId) => rows.filter((row) => inView(row, view, now)).length;
   return {
     attention: count('attention'),
     due24h: count('due24h'),
     undecided: count('undecided'),
+    approval: approvals.length,
     all: rows.length,
   };
 }

@@ -3,11 +3,13 @@ import { cssMap } from '@atlaskit/css';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
 import type { Board, BoardObligation, Role } from '@clockwork/shared';
+import { approvalNeeds } from '@clockwork/shared/clock';
 import { formatDual } from '@clockwork/shared/time';
 import {
   Card,
   ClockExplanation,
   ClockProgress,
+  COPY,
   countdownText,
   explainObligation,
   STATE_PRESENTATION,
@@ -73,19 +75,19 @@ function statusNote({ row, board, zone }: ObligationRowProps): string | null {
 
 /** Who must approve the notice and who has, after the owner (F6 A9); empty when none must. */
 function approvalText(board: Board, obligation: BoardObligation): string {
-  const required = obligation.approvals;
-  if (required.length === 0) return '';
   const roles = (list: readonly Role[]) => list.map((role) => PANEL_COPY.roles[role]).join(', ');
-  const { approval } = obligation;
+  const needs = approvalNeeds(obligation);
+  if (obligation.approvals.length === 0) return '';
   // A board from before approvals were tracked names the roles only.
-  if (!approval) return ` · ${R.approvers(roles(required))}`;
-  if (approval.version === null) return ` · ${R.needsApproval(roles(required))}`;
-  const open = required.filter((role) => !approval.approved.some((a) => a.role === role));
-  if (open.length > 0) return ` · ${R.awaitingApproval(roles(open), approval.version)}`;
-  const who = approval.approved
+  if (!needs) return ` · ${R.approvers(roles(obligation.approvals))}`;
+  if (needs.version === null) return ` · ${R.needsApproval(roles(needs.missing))}`;
+  if (needs.missing.length > 0) {
+    return ` · ${COPY.approval.awaiting(roles(needs.missing), needs.version)}`;
+  }
+  const who = (obligation.approval?.approved ?? [])
     .map((a) => R.approvedBy(nameOf(board, a.by), PANEL_COPY.roles[a.role]))
     .join(', ');
-  return ` · ${R.approved(who, approval.version)}`;
+  return ` · ${R.approved(who, needs.version)}`;
 }
 
 /** One obligation on the Clock Board (DESIGN.md S2). */

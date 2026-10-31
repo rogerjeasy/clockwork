@@ -3,7 +3,7 @@ import { cssMap } from '@atlaskit/css';
 import Link from '@atlaskit/link';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
-import type { DraftsView } from '@clockwork/shared';
+import type { DraftsView, Role } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { StatusIcon, usePlatformContext } from '@clockwork/ui-shared';
 import { useState, type ReactNode } from 'react';
@@ -38,6 +38,12 @@ export function DraftForm(props: {
   readonly onMask: (fieldId: string) => void;
   /** Opens the review of the latest version for approval (F6 A7). */
   readonly onReview: () => void;
+  /** Asks for approval of the latest version (F6.2 R2). */
+  readonly onRequest: () => Promise<void>;
+  /** Opens the withdrawal of the viewer's approval in a role (F6.2 R1). */
+  readonly onWithdraw: (role: Role) => void;
+  /** True once the notice is recorded as filed. */
+  readonly filed: boolean;
   /** Export and filing (F5.2), shown once a version is saved. */
   readonly filing?: (missingRequired: number) => ReactNode;
 }) {
@@ -110,7 +116,14 @@ export function DraftForm(props: {
             </Inline>
           )}
         </Stack>
-        <ApprovalSection view={props.view} selected={selected} onReview={props.onReview} />
+        <ApprovalSection
+          view={props.view}
+          selected={selected}
+          onReview={props.onReview}
+          onRequest={props.onRequest}
+          onWithdraw={props.onWithdraw}
+          filed={props.filed}
+        />
         {version !== null && props.filing?.(missing)}
         <Inline space="space.100" shouldWrap>
           {fillable > 0 && version !== null && (

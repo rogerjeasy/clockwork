@@ -15,6 +15,7 @@ import FactDialog from '../../classify/FactDialog';
 import DraftApproveDialog from '../../drafts/DraftApproveDialog';
 import DraftCompareDialog from '../../drafts/DraftCompareDialog';
 import DraftFieldDialog from '../../drafts/DraftFieldDialog';
+import DraftWithdrawDialog from '../../drafts/DraftWithdrawDialog';
 import ServicesDialog from '../../impact/ServicesDialog';
 import AddObligationDialog from './AddObligationDialog';
 import ExtendDialog from './ExtendDialog';
@@ -57,7 +58,8 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
     (context.data.dialog.kind === 'fact' && !context.data.classify) ||
     ((context.data.dialog.kind === 'draftField' ||
       context.data.dialog.kind === 'draftCompare' ||
-      context.data.dialog.kind === 'draftApprove') &&
+      context.data.dialog.kind === 'draftApprove' ||
+      context.data.dialog.kind === 'draftWithdraw') &&
       context.data.drafts?.selected?.obligationKey !== context.data.dialog.obligationKey);
   if (!context.success || unreadable) {
     return (
@@ -148,5 +150,16 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
       return drafts && <DraftCompareDialog view={drafts} onClose={close} />;
     case 'draftApprove':
       return drafts && <DraftApproveDialog view={drafts} onClose={close} onDone={doneDrafts} />;
+    case 'draftWithdraw':
+      return (
+        drafts && (
+          <DraftWithdrawDialog
+            view={drafts}
+            role={dialog.role}
+            onClose={close}
+            onDone={doneDrafts}
+          />
+        )
+      );
   }
 }

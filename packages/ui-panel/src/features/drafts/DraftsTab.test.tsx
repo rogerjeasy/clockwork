@@ -20,14 +20,24 @@ function drafts(selected: DraftsView, extra: FakeHandlers = {}) {
   };
 }
 
-async function openDrafts(selected: DraftsView, extra: FakeHandlers = {}, board = BOARDS.fresh) {
-  const shown = showPanel(board, drafts(selected, extra));
+async function openDrafts(
+  selected: DraftsView,
+  extra: FakeHandlers = {},
+  board = BOARDS.fresh,
+  accountId?: string,
+) {
+  const shown = showPanel(board, drafts(selected, extra), accountId);
   await userEvent.click(await screen.findByRole('tab', { name: PANEL_COPY.tabs.drafts }));
   return shown;
 }
 
-async function openDora(selected: DraftsView, extra: FakeHandlers = {}, board = BOARDS.fresh) {
-  const shown = await openDrafts(selected, extra, board);
+async function openDora(
+  selected: DraftsView,
+  extra: FakeHandlers = {},
+  board = BOARDS.fresh,
+  accountId?: string,
+) {
+  const shown = await openDrafts(selected, extra, board, accountId);
   await userEvent.click(
     await screen.findByRole('button', {
       name: C.notice.open('DORA · Initial notification, Northwind Payments Ltd'),
@@ -422,5 +432,93 @@ describe('issue panel: approving a notice (F6)', () => {
         approvedDraft: { version: 1, contentHash: versions[0]?.contentHash },
       },
     });
+  });
+});
+
+describe('issue panel: asking for and withdrawing approval (F6.2)', () => {
+  const A = C.approval;
+
+  it('asks who could approve, and says whom it asked', async () => {
+    const request = vi.fn(() => ({
+      ok: true as const,
+      data: { drafts: DRAFTS.requested, notified: true },
+    }));
+    const { form } = await openDora(DRAFTS.ready, { 'v1.drafts.requestApproval': request });
+    await userEvent.click(within(form).getByRole('button', { name: A.request }));
+    expect(request).toHaveBeenCalledWith({
+      obligationKey: DORA,
+      version: 1,
+      idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
+    expect(await screen.findByText(A.askedFrom('Priya Varga'))).toBeInTheDocument();
+    const section = screen.getByRole('region', { name: A.region });
+    expect(
+      within(section).getByText(
+        /^Approval requested by Tomasz Nowak, 2026-11-14 .*, from Priya Varga\.$/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(section).queryByRole('button', { name: A.request })).toBeNull();
+  });
+
+  it('says so when Jira did not post the request', async () => {
+    const { form } = await openDora(DRAFTS.ready, {
+      'v1.drafts.requestApproval': () => ({
+        ok: true as const,
+        data: { drafts: DRAFTS.requested, notified: false },
+      }),
+    });
+    await userEvent.click(within(form).getByRole('button', { name: A.request }));
+    expect(await screen.findByText(A.notNotified)).toBeInTheDocument();
+  });
+
+  it('says nobody was asked when Jira did not post the request, and offers to ask again', async () => {
+    const selected = DRAFTS.requested.selected;
+    const approval = selected?.approval;
+    if (!selected || !approval?.requested) throw new Error('the fixture has a request');
+    const unposted = {
+      ...DRAFTS.requested,
+      selected: {
+        ...selected,
+        approval: {
+          ...approval,
+          requested: { ...approval.requested, notified: false },
+          canRequest: true,
+        },
+      },
+    };
+    const { form } = await openDora(unposted);
+    const section = within(form).getByRole('region', { name: A.region });
+    expect(
+      within(section).getByText(
+        /^Tomasz Nowak asked for approval .*, but Jira did not post the comment, so nobody was notified\.$/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(section).getByRole('button', { name: A.request })).toBeInTheDocument();
+  });
+
+  it('lists an approval that was withdrawn, with the reason', async () => {
+    const { form } = await openDora(DRAFTS.withdrawn);
+    const section = within(form).getByRole('region', { name: A.region });
+    expect(
+      within(section).getByText(
+        /^Priya Varga withdrew approval of version 1 as Legal Approver, 2026-11-14 .*: The member states in 2\.6 leave out Spain\.$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('offers the approver, and only the approver, to withdraw their approval over the page', async () => {
+    const { form, opened } = await openDora(DRAFTS.approved, {}, BOARDS.decided, 'acc-priya');
+    await userEvent.click(
+      within(form).getByRole('button', { name: A.withdrawRole('Legal Approver') }),
+    );
+    expect(opened.at(-1)?.context).toMatchObject({
+      dialog: { kind: 'draftWithdraw', obligationKey: DORA, role: 'legal' },
+    });
+    expect(await screen.findByRole('form', { name: C.withdraw.title })).toBeInTheDocument();
+  });
+
+  it('offers no withdrawal to someone else', async () => {
+    const { form } = await openDora(DRAFTS.approved, {}, BOARDS.decided, 'acc-tomasz');
+    expect(within(form).queryByRole('button', { name: /^Withdraw my approval/ })).toBeNull();
   });
 });

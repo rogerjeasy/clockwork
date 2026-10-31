@@ -205,6 +205,21 @@ export const SCENARIO_META = [
     readyText: 'Filed without the approval of Legal Approver',
   },
   {
+    id: 'drafts-requested',
+    label: 'Panel · approval requested from the Legal Approver',
+    readyText: 'Approval requested by Tomasz Nowak',
+  },
+  {
+    id: 'drafts-withdrawn',
+    label: 'Panel · an approval withdrawn with its reason',
+    readyText: 'Priya Varga withdrew approval of version 1',
+  },
+  {
+    id: 'dialog-draft-withdraw',
+    label: 'Dialog · withdraw your approval',
+    readyText: DRAFTS_COPY.withdraw.reason,
+  },
+  {
     id: 'dialog-submit-draft',
     label: 'Dialog · record the submission of a saved notice',
     readyText: DRAFTS_COPY.file.filedVersion(1),
@@ -233,6 +248,12 @@ export const SCENARIO_META = [
     id: 'wall-degraded',
     label: 'Global page · names unavailable and the 200-incident cap reached',
     readyText: PAGES_COPY.truncated.title,
+  },
+  {
+    id: 'wall-approval',
+    label: 'Global page · notices awaiting approval',
+    clickTab: 'Awaiting approval',
+    readyText: 'Awaiting approval: Legal Approver · version 2',
   },
   {
     id: 'wall-empty',

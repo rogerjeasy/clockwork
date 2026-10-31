@@ -137,6 +137,24 @@ function OpenNotice(props: {
       live.replace(view, envelope.error.message);
     }
   };
+  /** Asks for approval and shows whom it asked, or that Jira did not post the request (F6.2 R4). */
+  const requestApproval = async (view: DraftsView) => {
+    const version = view.selected?.version?.number;
+    if (version === undefined) return;
+    const envelope = await client.invoke('v1.drafts.requestApproval', {
+      obligationKey: props.obligationKey,
+      version,
+      idempotencyKey: crypto.randomUUID(),
+    });
+    if (!envelope.ok) {
+      live.replace(view, envelope.error.message);
+      return;
+    }
+    const { drafts, notified } = envelope.data;
+    const name = (id: string) => drafts.people.find((p) => p.accountId === id)?.displayName ?? id;
+    const asked = drafts.selected?.approval?.requested?.mentioned.map(name).join(', ') ?? '';
+    live.replace(drafts, notified ? C.approval.askedFrom(asked) : C.approval.notNotified);
+  };
   const openDialog = (dialog: PanelDialog, view: DraftsView) => {
     void platform.openModal({
       context: { v: 1, dialog, board: props.board, drafts: view },
@@ -180,6 +198,16 @@ function OpenNotice(props: {
                 onReview={() => {
                   openDialog({ kind: 'draftApprove', obligationKey: props.obligationKey }, view);
                 }}
+                onRequest={() => requestApproval(view)}
+                onWithdraw={(role) => {
+                  openDialog(
+                    { kind: 'draftWithdraw', obligationKey: props.obligationKey, role },
+                    view,
+                  );
+                }}
+                filed={Boolean(
+                  props.board.obligations.find((o) => o.key === props.obligationKey)?.submission,
+                )}
                 onRefill={() =>
                   saveAndShow(view, { refill: true }, (n, before) =>
                     n === before ? C.done.nothingToRefill : C.done.refilled(n),

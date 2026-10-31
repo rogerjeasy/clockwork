@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { PlatformContext } from '@clockwork/ui-shared';
+import { COPY, type PlatformContext } from '@clockwork/ui-shared';
 import { createFakePlatform, renderWithPlatform, WALLS } from '@clockwork/ui-shared/testing';
 import type { WallView } from '@clockwork/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -69,6 +69,18 @@ describe('the Obligations wall (DESIGN.md S10, F4.4)', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Due in 24 h (3)' }));
     const grid = await table(C.wall.views.due24h);
     expect(within(grid).getAllByRole('row')).toHaveLength(4);
+  });
+
+  it('lists the notices saved and still awaiting an approval (F6.2 R6)', async () => {
+    open(WALLS.demo);
+    await table(C.wall.views.attention);
+    await userEvent.click(screen.getByRole('tab', { name: 'Awaiting approval (2)' }));
+    const grid = await table(C.wall.views.approval);
+    // INC-420 is still undecided, but its drafted notice waits for approval all the same.
+    expect(incidentsIn(grid)).toEqual(['INC-420', 'INC-412']);
+    expect(
+      within(grid).getAllByText(COPY.approval.awaiting('Legal Approver', 2)).length,
+    ).toBeGreaterThan(0);
   });
 
   it('filters by regime and to what I own or decided', async () => {

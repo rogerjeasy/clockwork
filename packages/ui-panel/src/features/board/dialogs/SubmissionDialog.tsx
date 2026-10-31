@@ -5,7 +5,7 @@ import { Stack, Text } from '@atlaskit/primitives/compiled';
 import { RadioGroup } from '@atlaskit/radio';
 import Textfield from '@atlaskit/textfield';
 import type { Board, FiledDraft, Role, SubmissionChannel } from '@clockwork/shared';
-import { earliestSubmission, SUBMISSION_SKEW_MS } from '@clockwork/shared/clock';
+import { approvalNeeds, earliestSubmission, SUBMISSION_SKEW_MS } from '@clockwork/shared/clock';
 import { formatDual, fromEpochMs, localDateOf, localTimeOf } from '@clockwork/shared/time';
 import { useMutation, usePlatform, usePlatformContext } from '@clockwork/ui-shared';
 import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
@@ -80,12 +80,9 @@ export default function SubmissionDialog(props: {
         ? props.unapproved
         : obligation.approvals;
   const roles = unapproved.map((role) => PANEL_COPY.roles[role]);
-  const { approval } = obligation;
   // Only when the latest saved version carries every approval is the Drafts tab the better path.
-  const approvedOnBoard =
-    (approval?.version ?? null) !== null &&
-    approval !== undefined &&
-    obligation.approvals.every((role) => approval.approved.some((a) => a.role === role));
+  const needs = approvalNeeds(obligation);
+  const approvedOnBoard = needs !== null && needs.version !== null && needs.missing.length === 0;
   const why = reason.trim();
   const reasonOk = unapproved.length === 0 || (why.length > 0 && why.length <= REASON_MAX);
   return (

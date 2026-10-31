@@ -12,7 +12,9 @@ import { App } from '../App';
  * second copy of the app with the modal context, as Forge loads it; closing
  * it hands the payload back to the panel.
  */
-export function showPanel(board: Board, handlers: FakeHandlers = {}) {
+/** `accountId` is the signed-in person, for actions offered on their own records. */
+export function showPanel(board: Board, handlers: FakeHandlers = {}, accountId?: string) {
+  const viewer = accountId === undefined ? {} : { accountId };
   const all: FakeHandlers = {
     'v1.clocks.getBoard': () => ({ ok: true, data: board }),
     ...handlers,
@@ -33,12 +35,13 @@ export function showPanel(board: Board, handlers: FakeHandlers = {}) {
           request.onClose(payload);
         },
       }),
-      { modal: request.context },
+      { modal: request.context, ...viewer },
     );
   };
   const panel = renderWithPlatform(
     <App />,
     createFakePlatform({ now, handlers: all, onOpenModal: openModal }),
+    viewer,
   );
   return { opened, closed, unmount: panel.unmount };
 }

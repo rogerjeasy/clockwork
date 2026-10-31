@@ -1,9 +1,10 @@
 import Button from '@atlaskit/button/new';
 import { cssMap } from '@atlaskit/css';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
-import { ROLE_LABELS, type ApprovalView, type DraftsView } from '@clockwork/shared';
+import { ROLE_LABELS, type ApprovalView, type DraftsView, type Role } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { StatusIcon, usePlatformContext } from '@clockwork/ui-shared';
+import { useState } from 'react';
 import { DRAFTS_COPY } from '../../copy';
 
 const A = DRAFTS_COPY.approval;
@@ -53,14 +54,23 @@ export function ApprovalSection(props: {
   readonly view: DraftsView;
   readonly selected: Selected;
   readonly onReview: () => void;
+  /** Asks who could approve the latest version (F6.2 R2). */
+  readonly onRequest: () => Promise<void>;
+  /** Takes back the viewer's own approval in a role (F6.2 R1). */
+  readonly onWithdraw: (role: Role) => void;
+  /** True once the notice is recorded as filed: its approvals are then final. */
+  readonly filed: boolean;
 }) {
-  const { timezone } = usePlatformContext();
+  const { timezone, accountId } = usePlatformContext();
+  const [asking, setAsking] = useState(false);
   const { approval } = props.selected;
   if (!approval) return null;
   const name = (accountId: string) =>
     props.view.people.find((p) => p.accountId === accountId)?.displayName ?? accountId;
   const latest = props.selected.version?.number ?? null;
   const blocked = blockedText(approval, latest);
+  // Only a request for the version shown still matters to the reader.
+  const requested = approval.requested?.version === latest ? approval.requested : null;
   return (
     <Box as="section" aria-label={A.region}>
       <Stack space="space.075">
@@ -73,9 +83,23 @@ export function ApprovalSection(props: {
           const given = approval.approvals.find((a) => a.role === role && a.version === latest);
           if (given) {
             return (
-              <Line key={role} ok>
-                {A.approved(label, name(given.by), formatDual(given.at, timezone))}
-              </Line>
+              <Stack key={role} space="space.050">
+                <Line ok>{A.approved(label, name(given.by), formatDual(given.at, timezone))}</Line>
+                {given.by === accountId && !props.filed && (
+                  <Box>
+                    <Button
+                      appearance="subtle"
+                      spacing="compact"
+                      aria-label={A.withdrawRole(label)}
+                      onClick={() => {
+                        props.onWithdraw(role);
+                      }}
+                    >
+                      {A.withdraw}
+                    </Button>
+                  </Box>
+                )}
+              </Stack>
             );
           }
           const earlier = approval.approvals.findLast((a) => a.role === role);
@@ -92,6 +116,32 @@ export function ApprovalSection(props: {
             </Stack>
           );
         })}
+        {(approval.withdrawals ?? []).map((w) => (
+          <Box key={`${w.version}-${w.role}-${w.at}`} xcss={styles.text}>
+            <Text as="p" size="small" color="color.text.subtle">
+              {A.withdrawn(
+                name(w.by),
+                w.version,
+                ROLE_LABELS[w.role],
+                formatDual(w.at, timezone),
+                w.reason,
+              )}
+            </Text>
+          </Box>
+        ))}
+        {requested && (
+          <Box xcss={styles.text}>
+            <Text as="p" size="small" color="color.text.subtle">
+              {requested.notified === false
+                ? A.requestUnposted(name(requested.by), formatDual(requested.at, timezone))
+                : A.requested(
+                    name(requested.by),
+                    formatDual(requested.at, timezone),
+                    requested.mentioned.map(name).join(', '),
+                  )}
+            </Text>
+          </Box>
+        )}
         {blocked !== null && (
           <Box xcss={styles.text}>
             <Text as="p" size="small" color="color.text.subtle">
@@ -99,12 +149,27 @@ export function ApprovalSection(props: {
             </Text>
           </Box>
         )}
-        {approval.canApproveAs.length > 0 && (
-          <Box>
-            <Button appearance="primary" onClick={props.onReview}>
-              {A.review}
-            </Button>
-          </Box>
+        {(approval.canApproveAs.length > 0 || approval.canRequest === true) && (
+          <Inline space="space.100" shouldWrap>
+            {approval.canApproveAs.length > 0 && (
+              <Button appearance="primary" onClick={props.onReview}>
+                {A.review}
+              </Button>
+            )}
+            {approval.canRequest === true && (
+              <Button
+                isLoading={asking}
+                onClick={() => {
+                  setAsking(true);
+                  void props.onRequest().finally(() => {
+                    setAsking(false);
+                  });
+                }}
+              >
+                {A.request}
+              </Button>
+            )}
+          </Inline>
         )}
       </Stack>
     </Box>
