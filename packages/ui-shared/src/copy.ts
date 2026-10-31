@@ -1,7 +1,8 @@
+import { DISCLAIMER } from '@clockwork/shared';
+
 /** Strings every surface shares (DESIGN.md §7). Surface-specific copy lives in each package's copy.ts. */
 export const COPY = {
-  disclaimer:
-    'Guidance, not legal advice. Rules carry their source and version; confirm with counsel.',
+  disclaimer: DISCLAIMER,
   loading: 'Loading',
   retry: 'Try again',
   reference: 'Reference',

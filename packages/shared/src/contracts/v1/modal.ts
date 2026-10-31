@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { utcInstantSchema } from '../../schemas';
-import { boardSchema } from './board';
+import { boardSchema, filedDraftSchema } from './board';
 import { classifyViewSchema, incidentFactPathSchema } from './classify';
 import { draftsViewSchema } from './drafts';
 import { impactViewSchema } from './impact';
@@ -23,7 +23,12 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('extend'), obligationKey }),
   z.object({ kind: z.literal('pause'), obligationKey }),
   z.object({ kind: z.literal('resume'), obligationKey }),
-  z.object({ kind: z.literal('submit'), obligationKey }),
+  z.object({
+    kind: z.literal('submit'),
+    obligationKey,
+    /** Opened from the Drafts tab: the saved version being filed (F5.2 E8). */
+    draft: filedDraftSchema.optional(),
+  }),
   z.object({
     kind: z.literal('manual'),
     /** Filled from a contract clause on the Impact tab ("Track as obligation"). */

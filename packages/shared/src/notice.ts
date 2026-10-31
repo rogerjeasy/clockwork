@@ -1,0 +1,22 @@
+// What a notice says the same way in the panel and in an exported file (F5.2):
+// one catalogue, so the PDF and the Drafts tab never word a thing differently.
+
+/** Whether a field's value answers anything: null, an empty list and blank text do not (F5 §4). */
+export function isUnanswered(value: string | number | boolean | readonly string[] | null): boolean {
+  if (value === null) return true;
+  if (typeof value === 'string') return value.trim() === '';
+  return Array.isArray(value) && value.length === 0;
+}
+
+export const NOTICE_COPY = {
+  requirement: { mandatory: 'Required', conditional: 'When it applies', optional: 'Optional' },
+  empty: '—',
+  yes: 'Yes',
+  no: 'No',
+  masked: (n: number) =>
+    n === 1
+      ? '1 flagged detail was masked in the file.'
+      : `${String(n)} flagged details were masked in the file.`,
+  approximated:
+    'Some characters are written without accents or as "?" in the PDF; the JSON export has the exact text.',
+} as const;

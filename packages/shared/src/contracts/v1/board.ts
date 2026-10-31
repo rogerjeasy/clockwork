@@ -111,6 +111,13 @@ const windowSchema = z.object({
   dueAt: utcInstantSchema,
 });
 
+/** The saved version of a notice a submission names as the text that was filed (F5.2 E8). */
+export const filedDraftSchema = z.object({
+  version: z.int().positive(),
+  contentHash: z.string().regex(/^[0-9a-f]{64}$/),
+});
+export type FiledDraft = z.infer<typeof filedDraftSchema>;
+
 /** How a notice reached its counterpart. */
 export const submissionChannelSchema = z.enum(['portal', 'email', 'form', 'other']);
 export type SubmissionChannel = z.infer<typeof submissionChannelSchema>;
@@ -187,6 +194,8 @@ export const boardObligationSchema = z.object({
       recordedBy: id,
       channel: submissionChannelSchema,
       reference: shortText.nullable(),
+      /** The saved version of the notice that was filed, when recorded from the draft (F5.2 E8). */
+      draft: filedDraftSchema.optional(),
     })
     .nullable()
     .optional(),

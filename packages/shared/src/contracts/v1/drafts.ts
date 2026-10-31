@@ -152,3 +152,34 @@ export const compareDrafts = defineContract({
       .max(200),
   }),
 });
+
+/** The formats a notice is exported in (F5.2 E5, E6). */
+export const NOTICE_FORMATS = ['pdf', 'json'] as const;
+export type NoticeFormat = (typeof NOTICE_FORMATS)[number];
+
+/**
+ * A saved version of a notice as a file (F5.2 E1): built on the server, with
+ * flagged details masked, and recorded as evidence of who took it. Refused
+ * while a required field is empty.
+ */
+export const exportDraft = defineContract({
+  version: 'v1',
+  area: 'drafts',
+  action: 'export',
+  input: z.strictObject({
+    obligationKey: id,
+    version: z.int().positive(),
+    format: z.enum(NOTICE_FORMATS),
+    idempotencyKey: idempotencyKeySchema,
+  }),
+  output: z.object({
+    filename: z.string().min(1).max(200),
+    mediaType: z.enum(['application/pdf', 'application/json']),
+    /** The file itself; Forge resolver responses are JSON, so bytes travel as base64. */
+    base64: z.base64().max(4_000_000),
+    /** Flagged details masked in the file (F5.2 E3). */
+    masked: z.int().nonnegative(),
+    /** True when the PDF writes some characters without accents or as "?" (F5.2 E6). */
+    approximated: z.boolean(),
+  }),
+});

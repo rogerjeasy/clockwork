@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { utcInstantSchema } from '../../schemas';
 import { defineContract } from '../define';
-import { boardSchema, submissionChannelSchema } from './board';
+import { boardSchema, filedDraftSchema, submissionChannelSchema } from './board';
 import { idempotencyKeySchema, obligationKeySchema } from './mutations';
 
 /** Adds an obligation the rule library does not cover (the `manual` regime). */
@@ -26,6 +26,7 @@ export const addManualObligation = defineContract({
  * clock anchored on it. `submittedAt` is the time the person states (a
  * regulator's receipt can predate the recording); the server refuses one in
  * the future or before the clock started, and stores its own time beside it.
+ * Recorded from the Drafts tab, it names the saved version that was filed.
  */
 export const recordSubmission = defineContract({
   version: 'v1',
@@ -36,6 +37,8 @@ export const recordSubmission = defineContract({
     submittedAt: utcInstantSchema,
     channel: submissionChannelSchema,
     reference: z.string().trim().min(1).max(200).nullable(),
+    /** The saved version filed (F5.2 E8); refused if it does not exist or its text changed. */
+    draft: filedDraftSchema.strict().optional(),
     idempotencyKey: idempotencyKeySchema,
   }),
   output: boardSchema,
