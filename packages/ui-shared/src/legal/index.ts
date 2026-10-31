@@ -5,3 +5,4 @@ export {
   type ConfirmLegalActionProps,
   type RecordField,
 } from './ConfirmLegalAction';
+export { DialogFrame, type DialogFrameProps } from './DialogFrame';

@@ -20,13 +20,14 @@ async function openClassify(view: ClassifyView, handlers: FakeHandlers = {}) {
 const card = (name: RegExp) => screen.findByRole('article', { name });
 
 describe('issue panel: tab order (DESIGN.md §3)', () => {
-  it('reads Clocks, Classify, Impact', async () => {
+  it('reads Clocks, Classify, Impact, then Drafts for those who may draft', async () => {
     showPanel(BOARDS.fresh);
     await screen.findByRole('tab', { name: PANEL_COPY.tabs.clocks });
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       PANEL_COPY.tabs.clocks,
       PANEL_COPY.tabs.classify,
       PANEL_COPY.tabs.impact,
+      PANEL_COPY.tabs.drafts,
     ]);
   });
 });

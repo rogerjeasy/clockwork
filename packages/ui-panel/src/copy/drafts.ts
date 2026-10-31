@@ -1,0 +1,118 @@
+/** Drafts tab copy (DESIGN.md S5, F5). Part of the panel's one catalogue. */
+export const DRAFTS_COPY = {
+  notices: 'Notices',
+  empty: {
+    title: 'No notices for you to draft yet',
+    description:
+      'Notices appear here when a regime applies to this incident and your role drafts its notices.',
+  },
+  choose: 'Choose a notice to draft it.',
+  back: 'All notices',
+  notice: {
+    version: (n: number) => `Version ${String(n)}`,
+    notStarted: 'Not started',
+    noTemplate: 'No template yet',
+    ifNotifiable: 'if notifiable',
+    open: (title: string) => `Draft ${title}`,
+    draft: 'Draft',
+    editShort: 'Edit',
+  },
+  form: {
+    region: 'Draft notice',
+    template: (report: string) => `Form: ${report}`,
+    saved: (n: number, by: string, at: string) => `Version ${String(n)} saved by ${by}, ${at}`,
+    notSaved: 'Not saved yet. The values shown are filled from the facts; save to keep a version.',
+    missingRequired: (n: number) =>
+      n === 1
+        ? '1 required field still to complete'
+        : `${String(n)} required fields still to complete`,
+    complete: 'Every required field has a value',
+    findings: (n: number) =>
+      n === 1
+        ? '1 field contains details that should not leave the incident unreviewed'
+        : `${String(n)} fields contain details that should not leave the incident unreviewed`,
+    changed: (n: number) =>
+      n === 1
+        ? '1 filled value has changed since this version'
+        : `${String(n)} filled values have changed since this version`,
+    showOptional: (n: number) => `Show ${String(n)} optional fields`,
+    hideOptional: 'Hide optional fields',
+    compare: 'Compare versions',
+    refill: 'Refill from facts',
+    refillConfirm: 'Refill and save',
+    refillExplain: (n: number) =>
+      `Refill updates the ${String(n)} values Clockwork fills to today's facts and saves a new version. Text people wrote or edited stays as it is.`,
+    refillKeeps: (fields: string) => `Stays as written: ${fields}.`,
+    refillKeepsMore: (fields: string, more: number) =>
+      `Stays as written: ${fields} and ${String(more)} more.`,
+    cancel: 'Cancel',
+  },
+  field: {
+    requirement: { mandatory: 'Required', conditional: 'When it applies', optional: 'Optional' },
+    from: (sources: string) => `From ${sources}`,
+    setByForm: 'Set by the form for this report',
+    edited: 'Edited by a person',
+    written: 'Written by a person',
+    toWrite: 'To be written',
+    missing: (where: string) => `Not known yet: supply it in ${where}`,
+    missingTemplate: 'Not known yet',
+    changed: (value: string) => `The facts now give ${value}. Refill to use it.`,
+    movesWithClock: 'Counted from awareness to the last save; refill before filing.',
+    // Starts with the visible text, so voice control finds the button by what it says.
+    mask: (label: string) => `Remove it: the flagged details in ${label}`,
+    maskShort: 'Remove it',
+    onlyWhen: (condition: string) => `Only when: ${condition}`,
+    edit: (label: string) => `Edit ${label}`,
+    empty: '—',
+    yes: 'Yes',
+    no: 'No',
+    findings: {
+      card: 'Looks like a card number',
+      iban: 'Looks like an IBAN',
+      email: 'Contains an email address',
+      phone: 'Contains a phone number',
+    },
+    findingAdvice: 'Remove it, or keep it only if the recipient must have it.',
+  },
+  supplyAt: {
+    incident: 'the Jira incident',
+    profile: 'the entity profile',
+    impact: 'the Impact tab',
+    classify: 'the Classify tab',
+    decision: 'the decision',
+    submission: 'the earlier report’s submission record',
+  },
+  dialog: {
+    law: 'What the form asks',
+    guidance: 'How to answer',
+    lookAt: 'Facts to look at',
+    value: 'Value',
+    enterValue: 'Enter a value',
+    useFilledPlain: 'Use the value Clockwork fills from the facts',
+    backToFilled: 'Goes back to the value Clockwork fills',
+    choices: 'Choices',
+    countries: 'Country codes, separated by commas, such as IE, DE',
+    number: 'Number',
+    confirm: 'Save version',
+    recordField: 'Field',
+    recordValue: 'New value',
+    recordVersion: 'Saved as',
+    nextVersion: (n: number) => `Version ${String(n)}`,
+  },
+  compare: {
+    title: 'Compare versions',
+    from: 'From',
+    to: 'To',
+    none: 'No field changed between these versions.',
+    before: 'Before',
+    after: 'After',
+    close: 'Close',
+    loading: 'Comparing…',
+  },
+  done: {
+    saved: (n: number) => `Version ${String(n)} saved`,
+    refilled: (n: number) => `Refilled from the facts as version ${String(n)}`,
+    nothingToRefill: 'Nothing to refill: the draft already matches the facts.',
+    masked: (n: number) => `Flagged details removed in version ${String(n)}`,
+  },
+} as const;

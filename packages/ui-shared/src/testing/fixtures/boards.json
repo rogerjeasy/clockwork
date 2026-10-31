@@ -1207,7 +1207,8 @@
         "recordDecision": true,
         "pauseExtend": true,
         "addManual": true,
-        "useDemoProfile": false
+        "useDemoProfile": false,
+        "draft": true
       }
     }
   },
@@ -2494,7 +2495,8 @@
         "recordDecision": true,
         "pauseExtend": true,
         "addManual": true,
-        "useDemoProfile": false
+        "useDemoProfile": false,
+        "draft": true
       }
     }
   },
@@ -3783,7 +3785,8 @@
         "recordDecision": true,
         "pauseExtend": true,
         "addManual": true,
-        "useDemoProfile": false
+        "useDemoProfile": false,
+        "draft": true
       }
     }
   },
@@ -5041,7 +5044,8 @@
         "recordDecision": true,
         "pauseExtend": true,
         "addManual": true,
-        "useDemoProfile": false
+        "useDemoProfile": false,
+        "draft": true
       }
     }
   },
@@ -5078,7 +5082,8 @@
         "recordDecision": false,
         "pauseExtend": false,
         "addManual": false,
-        "useDemoProfile": true
+        "useDemoProfile": true,
+        "draft": true
       }
     }
   },
@@ -6278,7 +6283,8 @@
         "recordDecision": true,
         "pauseExtend": true,
         "addManual": true,
-        "useDemoProfile": false
+        "useDemoProfile": false,
+        "draft": true
       }
     }
   },
@@ -7558,7 +7564,8 @@
         "recordDecision": true,
         "pauseExtend": true,
         "addManual": true,
-        "useDemoProfile": false
+        "useDemoProfile": false,
+        "draft": true
       }
     }
   },
@@ -7609,7 +7616,8 @@
         "recordDecision": true,
         "pauseExtend": true,
         "addManual": true,
-        "useDemoProfile": false
+        "useDemoProfile": false,
+        "draft": true
       }
     }
   },
@@ -8909,7 +8917,8 @@
         "recordDecision": true,
         "pauseExtend": true,
         "addManual": true,
-        "useDemoProfile": false
+        "useDemoProfile": false,
+        "draft": true
       }
     }
   },
@@ -10188,7 +10197,8 @@
         "recordDecision": false,
         "pauseExtend": false,
         "addManual": false,
-        "useDemoProfile": false
+        "useDemoProfile": false,
+        "draft": false
       }
     }
   }

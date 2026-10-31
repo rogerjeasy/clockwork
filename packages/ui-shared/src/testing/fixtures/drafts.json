@@ -1,0 +1,5022 @@
+{
+  "list": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "obligations": [
+      {
+        "key": "northwind-digital:eu-nis2:early_warning",
+        "title": "NIS2 · Early warning",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-15T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-nis2:notification",
+        "title": "NIS2 · Incident notification",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-nis2:final",
+        "title": "NIS2 · Final report",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-holdings:us-sec-8k:item_1_05",
+        "title": "SEC · Form 8-K Item 1.05",
+        "counterpart": "SEC",
+        "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:initial",
+        "title": "DORA · Initial notification",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "due_soon",
+        "dueAt": "2026-11-14T05:44:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "counterpart": "DPC",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "running",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "counterpart": "DPC",
+        "entityName": "Northwind Payments Ltd",
+        "state": "running",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:final",
+        "title": "DORA · Final report",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "not_started",
+        "dueAt": null,
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:intermediate",
+        "title": "DORA · Intermediate report",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "not_started",
+        "dueAt": null,
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      }
+    ],
+    "selected": null,
+    "people": []
+  },
+  "fresh": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "obligations": [
+      {
+        "key": "northwind-digital:eu-nis2:early_warning",
+        "title": "NIS2 · Early warning",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-15T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-nis2:notification",
+        "title": "NIS2 · Incident notification",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-nis2:final",
+        "title": "NIS2 · Final report",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-holdings:us-sec-8k:item_1_05",
+        "title": "SEC · Form 8-K Item 1.05",
+        "counterpart": "SEC",
+        "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:initial",
+        "title": "DORA · Initial notification",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "due_soon",
+        "dueAt": "2026-11-14T05:44:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "counterpart": "DPC",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "running",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "counterpart": "DPC",
+        "entityName": "Northwind Payments Ltd",
+        "state": "running",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:final",
+        "title": "DORA · Final report",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "not_started",
+        "dueAt": null,
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:intermediate",
+        "title": "DORA · Intermediate report",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "not_started",
+        "dueAt": null,
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      }
+    ],
+    "selected": {
+      "obligationKey": "northwind-payments:eu-dora:initial",
+      "template": {
+        "regime": "eu-dora",
+        "version": "2026.10",
+        "name": "DORA major ICT-related incident report",
+        "report": {
+          "id": "initial",
+          "label": "Initial"
+        },
+        "citation": {
+          "ref": "Commission Implementing Regulation (EU) 2025/302, Annexes I and II",
+          "url": "https://eur-lex.europa.eu/eli/reg_impl/2025/302/oj"
+        }
+      },
+      "fields": [
+        {
+          "id": "1.1",
+          "label": "Type of submission",
+          "description": "Indicate the type of incident notification or report being submitted to the competent authority.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "initial_notification",
+              "label": "initial notification"
+            },
+            {
+              "code": "intermediate_report",
+              "label": "intermediate report"
+            },
+            {
+              "code": "final_report",
+              "label": "final report"
+            },
+            {
+              "code": "major_incident_reclassified_as_non_major",
+              "label": "major incident reclassified as non-major"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "initial_notification",
+          "origin": "filled",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.2",
+          "label": "Name of the entity submitting the report",
+          "description": "Full legal name of the entity submitting the report.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "Northwind Payments Ltd",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.name",
+              "label": "Legal entity",
+              "supplyAt": "profile"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.3",
+          "label": "Identification code of the entity submitting the report",
+          "description": "Identification code of the entity submitting the report. Where a financial entity submits, an LEI (ISO 17442-1:2020); a third-party provider may use a code as specified in the ITS adopted under DORA Art. 28(9).",
+          "type": "text",
+          "contact": false,
+          "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "entity.name",
+              "label": "Legal entity",
+              "supplyAt": "profile",
+              "value": "Northwind Payments Ltd"
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.4",
+          "label": "Type of financial entity affected",
+          "description": "Type of the entity as referred to in DORA Art. 2(1)(a) to (t) for whom the report is submitted. In aggregated reporting (ITS Art. 7), select the different types of financial entities covered.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "credit_institution",
+              "label": "credit institution"
+            },
+            {
+              "code": "payment_institution",
+              "label": "payment institution"
+            },
+            {
+              "code": "exempted_payment_institution",
+              "label": "exempted payment institution"
+            },
+            {
+              "code": "account_information_service_provider",
+              "label": "account information service provider"
+            },
+            {
+              "code": "electronic_money_institution",
+              "label": "electronic money institution"
+            },
+            {
+              "code": "exempted_electronic_money_institution",
+              "label": "exempted electronic money institution"
+            },
+            {
+              "code": "investment_firm",
+              "label": "investment firm"
+            },
+            {
+              "code": "crypto_asset_service_provider",
+              "label": "crypto-asset service provider"
+            },
+            {
+              "code": "issuer_of_asset_referenced_tokens",
+              "label": "issuer of asset-referenced tokens"
+            },
+            {
+              "code": "central_securities_depository",
+              "label": "central securities depository"
+            },
+            {
+              "code": "central_counterparty",
+              "label": "central counterparty"
+            },
+            {
+              "code": "trading_venue",
+              "label": "trading venue"
+            },
+            {
+              "code": "trade_repository",
+              "label": "trade repository"
+            },
+            {
+              "code": "manager_of_alternative_investment_fund",
+              "label": "manager of alternative investment fund"
+            },
+            {
+              "code": "management_company",
+              "label": "management company"
+            },
+            {
+              "code": "data_reporting_service_provider",
+              "label": "data reporting service provider"
+            },
+            {
+              "code": "insurance_and_reinsurance_undertaking",
+              "label": "insurance and reinsurance undertaking"
+            },
+            {
+              "code": "insurance_intermediary_reinsurance_intermediary_and_ancillary_insurance_intermediary",
+              "label": "insurance intermediary, reinsurance intermediary and ancillary insurance intermediary"
+            },
+            {
+              "code": "institution_for_occupational_retirement_provision",
+              "label": "institution for occupational retirement provision"
+            },
+            {
+              "code": "credit_rating_agency",
+              "label": "credit rating agency"
+            },
+            {
+              "code": "administrator_of_critical_benchmarks",
+              "label": "administrator of critical benchmarks"
+            },
+            {
+              "code": "crowdfunding_service_provider",
+              "label": "crowdfunding service provider"
+            },
+            {
+              "code": "securitisation_repository",
+              "label": "securitisation repository"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": [
+            "payment_institution"
+          ],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.sectorTags",
+              "label": "Entity sector",
+              "supplyAt": "profile"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.5",
+          "label": "Name of the financial entity affected",
+          "description": "Full legal name of the financial entity affected by the major ICT-related incident and required to report it under DORA Art. 19. In aggregated reporting, the names of all affected financial entities, separated by a semicolon.",
+          "type": "text",
+          "contact": false,
+          "guidance": "Only when you submit for another financial entity, for example in aggregated reporting.",
+          "required": "conditional",
+          "condition": "if the financial entity affected by the incident is different from the entity submitting the report and in case of aggregated reporting",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "entity.name",
+              "label": "Legal entity",
+              "supplyAt": "profile",
+              "value": "Northwind Payments Ltd"
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.6",
+          "label": "LEI code of the financial entity affected",
+          "description": "LEI of the financial entity affected by the major ICT-related incident. In aggregated reporting, the LEI codes of all affected financial entities, separated by a semicolon, in the same order as the names in 1.5.",
+          "type": "text",
+          "contact": false,
+          "guidance": "Only when you submit for another financial entity.",
+          "required": "conditional",
+          "condition": "if the financial entity affected by the major ICT-related incident is different from the entity submitting the report and in case of aggregated reporting",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.7",
+          "label": "Primary contact person name",
+          "description": "Name and surname of the primary contact person of the financial entity (in aggregated reporting, of the entity submitting the aggregated report).",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.8",
+          "label": "Primary contact person email",
+          "description": "Email address of the primary contact person that can be used by the competent authority for follow-up communication (in aggregated reporting, of the entity submitting the report).",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.9",
+          "label": "Primary contact person telephone",
+          "description": "Telephone number of the primary contact person for follow-up communication, reported with all international prefixes (e.g. +33XXXXXXXXX).",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.10",
+          "label": "Second contact person name",
+          "description": "Name and surname of the second contact person, or the name of the responsible team, of the financial entity or of an entity submitting the report on its behalf.",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.11",
+          "label": "Second contact person email",
+          "description": "Email address of the second contact person, or a functional email address of the team, that can be used by the competent authority for follow-up communication.",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.12",
+          "label": "Second contact person telephone",
+          "description": "Telephone number of the second contact person, or of a team, for follow-up communication, reported with all international prefixes (e.g. +33XXXXXXXXX).",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.13",
+          "label": "Name of the ultimate parent undertaking",
+          "description": "Name of the ultimate parent undertaking of the group to which the affected financial entity belongs, where applicable.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "conditional",
+          "condition": "if the FE belongs to a group",
+          "value": "Northwind Holdings Inc.",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentName",
+              "label": "Parent undertaking",
+              "supplyAt": "profile"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.14",
+          "label": "LEI code of the ultimate parent undertaking",
+          "description": "LEI of the ultimate parent undertaking of the group to which the affected financial entity belongs, where applicable.",
+          "type": "text",
+          "contact": false,
+          "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
+          "required": "conditional",
+          "condition": "if the FE belongs to a group",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "entity.parentName",
+              "label": "Parent undertaking",
+              "supplyAt": "profile",
+              "value": "Northwind Holdings Inc."
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.15",
+          "label": "Reporting currency",
+          "description": "Currency used for the incident reporting.",
+          "type": "text",
+          "contact": false,
+          "guidance": "An ISO 4217 code, such as EUR.",
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.1",
+          "label": "Incident reference code assigned by the financial entity",
+          "description": "Unique reference code issued by the financial entity unequivocally identifying the major ICT-related incident. In aggregated reporting, the code assigned by the third-party provider.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "INC-412",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "incident.key",
+              "label": "Incident key",
+              "supplyAt": "incident"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.2",
+          "label": "Date and time of detection of the major ICT-related incident",
+          "description": "Date and time at which the financial entity has become aware of the ICT-related incident. For recurring incidents, the date and time at which the last ICT-related incident was detected.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "2026-11-14T01:12:00.000Z",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "incident.awarenessAt",
+              "label": "Awareness",
+              "supplyAt": "incident"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.3",
+          "label": "Date and time of classification of the ICT-related incident as major",
+          "description": "Date and time when the ICT-related incident was classified as major according to the classification criteria in Delegated Regulation (EU) 2024/1772.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "2026-11-14T01:44:00.000Z",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "decision.decidedAt",
+              "label": "Decision time",
+              "supplyAt": "decision"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.4",
+          "label": "Description of the major ICT-related incident",
+          "description": "Most relevant aspects of the incident: high-level overview such as possible causes, immediate impacts, systems affected; where known, impacted third-party providers or financial entities (type, name, identification code). Later reports may add internal severity and senior decision structures involved.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "What happened, which services and clients are affected, and what is known about the cause. Facts only; say what is still being established.",
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "incident.summary",
+              "label": "Incident summary",
+              "supplyAt": "incident",
+              "value": "Card payments failing at checkout"
+            },
+            {
+              "path": "impact.services",
+              "label": "Affected services",
+              "supplyAt": "impact",
+              "value": [
+                "auth-gateway"
+              ]
+            },
+            {
+              "path": "impact.customers",
+              "label": "Affected customers",
+              "supplyAt": "impact",
+              "value": 11
+            },
+            {
+              "path": "impact.memberStates",
+              "label": "EU Member States affected",
+              "supplyAt": "impact",
+              "value": [
+                "DE",
+                "ES",
+                "FR",
+                "IE",
+                "NL"
+              ]
+            },
+            {
+              "path": "impact.dataCategories",
+              "label": "Data in scope",
+              "supplyAt": "impact",
+              "value": [
+                "Personal data",
+                "Cardholder data",
+                "Authentication credentials"
+              ]
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.5",
+          "label": "Classification criteria that triggered the incident report",
+          "description": "Classification criteria under Delegated Regulation (EU) 2024/1772 that triggered the determination of the incident as major. In aggregated reporting, criteria triggered for at least one financial entity.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "clients_financial_counterparts_and_transactions_affected",
+              "label": "clients, financial counterparts and transactions affected"
+            },
+            {
+              "code": "reputational_impact",
+              "label": "reputational impact"
+            },
+            {
+              "code": "duration_and_service_downtime",
+              "label": "duration and service downtime"
+            },
+            {
+              "code": "geographical_spread",
+              "label": "geographical spread"
+            },
+            {
+              "code": "data_losses",
+              "label": "data losses"
+            },
+            {
+              "code": "critical_services_affected",
+              "label": "critical services affected"
+            },
+            {
+              "code": "economic_impact",
+              "label": "economic impact"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": [
+            "duration_and_service_downtime",
+            "geographical_spread",
+            "critical_services_affected"
+          ],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "checklist.testsMet",
+              "label": "Checklist tests met",
+              "supplyAt": "classify"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.6",
+          "label": "Materiality thresholds for the classification criterion ‘Geographical spread’",
+          "description": "EEA Member States impacted by the major ICT-related incident, taking into account Articles 4 and 12 of Delegated Regulation (EU) 2024/1772.",
+          "type": "country_list",
+          "contact": false,
+          "guidance": null,
+          "required": "conditional",
+          "condition": "if ‘Geographical spread’ threshold is met",
+          "value": [
+            "DE",
+            "ES",
+            "FR",
+            "IE",
+            "NL"
+          ],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "impact.eeaStates",
+              "label": "EEA States affected",
+              "supplyAt": "impact"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.7",
+          "label": "Discovery of the major ICT-related incident",
+          "description": "Indication of how the major ICT-related incident has been discovered.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "it_security",
+              "label": "IT Security"
+            },
+            {
+              "code": "staff",
+              "label": "staff"
+            },
+            {
+              "code": "internal_audit",
+              "label": "internal audit"
+            },
+            {
+              "code": "external_audit",
+              "label": "external audit"
+            },
+            {
+              "code": "clients",
+              "label": "clients"
+            },
+            {
+              "code": "financial_counterparts",
+              "label": "financial counterparts"
+            },
+            {
+              "code": "third_party_provider",
+              "label": "third-party provider"
+            },
+            {
+              "code": "attacker",
+              "label": "attacker"
+            },
+            {
+              "code": "monitoring_systems",
+              "label": "monitoring systems"
+            },
+            {
+              "code": "authority_agency_law_enforcement_body",
+              "label": "authority/agency/ law enforcement body"
+            },
+            {
+              "code": "other",
+              "label": "other"
+            }
+          ],
+          "contact": false,
+          "guidance": "How the incident came to light.",
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.8",
+          "label": "Indication whether the major ICT-related incident originates from a third-party provider or another financial entity",
+          "description": "Whether the incident originates from a third-party provider or another financial entity (incl. same-group entities), with the name, identification code and type of identification code (e.g. LEI or EUID) of that provider or entity.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "If the incident started at a third-party provider or another financial entity: its name, identification code and the type of code (LEI or EUID).",
+          "required": "conditional",
+          "condition": "if the incident originates from a third-party provider or another financial entity",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "impact.services",
+              "label": "Affected services",
+              "supplyAt": "impact",
+              "value": [
+                "auth-gateway"
+              ]
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.9",
+          "label": "Activation of business continuity plan, if activated",
+          "description": "Indication of whether there has been a formal activation of the business continuity response measures of the financial entity.",
+          "type": "boolean",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.10",
+          "label": "Other relevant information",
+          "description": "Any further information not covered in the template. Entities that reclassified a major incident as non-major shall describe why it does not fulfil, and is not expected to fulfil, the criteria for a major incident.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "Anything else the authority should know now, such as reclassification reasons.",
+          "required": "conditional",
+          "condition": "if there is other information not covered in the template or if the major ICT-related incident has been reclassified as non-major",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.1",
+          "label": "Incident reference code provided by the competent authority",
+          "description": "Unique reference code assigned by the competent authority at the time of receipt of the initial notification to unequivocally identify the major ICT-related incident.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "submission.previous.reference",
+              "label": "Reference of the earlier report",
+              "supplyAt": "submission"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.2",
+          "label": "Date and time of occurrence of the major ICT-related incident",
+          "description": "Date and time at which the incident occurred, if different from when the financial entity became aware of it. For recurring incidents, when the last major ICT-related incident occurred.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.3",
+          "label": "Date and time when services, activities or operations have been recovered",
+          "description": "Date and time of the recovery of the services, activities or operations affected by the major ICT-related incident.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.4",
+          "label": "Number of clients affected",
+          "description": "Number of clients affected that use the service provided by the financial entity (Del. Reg. 2024/1772 Arts 1(1), 9(1)(b)); estimates from comparable reference periods if actual unknown. Aggregated: total across all entities.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": 11,
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "fact.incident.clientsAffected",
+              "label": "Clients affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.5",
+          "label": "Percentage of clients affected",
+          "description": "Percentage of clients affected relative to all clients using the affected service (services aggregated if more than one); Del. Reg. 2024/1772 Arts 1(1), 9(1)(a). Estimates if actual unknown. Up to 1 decimal, round half-up.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.clientsAffectedPercent",
+              "label": "Share of clients of the service affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.6",
+          "label": "Number of financial counterparts affected",
+          "description": "Number of financial counterparts affected that have concluded a contract with the financial entity (Del. Reg. 2024/1772 Art. 1(2)); estimates if actual unknown. Aggregated: total across all entities.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.7",
+          "label": "Percentage of financial counterparts affected",
+          "description": "Percentage of financial counterparts affected relative to all counterparts with a contract with the financial entity (Del. Reg. 2024/1772 Arts 1(1), 9(1)(c)). Estimates if actual unknown. Up to 1 decimal, round half-up.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.counterpartiesAffectedPercent",
+              "label": "Share of financial counterparts affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.8",
+          "label": "Impact on relevant clients or financial counterparts",
+          "description": "Any identified impact on relevant clients or financial counterparts as referred to in Article 1(3) and Article 9(1)(f) of Delegated Regulation (EU) 2024/1772.",
+          "type": "boolean",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.relevantClientsAffected",
+              "label": "Relevant clients or counterparts affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.9",
+          "label": "Number of affected transactions",
+          "description": "Number of transactions affected, incl. all affected domestic and cross-border transactions containing a monetary amount with at least one part carried out in the Union (Del. Reg. 2024/1772 Art. 1(4)). Estimates if actual unknown.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.10",
+          "label": "Percentage of affected transactions",
+          "description": "Percentage of affected transactions relative to the daily average number of domestic and cross-border transactions of the affected service (Del. Reg. 2024/1772 Arts 1(4), 9(1)(d)). Estimates if actual unknown.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.transactionsAffectedPercent",
+              "label": "Share of daily transactions affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.11",
+          "label": "Value of affected transactions",
+          "description": "Total value of the affected transactions per Del. Reg. 2024/1772 Arts 1(4), 9(1)(e), as a positive value, in units with minimum precision of thousands (e.g. 2,5 instead of EUR 2 500). Estimates if actual unknown.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.12",
+          "label": "Information on whether the numbers are actual or estimates, or whether there has not been any impact",
+          "description": "Whether the values reported in data fields 3.4 to 3.11 are actual or estimates, or whether there has not been any impact.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "actual_figures_for_clients_affected",
+              "label": "actual figures for clients affected"
+            },
+            {
+              "code": "actual_figures_for_financial_counterparts_affected",
+              "label": "actual figures for financial counterparts affected"
+            },
+            {
+              "code": "actual_figures_for_transactions_affected",
+              "label": "actual figures for transactions affected"
+            },
+            {
+              "code": "estimates_for_clients_affected",
+              "label": "estimates for clients affected"
+            },
+            {
+              "code": "estimates_for_financial_counterparts_affected",
+              "label": "estimates for financial counterparts affected"
+            },
+            {
+              "code": "estimates_for_transactions_affected",
+              "label": "estimates for transactions affected"
+            },
+            {
+              "code": "no_impact_on_clients",
+              "label": "no impact on clients"
+            },
+            {
+              "code": "no_impact_on_financial_counterparts",
+              "label": "no impact on financial counterparts"
+            },
+            {
+              "code": "no_impact_on_transactions",
+              "label": "no impact on transactions"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.13",
+          "label": "Reputational impact",
+          "description": "Reputational impact resulting from the major ICT-related incident as referred to in Articles 2 and 10 of Delegated Regulation (EU) 2024/1772. Aggregated: categories that apply to at least one entity.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "reflected_in_media",
+              "label": "the major ICT-related incident has been reflected in the media"
+            },
+            {
+              "code": "repetitive_complaints",
+              "label": "the major ICT-related incident has resulted in repetitive complaints from different clients or financial counterparts on client-facing services or critical business relationships"
+            },
+            {
+              "code": "regulatory_requirements_not_met",
+              "label": "the financial entity will not be able to or is likely not to be able to meet regulatory requirements as a result of the major ICT-related incident"
+            },
+            {
+              "code": "loss_of_clients_or_counterparts",
+              "label": "the financial entity will or is likely to lose clients or financial counterparts with a material impact on its business as a result of the major ICT-related incident"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.reputationalImpact",
+              "label": "Reputational impact",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.14",
+          "label": "Contextual information about the reputational impact",
+          "description": "How the incident has affected or could affect the entity's reputation (infringements, unmet requirements, complaints); type, coverage and reach of media; whether coverage highlighted significant risks to clients; whether the entity informed the media.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.15",
+          "label": "Duration of the major ICT-related incident",
+          "description": "Duration from the moment the incident occurred until it was resolved, in days, hours and minutes; if occurrence unknown, from the earlier of detection or recording in logs; estimates if not yet resolved. Aggregated: longest duration.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": "00:03:38",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "fact.incident.durationHours",
+              "label": "Duration",
+              "supplyAt": "classify"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.16",
+          "label": "Service downtime",
+          "description": "Downtime from the moment the service is fully or partially unavailable to clients, counterparts or other users until regular activities are restored to the pre-incident level of service (incl. delayed provision). Aggregated: longest.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": "00:03:00",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "fact.incident.downtimeHours",
+              "label": "Service downtime",
+              "supplyAt": "classify"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.17",
+          "label": "Information on whether the numbers for duration and service downtime are actual or estimates",
+          "description": "Whether the values reported in data fields 3.15 and 3.16 are actual or estimates.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "actual_figures",
+              "label": "Actual figures"
+            },
+            {
+              "code": "estimates",
+              "label": "Estimates"
+            },
+            {
+              "code": "actual_figures_and_estimates",
+              "label": "Actual figures and estimates"
+            },
+            {
+              "code": "no_information_available",
+              "label": "No information available"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.18",
+          "label": "Types of impact in the Member States",
+          "description": "Whether the incident has had an impact in other EEA Member States (Del. Reg. 2024/1772 Art. 4), in particular on clients and counterparts, branches or group entities, or FMIs or third-party providers serving entities in other Member States.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "clients",
+              "label": "clients"
+            },
+            {
+              "code": "financial_counterparts",
+              "label": "financial counterparts"
+            },
+            {
+              "code": "branch_of_the_financial_entity",
+              "label": "branch of the financial entity"
+            },
+            {
+              "code": "group_financial_entities_in_member_state",
+              "label": "financial entities within the group carrying out activities in the respective Member State"
+            },
+            {
+              "code": "financial_market_infrastructure",
+              "label": "financial market infrastructure"
+            },
+            {
+              "code": "third_party_providers_that_may_be_common_to_other_financial_entities",
+              "label": "third-party providers that may be common to other financial entities"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.19",
+          "label": "Description of how the major ICT-related incident has an impact in other Member States",
+          "description": "Impact and severity of the incident in each affected Member State, incl. on clients, financial counterparts, branches, other group entities, financial market infrastructures, and third-party providers common to other financial entities.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.20",
+          "label": "Materiality thresholds for the classification criterion ‘Data losses’",
+          "description": "Type of data losses the incident entails in relation to availability, authenticity, integrity and confidentiality of data (Del. Reg. 2024/1772 Arts 5, 13). Aggregated: losses affecting at least one entity.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "availability",
+              "label": "availability"
+            },
+            {
+              "code": "authenticity",
+              "label": "authenticity"
+            },
+            {
+              "code": "integrity",
+              "label": "integrity"
+            },
+            {
+              "code": "confidentiality",
+              "label": "confidentiality"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.dataImpact",
+              "label": "Data affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.21",
+          "label": "Description of the data losses",
+          "description": "Impact on availability, authenticity, integrity and confidentiality of critical data (Del. Reg. 2024/1772 Arts 5, 13) and on business objectives or regulatory requirements; whether data is client, other entities' or own data.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.22",
+          "label": "Classification criterion ‘Critical services affected’",
+          "description": "Information on the criterion 'Critical services affected' (Del. Reg. 2024/1772 Art. 6): affected authorised/registered/supervised services or activities, or ICT services supporting critical or important functions, and the nature of any malicious unauthorised access.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": "auth-gateway",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "impact.criticalServices",
+              "label": "Affected critical services",
+              "supplyAt": "impact"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.23",
+          "label": "Type of the major ICT-related incident",
+          "description": "Classification of incidents by type.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "cybersecurity_related",
+              "label": "Cybersecurity-related"
+            },
+            {
+              "code": "process_failure",
+              "label": "Process failure"
+            },
+            {
+              "code": "system_failure",
+              "label": "System failure"
+            },
+            {
+              "code": "external_event",
+              "label": "External event"
+            },
+            {
+              "code": "payment_related",
+              "label": "Payment-related"
+            },
+            {
+              "code": "other",
+              "label": "Other (please specify)"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.24",
+          "label": "Other types of incidents",
+          "description": "Entities that selected 'other' type of incident in data field 3.23 shall specify the type of ICT-related incident.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.25",
+          "label": "Threats and techniques used by the threat actor",
+          "description": "Indicate the threats and techniques used by the threat actor.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "social_engineering_including_phishing",
+              "label": "Social engineering (including phishing)"
+            },
+            {
+              "code": "ddos",
+              "label": "(D)DoS"
+            },
+            {
+              "code": "identity_theft",
+              "label": "Identity theft"
+            },
+            {
+              "code": "data_encryption_for_impact_including_ransomware",
+              "label": "Data encryption for impact, including ransomware"
+            },
+            {
+              "code": "resource_hijacking",
+              "label": "Resource hijacking"
+            },
+            {
+              "code": "data_exfiltration_and_manipulation_including_identity_theft",
+              "label": "Data exfiltration and manipulation, including identity theft"
+            },
+            {
+              "code": "data_destruction",
+              "label": "Data destruction"
+            },
+            {
+              "code": "defacement",
+              "label": "Defacement"
+            },
+            {
+              "code": "supply_chain_attack",
+              "label": "Supply-chain attack"
+            },
+            {
+              "code": "other",
+              "label": "Other (please specify)"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.26",
+          "label": "Other types of techniques",
+          "description": "Entities that selected 'other' type of techniques in data field 3.25 shall specify the type of technique.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.27",
+          "label": "Information about affected functional areas and business processes",
+          "description": "Functional areas and business processes affected by the incident, including products and services (non-exhaustive lists of functional areas and business processes are given in Annex II). Aggregated: those affected in at least one entity.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.28",
+          "label": "Affected infrastructure components supporting business processes",
+          "description": "Whether infrastructure components (servers, operating systems, software, application servers, middleware, network components, others) supporting business processes have been affected by the major ICT-related incident.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "yes",
+              "label": "Yes"
+            },
+            {
+              "code": "no",
+              "label": "No"
+            },
+            {
+              "code": "information_not_available",
+              "label": "Information not available"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.29",
+          "label": "Information about affected infrastructure components supporting business processes",
+          "description": "Impact on infrastructure components supporting business processes (hardware and software), naming affected components or systems and, where available, version, internal/outsourced (provider name), sharing across functions, and resilience arrangements.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.30",
+          "label": "Impact on the financial interest of clients",
+          "description": "Whether the major ICT-related incident has impacted the financial interest of clients.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "yes",
+              "label": "Yes"
+            },
+            {
+              "code": "no",
+              "label": "No"
+            },
+            {
+              "code": "information_not_available",
+              "label": "Information not available"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.31",
+          "label": "Reporting to other authorities",
+          "description": "Which authorities were informed about the major ICT-related incident. Law enforcement is understood broadly, incl. police, law enforcement agencies and public prosecutors.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "police_law_enforcement",
+              "label": "Police/Law Enforcement"
+            },
+            {
+              "code": "csirt",
+              "label": "CSIRT"
+            },
+            {
+              "code": "data_protection_authority",
+              "label": "Data Protection Authority"
+            },
+            {
+              "code": "national_cybersecurity_agency",
+              "label": "National Cybersecurity Agency"
+            },
+            {
+              "code": "none",
+              "label": "None"
+            },
+            {
+              "code": "other",
+              "label": "Other (please specify)"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.32",
+          "label": "Specification of ‘other’ authorities",
+          "description": "Where 'Other' is selected in data field 3.31, more detailed information about the authority to which the entity has submitted information about the major ICT-related incident.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.33",
+          "label": "Temporary actions/measures taken or planned to be taken to recover from the incident",
+          "description": "Whether the financial entity has implemented (or plans to implement) any temporary actions taken (or planned) to recover from the major ICT-related incident.",
+          "type": "boolean",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.34",
+          "label": "Description of any temporary actions and measures taken or planned to be taken to recover from the incident",
+          "description": "Immediate actions taken (e.g. isolation at network level, workarounds, DR site activated, temporary controls), with date and time of implementation and expected return to primary site; expected dates for planned actions; if none, the reason.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "What was done or is planned to recover, and the expected restoration time.",
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "impact.services",
+              "label": "Affected services",
+              "supplyAt": "impact",
+              "value": [
+                "auth-gateway"
+              ]
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.35",
+          "label": "Indicators of compromise",
+          "description": "Indicators of compromise that may help identify malicious activity, where applicable (IPs, URLs, domains, file hashes, malware, network, email, DNS, account and database activity data). Applies only to entities in scope of NIS2 (Directive (EU) 2022/2555).",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.1",
+          "label": "High-level classification of root causes of the incident",
+          "description": "High-level classification of root cause of the major ICT-related incident under the incident types.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "malicious_actions",
+              "label": "malicious actions"
+            },
+            {
+              "code": "process_failure",
+              "label": "process failure"
+            },
+            {
+              "code": "system_failure_malfunction",
+              "label": "system failure / malfunction"
+            },
+            {
+              "code": "human_error",
+              "label": "human error"
+            },
+            {
+              "code": "external_event",
+              "label": "external event"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.2",
+          "label": "Detailed classification of root causes of the incident",
+          "description": "Detailed classification of root causes linked to the high-level categories reported in 4.1. For recurring incidents, the specific apparent root cause is taken into account, not the broad categories.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "malicious_actions_deliberate_internal_actions",
+              "label": "malicious actions: deliberate internal actions"
+            },
+            {
+              "code": "malicious_actions_deliberate_physical_damage_manipulation_theft",
+              "label": "malicious actions: deliberate physical damage/manipulation/theft"
+            },
+            {
+              "code": "malicious_actions_fraudulent_actions",
+              "label": "malicious actions: fraudulent actions"
+            },
+            {
+              "code": "process_failure_insufficient_monitoring_or_failure_of_monitoring_and_control",
+              "label": "process failure: insufficient monitoring or failure of monitoring and control"
+            },
+            {
+              "code": "process_failure_insufficient_unclear_roles_and_responsibilities",
+              "label": "process failure: insufficient/unclear roles and responsibilities"
+            },
+            {
+              "code": "process_failure_ict_risk_management_process_failure",
+              "label": "process failure: ICT risk management process failure"
+            },
+            {
+              "code": "process_failure_insufficient_or_failure_of_ict_operations_and_ict_security_operations",
+              "label": "process failure: insufficient or failure of ICT operations and ICT security operations"
+            },
+            {
+              "code": "process_failure_insufficient_or_failure_of_ict_project_management",
+              "label": "process failure: insufficient or failure of ICT project management"
+            },
+            {
+              "code": "process_failure_inadequacy_of_internal_policies_procedures_and_documentation",
+              "label": "process failure: inadequacy of internal policies, procedures and documentation"
+            },
+            {
+              "code": "process_failure_inadequate_ict_systems_acquisition_development_and_maintenance",
+              "label": "Process failure: inadequate ICT systems acquisition, development, and maintenance"
+            },
+            {
+              "code": "process_failure_other",
+              "label": "process failure: other (please specify)"
+            },
+            {
+              "code": "system_failure_hardware_capacity_and_performance",
+              "label": "system failure: hardware capacity and performance"
+            },
+            {
+              "code": "system_failure_hardware_maintenance",
+              "label": "system failure: hardware maintenance"
+            },
+            {
+              "code": "system_failure_hardware_obsolescence_ageing",
+              "label": "system failure: hardware obsolescence/ageing"
+            },
+            {
+              "code": "system_failure_software_compatibility_configuration",
+              "label": "system failure: software compatibility/configuration"
+            },
+            {
+              "code": "system_failure_software_performance",
+              "label": "system failure: software performance"
+            },
+            {
+              "code": "system_failure_network_configuration",
+              "label": "system failure: network configuration"
+            },
+            {
+              "code": "system_failure_physical_damage",
+              "label": "system failure: physical damage"
+            },
+            {
+              "code": "system_failure_other",
+              "label": "system failure: other (please specify)"
+            },
+            {
+              "code": "human_error_omission",
+              "label": "human error: omission"
+            },
+            {
+              "code": "human_error_mistake",
+              "label": "human error: mistake"
+            },
+            {
+              "code": "human_error_skills_and_knowledge",
+              "label": "human error: skills & knowledge"
+            },
+            {
+              "code": "human_error_inadequate_human_resources",
+              "label": "human error: inadequate human resources"
+            },
+            {
+              "code": "human_error_miscommunication",
+              "label": "human error miscommunication"
+            },
+            {
+              "code": "human_error_other",
+              "label": "human error: other (please specify)"
+            },
+            {
+              "code": "external_event_natural_disasters_force_majeure",
+              "label": "external event: natural disasters/force majeure"
+            },
+            {
+              "code": "external_event_third_party_failures",
+              "label": "external event: third-party failures"
+            },
+            {
+              "code": "external_event_other",
+              "label": "external event: other (please specify)"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.3",
+          "label": "Additional classification of root causes of the incident",
+          "description": "Additional classification of root causes linked to the detailed categories reported in 4.2 (sub-categories of 2(a), 2(c), 2(d) and 2(g)). Mandatory for the final report if categories requiring further granularity are reported in 4.2.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "monitoring_of_policy_adherence",
+              "label": "monitoring of policy adherence"
+            },
+            {
+              "code": "monitoring_of_third_party_service_providers",
+              "label": "monitoring of third-party service providers"
+            },
+            {
+              "code": "monitoring_and_verification_of_remediation_of_vulnerabilities",
+              "label": "monitoring and verification of remediation of vulnerabilities"
+            },
+            {
+              "code": "identity_and_access_management",
+              "label": "identity and access management"
+            },
+            {
+              "code": "encryption_and_cryptography",
+              "label": "encryption and cryptography"
+            },
+            {
+              "code": "logging",
+              "label": "logging"
+            },
+            {
+              "code": "failure_in_specifying_accurate_risk_tolerance_levels",
+              "label": "failure in specifying accurate risk tolerance levels"
+            },
+            {
+              "code": "insufficient_vulnerability_and_threat_assessments",
+              "label": "insufficient vulnerability and threat assessments"
+            },
+            {
+              "code": "inadequate_risk_treatment_measures",
+              "label": "inadequate risk treatment measures"
+            },
+            {
+              "code": "poor_management_of_residual_ict_risks",
+              "label": "poor management of residual ICT risks"
+            },
+            {
+              "code": "vulnerability_and_patch_management",
+              "label": "vulnerability and patch management"
+            },
+            {
+              "code": "change_management",
+              "label": "change management"
+            },
+            {
+              "code": "capacity_and_performance_management",
+              "label": "capacity and performance management"
+            },
+            {
+              "code": "ict_asset_management_and_information_classification",
+              "label": "ICT asset management and information classification"
+            },
+            {
+              "code": "backup_and_restore",
+              "label": "backup and restore"
+            },
+            {
+              "code": "error_handling",
+              "label": "error handling"
+            },
+            {
+              "code": "inadequate_ict_systems_acquisition_development_and_maintenance",
+              "label": "inadequate ICT systems acquisition, development, and maintenance"
+            },
+            {
+              "code": "insufficient_or_failure_of_software_testing",
+              "label": "insufficient or failure of software testing"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.4",
+          "label": "Other types of root cause types",
+          "description": "Entities that selected 'other' type of root cause in data field 4.2 shall specify other types of root cause types.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.5",
+          "label": "Information about the root causes of the incident",
+          "description": "Sequence of events that led to the incident, similar apparent root cause if recurring, and all underlying reasons and primary factors. For malicious actions, the modus operandi (TTPs) and entry vector, and the investigations that identified the root causes.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "The causes found, the sequence of events and the vulnerabilities exploited.",
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.6",
+          "label": "Incident resolution summary",
+          "description": "Actions taken/planned to permanently resolve the incident and prevent recurrence (third-party involvement, adapted procedures, additional controls with timeline), how remediation addresses root causes and expected resolution date; lessons learnt from the post-incident review.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "How the incident was resolved and what will stop it recurring.",
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.7",
+          "label": "Date and time when the incident root cause was addressed",
+          "description": "Date and time when the incident root cause was addressed.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.8",
+          "label": "Date and time when the incident was resolved",
+          "description": "Date and time when the incident was resolved.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "incident.resolvedAt",
+              "label": "Resolved",
+              "supplyAt": "incident"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.9",
+          "label": "Information if the permanent resolution date of the incident differs from the initially planned implementation date",
+          "description": "Reason why the permanent resolution date of the major ICT-related incident differs from the initially planned implementation date, where applicable.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.10",
+          "label": "Assessment of risk to critical functions for resolution purposes",
+          "description": "Whether the incident poses a risk to critical functions within the meaning of Art. 2(1)(35) of Directive 2014/59/EU (BRRD), for entities under Art. 1(1) of that Directive, as reported in Templates Z07.01/Z07.02 of Implementing Regulation (EU) 2018/1624.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.11",
+          "label": "Information relevant for resolution authorities",
+          "description": "Whether and how the incident affected the resolvability of the entity or the group; effect on solvency or liquidity and its quantification; operational continuity, costs and capital position; robustness of ICT contractual arrangements in resolution.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.12",
+          "label": "Materiality threshold for the classification criterion ‘Economic impact’",
+          "description": "Detailed information about thresholds eventually reached by the major ICT-related incident in relation to the criterion 'Economic impact' (Articles 7 and 14 of Delegated Regulation (EU) 2024/1772).",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.13",
+          "label": "Amount of gross direct and indirect costs and losses",
+          "description": "Total gross direct and indirect costs and losses stemming from the incident (expropriated funds, replacement, staff, contractual fees, redress, forgone revenue, communication, advisory, other), per Del. Reg. 2024/1772 Art. 7(1)-(2); excluding recoveries; positive, in thousands.",
+          "type": "number",
+          "contact": false,
+          "guidance": "Gross direct and indirect costs and losses in the reporting currency (field 1.15), in thousands: 2,5 means 2 500. Clockwork knows the amount in EUR only.",
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "fact.incident.economicImpactEur",
+              "label": "Costs and losses",
+              "supplyAt": "classify",
+              "value": null
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.14",
+          "label": "Amount of financial recoveries",
+          "description": "Total amount of financial recoveries relating to the original loss caused by the incident, regardless of when received; positive value, minimum precision of thousands of units. Aggregated: total across all entities.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.15",
+          "label": "Information on whether the non-major incidents have been recurring",
+          "description": "Whether more than one non-major ICT-related incident have been recurring and together are considered one major incident (Del. Reg. 2024/1772 Art. 8(2)), and the number of occurrences of these non-major incidents.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.16",
+          "label": "Date and time of occurrence of recurring incidents",
+          "description": "Where recurring ICT-related incidents are reported, the date and time at which the first ICT-related incident occurred.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        }
+      ],
+      "version": null,
+      "versions": []
+    },
+    "people": []
+  },
+  "saved": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "obligations": [
+      {
+        "key": "northwind-digital:eu-nis2:early_warning",
+        "title": "NIS2 · Early warning",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-15T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-nis2:notification",
+        "title": "NIS2 · Incident notification",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-nis2:final",
+        "title": "NIS2 · Final report",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-holdings:us-sec-8k:item_1_05",
+        "title": "SEC · Form 8-K Item 1.05",
+        "counterpart": "SEC",
+        "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:initial",
+        "title": "DORA · Initial notification",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "due_soon",
+        "dueAt": "2026-11-14T05:44:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": 2
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "counterpart": "DPC",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "running",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "counterpart": "DPC",
+        "entityName": "Northwind Payments Ltd",
+        "state": "running",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:final",
+        "title": "DORA · Final report",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "not_started",
+        "dueAt": null,
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:intermediate",
+        "title": "DORA · Intermediate report",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "not_started",
+        "dueAt": null,
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      }
+    ],
+    "selected": {
+      "obligationKey": "northwind-payments:eu-dora:initial",
+      "template": {
+        "regime": "eu-dora",
+        "version": "2026.10",
+        "name": "DORA major ICT-related incident report",
+        "report": {
+          "id": "initial",
+          "label": "Initial"
+        },
+        "citation": {
+          "ref": "Commission Implementing Regulation (EU) 2025/302, Annexes I and II",
+          "url": "https://eur-lex.europa.eu/eli/reg_impl/2025/302/oj"
+        }
+      },
+      "fields": [
+        {
+          "id": "1.1",
+          "label": "Type of submission",
+          "description": "Indicate the type of incident notification or report being submitted to the competent authority.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "initial_notification",
+              "label": "initial notification"
+            },
+            {
+              "code": "intermediate_report",
+              "label": "intermediate report"
+            },
+            {
+              "code": "final_report",
+              "label": "final report"
+            },
+            {
+              "code": "major_incident_reclassified_as_non_major",
+              "label": "major incident reclassified as non-major"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "initial_notification",
+          "origin": "filled",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.2",
+          "label": "Name of the entity submitting the report",
+          "description": "Full legal name of the entity submitting the report.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "Northwind Payments Ltd",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.name",
+              "label": "Legal entity",
+              "supplyAt": "profile"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.3",
+          "label": "Identification code of the entity submitting the report",
+          "description": "Identification code of the entity submitting the report. Where a financial entity submits, an LEI (ISO 17442-1:2020); a third-party provider may use a code as specified in the ITS adopted under DORA Art. 28(9).",
+          "type": "text",
+          "contact": false,
+          "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "entity.name",
+              "label": "Legal entity",
+              "supplyAt": "profile",
+              "value": "Northwind Payments Ltd"
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.4",
+          "label": "Type of financial entity affected",
+          "description": "Type of the entity as referred to in DORA Art. 2(1)(a) to (t) for whom the report is submitted. In aggregated reporting (ITS Art. 7), select the different types of financial entities covered.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "credit_institution",
+              "label": "credit institution"
+            },
+            {
+              "code": "payment_institution",
+              "label": "payment institution"
+            },
+            {
+              "code": "exempted_payment_institution",
+              "label": "exempted payment institution"
+            },
+            {
+              "code": "account_information_service_provider",
+              "label": "account information service provider"
+            },
+            {
+              "code": "electronic_money_institution",
+              "label": "electronic money institution"
+            },
+            {
+              "code": "exempted_electronic_money_institution",
+              "label": "exempted electronic money institution"
+            },
+            {
+              "code": "investment_firm",
+              "label": "investment firm"
+            },
+            {
+              "code": "crypto_asset_service_provider",
+              "label": "crypto-asset service provider"
+            },
+            {
+              "code": "issuer_of_asset_referenced_tokens",
+              "label": "issuer of asset-referenced tokens"
+            },
+            {
+              "code": "central_securities_depository",
+              "label": "central securities depository"
+            },
+            {
+              "code": "central_counterparty",
+              "label": "central counterparty"
+            },
+            {
+              "code": "trading_venue",
+              "label": "trading venue"
+            },
+            {
+              "code": "trade_repository",
+              "label": "trade repository"
+            },
+            {
+              "code": "manager_of_alternative_investment_fund",
+              "label": "manager of alternative investment fund"
+            },
+            {
+              "code": "management_company",
+              "label": "management company"
+            },
+            {
+              "code": "data_reporting_service_provider",
+              "label": "data reporting service provider"
+            },
+            {
+              "code": "insurance_and_reinsurance_undertaking",
+              "label": "insurance and reinsurance undertaking"
+            },
+            {
+              "code": "insurance_intermediary_reinsurance_intermediary_and_ancillary_insurance_intermediary",
+              "label": "insurance intermediary, reinsurance intermediary and ancillary insurance intermediary"
+            },
+            {
+              "code": "institution_for_occupational_retirement_provision",
+              "label": "institution for occupational retirement provision"
+            },
+            {
+              "code": "credit_rating_agency",
+              "label": "credit rating agency"
+            },
+            {
+              "code": "administrator_of_critical_benchmarks",
+              "label": "administrator of critical benchmarks"
+            },
+            {
+              "code": "crowdfunding_service_provider",
+              "label": "crowdfunding service provider"
+            },
+            {
+              "code": "securitisation_repository",
+              "label": "securitisation repository"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": [
+            "payment_institution"
+          ],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.sectorTags",
+              "label": "Entity sector",
+              "supplyAt": "profile"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.5",
+          "label": "Name of the financial entity affected",
+          "description": "Full legal name of the financial entity affected by the major ICT-related incident and required to report it under DORA Art. 19. In aggregated reporting, the names of all affected financial entities, separated by a semicolon.",
+          "type": "text",
+          "contact": false,
+          "guidance": "Only when you submit for another financial entity, for example in aggregated reporting.",
+          "required": "conditional",
+          "condition": "if the financial entity affected by the incident is different from the entity submitting the report and in case of aggregated reporting",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "entity.name",
+              "label": "Legal entity",
+              "supplyAt": "profile",
+              "value": "Northwind Payments Ltd"
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.6",
+          "label": "LEI code of the financial entity affected",
+          "description": "LEI of the financial entity affected by the major ICT-related incident. In aggregated reporting, the LEI codes of all affected financial entities, separated by a semicolon, in the same order as the names in 1.5.",
+          "type": "text",
+          "contact": false,
+          "guidance": "Only when you submit for another financial entity.",
+          "required": "conditional",
+          "condition": "if the financial entity affected by the major ICT-related incident is different from the entity submitting the report and in case of aggregated reporting",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.7",
+          "label": "Primary contact person name",
+          "description": "Name and surname of the primary contact person of the financial entity (in aggregated reporting, of the entity submitting the aggregated report).",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.8",
+          "label": "Primary contact person email",
+          "description": "Email address of the primary contact person that can be used by the competent authority for follow-up communication (in aggregated reporting, of the entity submitting the report).",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.9",
+          "label": "Primary contact person telephone",
+          "description": "Telephone number of the primary contact person for follow-up communication, reported with all international prefixes (e.g. +33XXXXXXXXX).",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.10",
+          "label": "Second contact person name",
+          "description": "Name and surname of the second contact person, or the name of the responsible team, of the financial entity or of an entity submitting the report on its behalf.",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.11",
+          "label": "Second contact person email",
+          "description": "Email address of the second contact person, or a functional email address of the team, that can be used by the competent authority for follow-up communication.",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.12",
+          "label": "Second contact person telephone",
+          "description": "Telephone number of the second contact person, or of a team, for follow-up communication, reported with all international prefixes (e.g. +33XXXXXXXXX).",
+          "type": "text",
+          "contact": true,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.13",
+          "label": "Name of the ultimate parent undertaking",
+          "description": "Name of the ultimate parent undertaking of the group to which the affected financial entity belongs, where applicable.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "conditional",
+          "condition": "if the FE belongs to a group",
+          "value": "Northwind Holdings Inc.",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentName",
+              "label": "Parent undertaking",
+              "supplyAt": "profile"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.14",
+          "label": "LEI code of the ultimate parent undertaking",
+          "description": "LEI of the ultimate parent undertaking of the group to which the affected financial entity belongs, where applicable.",
+          "type": "text",
+          "contact": false,
+          "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
+          "required": "conditional",
+          "condition": "if the FE belongs to a group",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "entity.parentName",
+              "label": "Parent undertaking",
+              "supplyAt": "profile",
+              "value": "Northwind Holdings Inc."
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "1.15",
+          "label": "Reporting currency",
+          "description": "Currency used for the incident reporting.",
+          "type": "text",
+          "contact": false,
+          "guidance": "An ISO 4217 code, such as EUR.",
+          "required": "mandatory",
+          "condition": null,
+          "value": "EUR",
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.1",
+          "label": "Incident reference code assigned by the financial entity",
+          "description": "Unique reference code issued by the financial entity unequivocally identifying the major ICT-related incident. In aggregated reporting, the code assigned by the third-party provider.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "INC-412",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "incident.key",
+              "label": "Incident key",
+              "supplyAt": "incident"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.2",
+          "label": "Date and time of detection of the major ICT-related incident",
+          "description": "Date and time at which the financial entity has become aware of the ICT-related incident. For recurring incidents, the date and time at which the last ICT-related incident was detected.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "2026-11-14T01:12:00.000Z",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "incident.awarenessAt",
+              "label": "Awareness",
+              "supplyAt": "incident"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.3",
+          "label": "Date and time of classification of the ICT-related incident as major",
+          "description": "Date and time when the ICT-related incident was classified as major according to the classification criteria in Delegated Regulation (EU) 2024/1772.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": "2026-11-14T01:44:00.000Z",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "decision.decidedAt",
+              "label": "Decision time",
+              "supplyAt": "decision"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.4",
+          "label": "Description of the major ICT-related incident",
+          "description": "Most relevant aspects of the incident: high-level overview such as possible causes, immediate impacts, systems affected; where known, impacted third-party providers or financial entities (type, name, identification code). Later reports may add internal severity and senior decision structures involved.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "What happened, which services and clients are affected, and what is known about the cause. Facts only; say what is still being established.",
+          "required": "mandatory",
+          "condition": null,
+          "value": "Card authorisations for EU customers have failed since 01:05 CET. The authorisation gateway rejects requests after a configuration change; the cause is being confirmed.",
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "incident.summary",
+              "label": "Incident summary",
+              "supplyAt": "incident",
+              "value": "Card payments failing at checkout"
+            },
+            {
+              "path": "impact.services",
+              "label": "Affected services",
+              "supplyAt": "impact",
+              "value": [
+                "auth-gateway"
+              ]
+            },
+            {
+              "path": "impact.customers",
+              "label": "Affected customers",
+              "supplyAt": "impact",
+              "value": 11
+            },
+            {
+              "path": "impact.memberStates",
+              "label": "EU Member States affected",
+              "supplyAt": "impact",
+              "value": [
+                "DE",
+                "ES",
+                "FR",
+                "IE",
+                "NL"
+              ]
+            },
+            {
+              "path": "impact.dataCategories",
+              "label": "Data in scope",
+              "supplyAt": "impact",
+              "value": [
+                "Personal data",
+                "Cardholder data",
+                "Authentication credentials"
+              ]
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.5",
+          "label": "Classification criteria that triggered the incident report",
+          "description": "Classification criteria under Delegated Regulation (EU) 2024/1772 that triggered the determination of the incident as major. In aggregated reporting, criteria triggered for at least one financial entity.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "clients_financial_counterparts_and_transactions_affected",
+              "label": "clients, financial counterparts and transactions affected"
+            },
+            {
+              "code": "reputational_impact",
+              "label": "reputational impact"
+            },
+            {
+              "code": "duration_and_service_downtime",
+              "label": "duration and service downtime"
+            },
+            {
+              "code": "geographical_spread",
+              "label": "geographical spread"
+            },
+            {
+              "code": "data_losses",
+              "label": "data losses"
+            },
+            {
+              "code": "critical_services_affected",
+              "label": "critical services affected"
+            },
+            {
+              "code": "economic_impact",
+              "label": "economic impact"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": [
+            "duration_and_service_downtime",
+            "geographical_spread",
+            "critical_services_affected"
+          ],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "checklist.testsMet",
+              "label": "Checklist tests met",
+              "supplyAt": "classify"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.6",
+          "label": "Materiality thresholds for the classification criterion ‘Geographical spread’",
+          "description": "EEA Member States impacted by the major ICT-related incident, taking into account Articles 4 and 12 of Delegated Regulation (EU) 2024/1772.",
+          "type": "country_list",
+          "contact": false,
+          "guidance": null,
+          "required": "conditional",
+          "condition": "if ‘Geographical spread’ threshold is met",
+          "value": [
+            "DE",
+            "ES",
+            "FR",
+            "IE",
+            "NL"
+          ],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "impact.eeaStates",
+              "label": "EEA States affected",
+              "supplyAt": "impact"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.7",
+          "label": "Discovery of the major ICT-related incident",
+          "description": "Indication of how the major ICT-related incident has been discovered.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "it_security",
+              "label": "IT Security"
+            },
+            {
+              "code": "staff",
+              "label": "staff"
+            },
+            {
+              "code": "internal_audit",
+              "label": "internal audit"
+            },
+            {
+              "code": "external_audit",
+              "label": "external audit"
+            },
+            {
+              "code": "clients",
+              "label": "clients"
+            },
+            {
+              "code": "financial_counterparts",
+              "label": "financial counterparts"
+            },
+            {
+              "code": "third_party_provider",
+              "label": "third-party provider"
+            },
+            {
+              "code": "attacker",
+              "label": "attacker"
+            },
+            {
+              "code": "monitoring_systems",
+              "label": "monitoring systems"
+            },
+            {
+              "code": "authority_agency_law_enforcement_body",
+              "label": "authority/agency/ law enforcement body"
+            },
+            {
+              "code": "other",
+              "label": "other"
+            }
+          ],
+          "contact": false,
+          "guidance": "How the incident came to light.",
+          "required": "mandatory",
+          "condition": null,
+          "value": "it_security",
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.8",
+          "label": "Indication whether the major ICT-related incident originates from a third-party provider or another financial entity",
+          "description": "Whether the incident originates from a third-party provider or another financial entity (incl. same-group entities), with the name, identification code and type of identification code (e.g. LEI or EUID) of that provider or entity.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "If the incident started at a third-party provider or another financial entity: its name, identification code and the type of code (LEI or EUID).",
+          "required": "conditional",
+          "condition": "if the incident originates from a third-party provider or another financial entity",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "impact.services",
+              "label": "Affected services",
+              "supplyAt": "impact",
+              "value": [
+                "auth-gateway"
+              ]
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.9",
+          "label": "Activation of business continuity plan, if activated",
+          "description": "Indication of whether there has been a formal activation of the business continuity response measures of the financial entity.",
+          "type": "boolean",
+          "contact": false,
+          "guidance": null,
+          "required": "mandatory",
+          "condition": null,
+          "value": true,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "2.10",
+          "label": "Other relevant information",
+          "description": "Any further information not covered in the template. Entities that reclassified a major incident as non-major shall describe why it does not fulfil, and is not expected to fulfil, the criteria for a major incident.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "Anything else the authority should know now, such as reclassification reasons.",
+          "required": "conditional",
+          "condition": "if there is other information not covered in the template or if the major ICT-related incident has been reclassified as non-major",
+          "value": "A customer reported card 4111 1111 1111 1111 as declined.",
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": [
+            {
+              "kind": "card",
+              "start": 25,
+              "end": 44
+            }
+          ]
+        },
+        {
+          "id": "3.1",
+          "label": "Incident reference code provided by the competent authority",
+          "description": "Unique reference code assigned by the competent authority at the time of receipt of the initial notification to unequivocally identify the major ICT-related incident.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "submission.previous.reference",
+              "label": "Reference of the earlier report",
+              "supplyAt": "submission"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.2",
+          "label": "Date and time of occurrence of the major ICT-related incident",
+          "description": "Date and time at which the incident occurred, if different from when the financial entity became aware of it. For recurring incidents, when the last major ICT-related incident occurred.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.3",
+          "label": "Date and time when services, activities or operations have been recovered",
+          "description": "Date and time of the recovery of the services, activities or operations affected by the major ICT-related incident.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.4",
+          "label": "Number of clients affected",
+          "description": "Number of clients affected that use the service provided by the financial entity (Del. Reg. 2024/1772 Arts 1(1), 9(1)(b)); estimates from comparable reference periods if actual unknown. Aggregated: total across all entities.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": 11,
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "fact.incident.clientsAffected",
+              "label": "Clients affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": {
+            "fresh": 4200
+          },
+          "findings": []
+        },
+        {
+          "id": "3.5",
+          "label": "Percentage of clients affected",
+          "description": "Percentage of clients affected relative to all clients using the affected service (services aggregated if more than one); Del. Reg. 2024/1772 Arts 1(1), 9(1)(a). Estimates if actual unknown. Up to 1 decimal, round half-up.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.clientsAffectedPercent",
+              "label": "Share of clients of the service affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.6",
+          "label": "Number of financial counterparts affected",
+          "description": "Number of financial counterparts affected that have concluded a contract with the financial entity (Del. Reg. 2024/1772 Art. 1(2)); estimates if actual unknown. Aggregated: total across all entities.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.7",
+          "label": "Percentage of financial counterparts affected",
+          "description": "Percentage of financial counterparts affected relative to all counterparts with a contract with the financial entity (Del. Reg. 2024/1772 Arts 1(1), 9(1)(c)). Estimates if actual unknown. Up to 1 decimal, round half-up.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.counterpartiesAffectedPercent",
+              "label": "Share of financial counterparts affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.8",
+          "label": "Impact on relevant clients or financial counterparts",
+          "description": "Any identified impact on relevant clients or financial counterparts as referred to in Article 1(3) and Article 9(1)(f) of Delegated Regulation (EU) 2024/1772.",
+          "type": "boolean",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.relevantClientsAffected",
+              "label": "Relevant clients or counterparts affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.9",
+          "label": "Number of affected transactions",
+          "description": "Number of transactions affected, incl. all affected domestic and cross-border transactions containing a monetary amount with at least one part carried out in the Union (Del. Reg. 2024/1772 Art. 1(4)). Estimates if actual unknown.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.10",
+          "label": "Percentage of affected transactions",
+          "description": "Percentage of affected transactions relative to the daily average number of domestic and cross-border transactions of the affected service (Del. Reg. 2024/1772 Arts 1(4), 9(1)(d)). Estimates if actual unknown.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.transactionsAffectedPercent",
+              "label": "Share of daily transactions affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.11",
+          "label": "Value of affected transactions",
+          "description": "Total value of the affected transactions per Del. Reg. 2024/1772 Arts 1(4), 9(1)(e), as a positive value, in units with minimum precision of thousands (e.g. 2,5 instead of EUR 2 500). Estimates if actual unknown.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.12",
+          "label": "Information on whether the numbers are actual or estimates, or whether there has not been any impact",
+          "description": "Whether the values reported in data fields 3.4 to 3.11 are actual or estimates, or whether there has not been any impact.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "actual_figures_for_clients_affected",
+              "label": "actual figures for clients affected"
+            },
+            {
+              "code": "actual_figures_for_financial_counterparts_affected",
+              "label": "actual figures for financial counterparts affected"
+            },
+            {
+              "code": "actual_figures_for_transactions_affected",
+              "label": "actual figures for transactions affected"
+            },
+            {
+              "code": "estimates_for_clients_affected",
+              "label": "estimates for clients affected"
+            },
+            {
+              "code": "estimates_for_financial_counterparts_affected",
+              "label": "estimates for financial counterparts affected"
+            },
+            {
+              "code": "estimates_for_transactions_affected",
+              "label": "estimates for transactions affected"
+            },
+            {
+              "code": "no_impact_on_clients",
+              "label": "no impact on clients"
+            },
+            {
+              "code": "no_impact_on_financial_counterparts",
+              "label": "no impact on financial counterparts"
+            },
+            {
+              "code": "no_impact_on_transactions",
+              "label": "no impact on transactions"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.13",
+          "label": "Reputational impact",
+          "description": "Reputational impact resulting from the major ICT-related incident as referred to in Articles 2 and 10 of Delegated Regulation (EU) 2024/1772. Aggregated: categories that apply to at least one entity.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "reflected_in_media",
+              "label": "the major ICT-related incident has been reflected in the media"
+            },
+            {
+              "code": "repetitive_complaints",
+              "label": "the major ICT-related incident has resulted in repetitive complaints from different clients or financial counterparts on client-facing services or critical business relationships"
+            },
+            {
+              "code": "regulatory_requirements_not_met",
+              "label": "the financial entity will not be able to or is likely not to be able to meet regulatory requirements as a result of the major ICT-related incident"
+            },
+            {
+              "code": "loss_of_clients_or_counterparts",
+              "label": "the financial entity will or is likely to lose clients or financial counterparts with a material impact on its business as a result of the major ICT-related incident"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.reputationalImpact",
+              "label": "Reputational impact",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.14",
+          "label": "Contextual information about the reputational impact",
+          "description": "How the incident has affected or could affect the entity's reputation (infringements, unmet requirements, complaints); type, coverage and reach of media; whether coverage highlighted significant risks to clients; whether the entity informed the media.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.15",
+          "label": "Duration of the major ICT-related incident",
+          "description": "Duration from the moment the incident occurred until it was resolved, in days, hours and minutes; if occurrence unknown, from the earlier of detection or recording in logs; estimates if not yet resolved. Aggregated: longest duration.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": "00:01:48",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "fact.incident.durationHours",
+              "label": "Duration",
+              "supplyAt": "classify"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.16",
+          "label": "Service downtime",
+          "description": "Downtime from the moment the service is fully or partially unavailable to clients, counterparts or other users until regular activities are restored to the pre-incident level of service (incl. delayed provision). Aggregated: longest.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": "00:03:00",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "fact.incident.downtimeHours",
+              "label": "Service downtime",
+              "supplyAt": "classify"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.17",
+          "label": "Information on whether the numbers for duration and service downtime are actual or estimates",
+          "description": "Whether the values reported in data fields 3.15 and 3.16 are actual or estimates.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "actual_figures",
+              "label": "Actual figures"
+            },
+            {
+              "code": "estimates",
+              "label": "Estimates"
+            },
+            {
+              "code": "actual_figures_and_estimates",
+              "label": "Actual figures and estimates"
+            },
+            {
+              "code": "no_information_available",
+              "label": "No information available"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.18",
+          "label": "Types of impact in the Member States",
+          "description": "Whether the incident has had an impact in other EEA Member States (Del. Reg. 2024/1772 Art. 4), in particular on clients and counterparts, branches or group entities, or FMIs or third-party providers serving entities in other Member States.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "clients",
+              "label": "clients"
+            },
+            {
+              "code": "financial_counterparts",
+              "label": "financial counterparts"
+            },
+            {
+              "code": "branch_of_the_financial_entity",
+              "label": "branch of the financial entity"
+            },
+            {
+              "code": "group_financial_entities_in_member_state",
+              "label": "financial entities within the group carrying out activities in the respective Member State"
+            },
+            {
+              "code": "financial_market_infrastructure",
+              "label": "financial market infrastructure"
+            },
+            {
+              "code": "third_party_providers_that_may_be_common_to_other_financial_entities",
+              "label": "third-party providers that may be common to other financial entities"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.19",
+          "label": "Description of how the major ICT-related incident has an impact in other Member States",
+          "description": "Impact and severity of the incident in each affected Member State, incl. on clients, financial counterparts, branches, other group entities, financial market infrastructures, and third-party providers common to other financial entities.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.20",
+          "label": "Materiality thresholds for the classification criterion ‘Data losses’",
+          "description": "Type of data losses the incident entails in relation to availability, authenticity, integrity and confidentiality of data (Del. Reg. 2024/1772 Arts 5, 13). Aggregated: losses affecting at least one entity.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "availability",
+              "label": "availability"
+            },
+            {
+              "code": "authenticity",
+              "label": "authenticity"
+            },
+            {
+              "code": "integrity",
+              "label": "integrity"
+            },
+            {
+              "code": "confidentiality",
+              "label": "confidentiality"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.dataImpact",
+              "label": "Data affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.21",
+          "label": "Description of the data losses",
+          "description": "Impact on availability, authenticity, integrity and confidentiality of critical data (Del. Reg. 2024/1772 Arts 5, 13) and on business objectives or regulatory requirements; whether data is client, other entities' or own data.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.22",
+          "label": "Classification criterion ‘Critical services affected’",
+          "description": "Information on the criterion 'Critical services affected' (Del. Reg. 2024/1772 Art. 6): affected authorised/registered/supervised services or activities, or ICT services supporting critical or important functions, and the nature of any malicious unauthorised access.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": "auth-gateway",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "impact.criticalServices",
+              "label": "Affected critical services",
+              "supplyAt": "impact"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.23",
+          "label": "Type of the major ICT-related incident",
+          "description": "Classification of incidents by type.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "cybersecurity_related",
+              "label": "Cybersecurity-related"
+            },
+            {
+              "code": "process_failure",
+              "label": "Process failure"
+            },
+            {
+              "code": "system_failure",
+              "label": "System failure"
+            },
+            {
+              "code": "external_event",
+              "label": "External event"
+            },
+            {
+              "code": "payment_related",
+              "label": "Payment-related"
+            },
+            {
+              "code": "other",
+              "label": "Other (please specify)"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.24",
+          "label": "Other types of incidents",
+          "description": "Entities that selected 'other' type of incident in data field 3.23 shall specify the type of ICT-related incident.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.25",
+          "label": "Threats and techniques used by the threat actor",
+          "description": "Indicate the threats and techniques used by the threat actor.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "social_engineering_including_phishing",
+              "label": "Social engineering (including phishing)"
+            },
+            {
+              "code": "ddos",
+              "label": "(D)DoS"
+            },
+            {
+              "code": "identity_theft",
+              "label": "Identity theft"
+            },
+            {
+              "code": "data_encryption_for_impact_including_ransomware",
+              "label": "Data encryption for impact, including ransomware"
+            },
+            {
+              "code": "resource_hijacking",
+              "label": "Resource hijacking"
+            },
+            {
+              "code": "data_exfiltration_and_manipulation_including_identity_theft",
+              "label": "Data exfiltration and manipulation, including identity theft"
+            },
+            {
+              "code": "data_destruction",
+              "label": "Data destruction"
+            },
+            {
+              "code": "defacement",
+              "label": "Defacement"
+            },
+            {
+              "code": "supply_chain_attack",
+              "label": "Supply-chain attack"
+            },
+            {
+              "code": "other",
+              "label": "Other (please specify)"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.26",
+          "label": "Other types of techniques",
+          "description": "Entities that selected 'other' type of techniques in data field 3.25 shall specify the type of technique.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.27",
+          "label": "Information about affected functional areas and business processes",
+          "description": "Functional areas and business processes affected by the incident, including products and services (non-exhaustive lists of functional areas and business processes are given in Annex II). Aggregated: those affected in at least one entity.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.28",
+          "label": "Affected infrastructure components supporting business processes",
+          "description": "Whether infrastructure components (servers, operating systems, software, application servers, middleware, network components, others) supporting business processes have been affected by the major ICT-related incident.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "yes",
+              "label": "Yes"
+            },
+            {
+              "code": "no",
+              "label": "No"
+            },
+            {
+              "code": "information_not_available",
+              "label": "Information not available"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.29",
+          "label": "Information about affected infrastructure components supporting business processes",
+          "description": "Impact on infrastructure components supporting business processes (hardware and software), naming affected components or systems and, where available, version, internal/outsourced (provider name), sharing across functions, and resilience arrangements.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.30",
+          "label": "Impact on the financial interest of clients",
+          "description": "Whether the major ICT-related incident has impacted the financial interest of clients.",
+          "type": "choice",
+          "choices": [
+            {
+              "code": "yes",
+              "label": "Yes"
+            },
+            {
+              "code": "no",
+              "label": "No"
+            },
+            {
+              "code": "information_not_available",
+              "label": "Information not available"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.31",
+          "label": "Reporting to other authorities",
+          "description": "Which authorities were informed about the major ICT-related incident. Law enforcement is understood broadly, incl. police, law enforcement agencies and public prosecutors.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "police_law_enforcement",
+              "label": "Police/Law Enforcement"
+            },
+            {
+              "code": "csirt",
+              "label": "CSIRT"
+            },
+            {
+              "code": "data_protection_authority",
+              "label": "Data Protection Authority"
+            },
+            {
+              "code": "national_cybersecurity_agency",
+              "label": "National Cybersecurity Agency"
+            },
+            {
+              "code": "none",
+              "label": "None"
+            },
+            {
+              "code": "other",
+              "label": "Other (please specify)"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.32",
+          "label": "Specification of ‘other’ authorities",
+          "description": "Where 'Other' is selected in data field 3.31, more detailed information about the authority to which the entity has submitted information about the major ICT-related incident.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.33",
+          "label": "Temporary actions/measures taken or planned to be taken to recover from the incident",
+          "description": "Whether the financial entity has implemented (or plans to implement) any temporary actions taken (or planned) to recover from the major ICT-related incident.",
+          "type": "boolean",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.34",
+          "label": "Description of any temporary actions and measures taken or planned to be taken to recover from the incident",
+          "description": "Immediate actions taken (e.g. isolation at network level, workarounds, DR site activated, temporary controls), with date and time of implementation and expected return to primary site; expected dates for planned actions; if none, the reason.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "What was done or is planned to recover, and the expected restoration time.",
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "impact.services",
+              "label": "Affected services",
+              "supplyAt": "impact",
+              "value": [
+                "auth-gateway"
+              ]
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "3.35",
+          "label": "Indicators of compromise",
+          "description": "Indicators of compromise that may help identify malicious activity, where applicable (IPs, URLs, domains, file hashes, malware, network, email, DNS, account and database activity data). Applies only to entities in scope of NIS2 (Directive (EU) 2022/2555).",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.1",
+          "label": "High-level classification of root causes of the incident",
+          "description": "High-level classification of root cause of the major ICT-related incident under the incident types.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "malicious_actions",
+              "label": "malicious actions"
+            },
+            {
+              "code": "process_failure",
+              "label": "process failure"
+            },
+            {
+              "code": "system_failure_malfunction",
+              "label": "system failure / malfunction"
+            },
+            {
+              "code": "human_error",
+              "label": "human error"
+            },
+            {
+              "code": "external_event",
+              "label": "external event"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.2",
+          "label": "Detailed classification of root causes of the incident",
+          "description": "Detailed classification of root causes linked to the high-level categories reported in 4.1. For recurring incidents, the specific apparent root cause is taken into account, not the broad categories.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "malicious_actions_deliberate_internal_actions",
+              "label": "malicious actions: deliberate internal actions"
+            },
+            {
+              "code": "malicious_actions_deliberate_physical_damage_manipulation_theft",
+              "label": "malicious actions: deliberate physical damage/manipulation/theft"
+            },
+            {
+              "code": "malicious_actions_fraudulent_actions",
+              "label": "malicious actions: fraudulent actions"
+            },
+            {
+              "code": "process_failure_insufficient_monitoring_or_failure_of_monitoring_and_control",
+              "label": "process failure: insufficient monitoring or failure of monitoring and control"
+            },
+            {
+              "code": "process_failure_insufficient_unclear_roles_and_responsibilities",
+              "label": "process failure: insufficient/unclear roles and responsibilities"
+            },
+            {
+              "code": "process_failure_ict_risk_management_process_failure",
+              "label": "process failure: ICT risk management process failure"
+            },
+            {
+              "code": "process_failure_insufficient_or_failure_of_ict_operations_and_ict_security_operations",
+              "label": "process failure: insufficient or failure of ICT operations and ICT security operations"
+            },
+            {
+              "code": "process_failure_insufficient_or_failure_of_ict_project_management",
+              "label": "process failure: insufficient or failure of ICT project management"
+            },
+            {
+              "code": "process_failure_inadequacy_of_internal_policies_procedures_and_documentation",
+              "label": "process failure: inadequacy of internal policies, procedures and documentation"
+            },
+            {
+              "code": "process_failure_inadequate_ict_systems_acquisition_development_and_maintenance",
+              "label": "Process failure: inadequate ICT systems acquisition, development, and maintenance"
+            },
+            {
+              "code": "process_failure_other",
+              "label": "process failure: other (please specify)"
+            },
+            {
+              "code": "system_failure_hardware_capacity_and_performance",
+              "label": "system failure: hardware capacity and performance"
+            },
+            {
+              "code": "system_failure_hardware_maintenance",
+              "label": "system failure: hardware maintenance"
+            },
+            {
+              "code": "system_failure_hardware_obsolescence_ageing",
+              "label": "system failure: hardware obsolescence/ageing"
+            },
+            {
+              "code": "system_failure_software_compatibility_configuration",
+              "label": "system failure: software compatibility/configuration"
+            },
+            {
+              "code": "system_failure_software_performance",
+              "label": "system failure: software performance"
+            },
+            {
+              "code": "system_failure_network_configuration",
+              "label": "system failure: network configuration"
+            },
+            {
+              "code": "system_failure_physical_damage",
+              "label": "system failure: physical damage"
+            },
+            {
+              "code": "system_failure_other",
+              "label": "system failure: other (please specify)"
+            },
+            {
+              "code": "human_error_omission",
+              "label": "human error: omission"
+            },
+            {
+              "code": "human_error_mistake",
+              "label": "human error: mistake"
+            },
+            {
+              "code": "human_error_skills_and_knowledge",
+              "label": "human error: skills & knowledge"
+            },
+            {
+              "code": "human_error_inadequate_human_resources",
+              "label": "human error: inadequate human resources"
+            },
+            {
+              "code": "human_error_miscommunication",
+              "label": "human error miscommunication"
+            },
+            {
+              "code": "human_error_other",
+              "label": "human error: other (please specify)"
+            },
+            {
+              "code": "external_event_natural_disasters_force_majeure",
+              "label": "external event: natural disasters/force majeure"
+            },
+            {
+              "code": "external_event_third_party_failures",
+              "label": "external event: third-party failures"
+            },
+            {
+              "code": "external_event_other",
+              "label": "external event: other (please specify)"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.3",
+          "label": "Additional classification of root causes of the incident",
+          "description": "Additional classification of root causes linked to the detailed categories reported in 4.2 (sub-categories of 2(a), 2(c), 2(d) and 2(g)). Mandatory for the final report if categories requiring further granularity are reported in 4.2.",
+          "type": "multi_choice",
+          "choices": [
+            {
+              "code": "monitoring_of_policy_adherence",
+              "label": "monitoring of policy adherence"
+            },
+            {
+              "code": "monitoring_of_third_party_service_providers",
+              "label": "monitoring of third-party service providers"
+            },
+            {
+              "code": "monitoring_and_verification_of_remediation_of_vulnerabilities",
+              "label": "monitoring and verification of remediation of vulnerabilities"
+            },
+            {
+              "code": "identity_and_access_management",
+              "label": "identity and access management"
+            },
+            {
+              "code": "encryption_and_cryptography",
+              "label": "encryption and cryptography"
+            },
+            {
+              "code": "logging",
+              "label": "logging"
+            },
+            {
+              "code": "failure_in_specifying_accurate_risk_tolerance_levels",
+              "label": "failure in specifying accurate risk tolerance levels"
+            },
+            {
+              "code": "insufficient_vulnerability_and_threat_assessments",
+              "label": "insufficient vulnerability and threat assessments"
+            },
+            {
+              "code": "inadequate_risk_treatment_measures",
+              "label": "inadequate risk treatment measures"
+            },
+            {
+              "code": "poor_management_of_residual_ict_risks",
+              "label": "poor management of residual ICT risks"
+            },
+            {
+              "code": "vulnerability_and_patch_management",
+              "label": "vulnerability and patch management"
+            },
+            {
+              "code": "change_management",
+              "label": "change management"
+            },
+            {
+              "code": "capacity_and_performance_management",
+              "label": "capacity and performance management"
+            },
+            {
+              "code": "ict_asset_management_and_information_classification",
+              "label": "ICT asset management and information classification"
+            },
+            {
+              "code": "backup_and_restore",
+              "label": "backup and restore"
+            },
+            {
+              "code": "error_handling",
+              "label": "error handling"
+            },
+            {
+              "code": "inadequate_ict_systems_acquisition_development_and_maintenance",
+              "label": "inadequate ICT systems acquisition, development, and maintenance"
+            },
+            {
+              "code": "insufficient_or_failure_of_software_testing",
+              "label": "insufficient or failure of software testing"
+            }
+          ],
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.4",
+          "label": "Other types of root cause types",
+          "description": "Entities that selected 'other' type of root cause in data field 4.2 shall specify other types of root cause types.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.5",
+          "label": "Information about the root causes of the incident",
+          "description": "Sequence of events that led to the incident, similar apparent root cause if recurring, and all underlying reasons and primary factors. For malicious actions, the modus operandi (TTPs) and entry vector, and the investigations that identified the root causes.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "The causes found, the sequence of events and the vulnerabilities exploited.",
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.6",
+          "label": "Incident resolution summary",
+          "description": "Actions taken/planned to permanently resolve the incident and prevent recurrence (third-party involvement, adapted procedures, additional controls with timeline), how remediation addresses root causes and expected resolution date; lessons learnt from the post-incident review.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "How the incident was resolved and what will stop it recurring.",
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.7",
+          "label": "Date and time when the incident root cause was addressed",
+          "description": "Date and time when the incident root cause was addressed.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.8",
+          "label": "Date and time when the incident was resolved",
+          "description": "Date and time when the incident was resolved.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "incident.resolvedAt",
+              "label": "Resolved",
+              "supplyAt": "incident"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.9",
+          "label": "Information if the permanent resolution date of the incident differs from the initially planned implementation date",
+          "description": "Reason why the permanent resolution date of the major ICT-related incident differs from the initially planned implementation date, where applicable.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.10",
+          "label": "Assessment of risk to critical functions for resolution purposes",
+          "description": "Whether the incident poses a risk to critical functions within the meaning of Art. 2(1)(35) of Directive 2014/59/EU (BRRD), for entities under Art. 1(1) of that Directive, as reported in Templates Z07.01/Z07.02 of Implementing Regulation (EU) 2018/1624.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.11",
+          "label": "Information relevant for resolution authorities",
+          "description": "Whether and how the incident affected the resolvability of the entity or the group; effect on solvency or liquidity and its quantification; operational continuity, costs and capital position; robustness of ICT contractual arrangements in resolution.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.12",
+          "label": "Materiality threshold for the classification criterion ‘Economic impact’",
+          "description": "Detailed information about thresholds eventually reached by the major ICT-related incident in relation to the criterion 'Economic impact' (Articles 7 and 14 of Delegated Regulation (EU) 2024/1772).",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.13",
+          "label": "Amount of gross direct and indirect costs and losses",
+          "description": "Total gross direct and indirect costs and losses stemming from the incident (expropriated funds, replacement, staff, contractual fees, redress, forgone revenue, communication, advisory, other), per Del. Reg. 2024/1772 Art. 7(1)-(2); excluding recoveries; positive, in thousands.",
+          "type": "number",
+          "contact": false,
+          "guidance": "Gross direct and indirect costs and losses in the reporting currency (field 1.15), in thousands: 2,5 means 2 500. Clockwork knows the amount in EUR only.",
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "fact.incident.economicImpactEur",
+              "label": "Costs and losses",
+              "supplyAt": "classify",
+              "value": null
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.14",
+          "label": "Amount of financial recoveries",
+          "description": "Total amount of financial recoveries relating to the original loss caused by the incident, regardless of when received; positive value, minimum precision of thousands of units. Aggregated: total across all entities.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.15",
+          "label": "Information on whether the non-major incidents have been recurring",
+          "description": "Whether more than one non-major ICT-related incident have been recurring and together are considered one major incident (Del. Reg. 2024/1772 Art. 8(2)), and the number of occurrences of these non-major incidents.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "4.16",
+          "label": "Date and time of occurrence of recurring incidents",
+          "description": "Where recurring ICT-related incidents are reported, the date and time at which the first ICT-related incident occurred.",
+          "type": "datetime",
+          "contact": false,
+          "guidance": null,
+          "required": "optional",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        }
+      ],
+      "version": {
+        "number": 2,
+        "savedAt": "2026-11-14T03:20:00.000Z",
+        "savedBy": "acc-tomasz",
+        "contentHash": "363a9c2d5d02306d79721a7b389641e4d10e8ea6bb0bb4ad95c04bf94904abdb"
+      },
+      "versions": [
+        {
+          "number": 1,
+          "savedAt": "2026-11-14T03:00:00.000Z",
+          "savedBy": "acc-tomasz",
+          "contentHash": "dd5ec885fe074092930455a27a04285ea29a7d1453729dcd26733687b0223cba"
+        },
+        {
+          "number": 2,
+          "savedAt": "2026-11-14T03:20:00.000Z",
+          "savedBy": "acc-tomasz",
+          "contentHash": "363a9c2d5d02306d79721a7b389641e4d10e8ea6bb0bb4ad95c04bf94904abdb"
+        }
+      ]
+    },
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      }
+    ]
+  },
+  "gdpr": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "obligations": [
+      {
+        "key": "northwind-digital:eu-nis2:early_warning",
+        "title": "NIS2 · Early warning",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-15T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-nis2:notification",
+        "title": "NIS2 · Incident notification",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-nis2:final",
+        "title": "NIS2 · Final report",
+        "counterpart": "NCSC-IE",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-holdings:us-sec-8k:item_1_05",
+        "title": "SEC · Form 8-K Item 1.05",
+        "counterpart": "SEC",
+        "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:initial",
+        "title": "DORA · Initial notification",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "due_soon",
+        "dueAt": "2026-11-14T05:44:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "counterpart": "DPC",
+        "entityName": "Northwind Digital Services Ltd",
+        "state": "running",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "counterpart": "DPC",
+        "entityName": "Northwind Payments Ltd",
+        "state": "running",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:final",
+        "title": "DORA · Final report",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "not_started",
+        "dueAt": null,
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      },
+      {
+        "key": "northwind-payments:eu-dora:intermediate",
+        "title": "DORA · Intermediate report",
+        "counterpart": "CBI",
+        "entityName": "Northwind Payments Ltd",
+        "state": "not_started",
+        "dueAt": null,
+        "awaitingDecision": false,
+        "hasTemplate": true,
+        "latestVersion": null
+      }
+    ],
+    "selected": {
+      "obligationKey": "northwind-payments:eu-gdpr:supervisory_authority",
+      "template": {
+        "regime": "eu-gdpr",
+        "version": "2026.10",
+        "name": "GDPR personal data breach notification",
+        "report": {
+          "id": "supervisory_authority",
+          "label": "Supervisory authority"
+        },
+        "citation": {
+          "ref": "Regulation (EU) 2016/679 (GDPR), Articles 33 and 34",
+          "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        }
+      },
+      "fields": [
+        {
+          "id": "nature_of_breach",
+          "label": "Nature of the personal data breach",
+          "description": "Describe the nature of the personal data breach.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "What happened to the personal data: confidentiality, integrity or availability, and how.",
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "incident.summary",
+              "label": "Incident summary",
+              "supplyAt": "incident",
+              "value": "Card payments failing at checkout"
+            },
+            {
+              "path": "impact.dataCategories",
+              "label": "Data in scope",
+              "supplyAt": "impact",
+              "value": [
+                "Personal data",
+                "Cardholder data",
+                "Authentication credentials"
+              ]
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "categories_of_data_subjects",
+          "label": "Categories of data subjects concerned",
+          "description": "The categories of data subjects concerned.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "For example customers, employees or children.",
+          "required": "conditional",
+          "condition": "where possible",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "impact.customers",
+              "label": "Affected customers",
+              "supplyAt": "impact",
+              "value": 11
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "approximate_number_of_data_subjects",
+          "label": "Approximate number of data subjects concerned",
+          "description": "The approximate number of data subjects concerned.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "conditional",
+          "condition": "where possible",
+          "value": null,
+          "origin": "missing",
+          "sources": [],
+          "missing": [
+            {
+              "path": "fact.incident.individualsAffected",
+              "label": "Individuals affected",
+              "supplyAt": "classify"
+            }
+          ],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "categories_of_personal_data_records",
+          "label": "Categories of personal data records concerned",
+          "description": "The categories of personal data records concerned.",
+          "type": "text",
+          "contact": false,
+          "guidance": null,
+          "required": "conditional",
+          "condition": "where possible",
+          "value": "Personal data, Cardholder data, Authentication credentials",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "impact.dataCategories",
+              "label": "Data in scope",
+              "supplyAt": "impact"
+            }
+          ],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "approximate_number_of_personal_data_records",
+          "label": "Approximate number of personal data records concerned",
+          "description": "The approximate number of personal data records concerned.",
+          "type": "number",
+          "contact": false,
+          "guidance": null,
+          "required": "conditional",
+          "condition": "where possible",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "contact_point",
+          "label": "Data protection officer or other contact point",
+          "description": "Communicate the name and contact details of the data protection officer or other contact point where more information can be obtained.",
+          "type": "long_text",
+          "contact": true,
+          "guidance": "The data protection officer or another contact point, with how to reach them.",
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "likely_consequences",
+          "label": "Likely consequences of the breach",
+          "description": "Describe the likely consequences of the personal data breach.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "What could happen to the people affected.",
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [
+            {
+              "path": "fact.incident.specialCategoryData",
+              "label": "Special category or health data",
+              "supplyAt": "classify",
+              "value": null
+            },
+            {
+              "path": "fact.incident.vulnerableIndividuals",
+              "label": "Children or other vulnerable people",
+              "supplyAt": "classify",
+              "value": null
+            }
+          ],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "measures_taken_or_proposed",
+          "label": "Measures taken or proposed",
+          "description": "Describe the measures taken or proposed to be taken by the controller to address the personal data breach, including, where appropriate, measures to mitigate its possible adverse effects.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "Measures to address the breach and to mitigate its possible adverse effects.",
+          "required": "mandatory",
+          "condition": null,
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        },
+        {
+          "id": "reasons_for_delay",
+          "label": "Reasons for the delay",
+          "description": "Where the notification to the supervisory authority is not made within 72 hours, it shall be accompanied by reasons for the delay.",
+          "type": "long_text",
+          "contact": false,
+          "guidance": "Only when notifying after 72 hours: why.",
+          "required": "conditional",
+          "condition": "where the notification is not made within 72 hours",
+          "value": null,
+          "origin": "person",
+          "sources": [],
+          "missing": [],
+          "lookAt": [],
+          "changedSince": null,
+          "findings": []
+        }
+      ],
+      "version": null,
+      "versions": []
+    },
+    "people": []
+  }
+}

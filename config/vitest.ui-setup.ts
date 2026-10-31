@@ -30,4 +30,6 @@ configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();
+  // Surfaces remember per-viewer conveniences (tab, open notice); each test starts fresh.
+  localStorage.clear();
 });

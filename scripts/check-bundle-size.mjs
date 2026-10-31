@@ -9,8 +9,10 @@ import { gzipSync } from 'node:zlib';
 const BUDGETS = {
   // 230 KiB at Milestone 0, before the panel had any control. The Clock Board
   // (F4.2) adds Atlaskit's Button, whose Tooltip brings Popper and top-layer;
+  // dialogs stay lazy. F5 (250): the typed client validates every response, so
+  // the Drafts contracts load up front; the Drafts tab, its copy and its
   // dialogs stay lazy. Raise only with a reason recorded here.
-  'packages/ui-panel/dist': 245 * 1024,
+  'packages/ui-panel/dist': 250 * 1024,
   // F4.4: the project page and the global page share one resource. Each page,
   // with its table, loads lazily; the shell, Atlaskit's Button and the theme
   // runtime are what every page needs first.

@@ -7,11 +7,14 @@ import {
   type ImpactView,
   type WallView,
   wallViewSchema,
+  draftsViewSchema,
+  type DraftsView,
 } from '@clockwork/shared';
 import raw from './boards.json';
 import rawClassify from './classify.json';
 import rawImpacts from './impacts.json';
 import rawWalls from './walls.json';
+import rawDrafts from './drafts.json';
 
 // Boards produced by the real engine (src/services/clocks/uiFixtures.test.ts),
 // validated against the contract so a fixture can never drift from it.
@@ -98,4 +101,18 @@ export const WALLS = {
   noProfile: parseWall(rawWalls.noProfile),
   /** The demo wall for someone Jira will not show user names to. */
   namesUnavailable: parseWall(rawWalls.namesUnavailable),
+} as const;
+
+// Drafts views produced by the real service and templates (src/services/drafts/uiFixtures.test.ts).
+const parseDrafts = (value: unknown): DraftsView => draftsViewSchema.parse(value);
+
+export const DRAFTS = {
+  /** INC-412's notices, none opened. */
+  list: parseDrafts(rawDrafts.list),
+  /** DORA's initial notification, filled from the facts, nothing saved yet. */
+  fresh: parseDrafts(rawDrafts.fresh),
+  /** Version 2 saved: the description written, a card number flagged, clients changed since. */
+  saved: parseDrafts(rawDrafts.saved),
+  /** GDPR's supervisory authority notification. */
+  gdpr: parseDrafts(rawDrafts.gdpr),
 } as const;

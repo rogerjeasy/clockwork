@@ -1,0 +1,190 @@
+import Button from '@atlaskit/button/new';
+import { Inline, Stack, Text } from '@atlaskit/primitives/compiled';
+import {
+  draftsModalResultSchema,
+  type Board,
+  type DraftsView,
+  type PanelDialog,
+} from '@clockwork/shared';
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryBoundary,
+  useClient,
+  useLiveView,
+  usePlatform,
+} from '@clockwork/ui-shared';
+import { useState } from 'react';
+import { DRAFTS_COPY } from '../../copy';
+import { Notice } from '../board/Notice';
+import { DraftForm } from './DraftForm';
+import { NoticePicker } from './NoticePicker';
+
+const C = DRAFTS_COPY;
+
+// A per-viewer convenience: the tab reopens on the notice being drafted.
+// Storage can be missing or refused, so every access is guarded.
+export const DRAFTS_OPEN_STORAGE_KEY = 'clockwork.drafts.open';
+
+// Stored as `ISSUE|obligation key`: obligation keys repeat across incidents.
+function rememberedNotice(issueKey: string): string | null {
+  try {
+    const stored = localStorage.getItem(DRAFTS_OPEN_STORAGE_KEY);
+    return stored?.startsWith(`${issueKey}|`) ? stored.slice(issueKey.length + 1) : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberNotice(issueKey: string, key: string | null) {
+  try {
+    if (key === null) localStorage.removeItem(DRAFTS_OPEN_STORAGE_KEY);
+    else localStorage.setItem(DRAFTS_OPEN_STORAGE_KEY, `${issueKey}|${key}`);
+  } catch {
+    // Not stored; the tab opens on the list next time.
+  }
+}
+
+export interface DraftsTabProps {
+  readonly board: Board;
+  /** Changes with every poll and teammate signal the panel receives. */
+  readonly liveVersion: number;
+}
+
+/** The Drafts tab (DESIGN.md S5): the incident's notices, then the one being drafted. */
+export default function DraftsTab(props: DraftsTabProps) {
+  const list = useLiveView('v1.drafts.get', { obligationKey: null }, props.liveVersion);
+  const { issueKey } = props.board;
+  const [open, setOpenState] = useState<string | null>(() => rememberedNotice(issueKey));
+  const setOpen = (key: string | null) => {
+    setOpenState(key);
+    rememberNotice(issueKey, key);
+  };
+  return (
+    <QueryBoundary query={list.query} loading={<LoadingSkeleton lines={4} />}>
+      {(initial) => {
+        const view = list.view ?? initial;
+        if (view.obligations.length === 0) {
+          return <EmptyState title={C.empty.title} description={C.empty.description} />;
+        }
+        const chosen = view.obligations.find((o) => o.key === open);
+        if (!chosen) {
+          return (
+            <Stack space="space.150">
+              <Text as="p" color="color.text.subtle">
+                {C.choose}
+              </Text>
+              <NoticePicker view={view} onOpen={setOpen} />
+            </Stack>
+          );
+        }
+        return (
+          // Keyed by the notice, so switching never shows the previous one's form.
+          <OpenNotice
+            key={chosen.key}
+            obligationKey={chosen.key}
+            title={chosen.entityName ? `${chosen.title} · ${chosen.entityName}` : chosen.title}
+            board={props.board}
+            liveVersion={props.liveVersion}
+            onBack={() => {
+              setOpen(null);
+              void list.refresh();
+            }}
+          />
+        );
+      }}
+    </QueryBoundary>
+  );
+}
+
+function OpenNotice(props: {
+  readonly obligationKey: string;
+  readonly title: string;
+  readonly board: Board;
+  readonly liveVersion: number;
+  readonly onBack: () => void;
+}) {
+  const live = useLiveView(
+    'v1.drafts.get',
+    { obligationKey: props.obligationKey },
+    props.liveVersion,
+  );
+  const platform = usePlatform();
+  const client = useClient();
+  /** Saves without edits (a refill or a mask) and shows the answer, or why it was refused. */
+  const saveAndShow = async (
+    view: DraftsView,
+    change: { readonly refill?: boolean; readonly mask?: readonly string[] },
+    notice: (version: number, before: number | null) => string,
+  ) => {
+    const before = view.selected?.version?.number ?? null;
+    const envelope = await client.invoke('v1.drafts.save', {
+      obligationKey: props.obligationKey,
+      basedOn: before,
+      edits: {},
+      refill: change.refill ?? false,
+      ...(change.mask && { mask: [...change.mask] }),
+      idempotencyKey: crypto.randomUUID(),
+    });
+    if (envelope.ok) {
+      live.replace(envelope.data, notice(envelope.data.selected?.version?.number ?? 1, before));
+    } else {
+      live.replace(view, envelope.error.message);
+    }
+  };
+  const openDialog = (dialog: PanelDialog, view: DraftsView) => {
+    void platform.openModal({
+      context: { v: 1, dialog, board: props.board, drafts: view },
+      size: 'medium',
+      onClose: (payload) => {
+        const result = draftsModalResultSchema.safeParse(payload);
+        if (result.success) live.replace(result.data.drafts, result.data.notice);
+      },
+    });
+  };
+  return (
+    <Stack space="space.150">
+      <Inline space="space.100" spread="space-between" alignBlock="center" shouldWrap>
+        <Text as="p" weight="bold">
+          {props.title}
+        </Text>
+        <Button appearance="subtle" spacing="compact" onClick={props.onBack}>
+          {C.back}
+        </Button>
+      </Inline>
+      <QueryBoundary query={live.query} loading={<LoadingSkeleton lines={4} />}>
+        {(initial) => {
+          const view = live.view ?? initial;
+          const { selected } = view;
+          if (!selected) return null;
+          return (
+            <Stack space="space.150">
+              {live.notice !== null && <Notice text={live.notice} onDismiss={live.dismissNotice} />}
+              <DraftForm
+                view={view}
+                selected={selected}
+                onEdit={(fieldId) => {
+                  openDialog(
+                    { kind: 'draftField', obligationKey: props.obligationKey, fieldId },
+                    view,
+                  );
+                }}
+                onCompare={() => {
+                  openDialog({ kind: 'draftCompare', obligationKey: props.obligationKey }, view);
+                }}
+                onRefill={() =>
+                  saveAndShow(view, { refill: true }, (n, before) =>
+                    n === before ? C.done.nothingToRefill : C.done.refilled(n),
+                  )
+                }
+                onMask={(fieldId) => {
+                  void saveAndShow(view, { mask: [fieldId] }, (n) => C.done.masked(n));
+                }}
+              />
+            </Stack>
+          );
+        }}
+      </QueryBoundary>
+    </Stack>
+  );
+}

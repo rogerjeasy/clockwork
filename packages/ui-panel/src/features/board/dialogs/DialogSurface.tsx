@@ -6,11 +6,14 @@ import {
   panelModalContextSchema,
   type Board,
   type ClassifyView,
+  type DraftsView,
   type ImpactView,
 } from '@clockwork/shared';
 import { COPY, usePlatform } from '@clockwork/ui-shared';
 import { PANEL_COPY } from '../../../copy';
 import FactDialog from '../../classify/FactDialog';
+import DraftCompareDialog from '../../drafts/DraftCompareDialog';
+import DraftFieldDialog from '../../drafts/DraftFieldDialog';
 import ServicesDialog from '../../impact/ServicesDialog';
 import AddObligationDialog from './AddObligationDialog';
 import ExtendDialog from './ExtendDialog';
@@ -42,12 +45,17 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
   const doneClassify = (classify: ClassifyView, notice: string) => {
     void platform.closeModal({ classify, notice });
   };
+  const doneDrafts = (drafts: DraftsView, notice: string) => {
+    void platform.closeModal({ drafts, notice });
+  };
   const context = panelModalContextSchema.safeParse(modal);
   // The services dialog needs the impact the person saw; without it, it cannot open.
   const unreadable =
     !context.success ||
     (context.data.dialog.kind === 'services' && !context.data.impact) ||
-    (context.data.dialog.kind === 'fact' && !context.data.classify);
+    (context.data.dialog.kind === 'fact' && !context.data.classify) ||
+    ((context.data.dialog.kind === 'draftField' || context.data.dialog.kind === 'draftCompare') &&
+      context.data.drafts?.selected?.obligationKey !== context.data.dialog.obligationKey);
   if (!context.success || unreadable) {
     return (
       <Box xcss={styles.page}>
@@ -60,7 +68,7 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
       </Box>
     );
   }
-  const { dialog, board, impact, classify } = context.data;
+  const { dialog, board, impact, classify, drafts } = context.data;
   switch (dialog.kind) {
     case 'decision':
       return (
@@ -119,5 +127,18 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
           />
         )
       );
+    case 'draftField':
+      return (
+        drafts && (
+          <DraftFieldDialog
+            view={drafts}
+            fieldId={dialog.fieldId}
+            onClose={close}
+            onDone={doneDrafts}
+          />
+        )
+      );
+    case 'draftCompare':
+      return drafts && <DraftCompareDialog view={drafts} onClose={close} />;
   }
 }

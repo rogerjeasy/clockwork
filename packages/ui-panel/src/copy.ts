@@ -2,6 +2,7 @@ import { ROLE_LABELS } from '@clockwork/shared';
 // The Classify and Impact tabs load lazily, so their copy stays out of the
 // initial bundle: named exports here, not keys of PANEL_COPY.
 export { CLASSIFY_COPY } from './copy/classify';
+export { DRAFTS_COPY } from './copy/drafts';
 export { IMPACT_COPY } from './copy/impact';
 
 /** Issue panel copy (DESIGN.md §5 S1–S2, §7). Shared strings live in @clockwork/ui-shared. */
@@ -153,6 +154,7 @@ export const PANEL_COPY = {
     clocks: 'Clocks',
     classify: 'Classify',
     impact: 'Impact',
+    drafts: 'Drafts',
   },
   modal: {
     unreadable:

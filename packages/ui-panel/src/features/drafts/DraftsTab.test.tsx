@@ -1,0 +1,204 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { DraftsView, InputOf } from '@clockwork/shared';
+import { BOARDS, DRAFTS, type FakeHandlers } from '@clockwork/ui-shared/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { DRAFTS_COPY, PANEL_COPY } from '../../copy';
+import { showPanel } from '../../testing/showPanel';
+import { DRAFTS_OPEN_STORAGE_KEY } from './DraftsTab';
+
+const C = DRAFTS_COPY;
+const DORA = 'northwind-payments:eu-dora:initial';
+
+function drafts(selected: DraftsView, extra: FakeHandlers = {}) {
+  return {
+    'v1.drafts.get': (payload: unknown) => {
+      const { obligationKey } = payload as InputOf<'v1.drafts.get'>;
+      return { ok: true as const, data: obligationKey === null ? DRAFTS.list : selected };
+    },
+    ...extra,
+  };
+}
+
+async function openDrafts(selected: DraftsView, extra: FakeHandlers = {}) {
+  const shown = showPanel(BOARDS.fresh, drafts(selected, extra));
+  await userEvent.click(await screen.findByRole('tab', { name: PANEL_COPY.tabs.drafts }));
+  return shown;
+}
+
+async function openDora(selected: DraftsView, extra: FakeHandlers = {}) {
+  const shown = await openDrafts(selected, extra);
+  await userEvent.click(
+    await screen.findByRole('button', {
+      name: C.notice.open('DORA · Initial notification, Northwind Payments Ltd'),
+    }),
+  );
+  return { ...shown, form: await screen.findByRole('region', { name: C.form.region }) };
+}
+
+/** The saved view as a later version, as the server would answer a save. */
+function savedAs(number: number): DraftsView {
+  const selected = DRAFTS.saved.selected;
+  if (!selected?.version) throw new Error('the fixture is saved');
+  return { ...DRAFTS.saved, selected: { ...selected, version: { ...selected.version, number } } };
+}
+
+const row = (form: HTMLElement, label: RegExp) => {
+  const found = within(form)
+    .getAllByRole('listitem')
+    .find((item) => label.test(item.textContent));
+  if (!found) throw new Error(`no field ${String(label)}`);
+  return found;
+};
+
+describe('issue panel: the Drafts tab (DESIGN.md S5)', () => {
+  it('shows the tab only to those who may draft (F5 D6)', async () => {
+    showPanel(BOARDS.readOnly);
+    await screen.findByRole('tab', { name: PANEL_COPY.tabs.clocks });
+    expect(screen.queryByRole('tab', { name: PANEL_COPY.tabs.drafts })).not.toBeInTheDocument();
+  });
+
+  it('lists the incident’s notices with their deadlines and draft status', async () => {
+    await openDrafts(DRAFTS.fresh);
+    const notices = await screen.findByRole('list', { name: C.notices });
+    expect(within(notices).getAllByRole('listitem').length).toBe(DRAFTS.list.obligations.length);
+    expect(within(notices).getAllByText(/Not started/).length).toBeGreaterThan(0);
+  });
+
+  it('opens the regulator’s form filled from the facts, each value with its source', async () => {
+    const { form } = await openDora(DRAFTS.fresh);
+    expect(within(row(form, /^2\.1 /)).getByText('INC-412')).toBeInTheDocument();
+    expect(within(row(form, /^2\.1 /)).getByText(/From Incident key/)).toBeInTheDocument();
+    expect(within(row(form, /^2\.4 /)).getByText(/To be written/)).toBeInTheDocument();
+    expect(within(form).getByText(C.form.notSaved)).toBeInTheDocument();
+    // Nothing saved yet, so nothing to refill.
+    expect(within(form).queryByRole('button', { name: C.form.refill })).not.toBeInTheDocument();
+    expect(within(form).getByText(/required fields still to complete/)).toBeInTheDocument();
+  });
+
+  it('folds optional fields away until asked', async () => {
+    const { form } = await openDora(DRAFTS.fresh);
+    expect(within(form).queryByText(/^4\.6 /)).not.toBeInTheDocument();
+    await userEvent.click(within(form).getByRole('button', { name: /^Show \d+ optional fields$/ }));
+    expect(within(form).getByText(/^4\.6 /)).toBeInTheDocument();
+  });
+
+  it('flags a card number in free text, and a filled value the facts have changed', async () => {
+    const { form } = await openDora(DRAFTS.saved);
+    expect(within(row(form, /^2\.10 /)).getByText(/Looks like a card number/)).toBeInTheDocument();
+    expect(within(form).getByText(/Version 2 saved by Tomasz Nowak/)).toBeInTheDocument();
+    expect(within(form).getByText(C.form.changed(1))).toBeInTheDocument();
+  });
+
+  it('refills from the facts after saying what stays, and shows the new version', async () => {
+    const save = vi.fn((payload: unknown) => {
+      expect(payload).toMatchObject({ obligationKey: DORA, basedOn: 2, edits: {}, refill: true });
+      return { ok: true as const, data: savedAs(3) };
+    });
+    const { form } = await openDora(DRAFTS.saved, { 'v1.drafts.save': save });
+    await userEvent.click(within(form).getByRole('button', { name: C.form.refill }));
+    expect(
+      within(form).getByText(/Text people wrote or edited stays as it is/),
+    ).toBeInTheDocument();
+    expect(
+      within(form).getByText(/^Stays as written: 1\.15, 2\.4, 2\.7, 2\.9, 2\.10\.$/),
+    ).toBeInTheDocument();
+    await userEvent.click(within(form).getByRole('button', { name: C.form.refillConfirm }));
+    expect(save).toHaveBeenCalledOnce();
+    expect(await screen.findByText(C.done.refilled(3))).toBeInTheDocument();
+  });
+
+  it('says so when a refill finds nothing to change', async () => {
+    const { form } = await openDora(DRAFTS.saved, {
+      'v1.drafts.save': () => ({ ok: true as const, data: DRAFTS.saved }),
+    });
+    await userEvent.click(within(form).getByRole('button', { name: C.form.refill }));
+    await userEvent.click(within(form).getByRole('button', { name: C.form.refillConfirm }));
+    expect(await screen.findByText(C.done.nothingToRefill)).toBeInTheDocument();
+  });
+
+  it('removes flagged details from a field as a new version (F5 D7)', async () => {
+    const save = vi.fn((payload: unknown) => {
+      expect(payload).toMatchObject({ basedOn: 2, edits: {}, mask: ['2.10'] });
+      return { ok: true as const, data: savedAs(3) };
+    });
+    const { form } = await openDora(DRAFTS.saved, { 'v1.drafts.save': save });
+    await userEvent.click(
+      within(row(form, /^2\.10 /)).getByRole('button', {
+        name: /^Remove it: the flagged details in 2\.10 /,
+      }),
+    );
+    expect(save).toHaveBeenCalledOnce();
+    expect(await screen.findByText(C.done.masked(3))).toBeInTheDocument();
+  });
+
+  it('remembers the open notice per incident only', async () => {
+    localStorage.setItem(DRAFTS_OPEN_STORAGE_KEY, `INC-999|${DORA}`);
+    await openDrafts(DRAFTS.fresh);
+    expect(await screen.findByRole('list', { name: C.notices })).toBeInTheDocument();
+  });
+
+  it('edits a field in a dialog over the page and saves a new version', async () => {
+    const save = vi.fn((payload: unknown) => {
+      expect(payload).toMatchObject({
+        obligationKey: DORA,
+        basedOn: null,
+        edits: { '2.4': 'Cards failing' },
+      });
+      return { ok: true as const, data: DRAFTS.saved };
+    });
+    const { form, opened } = await openDora(DRAFTS.fresh, { 'v1.drafts.save': save });
+    await userEvent.click(within(row(form, /^2\.4 /)).getByRole('button', { name: /^Edit 2\.4 / }));
+    expect(opened.at(-1)?.size).toBe('medium');
+    const dialog = await screen.findByRole('form', { name: /^2\.4 / });
+    expect(within(dialog).getByText(C.dialog.lookAt)).toBeInTheDocument();
+    await userEvent.type(within(dialog).getByLabelText(C.dialog.value), 'Cards failing');
+    await userEvent.click(within(dialog).getByRole('button', { name: C.dialog.confirm }));
+    expect(save).toHaveBeenCalledOnce();
+    expect(await screen.findByText(C.done.saved(2))).toBeInTheDocument();
+  });
+
+  it('saves nothing until the value changes', async () => {
+    const { form } = await openDora(DRAFTS.fresh);
+    await userEvent.click(within(row(form, /^2\.4 /)).getByRole('button', { name: /^Edit 2\.4 / }));
+    const dialog = await screen.findByRole('form', { name: /^2\.4 / });
+    expect(within(dialog).getByRole('button', { name: C.dialog.confirm })).toBeDisabled();
+  });
+
+  it('will not save country codes that are not codes', async () => {
+    const { form } = await openDora(DRAFTS.fresh);
+    await userEvent.click(within(row(form, /^2\.6 /)).getByRole('button', { name: /^Edit 2\.6 / }));
+    const dialog = await screen.findByRole('form', { name: /^2\.6 / });
+    const input = within(dialog).getByLabelText(C.dialog.countries);
+    await userEvent.clear(input);
+    await userEvent.type(input, 'Ireland');
+    expect(within(dialog).getByRole('button', { name: C.dialog.confirm })).toBeDisabled();
+    await userEvent.clear(input);
+    await userEvent.type(input, 'ie, de');
+    expect(within(dialog).getByRole('button', { name: C.dialog.confirm })).toBeEnabled();
+  });
+
+  it('compares two versions field by field', async () => {
+    const compare = vi.fn(() => ({
+      ok: true as const,
+      data: {
+        changes: [
+          {
+            fieldId: '2.10',
+            label: 'Other relevant information',
+            before: null,
+            after: 'A customer reported a decline.',
+          },
+        ],
+      },
+    }));
+    const { form } = await openDora(DRAFTS.saved, { 'v1.drafts.compare': compare });
+    await userEvent.click(within(form).getByRole('button', { name: C.form.compare }));
+    const dialog = await screen.findByRole('heading', { name: C.compare.title });
+    expect(dialog).toBeInTheDocument();
+    expect(
+      await screen.findByText(`${C.compare.after}: A customer reported a decline.`),
+    ).toBeInTheDocument();
+    expect(compare).toHaveBeenCalledWith(expect.objectContaining({ from: 1, to: 2 }));
+  });
+});

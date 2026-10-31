@@ -1,4 +1,12 @@
-import type { Board, ClassifyView, ImpactView, PanelDialog, WallView } from '@clockwork/shared';
+import type {
+  Board,
+  ClassifyView,
+  DraftsView,
+  ImpactView,
+  InputOf,
+  PanelDialog,
+  WallView,
+} from '@clockwork/shared';
 import {
   DegradedBanner,
   EmptyState,
@@ -10,6 +18,7 @@ import {
 import {
   BOARDS,
   CLASSIFY,
+  DRAFTS,
   IMPACTS,
   WALLS,
   type FakePlatformOptions,
@@ -24,6 +33,8 @@ interface ScenarioSetup {
   readonly platform: FakePlatformOptions;
   /** The panel tab it opens on; Clocks unless said. */
   readonly tab?: PanelTab;
+  /** The notice the Drafts tab opens on; the list unless said. */
+  readonly draftsOpen?: string;
 }
 
 const panel = (board: Board, platform: FakePlatformOptions = {}): ScenarioSetup => ({
@@ -91,18 +102,42 @@ const classify = (view: ClassifyView): ScenarioSetup => ({
   tab: 'classify',
 });
 
+/** The panel on its Drafts tab, the list or one notice opened. */
+const draftsTab = (selected: DraftsView | null): ScenarioSetup => ({
+  ...panel(BOARDS.fresh, {
+    handlers: {
+      'v1.clocks.getBoard': () => ({ ok: true, data: BOARDS.fresh }),
+      'v1.drafts.get': (payload) => ({
+        ok: true,
+        data:
+          (payload as InputOf<'v1.drafts.get'>).obligationKey === null || selected === null
+            ? DRAFTS.list
+            : selected,
+      }),
+    },
+  }),
+  tab: 'drafts',
+  ...(selected?.selected && {
+    draftsOpen: `${BOARDS.fresh.issueKey}|${selected.selected.obligationKey}`,
+  }),
+});
+
 /** The panel's resource as Forge loads it into a modal, showing one dialog. */
 const dialog = (
   board: Board,
   request: PanelDialog,
-  views: { impact?: ImpactView; classify?: ClassifyView } = {},
+  views: { impact?: ImpactView; classify?: ClassifyView; drafts?: DraftsView } = {},
+  handlers: FakePlatformOptions['handlers'] = {},
 ): ScenarioSetup => ({
   render: () => <PanelApp />,
   platform: {
     now: Date.parse(board.generatedAt),
     context: { modal: { v: 1, dialog: request, board, ...views } },
+    handlers,
   },
 });
+
+const DORA_INITIAL = 'northwind-payments:eu-dora:initial';
 
 const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-fresh': panel(BOARDS.fresh),
@@ -142,6 +177,39 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
       factsHash: CLASSIFY.major.factsHash,
     },
     { classify: CLASSIFY.major },
+  ),
+  'drafts-list': draftsTab(null),
+  'drafts-fresh': draftsTab(DRAFTS.fresh),
+  'drafts-saved': draftsTab(DRAFTS.saved),
+  'dialog-draft-field': dialog(
+    BOARDS.fresh,
+    { kind: 'draftField', obligationKey: DORA_INITIAL, fieldId: '2.4' },
+    { drafts: DRAFTS.fresh },
+  ),
+  'dialog-draft-choice': dialog(
+    BOARDS.fresh,
+    { kind: 'draftField', obligationKey: DORA_INITIAL, fieldId: '2.5' },
+    { drafts: DRAFTS.fresh },
+  ),
+  'dialog-draft-compare': dialog(
+    BOARDS.fresh,
+    { kind: 'draftCompare', obligationKey: DORA_INITIAL },
+    { drafts: DRAFTS.saved },
+    {
+      'v1.drafts.compare': () => ({
+        ok: true,
+        data: {
+          changes: [
+            {
+              fieldId: '2.10',
+              label: 'Other relevant information',
+              before: null,
+              after: 'A customer reported a declined card.',
+            },
+          ],
+        },
+      }),
+    },
   ),
   'wall-demo': page(WALLS.demo, 'jira:globalPage'),
   'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),

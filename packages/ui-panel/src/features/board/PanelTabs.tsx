@@ -5,7 +5,7 @@ import { token } from '@atlaskit/tokens';
 import { useState, type ReactNode } from 'react';
 import { PANEL_COPY } from '../../copy';
 
-const TABS = ['clocks', 'classify', 'impact'] as const;
+const TABS = ['clocks', 'classify', 'impact', 'drafts'] as const;
 export type PanelTab = (typeof TABS)[number];
 // A per-viewer convenience only: storage can be missing or refused, so every
 // access is guarded and the panel works the same without it.
@@ -14,53 +14,63 @@ const STORAGE_KEY = PANEL_TAB_STORAGE_KEY;
 
 const styles = cssMap({ panel: { paddingBlockStart: token('space.150'), minWidth: '0' } });
 
-function rememberedTab(): number {
+function rememberedTab(): PanelTab {
   try {
-    const index = TABS.indexOf(localStorage.getItem(STORAGE_KEY) as PanelTab);
-    return Math.max(index, 0);
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return TABS.find((tab) => tab === stored) ?? 'clocks';
   } catch {
-    return 0;
+    return 'clocks';
   }
 }
 
-function remember(index: number) {
+function remember(tab: PanelTab) {
   try {
-    localStorage.setItem(STORAGE_KEY, TABS[index] ?? 'clocks');
+    localStorage.setItem(STORAGE_KEY, tab);
   } catch {
     // Not stored; the panel opens on Clocks next time.
   }
 }
 
-/** The panel's views, in DESIGN.md §3 order. Only built tabs are shown (F4 design D11). */
+/**
+ * The panel's views, in DESIGN.md §3 order. Only built tabs are shown (F4
+ * design D11), and Drafts only to those who may draft (F5 D6).
+ */
 export function PanelTabs(props: {
   readonly clocks: ReactNode;
   readonly classify: ReactNode;
   readonly impact: ReactNode;
+  /** Absent for a caller who may not draft. */
+  readonly drafts?: ReactNode;
 }) {
-  const [selected, setSelected] = useState(rememberedTab);
+  const content: Record<PanelTab, ReactNode> = {
+    clocks: props.clocks,
+    classify: props.classify,
+    impact: props.impact,
+    drafts: props.drafts,
+  };
+  const visible = TABS.filter((tab) => tab !== 'drafts' || props.drafts !== undefined);
+  const [selected, setSelected] = useState<PanelTab>(rememberedTab);
+  const index = Math.max(visible.indexOf(selected), 0);
   return (
     <Tabs
       id="cw-panel-tabs"
-      selected={selected}
-      onChange={(index) => {
-        setSelected(index);
-        remember(index);
+      selected={index}
+      onChange={(next) => {
+        const tab = visible[next] ?? 'clocks';
+        setSelected(tab);
+        remember(tab);
       }}
     >
       <TabList>
-        <Tab>{PANEL_COPY.tabs.clocks}</Tab>
-        <Tab>{PANEL_COPY.tabs.classify}</Tab>
-        <Tab>{PANEL_COPY.tabs.impact}</Tab>
+        {visible.map((tab) => (
+          <Tab key={tab}>{PANEL_COPY.tabs[tab]}</Tab>
+        ))}
       </TabList>
-      <TabPanel>
-        <Box xcss={styles.panel}>{props.clocks}</Box>
-      </TabPanel>
-      <TabPanel>
-        <Box xcss={styles.panel}>{props.classify}</Box>
-      </TabPanel>
-      <TabPanel>
-        <Box xcss={styles.panel}>{props.impact}</Box>
-      </TabPanel>
+      {visible.map((tab) => (
+        <TabPanel key={tab}>
+          <Box xcss={styles.panel}>{content[tab]}</Box>
+        </TabPanel>
+      ))}
     </Tabs>
   );
 }

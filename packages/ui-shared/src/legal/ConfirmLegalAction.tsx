@@ -1,12 +1,12 @@
 import Button from '@atlaskit/button/new';
-import Heading from '@atlaskit/heading';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import SectionMessage from '@atlaskit/section-message';
 import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import type { ErrorBody } from '@clockwork/shared';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { COPY } from '../copy';
+import { DialogFrame } from './DialogFrame';
 
 export interface RecordField {
   readonly label: string;
@@ -32,27 +32,6 @@ export interface ConfirmLegalActionProps {
 }
 
 const styles = cssMap({
-  // Fills the Forge modal: the content scrolls and the actions stay in view.
-  page: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100vh',
-    minWidth: '0',
-  },
-  body: {
-    flexGrow: 1,
-    minHeight: '0',
-    overflowY: 'auto',
-    paddingBlock: token('space.300'),
-    paddingInline: token('space.300'),
-  },
-  footer: {
-    paddingBlock: token('space.200'),
-    paddingInline: token('space.300'),
-    borderBlockStartWidth: token('border.width'),
-    borderBlockStartStyle: 'solid',
-    borderBlockStartColor: token('color.border'),
-  },
   record: {
     paddingBlock: token('space.150'),
     paddingInline: token('space.150'),
@@ -60,8 +39,6 @@ const styles = cssMap({
     backgroundColor: token('color.background.neutral.subtle.hovered'),
   },
   term: { minWidth: '0', overflowWrap: 'anywhere' },
-  // Focused on open so the title is announced; it is not a control, so no ring.
-  title: { outlineStyle: 'none' },
 });
 
 /**
@@ -76,12 +53,6 @@ const styles = cssMap({
 export function ConfirmLegalAction(props: ConfirmLegalActionProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ErrorBody | null>(null);
-  const titleId = useId();
-  const heading = useRef<HTMLDivElement>(null);
-  // The title is announced first, as a dialog's would be.
-  useEffect(() => {
-    heading.current?.focus();
-  }, []);
 
   async function confirm() {
     if (!props.canConfirm || pending) return;
@@ -93,55 +64,14 @@ export function ConfirmLegalAction(props: ConfirmLegalActionProps) {
   }
 
   return (
-    <Box
-      as="form"
-      aria-labelledby={titleId}
-      xcss={styles.page}
-      onSubmit={(event) => {
-        event.preventDefault();
+    <DialogFrame
+      title={props.title}
+      onClose={props.onClose}
+      busy={pending}
+      onSubmit={() => {
         void confirm();
       }}
-      // Keys typed in the modal never reach the Jira page, so Escape is handled
-      // here; an open menu inside the form claims it first by preventing default.
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && !event.defaultPrevented && !pending) props.onClose();
-      }}
-    >
-      <Box xcss={styles.body}>
-        <Stack space="space.200">
-          <Box ref={heading} tabIndex={-1} xcss={styles.title}>
-            <Heading size="medium" as="h1" id={titleId}>
-              {props.title}
-            </Heading>
-          </Box>
-          {props.children}
-          <Stack space="space.075">
-            <Text as="p" weight="medium">
-              {COPY.legal.recordHeading}
-            </Text>
-            <Box xcss={styles.record}>
-              <Stack space="space.075">
-                {props.record.map((field) => (
-                  <Inline key={field.label} space="space.100" shouldWrap>
-                    <Text as="span" color="color.text.subtle">
-                      {field.label}
-                    </Text>
-                    <Box xcss={styles.term}>
-                      <Text as="span" weight="medium">
-                        {field.value}
-                      </Text>
-                    </Box>
-                  </Inline>
-                ))}
-              </Stack>
-            </Box>
-            <Text as="p" size="small" color="color.text.subtle">
-              {COPY.legal.irreversible}
-            </Text>
-          </Stack>
-        </Stack>
-      </Box>
-      <Box as="footer" xcss={styles.footer}>
+      footer={
         <Stack space="space.150">
           {error && (
             // An alert beside the button that failed, so it is announced and
@@ -166,7 +96,33 @@ export function ConfirmLegalAction(props: ConfirmLegalActionProps) {
             </Button>
           </Inline>
         </Stack>
-      </Box>
-    </Box>
+      }
+    >
+      {props.children}
+      <Stack space="space.075">
+        <Text as="p" weight="medium">
+          {COPY.legal.recordHeading}
+        </Text>
+        <Box xcss={styles.record}>
+          <Stack space="space.075">
+            {props.record.map((field) => (
+              <Inline key={field.label} space="space.100" shouldWrap>
+                <Text as="span" color="color.text.subtle">
+                  {field.label}
+                </Text>
+                <Box xcss={styles.term}>
+                  <Text as="span" weight="medium">
+                    {field.value}
+                  </Text>
+                </Box>
+              </Inline>
+            ))}
+          </Stack>
+        </Box>
+        <Text as="p" size="small" color="color.text.subtle">
+          {COPY.legal.irreversible}
+        </Text>
+      </Stack>
+    </DialogFrame>
   );
 }

@@ -24,6 +24,7 @@ import { SummaryStrip } from './SummaryStrip';
 // Impact tabs' code loads the first time someone opens them.
 const ClassifyTab = lazy(() => import('../classify/ClassifyTab'));
 const ImpactTab = lazy(() => import('../impact/ImpactTab'));
+const DraftsTab = lazy(() => import('../drafts/DraftsTab'));
 
 export interface BoardProps {
   readonly board: BoardData;
@@ -102,6 +103,13 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
             <ImpactTab board={board} liveVersion={liveVersion} onDialog={setDialog} />
           </Suspense>
         }
+        {...(board.access.can.draft === true && {
+          drafts: (
+            <Suspense fallback={<LoadingSkeleton lines={4} />}>
+              <DraftsTab board={board} liveVersion={liveVersion} />
+            </Suspense>
+          ),
+        })}
       />
     </Stack>
   );

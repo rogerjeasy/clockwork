@@ -2,7 +2,7 @@
 // loading React components or CSS. scenarios.tsx adds how each one renders.
 import { COPY } from '@clockwork/ui-shared/copy';
 import { PAGES_COPY } from '@clockwork/ui-pages/copy';
-import { CLASSIFY_COPY, IMPACT_COPY, PANEL_COPY } from '@clockwork/ui-panel/copy';
+import { CLASSIFY_COPY, DRAFTS_COPY, IMPACT_COPY, PANEL_COPY } from '@clockwork/ui-panel/copy';
 
 // Boards come from the real engine (BOARDS); each scenario freezes the fake
 // clock at the board's own evaluation time, so countdowns are stable.
@@ -150,6 +150,36 @@ export const SCENARIO_META = [
     id: 'dialog-track',
     label: 'Dialog · track a contract clause',
     readyText: 'Customer notice · SLA §4.2',
+  },
+  {
+    id: 'drafts-list',
+    label: 'Panel · Drafts tab, the incident’s notices',
+    readyText: DRAFTS_COPY.choose,
+  },
+  {
+    id: 'drafts-fresh',
+    label: 'Panel · DORA initial notification filled from the facts',
+    readyText: DRAFTS_COPY.form.notSaved,
+  },
+  {
+    id: 'drafts-saved',
+    label: 'Panel · DORA notice version 2, a card number flagged, a fact changed',
+    readyText: DRAFTS_COPY.form.changed(1),
+  },
+  {
+    id: 'dialog-draft-field',
+    label: 'Dialog · write a notice field',
+    readyText: DRAFTS_COPY.dialog.lookAt,
+  },
+  {
+    id: 'dialog-draft-choice',
+    label: 'Dialog · pick a notice field’s choices',
+    readyText: DRAFTS_COPY.dialog.choices,
+  },
+  {
+    id: 'dialog-draft-compare',
+    label: 'Dialog · compare notice versions',
+    readyText: 'Other relevant information',
   },
   {
     id: 'wall-demo',
