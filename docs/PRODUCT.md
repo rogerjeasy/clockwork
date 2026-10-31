@@ -117,7 +117,7 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 ### F4. Obligation Engine and Clock Board
 
 - On classification, the engine instantiates **Obligations** (one per regime per required submission) and **Clocks** with absolute due times computed from the anchor, calendar and dependency (an intermediate report's clock starts when the initial is marked submitted).
-- Clock Board in the incident (issue panel) and across incidents (project page and global page): countdowns, owner, state (needs decision, not started, running, due soon, overdue, paused, submitted, amended, closed), the anchor event with its evidence link, and the next action.
+- Clock Board in the incident (issue panel) and across incidents (project page and global page; as built in F4.4: an Obligations wall with saved views and one row per undecided incident, and a project page with one row per incident and a readiness card): countdowns, owner, state (needs decision, not started, running, due soon, overdue, paused, submitted, amended, closed), the anchor event with its evidence link, and the next action.
 - Escalation ladder: at configurable thresholds (e.g. 50%, 75%, 90%, overdue) Clockwork posts an internal comment that @mentions the owner, which makes Jira notify them by email and in-product; raising a JSM Operations alert to on-call responders is a stretch item pending scope verification. Realtime updates the board for everyone watching without refresh.
 - Soft clocks: obligations with no fixed statutory period (GDPR Art. 34 "without undue delay", the SEC's pre-determination period, OSFI's "or sooner") run as soft clocks with a target and a `Target` state; they never become overdue.
 - Manual obligations: anything the library does not cover can be added by hand (counterpart, due time, owner) and is tracked, drafted and evidenced like any other.
@@ -240,7 +240,7 @@ permissions:
 - **Composer Service**: per-regime templates; Forge LLMs `chat()` with tools (`get_fact`, `list_sources`) so every field is grounded; redaction pass; versioning and diff.
 - **Evidence Service**: append-only `evidence_event` table with SHA-256 chaining; Confluence page renderer; ZIP pack builder (async).
 - **Notifier**: internal Jira comments with @mentions (which trigger Jira notifications), Forge Realtime channel per incident and per project; JSM Operations alerts are a stretch item pending scope verification.
-- **UI**: Custom UI (React) with Atlassian Design System; AG Grid for the portfolio and regime tables **[call]**; the Clock Board uses live countdowns and a timeline component.
+- **UI**: Custom UI (React) with Atlassian Design System; Atlaskit DynamicTable for the portfolio and regime tables (ADR-28); the Clock Board uses live countdowns and a timeline component.
 - **Rovo layer**: actions call the same services; agent prompt restricts answers to engine output and cites objects.
 
 ### 7.3 Data model (Forge SQL)
@@ -377,7 +377,7 @@ A regime shipped with applicability and clocks but only the generic template cou
 - Zero egress in v1; submissions recorded manually after export.
 - Default model `claude-sonnet-5` for drafting, `claude-haiku-4-5` for summaries; no temperature parameters (required for Sonnet 5).
 - Workflow validator blocks resolution while obligations are open.
-- Custom UI with Atlassian Design System and AG Grid for tables.
+- Custom UI with Atlassian Design System and Atlaskit DynamicTable for tables.
 - Demo group "Northwind" (an Irish payment institution with a UK branch, a NIS2-covered ICT services subsidiary, and a US-listed parent) so DORA, NIS2, GDPR and SEC fire in one incident without double-counting DORA and NIS2, and the UK regime shows as upcoming.
 - Multiple legal entities per Entity Profile; every incident evaluates all entities unless the Classify tab narrows "Entities affected".
 - Licensing disabled in the hackathon build; nothing is gated for judges.
