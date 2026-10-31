@@ -7,3 +7,4 @@ export * from './jsonSchema';
 export * from './checklist';
 export * from './draftSources';
 export * from './template';
+export * from './vocabulary';

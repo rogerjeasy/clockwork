@@ -3,6 +3,7 @@ export {
   contracts,
   type Contracts,
   type ContractKey,
+  type AdminContractKey,
   type PageContractKey,
   type PanelContractKey,
   type InputOf,
@@ -16,3 +17,4 @@ export * from './v1/impact';
 export * from './v1/classify';
 export * from './v1/wall';
 export * from './v1/drafts';
+export * from './v1/settings';

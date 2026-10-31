@@ -13,6 +13,16 @@ import {
   saveDraft,
   withdrawApproval,
 } from './v1/drafts';
+import {
+  getProfile,
+  getRoles,
+  getSetup,
+  profileHistory,
+  reviewProfile,
+  saveProfile,
+  saveRoles,
+  searchPrincipals,
+} from './v1/settings';
 import { getWall } from './v1/wall';
 
 /** Every callable, keyed by its versioned name. UI and backend both import this map. */
@@ -37,12 +47,25 @@ export const contracts = {
   [approveDraft.key]: approveDraft,
   [withdrawApproval.key]: withdrawApproval,
   [requestApproval.key]: requestApproval,
+  [getSetup.key]: getSetup,
+  [getRoles.key]: getRoles,
+  [saveRoles.key]: saveRoles,
+  [searchPrincipals.key]: searchPrincipals,
+  [getProfile.key]: getProfile,
+  [reviewProfile.key]: reviewProfile,
+  [saveProfile.key]: saveProfile,
+  [profileHistory.key]: profileHistory,
 } as const;
 
 export type Contracts = typeof contracts;
 export type ContractKey = keyof Contracts;
-/** The callables the full-page surfaces' resolver serves; the issue panel's serves the rest. */
-export type PageContractKey = 'v1.wall.get';
-export type PanelContractKey = Exclude<ContractKey, PageContractKey>;
+/** The callables the full-page surfaces' resolver serves: the wall and the Entity Profile. */
+export type PageContractKey =
+  'v1.wall.get' | 'v1.profile.get' | 'v1.profile.review' | 'v1.profile.save' | 'v1.profile.history';
+/** The callables the admin page's resolver serves, for Jira admins (F1.1 P1). */
+export type AdminContractKey =
+  'v1.setup.get' | 'v1.roles.get' | 'v1.roles.save' | 'v1.roles.searchPrincipals';
+/** The issue panel's resolver serves the rest. */
+export type PanelContractKey = Exclude<ContractKey, PageContractKey | AdminContractKey>;
 export type InputOf<K extends ContractKey> = z.input<Contracts[K]['input']>;
 export type OutputOf<K extends ContractKey> = z.output<Contracts[K]['output']>;
