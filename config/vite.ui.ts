@@ -25,6 +25,13 @@ export function uiPlugins(): PluginOption[] {
 
 const setupFile = fileURLToPath(new URL('./vitest.ui-setup.ts', import.meta.url));
 
+/**
+ * Per-test limit for every project. The pre-commit hook runs the whole suite
+ * while other work shares the machine; under load, tests that take under two
+ * seconds alone ran past Vitest's default 5 s and failed commits.
+ */
+export const TEST_TIMEOUT_MS = 15_000;
+
 /** Vitest project for a UI package: jsdom, Testing Library matchers, the UI plugins. */
 export function uiTestProject(name: string) {
   return defineProject({
@@ -32,6 +39,7 @@ export function uiTestProject(name: string) {
     test: {
       name,
       environment: 'jsdom',
+      testTimeout: TEST_TIMEOUT_MS,
       include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: [setupFile],
     },

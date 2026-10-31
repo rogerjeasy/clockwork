@@ -1,20 +1,36 @@
 import { defineConfig } from 'vitest/config';
+import { TEST_TIMEOUT_MS } from './config/vite.ui';
 
 // One test run for the whole repository. UI packages bring their own config
 // (they need the Compiled and React plugins); backend and shared run in Node.
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: 'backend', include: ['src/**/*.test.ts'], environment: 'node' } },
+      {
+        test: {
+          name: 'backend',
+          include: ['src/**/*.test.ts'],
+          environment: 'node',
+          testTimeout: TEST_TIMEOUT_MS,
+        },
+      },
       {
         test: {
           name: 'shared',
           include: ['packages/shared/src/**/*.test.ts'],
           environment: 'node',
+          testTimeout: TEST_TIMEOUT_MS,
         },
       },
       // Tests of the tooling itself, e.g. that the lint bans fire.
-      { test: { name: 'tooling', include: ['config/**/*.test.ts'], environment: 'node' } },
+      {
+        test: {
+          name: 'tooling',
+          include: ['config/**/*.test.ts'],
+          environment: 'node',
+          testTimeout: TEST_TIMEOUT_MS,
+        },
+      },
       'packages/ui-shared/vitest.config.ts',
       'packages/ui-panel/vitest.config.ts',
       'packages/ui-pages/vitest.config.ts',
