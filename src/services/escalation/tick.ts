@@ -1,4 +1,5 @@
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
+import { approvalProgress } from '../../domain/drafts/approvals';
 import { escalationsDue } from '../../domain/escalation/escalations';
 import { evaluate } from '../../domain/evaluate';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
@@ -88,7 +89,18 @@ export function createTickService(deps: TickDeps): TickService {
           actor: SYSTEM_ACTOR,
           at: now,
         });
-        if (outcome === 'appended') chased.push({ escalation: next, mention });
+        if (outcome === 'appended') {
+          const { obligation } = next;
+          // Where the notice's approval stands, for obligations whose rule asks for one (R7).
+          const progress = approvalProgress(obligation, loaded.drafts, loaded.approvals);
+          chased.push({
+            escalation: next,
+            mention,
+            ...(obligation.approvals.length > 0 && {
+              notice: { version: progress.version, missing: progress.missing },
+            }),
+          });
+        }
       }
     } finally {
       // Whatever was recorded is never offered again, so it is chased now, even

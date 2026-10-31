@@ -19,13 +19,88 @@ export interface DraftApproval {
   readonly comment: string | null;
 }
 
+/** An approval taken back by the person who gave it, before filing (F6.2 R1). */
+export interface ApprovalWithdrawal {
+  readonly id: string;
+  readonly approvalId: string;
+  readonly obligationKey: string;
+  readonly version: number;
+  readonly role: Role;
+  readonly by: string;
+  readonly at: string;
+  readonly reason: string;
+}
+
+/** A request for approval, sent as an internal comment that @mentions who could give it (F6.2 R2). */
+export interface ApprovalRequest {
+  readonly id: string;
+  readonly obligationKey: string;
+  readonly version: number;
+  /** The roles still missing when it was asked. */
+  readonly roles: readonly Role[];
+  readonly mentioned: readonly string[];
+  readonly by: string;
+  readonly at: string;
+}
+
+/** A request as the record reads it: whether its comment reached Jira (F6.2 R4). */
+export interface ApprovalRequestRecord extends ApprovalRequest {
+  /** False once a follow-up event says Jira did not post the comment, so nobody was asked. */
+  readonly notified: boolean;
+}
+
 /** Why a person cannot approve a version in a role (F6 A2, A3). */
 export type ApprovalRefusal =
   'not_required' | 'role_done' | 'no_role' | 'four_eyes' | 'already_approved';
 
-/** Every approval, oldest first. */
+/** Every approval still standing, oldest first: a withdrawn one no longer counts (F6.2 R1). */
 export function approvalsOf(changes: readonly RecordChange[]): DraftApproval[] {
-  return changes.flatMap((change) => (change.kind === 'draft_approved' ? [change.approval] : []));
+  const withdrawn = new Set(withdrawalsOf(changes).map((w) => w.approvalId));
+  return changes.flatMap((change) =>
+    change.kind === 'draft_approved' && !withdrawn.has(change.approval.id) ? [change.approval] : [],
+  );
+}
+
+/** Every withdrawal, oldest first. */
+export function withdrawalsOf(changes: readonly RecordChange[]): ApprovalWithdrawal[] {
+  return changes.flatMap((change) =>
+    change.kind === 'draft_approval_withdrawn' ? [change.withdrawal] : [],
+  );
+}
+
+/** Every request for approval, oldest first, with whether anyone was notified. */
+export function requestsOf(changes: readonly RecordChange[]): ApprovalRequestRecord[] {
+  const unposted = new Set(
+    changes.flatMap((c) => (c.kind === 'approval_request_unposted' ? [c.requestId] : [])),
+  );
+  return changes.flatMap((change) =>
+    change.kind === 'approval_requested'
+      ? [{ ...change.request, notified: !unposted.has(change.request.id) }]
+      : [],
+  );
+}
+
+/**
+ * How far a notice's approval has come (F6.2 R8): its latest saved version,
+ * the approvals that apply to it and the required roles still missing. The
+ * one reading the board, the wall, the reminders and the Drafts tab share.
+ */
+export function approvalProgress(
+  obligation: { readonly key: string; readonly approvals: readonly Role[] },
+  drafts: readonly DraftVersion[],
+  approvals: readonly DraftApproval[],
+): {
+  readonly version: number | null;
+  readonly approved: readonly DraftApproval[];
+  readonly missing: readonly Role[];
+} {
+  const latest = drafts.findLast((d) => d.obligationKey === obligation.key);
+  const version = latest?.version ?? null;
+  return {
+    version,
+    approved: version === null ? [] : approvalsFor(approvals, obligation.key, version),
+    missing: missingApprovals(obligation.approvals, approvals, obligation.key, version),
+  };
 }
 
 /** The approvals that apply to one version of one notice. */

@@ -24,5 +24,6 @@ export function createCachedAccess(
       access.catch(() => entries.delete(key));
       return access;
     },
+    holders: (request) => inner.holders(request),
   };
 }

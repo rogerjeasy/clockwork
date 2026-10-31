@@ -1,47 +1,23 @@
-import type { InputOf } from '@clockwork/shared';
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_TEMPLATES } from '../../domain/rules/builtin';
 import { PermissionError, RuleError, ValidationError } from '../../platform/errors';
-import type { ProjectAccess } from '../../ports/access';
-import { COMPLIANCE, completing, DORA, key, NOW, save, setup } from '../../testing/draftFixtures';
-
-const PEOPLE = [
-  { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
-  { accountId: 'acc-priya', displayName: 'Priya Varga' },
-];
-
-/** DORA's initial notification, saved by Tomasz: version 1 incomplete, version 2 complete. */
-async function saved(access: ProjectAccess = COMPLIANCE) {
-  const ready = await setup(access, { users: PEOPLE });
-  const first = await ready.service.save('INC-412', 'acc-tomasz', save());
-  const second = await ready.service.save(
-    'INC-412',
-    'acc-tomasz',
-    save({ basedOn: 1, edits: completing(first) }),
-  );
-  const hash = second.selected?.version?.contentHash ?? '';
-  return { ...ready, hash };
-}
-
-const approving = (
-  hash: string,
-  overrides: Partial<InputOf<'v1.drafts.approve'>> = {},
-): InputOf<'v1.drafts.approve'> => ({
-  obligationKey: DORA,
-  version: 2,
-  contentHash: hash,
-  role: 'legal',
-  attested: true,
-  comment: 'Checked against the CBI form.',
-  idempotencyKey: key(),
-  ...overrides,
-});
+import {
+  approving,
+  COMPLIANCE,
+  DORA,
+  key,
+  NOW,
+  PEOPLE,
+  save,
+  savedForApproval as saved,
+  setup,
+} from '../../testing/draftFixtures';
 
 describe('DraftService approval status (F6 A8)', () => {
   it('waits for a saved version, then for the required fields', async () => {
     const { service } = await setup(COMPLIANCE, { users: PEOPLE });
     const before = await service.get('INC-412', 'acc-priya', DORA);
-    expect(before.selected?.approval).toEqual({
+    expect(before.selected?.approval).toMatchObject({
       required: ['legal'],
       approvals: [],
       canApproveAs: [],
@@ -72,7 +48,7 @@ describe('DraftService.approve (F6 A1–A4, A10)', () => {
     expect(incidents.applied.at(-1)?.change).toEqual({
       kind: 'draft_approved',
       approval: {
-        id: 'draft-1',
+        id: expect.stringMatching(/^draft-\d+$/) as unknown,
         obligationKey: DORA,
         version: 2,
         contentHash: hash,
@@ -83,7 +59,7 @@ describe('DraftService.approve (F6 A1–A4, A10)', () => {
       },
     });
     expect(events.sent.length).toBe(announced + 1);
-    expect(view.selected?.approval).toEqual({
+    expect(view.selected?.approval).toMatchObject({
       required: ['legal'],
       approvals: [
         {

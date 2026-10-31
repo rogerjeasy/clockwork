@@ -21,4 +21,13 @@ export interface AccessPort {
     readonly accountId: string;
     readonly projectKey: string;
   }): Promise<ProjectAccess>;
+  /**
+   * The active people who hold any of these roles on a project, to ask for an
+   * approval (F6.2 R2). Until role mapping ships, the project's administrators
+   * hold Compliance, Legal and DPO, and nobody holds the others.
+   */
+  holders(request: {
+    readonly projectKey: string;
+    readonly roles: readonly Role[];
+  }): Promise<readonly string[]>;
 }

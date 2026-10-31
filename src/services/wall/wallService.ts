@@ -1,5 +1,6 @@
 import type { WallIncident, WallObligation, WallView } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
+import { approvalProgress } from '../../domain/drafts/approvals';
 import { evaluate } from '../../domain/evaluate';
 import type { ObligationView } from '../../domain/obligations/view';
 import { NotFoundError } from '../../platform/errors';
@@ -40,7 +41,8 @@ const CLOSED: ReadonlySet<string> = new Set(['submitted', 'amended', 'not_requir
  * obligations. Read-only; acting happens in the incident.
  */
 export function createWallService(deps: WallDeps): WallService {
-  function toWallObligation(view: ObligationView): WallObligation {
+  function toWallObligation(view: ObligationView, loaded: LoadedIncident): WallObligation {
+    const { version, approved } = approvalProgress(view, loaded.drafts, loaded.approvals);
     return {
       key: view.key,
       entityId: view.entityId,
@@ -57,6 +59,8 @@ export function createWallService(deps: WallDeps): WallService {
       startedAt: view.startedAt,
       dueAt: view.dueAt,
       mode: view.mode,
+      approvals: [...view.approvals],
+      approval: { version, approved: approved.map(({ role, by, at }) => ({ role, by, at })) },
     };
   }
 
@@ -86,7 +90,7 @@ export function createWallService(deps: WallDeps): WallService {
           (obligation) =>
             !CLOSED.has(obligation.state) && obligation.missedBeforeDowngrade === null,
         )
-        .map(toWallObligation),
+        .map((obligation) => toWallObligation(obligation, loaded)),
     };
   }
 

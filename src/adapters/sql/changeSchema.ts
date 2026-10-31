@@ -174,6 +174,32 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
     }),
   }),
   z.object({
+    kind: z.literal('draft_approval_withdrawn'),
+    withdrawal: z.object({
+      id: text,
+      approvalId: text,
+      obligationKey: text,
+      version: z.int().positive(),
+      role: roleSchema,
+      by: text,
+      at: text,
+      reason: text,
+    }),
+  }),
+  z.object({
+    kind: z.literal('approval_requested'),
+    request: z.object({
+      id: text,
+      obligationKey: text,
+      version: z.int().positive(),
+      roles: z.array(roleSchema),
+      mentioned: z.array(text),
+      by: text,
+      at: text,
+    }),
+  }),
+  z.object({ kind: z.literal('approval_request_unposted'), requestId: text, at: text }),
+  z.object({
     kind: z.literal('impact_services'),
     services: z.array(z.object({ id: text, name: text })),
     reason: text.nullable(),

@@ -119,6 +119,56 @@ describe('WallService.get (F4.4)', () => {
     });
   });
 
+  it('carries who must approve each notice and how far its approval has come (F6.2 R6)', async () => {
+    const { service, record } = setup();
+    const issue = incident(10042, 'INC-412');
+    await record(issue, decision('major'));
+    expect(dora(await service.get(null))).toMatchObject({
+      approvals: ['legal'],
+      approval: { version: null, approved: [] },
+    });
+    await record(
+      issue,
+      {
+        kind: 'draft',
+        draft: {
+          id: 'v1',
+          obligationKey: 'northwind-payments:eu-dora:initial',
+          version: 1,
+          template: { id: 'eu-dora', version: '2026.10', report: 'initial' },
+          fields: {},
+          contentHash: 'c'.repeat(64),
+          savedBy: 'acc-tomasz',
+          savedAt: '2026-11-14T04:00:00.000Z',
+        },
+      },
+      2,
+    );
+    await record(
+      issue,
+      {
+        kind: 'draft_approved',
+        approval: {
+          id: 'a1',
+          obligationKey: 'northwind-payments:eu-dora:initial',
+          version: 1,
+          contentHash: 'c'.repeat(64),
+          role: 'legal',
+          by: 'acc-priya',
+          at: '2026-11-14T04:30:00.000Z',
+          comment: null,
+        },
+      },
+      3,
+    );
+    expect(dora(await service.get(null))).toMatchObject({
+      approval: {
+        version: 1,
+        approved: [{ role: 'legal', by: 'acc-priya', at: '2026-11-14T04:30:00.000Z' }],
+      },
+    });
+  });
+
   it('reads evidence only for the incidents Jira returned, so a hidden incident never shows', async () => {
     const hidden = incident(10099, 'SEC-9');
     const { service, record, loadMany } = setup();

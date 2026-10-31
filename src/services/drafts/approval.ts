@@ -4,6 +4,8 @@ import {
   approvalRefusal,
   missingApprovals,
   type ApprovalRefusal,
+  type ApprovalRequestRecord,
+  type ApprovalWithdrawal,
   type DraftApproval,
 } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
@@ -17,6 +19,7 @@ import {
   ValidationError,
   type AppError,
 } from '../../platform/errors';
+import { requestable } from './approvalRequest';
 import { earlierEdition, missingMessage, onCurrentEdition, type Notice } from './noticeFile';
 
 // The approval gate of a notice (F6): who must approve which version, and the
@@ -28,6 +31,10 @@ export interface ApprovalSubject extends Notice {
   readonly versions: readonly DraftVersion[];
   /** Every approval on the incident. */
   readonly approvals: readonly DraftApproval[];
+  /** Every approval taken back on the incident (F6.2 R1). */
+  readonly withdrawals: readonly ApprovalWithdrawal[];
+  /** Every request for approval on the incident (F6.2 R2). */
+  readonly requests: readonly ApprovalRequestRecord[];
 }
 
 const STALE = 'Someone saved a newer version of this notice. Review it, then approve that version.';
@@ -59,7 +66,31 @@ export function approvalView(
   subject: ApprovalSubject,
   approver: string,
   held: readonly Role[],
+  now: string,
 ): ApprovalView {
+  const key = subject.obligation.key;
+  const latest = subject.versions.at(-1);
+  const requested = subject.requests.findLast((r) => r.obligationKey === key);
+  return {
+    ...approvalState(subject, approver, held),
+    withdrawals: subject.withdrawals
+      .filter((w) => w.obligationKey === key)
+      .map(({ version, role, by, at, reason }) => ({ version, role, by, at, reason })),
+    requested: requested
+      ? {
+          version: requested.version,
+          by: requested.by,
+          at: requested.at,
+          mentioned: [...requested.mentioned],
+          notified: requested.notified,
+        }
+      : null,
+    canRequest: latest !== undefined && 'version' in requestable(subject, latest.version, now),
+  };
+}
+
+/** The approval core of the view: roles, approvals, and what the caller may do. */
+function approvalState(subject: ApprovalSubject, approver: string, held: readonly Role[]) {
   const required = subject.obligation.approvals;
   const approvals = subject.approvals
     .filter((a) => a.obligationKey === subject.obligation.key)
@@ -142,6 +173,56 @@ export function approvalChange(
       by: approver,
       at: stamp.at,
       comment: input.comment,
+    },
+  };
+}
+
+/**
+ * The caller's own standing approval of a version, taken back with a reason
+ * (F6.2 R1). Refused once the notice is filed: the approval is then part of
+ * what was filed.
+ */
+export function withdrawalChange(
+  subject: ApprovalSubject,
+  approver: string,
+  input: InputOf<'v1.drafts.withdrawApproval'>,
+  stamp: { readonly id: string; readonly at: string },
+): RecordChange {
+  const { obligation } = subject;
+  if (obligation.state === 'submitted') {
+    throw new RuleError(
+      'This notice is already recorded as filed, and its approvals are part of what was filed.',
+    );
+  }
+  // An approval of a replaced version no longer applies, so there is nothing to take back.
+  if (subject.versions.at(-1)?.version !== input.version) {
+    throw new RuleError(
+      'This approval is of an earlier version, which a newer one has replaced; it no longer applies.',
+    );
+  }
+  const given = subject.approvals.find(
+    (a) =>
+      a.obligationKey === obligation.key &&
+      a.version === input.version &&
+      a.role === input.role &&
+      a.by === approver,
+  );
+  if (!given) {
+    throw new NotFoundError(
+      `You have no approval of version ${String(input.version)} as ${ROLE_LABELS[input.role]} to withdraw.`,
+    );
+  }
+  return {
+    kind: 'draft_approval_withdrawn',
+    withdrawal: {
+      id: stamp.id,
+      approvalId: given.id,
+      obligationKey: obligation.key,
+      version: given.version,
+      role: given.role,
+      by: approver,
+      at: stamp.at,
+      reason: input.reason,
     },
   };
 }

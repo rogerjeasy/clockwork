@@ -85,6 +85,26 @@ const decision = (
   },
 });
 
+/** A saved version of a notice; its text does not matter to the wall. */
+const saved = (
+  obligationKey: string,
+  regime: string,
+  report: string,
+  version: number,
+): RecordChange => ({
+  kind: 'draft',
+  draft: {
+    id: `${obligationKey}-v${String(version)}`,
+    obligationKey,
+    version,
+    template: { id: regime, version: '2026.10', report },
+    fields: {},
+    contentHash: 'b'.repeat(64),
+    savedBy: 'acc-tomasz',
+    savedAt: '2026-11-14T04:00:00.000Z',
+  },
+});
+
 async function wall(options: {
   readonly projectKey?: string;
   readonly found?: readonly TrackedIncident[];
@@ -119,7 +139,25 @@ async function wall(options: {
       'acc-daniel',
     ),
     decision('us-sec-8k', 'not_material', ['northwind-holdings'], '2026-11-14T02:10:00.000Z'),
+    // DORA's notice saved and awaiting Legal; NIS2's early warning approved (F6.2 R6).
+    saved('northwind-payments:eu-dora:initial', 'eu-dora', 'initial', 2),
+    saved('northwind-digital:eu-nis2:early_warning', 'eu-nis2', 'early_warning', 1),
+    {
+      kind: 'draft_approved',
+      approval: {
+        id: 'approval-1',
+        obligationKey: 'northwind-digital:eu-nis2:early_warning',
+        version: 1,
+        contentHash: 'b'.repeat(64),
+        role: 'legal',
+        by: 'acc-priya',
+        at: '2026-11-14T04:20:00.000Z',
+        comment: null,
+      },
+    },
   ]);
+  // Still undecided, but its DORA notice is drafted and awaits Legal (F6.2 R6).
+  await record(EXPORT, [saved('northwind-payments:eu-dora:initial', 'eu-dora', 'initial', 1)]);
   await record(LOGIN, [
     decision('eu-dora', 'major', ['northwind-payments'], '2026-11-11T09:10:00.000Z'),
     decision('eu-nis2', 'not_significant', ['northwind-digital'], '2026-11-11T09:12:00.000Z'),
@@ -147,6 +185,7 @@ async function wall(options: {
       options.users ?? [
         { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
         { accountId: 'acc-daniel', displayName: 'Daniel Okafor' },
+        { accountId: 'acc-priya', displayName: 'Priya Varga' },
       ],
     ),
     regimes: BUILTIN_REGIMES,

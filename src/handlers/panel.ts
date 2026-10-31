@@ -7,6 +7,7 @@ import sql from '@forge/sql';
 import { z } from 'zod';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
+import { createCommentAdapter } from '../adapters/jira/commentAdapter';
 import { createBoardEvents } from '../adapters/realtime/boardEvents';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapter';
@@ -115,6 +116,11 @@ const drafts = createDraftService({
   newId: randomUUID,
   sha256,
   events,
+  // A request for approval comes from Clockwork, not the person (ARCHITECTURE.md §15).
+  comments: createCommentAdapter({
+    requestJira: (path, init) => api.asApp().requestJira(path, init),
+    http,
+  }),
 });
 
 const projectScope = z.object({ projectKey: z.string() });
@@ -258,6 +264,33 @@ const handlers = {
     capability: 'draft.approve',
     scope: issueScope,
     run: ({ scope, caller, input }) => drafts.approve(scope.issueKey, caller.accountId, input),
+  }),
+  // Only the approver may take an approval back; the service checks whose it is (F6.2 R1).
+  'v1.drafts.withdrawApproval': defineHandler({
+    contract: contracts['v1.drafts.withdrawApproval'],
+    capability: 'draft.approve',
+    scope: issueScope,
+    run: ({ scope, caller, input }) =>
+      drafts.withdrawApproval(scope.issueKey, caller.accountId, input),
+  }),
+  // Anyone who may draft the notice may ask for its approval (F6.2 R2).
+  'v1.drafts.requestApproval': defineHandler({
+    contract: contracts['v1.drafts.requestApproval'],
+    capability: 'draft.edit',
+    scope: issueScope,
+    run: async ({ scope, caller, input, requestId }) => {
+      const answer = await drafts.requestApproval(scope.issueKey, caller.accountId, input);
+      // The request is recorded either way; a refused comment is worth an alert (F6.2 R4).
+      if (!answer.notified) {
+        logger.warn('drafts.request_unposted', {
+          component: 'drafts',
+          requestId,
+          issueKey: scope.issueKey,
+          outcome: 'unposted',
+        });
+      }
+      return answer;
+    },
   }),
   // A download is a view of a saved version: anyone who may read the draft may take it (F5.2 E1).
   'v1.drafts.export': defineHandler({

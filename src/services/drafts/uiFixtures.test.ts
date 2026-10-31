@@ -113,7 +113,8 @@ async function setup(now: string) {
     profiles: createMemoryProfileStore(DEMO_PROFILE),
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
     organizations: fakeOrganizations([]),
-    access: fixedAccess(COMPLIANCE),
+    access: fixedAccess(COMPLIANCE, ['acc-tomasz', 'acc-priya']),
+    comments: { addInternal: () => Promise.resolve() },
     regimes: BUILTIN_REGIMES,
     templates: BUILTIN_TEMPLATES,
     now: () => clock,
@@ -207,7 +208,39 @@ async function approvals(): Promise<Record<string, DraftsView>> {
     idempotencyKey: key(),
   });
   const replaced = await filing.service.get('INC-412', 'acc-priya', DORA);
-  return { reviewable, approved, replaced };
+  return { reviewable, approved, replaced, ...(await requestedAndWithdrawn()) };
+}
+
+/**
+ * Tomasz asks Priya to approve the ready notice (F6.2 R2), then Priya, having
+ * approved, takes her approval back with a reason (F6.2 R1).
+ */
+async function requestedAndWithdrawn(): Promise<Record<string, DraftsView>> {
+  const { filing, view } = await readyNotice();
+  const asked = await filing.service.requestApproval('INC-412', 'acc-tomasz', {
+    obligationKey: DORA,
+    version: 1,
+    idempotencyKey: key(),
+  });
+  filing.advance('2026-11-14T05:00:00.000Z');
+  await filing.service.approve('INC-412', 'acc-priya', {
+    obligationKey: DORA,
+    version: 1,
+    contentHash: view.selected?.version?.contentHash ?? '',
+    role: 'legal',
+    attested: true,
+    comment: null,
+    idempotencyKey: key(),
+  });
+  filing.advance('2026-11-14T05:05:00.000Z');
+  const withdrawn = await filing.service.withdrawApproval('INC-412', 'acc-priya', {
+    obligationKey: DORA,
+    version: 1,
+    role: 'legal',
+    reason: 'The member states in 2.6 leave out Spain.',
+    idempotencyKey: key(),
+  });
+  return { requested: asked.drafts, withdrawn };
 }
 
 /** The DORA initial notification with every required field answered: ready to export and file. */

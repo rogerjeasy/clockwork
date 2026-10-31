@@ -168,6 +168,44 @@ describe('tick', () => {
     expect(text(posted[0]?.body)).toContain('@acc-tomasz');
   });
 
+  it('says where the notice’s approval stands (F6.2 R7)', async () => {
+    const unsaved = setup();
+    await unsaved.decide();
+    await unsaved.tick.run();
+    expect(text(unsaved.posted[0]?.body)).toContain('@acc-tomasz Notice: not drafted yet.');
+
+    const drafted = setup();
+    await drafted.decide();
+    const append = async (change: RecordChange) =>
+      drafted.store.append({
+        issueId: INCIDENT.id,
+        issueKey: INCIDENT.key,
+        expectedHead: (await drafted.store.load(INCIDENT.id)).head,
+        idempotencyKey: `draft-${change.kind}`,
+        requestHash: 'r',
+        change,
+        actor: 'acc-tomasz',
+        at: '2026-11-14T04:00:00.000Z',
+      });
+    await append({
+      kind: 'draft',
+      draft: {
+        id: 'v1',
+        obligationKey: DORA,
+        version: 1,
+        template: { id: 'eu-dora', version: '2026.10', report: 'initial' },
+        fields: {},
+        contentHash: 'c'.repeat(64),
+        savedBy: 'acc-tomasz',
+        savedAt: '2026-11-14T04:00:00.000Z',
+      },
+    });
+    await drafted.tick.run();
+    expect(text(drafted.posted[0]?.body)).toContain(
+      'Notice: version 1, awaiting approval by Legal Approver.',
+    );
+  });
+
   it('never chases twice for the same threshold, however often it runs', async () => {
     const { tick, decide, posted } = setup();
     await decide();

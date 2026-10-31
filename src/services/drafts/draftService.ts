@@ -1,4 +1,4 @@
-import type { DraftsView, InputOf, OutputOf } from '@clockwork/shared';
+import type { DraftsView, InputOf, OutputOf, Role } from '@clockwork/shared';
 import { boardOrder } from '@clockwork/shared/clock';
 import type { Template } from '@clockwork/shared/rules';
 import { allowsDraft } from '../../domain/access/policy';
@@ -16,6 +16,7 @@ import type { ObligationView } from '../../domain/obligations/view';
 import { templateReportFor } from '../../domain/rules/builtin';
 import { NotFoundError, PermissionError, RuleError, ValidationError } from '../../platform/errors';
 import type { BoardEventsPort } from '../../ports/boardEvents';
+import type { CommentPort } from '../../ports/comments';
 import type { NoticeRendererPort } from '../../ports/noticeRenderer';
 import type { JiraUser } from '../../ports/jira';
 import { tracksContract } from '../clocks/rules';
@@ -25,8 +26,19 @@ import {
   type IncidentReaderDeps,
   type IncidentSnapshot,
 } from '../incident/incidentReader';
-import { approvalsFor } from '../../domain/drafts/approvals';
-import { approvalChange, approvalStatus, approvalView } from './approval';
+import {
+  approvalsFor,
+  missingApprovals,
+  type ApprovalRequest,
+} from '../../domain/drafts/approvals';
+import { approvalChange, approvalStatus, approvalView, withdrawalChange } from './approval';
+import {
+  approversToAsk,
+  nobodyToAsk,
+  requestChange,
+  requestComment,
+  requestable,
+} from './approvalRequest';
 import { selectedView, wireValue } from './draftView';
 import { exportable, exportDocument, noticeFile, noticeTitle, type Notice } from './noticeFile';
 import { draftSourcesFor } from './sources';
@@ -37,6 +49,8 @@ export interface DraftServiceDeps extends IncidentReaderDeps {
   readonly sha256: Hasher;
   readonly events: BoardEventsPort;
   readonly renderer: NoticeRendererPort;
+  /** Internal comments, posted as the app, that ask for approval (F6.2 R2). */
+  readonly comments: CommentPort;
 }
 
 /** The Drafts tab of one incident (PRODUCT.md F5). */
@@ -54,6 +68,18 @@ export interface DraftService {
     accountId: string,
     input: InputOf<'v1.drafts.approve'>,
   ): Promise<DraftsView>;
+  /** Takes back the caller's own approval before filing (F6.2 R1). */
+  withdrawApproval(
+    issueKey: string,
+    accountId: string,
+    input: InputOf<'v1.drafts.withdrawApproval'>,
+  ): Promise<DraftsView>;
+  /** Asks who could approve the latest version, in an internal comment (F6.2 R2). */
+  requestApproval(
+    issueKey: string,
+    accountId: string,
+    input: InputOf<'v1.drafts.requestApproval'>,
+  ): Promise<OutputOf<'v1.drafts.requestApproval'>>;
   /** A saved version as a file, recorded as evidence (F5.2 E1, E2). */
   export(
     issueKey: string,
@@ -125,6 +151,8 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
     ...notice,
     versions: snapshot.drafts.filter((d) => d.obligationKey === notice.obligation.key),
     approvals: snapshot.approvals,
+    withdrawals: snapshot.withdrawals,
+    requests: snapshot.requests,
   });
 
   async function view(
@@ -137,11 +165,13 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
       .toSorted((a, b) => boardOrder(a, b));
     const notice = obligationKey === null ? null : noticeOf(snapshot, obligationKey);
     const selected = notice && { notice, ...composed(snapshot, notice) };
-    const approvers = selected
-      ? snapshot.approvals
-          .filter((a) => a.obligationKey === selected.notice.obligation.key)
-          .map((a) => a.by)
-      : [];
+    const mine = <T extends { readonly obligationKey: string }>(list: readonly T[]) =>
+      selected ? list.filter((x) => x.obligationKey === selected.notice.obligation.key) : [];
+    const approvers = [
+      ...mine(snapshot.approvals).map((a) => a.by),
+      ...mine(snapshot.withdrawals).map((w) => w.by),
+      ...mine(snapshot.requests).flatMap((r) => [r.by, ...r.mentioned]),
+    ];
     const savers = [
       ...new Set([...(selected?.versions.map((v) => v.savedBy) ?? []), ...approvers]),
     ];
@@ -177,6 +207,7 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
           subjectOf(snapshot, selected.notice),
           accountId,
           snapshot.access.roles,
+          snapshot.now,
         ),
       },
       people: people.map(({ accountId, displayName }) => ({ accountId, displayName })),
@@ -240,6 +271,27 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
     );
   }
 
+  /**
+   * Who holds the roles still missing on the version, asked before recording so
+   * a request nobody could answer is never made (R5).
+   */
+  async function holdersToAsk(
+    issueKey: string,
+    accountId: string,
+    input: InputOf<'v1.drafts.requestApproval'>,
+  ): Promise<{ readonly accounts: readonly string[]; readonly roles: readonly Role[] }> {
+    const snapshot = await reader.read(issueKey, accountId);
+    const { obligation } = noticeOf(snapshot, input.obligationKey);
+    const roles = missingApprovals(
+      obligation.approvals,
+      snapshot.approvals,
+      obligation.key,
+      input.version,
+    );
+    const accounts = await deps.access.holders({ projectKey: snapshot.issue.projectKey, roles });
+    return { accounts, roles };
+  }
+
   return {
     async get(issueKey, accountId, obligationKey) {
       return view(await reader.read(issueKey, accountId), accountId, obligationKey);
@@ -288,6 +340,88 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
           ),
         answer: (snapshot) => view(snapshot, accountId, input.obligationKey),
       });
+    },
+
+    withdrawApproval(issueKey, accountId, input) {
+      return appendOnce(deps, {
+        load: () => reader.read(issueKey, accountId),
+        idempotencyKey: input.idempotencyKey,
+        request: { issueKey, ...withoutKey('draft.withdrawApproval', input) },
+        actor: accountId,
+        change: (snapshot) =>
+          withdrawalChange(
+            subjectOf(snapshot, noticeOf(snapshot, input.obligationKey)),
+            accountId,
+            input,
+            { id: deps.newId(), at: snapshot.now },
+          ),
+        answer: (snapshot) => view(snapshot, accountId, input.obligationKey),
+      });
+    },
+
+    async requestApproval(issueKey, accountId, input) {
+      // A retry answers from the record before any rule or Jira search (docs/standards/api.md).
+      const applied = await deps.incidents.findApplied(input.idempotencyKey);
+      const holders = applied
+        ? { accounts: [], roles: [] }
+        : await holdersToAsk(issueKey, accountId, input);
+      let candidate: ApprovalRequest | undefined;
+      const { drafts, final } = await appendOnce(deps, {
+        load: () => reader.read(issueKey, accountId),
+        idempotencyKey: input.idempotencyKey,
+        request: { issueKey, ...withoutKey('draft.requestApproval', input) },
+        actor: accountId,
+        change: (snapshot) => {
+          const subject = subjectOf(snapshot, noticeOf(snapshot, input.obligationKey));
+          const found = requestable(subject, input.version, snapshot.now);
+          if ('refusal' in found) throw found.refusal;
+          const mentioned = approversToAsk(subject, found.version, holders.accounts, accountId);
+          if (mentioned.length === 0) throw nobodyToAsk(holders.roles);
+          const change = requestChange(subject, input.version, mentioned, {
+            id: deps.newId(),
+            by: accountId,
+            at: snapshot.now,
+          });
+          candidate = change.request;
+          return change;
+        },
+        answer: async (snapshot) => ({
+          drafts: await view(snapshot, accountId, input.obligationKey),
+          final: snapshot,
+        }),
+      });
+      // Only the call whose request the record holds posts its comment: a retry, or
+      // a duplicate that lost the race, answers from the record and never asks twice (R4).
+      const ours = final.requests.find((r) => r.id === candidate?.id);
+      if (!ours) {
+        const recorded = final.requests.findLast(
+          (r) =>
+            r.obligationKey === input.obligationKey &&
+            r.version === input.version &&
+            r.by === accountId,
+        );
+        return { drafts, notified: recorded?.notified ?? true };
+      }
+      try {
+        const notice = noticeOf(final, input.obligationKey);
+        await deps.comments.addInternal(final.issue.id, requestComment(ours, notice.obligation));
+        return { drafts, notified: true };
+      } catch {
+        // Nobody was asked: the record says so, so the tab and the cooldown tell the truth.
+        const marked = await appendOnce(deps, {
+          load: () => reader.read(issueKey, accountId),
+          idempotencyKey: `unposted:${ours.id}`,
+          request: { issueKey, action: 'draft.requestUnposted', requestId: ours.id },
+          actor: accountId,
+          change: (snapshot) => ({
+            kind: 'approval_request_unposted',
+            requestId: ours.id,
+            at: snapshot.now,
+          }),
+          answer: (snapshot) => view(snapshot, accountId, input.obligationKey),
+        });
+        return { drafts: marked, notified: false };
+      }
     },
 
     export(issueKey, accountId, input) {

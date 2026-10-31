@@ -12,8 +12,9 @@ const ADMIN: ProjectAccess = {
 function setup() {
   let now = 0;
   const forProject = vi.fn<AccessPort['forProject']>(() => Promise.resolve(ADMIN));
-  const access = createCachedAccess({ forProject }, { ttlMs: 300_000, now: () => now });
-  return { access, forProject, advance: (ms: number) => (now += ms) };
+  const holders = vi.fn<AccessPort['holders']>(() => Promise.resolve(['acc-priya']));
+  const access = createCachedAccess({ forProject, holders }, { ttlMs: 300_000, now: () => now });
+  return { access, forProject, holders, advance: (ms: number) => (now += ms) };
 }
 
 const tomasz = { accountId: 'acc-tomasz', projectKey: 'INC' };
@@ -54,5 +55,13 @@ describe('createCachedAccess (ARCHITECTURE.md §15: roles cached for 5 minutes)'
     forProject.mockRejectedValueOnce(new Error('Jira down'));
     await expect(access.forProject(tomasz)).rejects.toThrow('Jira down');
     await expect(access.forProject(tomasz)).resolves.toEqual(ADMIN);
+  });
+
+  it('asks for the holders of a role every time: a request for approval is rare and must be current', async () => {
+    const { access, holders } = setup();
+    const request = { projectKey: 'INC', roles: ['legal' as const] };
+    await access.holders(request);
+    await expect(access.holders(request)).resolves.toEqual(['acc-priya']);
+    expect(holders).toHaveBeenCalledTimes(2);
   });
 });

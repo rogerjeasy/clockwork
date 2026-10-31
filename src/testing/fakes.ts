@@ -1,7 +1,7 @@
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { firedEscalations } from '../domain/escalation/escalations';
 import { enteredFactsOf } from '../domain/classify/entered';
-import { approvalsOf } from '../domain/drafts/approvals';
+import { approvalsOf, requestsOf, withdrawalsOf } from '../domain/drafts/approvals';
 import { draftsOf } from '../domain/drafts/stored';
 import { affectedServicesOf } from '../domain/impact/affected';
 import { foldChanges, type RecordChange } from '../domain/evidence/changes';
@@ -35,6 +35,8 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
       facts: enteredFactsOf(changes),
       drafts: draftsOf(changes),
       approvals: approvalsOf(changes),
+      withdrawals: withdrawalsOf(changes),
+      requests: requestsOf(changes),
       head:
         changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
     };
@@ -106,8 +108,15 @@ export function createMemoryProfileStore(
   };
 }
 
-export function fixedAccess(access: ProjectAccess): AccessPort {
-  return { forProject: () => Promise.resolve(access) };
+/** Access fixed for every caller; `holders` are the accounts that hold any Clockwork role. */
+export function fixedAccess(
+  access: ProjectAccess,
+  holders: readonly string[] | (() => Promise<readonly string[]>) = [],
+): AccessPort {
+  return {
+    forProject: () => Promise.resolve(access),
+    holders: typeof holders === 'function' ? holders : () => Promise.resolve(holders),
+  };
 }
 
 export function fakeJira(

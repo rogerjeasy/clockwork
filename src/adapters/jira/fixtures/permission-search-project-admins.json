@@ -1,0 +1,36 @@
+[
+  {
+    "self": "https://rogerjeasy.atlassian.net/rest/api/3/user?accountId=acc-priya",
+    "accountId": "acc-priya",
+    "accountType": "atlassian",
+    "avatarUrls": { "48x48": "https://avatar.example/48" },
+    "displayName": "Priya Varga",
+    "active": true,
+    "timeZone": "Europe/Dublin",
+    "locale": "en_GB"
+  },
+  {
+    "self": "https://rogerjeasy.atlassian.net/rest/api/3/user?accountId=acc-left",
+    "accountId": "acc-left",
+    "accountType": "atlassian",
+    "avatarUrls": { "48x48": "https://avatar.example/48" },
+    "displayName": "Former Admin",
+    "active": false
+  },
+  {
+    "self": "https://rogerjeasy.atlassian.net/rest/api/3/user?accountId=app-automation",
+    "accountId": "app-automation",
+    "accountType": "app",
+    "avatarUrls": { "48x48": "https://avatar.example/48" },
+    "displayName": "Automation for Jira",
+    "active": true
+  },
+  {
+    "self": "https://rogerjeasy.atlassian.net/rest/api/3/user?accountId=acc-tomasz",
+    "accountId": "acc-tomasz",
+    "accountType": "atlassian",
+    "avatarUrls": { "48x48": "https://avatar.example/48" },
+    "displayName": "Tomasz Nowak",
+    "active": true
+  }
+]

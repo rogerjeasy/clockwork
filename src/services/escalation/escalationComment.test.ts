@@ -107,6 +107,22 @@ describe('escalationComment', () => {
     );
   });
 
+  it('names the notice’s approval status after the owner (F6.2 R7)', () => {
+    const now = '2026-11-14T04:50:00.000Z';
+    const due = escalation(DORA, now, { decisions: [major] });
+    const line = (notice: { version: number | null; missing: ('legal' | 'compliance')[] }) =>
+      text(
+        escalationComment([{ escalation: due, mention: 'acc-tomasz', notice }], now, DEMO_PROFILE),
+      ).split('\n')[0];
+    expect(line({ version: 3, missing: ['legal', 'compliance'] })).toMatch(
+      /Owner: Compliance Owner, @acc-tomasz Notice: version 3, awaiting approval by Legal Approver and Compliance Owner\.$/,
+    );
+    expect(line({ version: 3, missing: [] })).toMatch(/@acc-tomasz Notice: version 3, approved\.$/);
+    expect(line({ version: null, missing: ['legal'] })).toMatch(
+      /@acc-tomasz Notice: not drafted yet\.$/,
+    );
+  });
+
   it('says when a deadline has passed, and names the role when no one can be mentioned', () => {
     const now = '2026-11-14T06:00:00.000Z';
     const due = escalation(DORA, now, { decisions: [major] });

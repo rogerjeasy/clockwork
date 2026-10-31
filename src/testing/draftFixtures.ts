@@ -11,6 +11,7 @@ import {
 } from '../domain/rules/builtin';
 import type { EntityProfile, Template } from '@clockwork/shared/rules';
 import type { ProjectAccess } from '../ports/access';
+import type { CommentBody } from '../ports/comments';
 import type { JiraUser } from '../ports/jira';
 import {
   createMemoryIncidentStore,
@@ -67,8 +68,14 @@ export async function setup(
     users?: 'forbidden' | readonly JiraUser[];
     profile?: EntityProfile | null;
     templates?: readonly Template[];
+    /** Accounts holding the approving roles on the project (F6.2 R2), or how Jira answers. */
+    holders?: readonly string[] | (() => Promise<readonly string[]>);
+    /** Makes Jira refuse the request's comment. */
+    commentsRefused?: boolean;
   } = {},
 ) {
+  const comments: { issueId: string; body: CommentBody }[] = [];
+  let ids = 0;
   const incidents = createMemoryIncidentStore();
   const rendered: NoticeDocument[] = [];
   const events = createRecordingEvents();
@@ -106,11 +113,19 @@ export async function setup(
     ),
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
     organizations: fakeOrganizations([]),
-    access: fixedAccess(access),
+    access: fixedAccess(access, options.holders ?? ['acc-tomasz', 'acc-priya', 'acc-ana']),
+    comments: {
+      addInternal: (issueId: string, body: CommentBody) => {
+        if (options.commentsRefused) return Promise.reject(new Error('Jira refused the comment'));
+        comments.push({ issueId, body });
+        return Promise.resolve();
+      },
+    },
     regimes: BUILTIN_REGIMES,
     templates: options.templates ?? BUILTIN_TEMPLATES,
     now: () => NOW,
-    newId: () => 'draft-1',
+    // Unique, as in production: a test of two concurrent calls tells their records apart.
+    newId: () => `draft-${String((ids += 1))}`,
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
     events,
     renderer: {
@@ -124,7 +139,7 @@ export async function setup(
   /** The same incident read by a deploy that ships other templates. */
   const withTemplates = (templates: readonly Template[]) =>
     createDraftService({ ...deps, templates });
-  return { service, incidents, record, rendered, withTemplates, events };
+  return { service, incidents, record, rendered, withTemplates, events, comments };
 }
 
 export const save = (
@@ -181,3 +196,39 @@ export async function savedNotice(access: ProjectAccess = COMPLIANCE) {
   await ready.service.save('INC-412', 'acc-tomasz', save({ basedOn: 1, edits: completing(first) }));
   return ready;
 }
+
+export const PEOPLE = [
+  { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
+  { accountId: 'acc-priya', displayName: 'Priya Varga' },
+];
+
+/** DORA's initial notification, saved by Tomasz: version 1 incomplete, version 2 complete. */
+export async function savedForApproval(
+  access: ProjectAccess = COMPLIANCE,
+  options: Parameters<typeof setup>[1] = {},
+) {
+  const ready = await setup(access, { users: PEOPLE, ...options });
+  const first = await ready.service.save('INC-412', 'acc-tomasz', save());
+  const second = await ready.service.save(
+    'INC-412',
+    'acc-tomasz',
+    save({ basedOn: 1, edits: completing(first) }),
+  );
+  const hash = second.selected?.version?.contentHash ?? '';
+  return { ...ready, hash };
+}
+
+/** An approval of DORA's initial notification, version 2, as Legal. */
+export const approving = (
+  hash: string,
+  overrides: Partial<InputOf<'v1.drafts.approve'>> = {},
+): InputOf<'v1.drafts.approve'> => ({
+  obligationKey: DORA,
+  version: 2,
+  contentHash: hash,
+  role: 'legal',
+  attested: true,
+  comment: 'Checked against the CBI form.',
+  idempotencyKey: key(),
+  ...overrides,
+});

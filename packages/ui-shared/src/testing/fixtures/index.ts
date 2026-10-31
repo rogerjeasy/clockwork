@@ -126,6 +126,10 @@ export const DRAFTS = {
   approved: parseDrafts(rawDrafts.approved),
   /** Tomasz saved version 2 after Priya approved version 1: it awaits approval again (F6 A1). */
   replaced: parseDrafts(rawDrafts.replaced),
+  /** Tomasz asked Priya to approve the ready notice (F6.2 R2): seen by Tomasz. */
+  requested: parseDrafts(rawDrafts.requested),
+  /** Priya approved, then withdrew her approval with a reason (F6.2 R1): seen by Priya. */
+  withdrawn: parseDrafts(rawDrafts.withdrawn),
   /** GDPR's supervisory authority notification. */
   gdpr: parseDrafts(rawDrafts.gdpr),
 } as const;

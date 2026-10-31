@@ -1,4 +1,4 @@
-import { ROLE_LABELS } from '@clockwork/shared';
+import { ROLE_LABELS, type Role } from '@clockwork/shared';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { formatDual, toEpochMs } from '@clockwork/shared/time';
 import type { Escalation } from '../../domain/escalation/escalations';
@@ -9,6 +9,11 @@ import type { CommentBody, CommentSegment } from '../../ports/comments';
 export interface Chase {
   readonly escalation: Escalation;
   readonly mention: string | null;
+  /**
+   * Where the notice's approval stands (F6.2 R7): its latest saved version and
+   * the roles still to approve it. Absent when its rule asks for no approval.
+   */
+  readonly notice?: { readonly version: number | null; readonly missing: readonly Role[] };
 }
 
 const COPY = {
@@ -20,6 +25,12 @@ const COPY = {
     `overdue since ${at} if notifiable, and the decision is still needed`,
   elapsed: (percent: number) => `${String(percent)}% of the time has passed`,
   owner: (role: string) => ` Owner: ${role}`,
+  notice: {
+    notDrafted: ' Notice: not drafted yet.',
+    approved: (version: number) => ` Notice: version ${String(version)}, approved.`,
+    awaiting: (version: number, roles: string) =>
+      ` Notice: version ${String(version)}, awaiting approval by ${roles}.`,
+  },
   footer: 'The Clockwork panel on this incident has the full board.',
   underAMinute: 'under a minute',
 } as const;
@@ -82,8 +93,16 @@ function statusOf({ obligation, window, threshold }: Escalation, at: string, now
     : `${COPY.due(at, remaining)}. ${COPY.elapsed(Math.round(threshold * 100))}`;
 }
 
+/** The notice's approval status in words; draft text itself never reaches a comment (ADR-7). */
+function noticeText(notice: NonNullable<Chase['notice']>): string {
+  if (notice.version === null) return COPY.notice.notDrafted;
+  if (notice.missing.length === 0) return COPY.notice.approved(notice.version);
+  const roles = notice.missing.map((role) => ROLE_LABELS[role]).join(' and ');
+  return COPY.notice.awaiting(notice.version, roles);
+}
+
 function paragraph(
-  { escalation, mention }: Chase,
+  { escalation, mention, notice }: Chase,
   now: string,
   profile: EntityProfile,
 ): CommentSegment[] {
@@ -104,6 +123,7 @@ function paragraph(
     },
   ];
   if (mention !== null) segments.push({ kind: 'mention', accountId: mention });
+  if (notice) segments.push({ kind: 'text', text: noticeText(notice) });
   return segments;
 }
 

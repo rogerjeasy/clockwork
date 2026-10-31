@@ -7,9 +7,8 @@ import {
   allowsSubmission,
   type AccessFacts,
 } from '../../domain/access/policy';
-import { approvalsFor, type DraftApproval } from '../../domain/drafts/approvals';
+import { approvalProgress, type DraftApproval } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
-import { latestDraft } from '../../domain/drafts/stored';
 import type { Evaluation } from '../../domain/evaluate';
 import type { IncidentRecords } from '../../domain/obligations/records';
 import type { ObligationView } from '../../domain/obligations/view';
@@ -53,17 +52,8 @@ export function decisionOf(
 
 /** The latest saved version of the obligation's notice and the approvals that apply to it. */
 function approvalOf(view: ObligationView, source: BoardSource): BoardObligation['approval'] {
-  const latest = latestDraft(source.drafts, view.key);
-  return {
-    version: latest?.version ?? null,
-    approved: latest
-      ? approvalsFor(source.approvals, view.key, latest.version).map(({ role, by, at }) => ({
-          role,
-          by,
-          at,
-        }))
-      : [],
-  };
+  const { version, approved } = approvalProgress(view, source.drafts, source.approvals);
+  return { version, approved: approved.map(({ role, by, at }) => ({ role, by, at })) };
 }
 
 function toObligation(

@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { RecordChange } from '../evidence/changes';
 import {
   approvalOptions,
+  approvalProgress,
   approvalRefusal,
   approvalsFor,
   approvalsOf,
   missingApprovals,
+  requestsOf,
+  withdrawalsOf,
   type DraftApproval,
 } from './approvals';
 import type { DraftVersion } from './draft';
@@ -47,6 +50,103 @@ describe('approvalsOf (F6 A10)', () => {
       { kind: 'draft_approved', approval: approval(1, 'compliance', 'acc-ana') },
     ];
     expect(approvalsOf(changes).map((a) => a.role)).toEqual(['legal', 'compliance']);
+  });
+});
+
+describe('withdrawals (F6.2 R1)', () => {
+  const withdrawn = (of: DraftApproval): RecordChange => ({
+    kind: 'draft_approval_withdrawn',
+    withdrawal: {
+      id: `w-${of.id}`,
+      approvalId: of.id,
+      obligationKey: of.obligationKey,
+      version: of.version,
+      role: of.role,
+      by: of.by,
+      at: '2026-11-14T02:40:00.000Z',
+      reason: 'Spotted a wrong member state.',
+    },
+  });
+
+  it('stops counting a withdrawn approval, and keeps the withdrawal', () => {
+    const legal = approval(1, 'legal', 'acc-priya');
+    const changes: RecordChange[] = [
+      { kind: 'draft_approved', approval: legal },
+      { kind: 'draft_approved', approval: approval(1, 'compliance', 'acc-ana') },
+      withdrawn(legal),
+    ];
+    expect(approvalsOf(changes).map((a) => a.role)).toEqual(['compliance']);
+    expect(withdrawalsOf(changes)).toEqual([
+      expect.objectContaining({ approvalId: legal.id, reason: 'Spotted a wrong member state.' }),
+    ]);
+  });
+
+  it('counts an approval given again after a withdrawal', () => {
+    const first = approval(1, 'legal', 'acc-priya');
+    const again = { ...approval(1, 'legal', 'acc-priya'), id: 'a-again' };
+    const changes: RecordChange[] = [
+      { kind: 'draft_approved', approval: first },
+      withdrawn(first),
+      { kind: 'draft_approved', approval: again },
+    ];
+    expect(approvalsOf(changes)).toEqual([again]);
+  });
+});
+
+describe('requestsOf (F6.2 R4)', () => {
+  it('reads every approval request, oldest first', () => {
+    const request = {
+      id: 'r1',
+      obligationKey: KEY,
+      version: 2,
+      roles: ['legal' as const],
+      mentioned: ['acc-priya'],
+      by: 'acc-tomasz',
+      at: '2026-11-14T02:20:00.000Z',
+    };
+    expect(requestsOf([{ kind: 'approval_requested', request }])).toEqual([
+      { ...request, notified: true },
+    ]);
+  });
+
+  it('marks a request whose comment Jira did not post, so nobody counts it as asked', () => {
+    const request = {
+      id: 'r1',
+      obligationKey: KEY,
+      version: 2,
+      roles: ['legal' as const],
+      mentioned: ['acc-priya'],
+      by: 'acc-tomasz',
+      at: '2026-11-14T02:20:00.000Z',
+    };
+    expect(
+      requestsOf([
+        { kind: 'approval_requested', request },
+        { kind: 'approval_request_unposted', requestId: 'r1', at: '2026-11-14T02:20:05.000Z' },
+      ]),
+    ).toEqual([{ ...request, notified: false }]);
+  });
+});
+
+describe('approvalProgress (F6.2 R8)', () => {
+  const obligation = { key: KEY, approvals: ['legal', 'compliance'] as const };
+
+  it('waits for a first version, needing every role', () => {
+    expect(approvalProgress(obligation, [], [])).toEqual({
+      version: null,
+      approved: [],
+      missing: ['legal', 'compliance'],
+    });
+  });
+
+  it('reads the latest version’s approvals and the roles still missing', () => {
+    const legal = approval(2, 'legal', 'acc-priya');
+    const progress = approvalProgress(
+      obligation,
+      [version(1), version(2)],
+      [approval(1, 'compliance', 'acc-ana'), legal],
+    );
+    expect(progress).toEqual({ version: 2, approved: [legal], missing: ['compliance'] });
   });
 });
 

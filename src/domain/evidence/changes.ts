@@ -1,5 +1,5 @@
 import type { EnteredFact } from '../classify/facts';
-import type { DraftApproval } from '../drafts/approvals';
+import type { ApprovalRequest, ApprovalWithdrawal, DraftApproval } from '../drafts/approvals';
 import type { DraftExport, DraftVersion } from '../drafts/draft';
 import type { Decision } from '../obligations/decisions';
 import type {
@@ -77,6 +77,22 @@ export type RecordChange =
       /** A saved version was approved in a role (F6 A1): bound to its content hash. */
       readonly kind: 'draft_approved';
       readonly approval: DraftApproval;
+    }
+  | {
+      /** The approver took an approval back, with a reason, before filing (F6.2 R1). */
+      readonly kind: 'draft_approval_withdrawn';
+      readonly withdrawal: ApprovalWithdrawal;
+    }
+  | {
+      /** Approval was asked for in an internal comment (F6.2 R2): evidence, not a record. */
+      readonly kind: 'approval_requested';
+      readonly request: ApprovalRequest;
+    }
+  | {
+      /** Jira refused the request's comment, so nobody was asked (F6.2 R4). */
+      readonly kind: 'approval_request_unposted';
+      readonly requestId: string;
+      readonly at: string;
     };
 
 /** The evidence event type of each kind of change. */
@@ -93,6 +109,9 @@ export const EVENT_TYPE = {
   draft: 'draft.saved',
   draft_exported: 'draft.exported',
   draft_approved: 'draft.approved',
+  draft_approval_withdrawn: 'draft.approval_withdrawn',
+  approval_requested: 'approval.requested',
+  approval_request_unposted: 'approval.request_unposted',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -132,6 +151,9 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'draft':
       case 'draft_exported':
       case 'draft_approved':
+      case 'draft_approval_withdrawn':
+      case 'approval_requested':
+      case 'approval_request_unposted':
         break;
     }
   }

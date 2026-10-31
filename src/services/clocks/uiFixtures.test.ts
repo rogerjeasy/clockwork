@@ -83,7 +83,7 @@ async function board(options: {
           ? DEMO_PROFILE
           : options.profile,
     ),
-    access: { forProject: () => Promise.resolve(access) },
+    access: { forProject: () => Promise.resolve(access), holders: () => Promise.resolve([]) },
     regimes: BUILTIN_REGIMES,
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
     grounds: () => Promise.resolve({ factsHash: '0'.repeat(64), record: null }),

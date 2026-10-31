@@ -308,6 +308,67 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.records.submissions).toEqual([submission.submission]);
   });
 
+  it('reads back a withdrawn approval and a request for approval (F6.2 R1, R4)', async () => {
+    const approval = {
+      kind: 'draft_approved',
+      approval: {
+        id: 'a1',
+        obligationKey: 'northwind-payments:eu-dora:initial',
+        version: 2,
+        contentHash: 'b'.repeat(64),
+        role: 'legal',
+        by: 'acc-priya',
+        at: '2026-11-14T02:30:00.000Z',
+        comment: null,
+      },
+    } as const;
+    const withdrawn = {
+      kind: 'draft_approval_withdrawn',
+      withdrawal: {
+        id: 'w1',
+        approvalId: 'a1',
+        obligationKey: 'northwind-payments:eu-dora:initial',
+        version: 2,
+        role: 'legal',
+        by: 'acc-priya',
+        at: '2026-11-14T02:40:00.000Z',
+        reason: 'Wrong member state.',
+      },
+    } as const;
+    const requested = {
+      kind: 'approval_requested',
+      request: {
+        id: 'r1',
+        obligationKey: 'northwind-payments:eu-dora:initial',
+        version: 2,
+        roles: ['legal'],
+        mentioned: ['acc-priya'],
+        by: 'acc-tomasz',
+        at: '2026-11-14T02:20:00.000Z',
+      },
+    } as const;
+    const { client } = scripted(
+      [
+        ['approval.requested', requested],
+        ['draft.approved', approval],
+        ['draft.approval_withdrawn', withdrawn],
+        [
+          'approval.request_unposted',
+          { kind: 'approval_request_unposted', requestId: 'r1', at: '2026-11-14T02:20:05.000Z' },
+        ],
+      ].map(([type, change], i) => ({
+        seq: String(i + 1),
+        type,
+        payload_json: canonicalJson(change),
+        hash: 'a'.repeat(64),
+      })),
+    );
+    const loaded = await store(client).load('10042');
+    expect(loaded.approvals).toEqual([]);
+    expect(loaded.withdrawals).toEqual([withdrawn.withdrawal]);
+    expect(loaded.requests).toEqual([{ ...requested.request, notified: false }]);
+  });
+
   it('has no affected services until someone records them', async () => {
     await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({
       affected: null,

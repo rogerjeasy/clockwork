@@ -1,6 +1,10 @@
 import type { FiredEscalations } from '../domain/escalation/escalations';
 import type { EnteredFact } from '../domain/classify/facts';
-import type { DraftApproval } from '../domain/drafts/approvals';
+import type {
+  ApprovalRequestRecord,
+  ApprovalWithdrawal,
+  DraftApproval,
+} from '../domain/drafts/approvals';
 import type { DraftVersion } from '../domain/drafts/draft';
 import type { AffectedServicesRecord } from '../domain/impact/resolve';
 import type { RecordChange } from '../domain/evidence/changes';
@@ -26,6 +30,10 @@ export interface LoadedIncident {
   readonly drafts: readonly DraftVersion[];
   /** Approvals of saved versions, oldest first (F6 A1). */
   readonly approvals: readonly DraftApproval[];
+  /** Approvals taken back, oldest first (F6.2 R1). */
+  readonly withdrawals: readonly ApprovalWithdrawal[];
+  /** Requests for approval, oldest first (F6.2 R2). */
+  readonly requests: readonly ApprovalRequestRecord[];
   /** Null for an incident with no events yet. */
   readonly head: ChainHead | null;
 }

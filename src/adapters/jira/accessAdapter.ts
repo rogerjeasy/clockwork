@@ -1,6 +1,7 @@
 import { route, type Route } from '@forge/api';
 import { z } from 'zod';
 import { UpstreamUnavailable } from '../../platform/errors';
+import type { Role } from '@clockwork/shared';
 import type { AccessPort } from '../../ports/access';
 import {
   ensureOk,
@@ -20,6 +21,16 @@ const bodySchema = z.object({
     EDIT_ISSUES: permission,
   }),
 });
+
+// GET /rest/api/3/user/permission/search lists the users who hold a permission
+// on a project; the app's accounts and deactivated people are never approvers.
+const holderSchema = z.array(
+  z.object({ accountId: z.string().min(1), accountType: z.string(), active: z.boolean() }),
+);
+// The roles project admins act for until role mapping ships (design D6).
+const BOOTSTRAP_ROLES: readonly Role[] = ['compliance', 'legal', 'dpo'];
+// More approvers than a comment would mention; the service caps the mentions.
+const MAX_HOLDERS = '100';
 
 export interface JiraAccessAdapterDeps {
   /** `api.asUser().requestJira` in production. */
@@ -54,6 +65,24 @@ export function createJiraAccessAdapter(deps: JiraAccessAdapterDeps): AccessPort
       return project.havePermission
         ? { roles: ['compliance', 'legal', 'dpo'], source: 'project_admin', ...base }
         : { roles: [], source: 'none', ...base };
+    },
+
+    async holders({ projectKey, roles }) {
+      if (!roles.some((role) => BOOTSTRAP_ROLES.includes(role))) return [];
+      const response = await requestWithRetry(
+        () =>
+          deps.requestJira(
+            route`/rest/api/3/user/permission/search?permissions=ADMINISTER_PROJECTS&projectKey=${projectKey}&maxResults=${MAX_HOLDERS}`,
+          ),
+        deps.http,
+      );
+      ensureOk(response);
+      const body = holderSchema.safeParse(await readJson(response));
+      if (!body.success)
+        throw new UpstreamUnavailable(undefined, { retryable: false, cause: body.error });
+      return body.data
+        .filter((user) => user.active && user.accountType === 'atlassian')
+        .map((user) => user.accountId);
     },
   };
 }

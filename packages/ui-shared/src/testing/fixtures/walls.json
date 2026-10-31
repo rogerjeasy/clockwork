@@ -65,7 +65,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-15T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 1,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -92,7 +99,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -119,7 +133,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:supervisory_authority",
@@ -146,7 +168,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-17T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:data_subjects",
@@ -171,7 +200,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:early_warning",
@@ -198,7 +234,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-15T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:notification",
@@ -225,7 +268,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-17T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:final",
@@ -252,7 +302,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:supervisory_authority",
@@ -279,7 +336,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-17T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:data_subjects",
@@ -304,7 +368,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-holdings:us-sec-8k:item_1_05",
@@ -331,7 +402,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       },
@@ -414,7 +492,14 @@
             "timing": "due_soon",
             "startedAt": "2026-11-14T01:44:00.000Z",
             "dueAt": "2026-11-14T05:44:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 2,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -447,7 +532,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -480,7 +572,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:supervisory_authority",
@@ -513,7 +613,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-17T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:early_warning",
@@ -546,7 +653,20 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-15T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 1,
+              "approved": [
+                {
+                  "role": "legal",
+                  "by": "acc-priya",
+                  "at": "2026-11-14T04:20:00.000Z"
+                }
+              ]
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:notification",
@@ -579,7 +699,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-17T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:final",
@@ -612,7 +739,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:supervisory_authority",
@@ -645,7 +779,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-17T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       },
@@ -728,7 +869,14 @@
             "timing": "overdue",
             "startedAt": "2026-11-11T09:10:00.000Z",
             "dueAt": "2026-11-11T13:10:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -761,7 +909,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -794,7 +949,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       },
@@ -833,7 +996,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -860,7 +1030,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -887,7 +1064,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:supervisory_authority",
@@ -914,7 +1099,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-23T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:data_subjects",
@@ -939,7 +1131,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:early_warning",
@@ -966,7 +1165,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-21T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:notification",
@@ -993,7 +1199,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-23T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:final",
@@ -1020,7 +1233,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:supervisory_authority",
@@ -1047,7 +1267,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-23T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:data_subjects",
@@ -1072,7 +1299,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-holdings:us-sec-8k:item_1_05",
@@ -1099,7 +1333,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       }
@@ -1189,7 +1430,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-15T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 1,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -1216,7 +1464,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -1243,7 +1498,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:supervisory_authority",
@@ -1270,7 +1533,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-17T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:data_subjects",
@@ -1295,7 +1565,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:early_warning",
@@ -1322,7 +1599,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-15T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:notification",
@@ -1349,7 +1633,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-17T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:final",
@@ -1376,7 +1667,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:supervisory_authority",
@@ -1403,7 +1701,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-17T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:data_subjects",
@@ -1428,7 +1733,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-holdings:us-sec-8k:item_1_05",
@@ -1455,7 +1767,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       },
@@ -1538,7 +1857,14 @@
             "timing": "due_soon",
             "startedAt": "2026-11-14T01:44:00.000Z",
             "dueAt": "2026-11-14T05:44:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 2,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -1571,7 +1897,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -1604,7 +1937,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:supervisory_authority",
@@ -1637,7 +1978,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-17T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:early_warning",
@@ -1670,7 +2018,20 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-15T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 1,
+              "approved": [
+                {
+                  "role": "legal",
+                  "by": "acc-priya",
+                  "at": "2026-11-14T04:20:00.000Z"
+                }
+              ]
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:notification",
@@ -1703,7 +2064,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-17T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:final",
@@ -1736,7 +2104,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:supervisory_authority",
@@ -1769,7 +2144,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-17T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       },
@@ -1852,7 +2234,14 @@
             "timing": "overdue",
             "startedAt": "2026-11-11T09:10:00.000Z",
             "dueAt": "2026-11-11T13:10:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -1885,7 +2274,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -1918,7 +2314,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       },
@@ -1957,7 +2361,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -1984,7 +2395,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -2011,7 +2429,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:supervisory_authority",
@@ -2038,7 +2464,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-23T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:data_subjects",
@@ -2063,7 +2496,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:early_warning",
@@ -2090,7 +2530,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-21T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:notification",
@@ -2117,7 +2564,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-23T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:final",
@@ -2144,7 +2598,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:supervisory_authority",
@@ -2171,7 +2632,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-23T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:data_subjects",
@@ -2196,7 +2664,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-holdings:us-sec-8k:item_1_05",
@@ -2223,7 +2698,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       }
@@ -2402,7 +2884,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-15T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 1,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -2429,7 +2918,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -2456,7 +2952,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:supervisory_authority",
@@ -2483,7 +2987,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-17T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:data_subjects",
@@ -2508,7 +3019,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:early_warning",
@@ -2535,7 +3053,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-15T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:notification",
@@ -2562,7 +3087,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-17T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:final",
@@ -2589,7 +3121,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:supervisory_authority",
@@ -2616,7 +3155,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T03:55:00.000Z",
             "dueAt": "2026-11-17T03:55:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:data_subjects",
@@ -2641,7 +3187,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-holdings:us-sec-8k:item_1_05",
@@ -2668,7 +3221,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       },
@@ -2751,7 +3311,14 @@
             "timing": "due_soon",
             "startedAt": "2026-11-14T01:44:00.000Z",
             "dueAt": "2026-11-14T05:44:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 2,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -2784,7 +3351,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -2817,7 +3391,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:supervisory_authority",
@@ -2850,7 +3432,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-17T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:early_warning",
@@ -2883,7 +3472,20 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-15T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 1,
+              "approved": [
+                {
+                  "role": "legal",
+                  "by": "acc-priya",
+                  "at": "2026-11-14T04:20:00.000Z"
+                }
+              ]
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:notification",
@@ -2916,7 +3518,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-17T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:final",
@@ -2949,7 +3558,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:supervisory_authority",
@@ -2982,7 +3598,14 @@
             "timing": "running",
             "startedAt": "2026-11-14T01:12:00.000Z",
             "dueAt": "2026-11-17T01:12:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       },
@@ -3065,7 +3688,14 @@
             "timing": "overdue",
             "startedAt": "2026-11-11T09:10:00.000Z",
             "dueAt": "2026-11-11T13:10:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -3098,7 +3728,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -3131,7 +3768,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       },
@@ -3170,7 +3815,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:intermediate",
@@ -3197,7 +3849,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-dora:final",
@@ -3224,7 +3883,15 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:supervisory_authority",
@@ -3251,7 +3918,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-23T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-payments:eu-gdpr:data_subjects",
@@ -3276,7 +3950,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:early_warning",
@@ -3303,7 +3984,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-21T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:notification",
@@ -3330,7 +4018,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-23T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-nis2:final",
@@ -3357,7 +4052,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:supervisory_authority",
@@ -3384,7 +4086,14 @@
             "timing": "overdue",
             "startedAt": "2026-10-20T10:00:00.000Z",
             "dueAt": "2026-10-23T10:00:00.000Z",
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-digital:eu-gdpr:data_subjects",
@@ -3409,7 +4118,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "soft"
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           },
           {
             "key": "northwind-holdings:us-sec-8k:item_1_05",
@@ -3436,7 +4152,14 @@
             "timing": null,
             "startedAt": null,
             "dueAt": null,
-            "mode": "hard"
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ]
       }

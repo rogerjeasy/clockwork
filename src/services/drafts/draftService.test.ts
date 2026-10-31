@@ -478,7 +478,7 @@ describe('DraftService.export (F5.2 E1–E5)', () => {
     expect(change).toEqual({
       kind: 'draft_exported',
       exported: {
-        id: 'draft-1',
+        id: expect.stringMatching(/^draft-\d+$/) as unknown,
         obligationKey: DORA,
         version: 2,
         contentHash: expect.stringMatching(/^[0-9a-f]{64}$/) as unknown,

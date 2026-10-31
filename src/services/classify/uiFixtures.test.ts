@@ -83,7 +83,7 @@ async function view(options: {
     profiles: createMemoryProfileStore(options.profile === false ? null : DEMO_PROFILE),
     catalogue: createMemoryCatalogueStore(SEEDED),
     organizations: fakeOrganizations([{ id: '3', name: 'Acme Ltd' }]),
-    access: { forProject: () => Promise.resolve(access) },
+    access: { forProject: () => Promise.resolve(access), holders: () => Promise.resolve([]) },
     regimes: BUILTIN_REGIMES,
     now: () => NOW,
     sha256: (input) => createHash('sha256').update(input).digest('hex'),

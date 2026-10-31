@@ -5,6 +5,7 @@ import { instantRetries, jsonResponse } from '../../testing/http';
 import type { ResponseLike } from '../http';
 import { createJiraAccessAdapter } from './accessAdapter';
 import projectAdmin from './fixtures/mypermissions-project-admin.json';
+import projectAdmins from './fixtures/permission-search-project-admins.json';
 
 function adapter(response: ResponseLike) {
   const requestJira = vi.fn<(r: Route) => Promise<ResponseLike>>(() => Promise.resolve(response));
@@ -76,5 +77,32 @@ describe('JiraAccessAdapter (design D6: project admins act for unmapped roles)',
     await expect(
       access.forProject({ accountId: 'acc-1', projectKey: 'INC' }),
     ).rejects.toBeInstanceOf(UpstreamUnavailable);
+  });
+});
+
+describe('JiraAccessAdapter.holders (F6.2 R2)', () => {
+  it('finds the active people who administer the project, while project admins act for the roles', async () => {
+    const { access, requestJira } = adapter(jsonResponse(200, projectAdmins));
+    await expect(access.holders({ projectKey: 'INC', roles: ['legal'] })).resolves.toEqual([
+      'acc-priya',
+      'acc-tomasz',
+    ]);
+    expect(requestJira.mock.calls[0]?.[0].value).toBe(
+      route`/rest/api/3/user/permission/search?permissions=ADMINISTER_PROJECTS&projectKey=${'INC'}&maxResults=${'100'}`
+        .value,
+    );
+  });
+
+  it('finds nobody, without asking Jira, for a role no project admin stands in for', async () => {
+    const { access, requestJira } = adapter(jsonResponse(200, projectAdmins));
+    await expect(access.holders({ projectKey: 'INC', roles: ['account'] })).resolves.toEqual([]);
+    expect(requestJira).not.toHaveBeenCalled();
+  });
+
+  it('reports Jira unavailable when the answer has another shape', async () => {
+    const { access } = adapter(jsonResponse(200, { values: [] }));
+    await expect(access.holders({ projectKey: 'INC', roles: ['legal'] })).rejects.toBeInstanceOf(
+      UpstreamUnavailable,
+    );
   });
 });
