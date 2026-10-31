@@ -39,6 +39,8 @@ export const recordSubmission = defineContract({
     reference: z.string().trim().min(1).max(200).nullable(),
     /** The saved version filed (F5.2 E8); refused if it does not exist or its text changed. */
     draft: filedDraftSchema.strict().optional(),
+    /** Why it was filed without the approvals its rule requires (F6 A5); refused without one then. */
+    withoutApproval: z.strictObject({ reason: z.string().trim().min(1).max(1000) }).optional(),
     idempotencyKey: idempotencyKeySchema,
   }),
   output: boardSchema,

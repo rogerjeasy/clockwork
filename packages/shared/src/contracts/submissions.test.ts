@@ -47,4 +47,36 @@ describe('v1.obligations.recordSubmission', () => {
     // Older boards, without either field, still read.
     expect(output.safeParse(SAMPLE_BOARD).success).toBe(true);
   });
+
+  it('takes the reason a notice was filed without its approvals (F6 A5)', () => {
+    const reason = 'Legal unreachable before the deadline.';
+    expect(input.parse({ ...valid, withoutApproval: { reason } }).withoutApproval).toEqual({
+      reason,
+    });
+    expect(input.safeParse({ ...valid, withoutApproval: { reason: ' ' } }).success).toBe(false);
+    expect(
+      input.safeParse({ ...valid, withoutApproval: { reason: 'x'.repeat(1001) } }).success,
+    ).toBe(false);
+  });
+
+  it('answers with obligations that carry their approval and an unapproved filing (F6 A5, A9)', () => {
+    const [first] = SAMPLE_BOARD.obligations;
+    if (!first) throw new Error('sample board has an obligation');
+    const filed = {
+      ...first,
+      approval: {
+        version: 3,
+        approved: [{ role: 'legal' as const, by: 'acc-priya', at: '2026-11-14T02:30:00.000Z' }],
+      },
+      submission: {
+        submittedAt: '2026-11-14T05:40:00.000Z',
+        recordedAt: '2026-11-14T05:52:00.000Z',
+        recordedBy: 'acc-tomasz',
+        channel: 'portal' as const,
+        reference: null,
+        unapproved: { roles: ['legal' as const], reason: 'Legal unreachable.' },
+      },
+    };
+    expect(output.parse({ ...SAMPLE_BOARD, obligations: [filed] }).obligations[0]).toEqual(filed);
+  });
 });

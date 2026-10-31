@@ -17,6 +17,9 @@ export const NOTICE_COPY = {
     n === 1
       ? '1 flagged detail was masked in the file.'
       : `${String(n)} flagged details were masked in the file.`,
+  approvedBy: (name: string, role: string, at: string) => `Approved by ${name} as ${role}, ${at}.`,
+  awaitingApproval: (roles: string) => `Not yet approved by: ${roles}.`,
+  noApproval: 'No approval is required for this notice.',
   approximated:
     'Some characters are written without accents or as "?" in the PDF; the JSON export has the exact text.',
 } as const;

@@ -62,3 +62,55 @@ describe('v1.drafts.compare', () => {
     ).toBe(false);
   });
 });
+
+describe('v1.drafts.approve (F6)', () => {
+  const approve = contracts['v1.drafts.approve'].input;
+  const valid = {
+    obligationKey: 'a:b:c',
+    version: 3,
+    contentHash: 'a'.repeat(64),
+    role: 'legal',
+    attested: true,
+    comment: null,
+    idempotencyKey: KEY,
+  };
+
+  it('takes the version and hash the approver saw, the role, the attestation and a comment', () => {
+    expect(approve.safeParse(valid).success).toBe(true);
+    expect(approve.parse({ ...valid, comment: '  Checked.  ' }).comment).toBe('Checked.');
+  });
+
+  it('refuses an approval without the attestation, a bad hash, a long comment and unknown keys', () => {
+    expect(approve.safeParse({ ...valid, attested: false }).success).toBe(false);
+    expect(approve.safeParse({ ...valid, contentHash: 'xyz' }).success).toBe(false);
+    expect(approve.safeParse({ ...valid, comment: 'x'.repeat(1001) }).success).toBe(false);
+    expect(approve.safeParse({ ...valid, role: 'auditor', by: 'x' }).success).toBe(false);
+  });
+
+  it('answers with the drafts view, whose notice may carry its approval status', () => {
+    const selected = SAMPLE_DRAFTS.selected;
+    if (!selected) throw new Error('sample drafts open a notice');
+    const view = {
+      ...SAMPLE_DRAFTS,
+      obligations: SAMPLE_DRAFTS.obligations.map((o) => ({ ...o, approval: 'awaiting' as const })),
+      selected: {
+        ...selected,
+        approval: {
+          required: ['legal' as const],
+          approvals: [
+            {
+              version: 1,
+              role: 'legal' as const,
+              by: 'acc-priya',
+              at: '2026-11-14T02:30:00.000Z',
+              comment: null,
+            },
+          ],
+          canApproveAs: [],
+          blocked: 'four_eyes' as const,
+        },
+      },
+    };
+    expect(contracts['v1.drafts.approve'].output.parse(view)).toEqual(view);
+  });
+});

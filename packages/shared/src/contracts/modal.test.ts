@@ -16,6 +16,15 @@ describe('panel modal contract', () => {
       { kind: 'pause', obligationKey: 'a:b:c' },
       { kind: 'resume', obligationKey: 'a:b:c' },
       { kind: 'submit', obligationKey: 'a:b:c' },
+      // From the Drafts tab: the version filed and the roles still to approve it (F6 A5).
+      {
+        kind: 'submit',
+        obligationKey: 'a:b:c',
+        draft: { version: 2, contentHash: 'a'.repeat(64) },
+        unapproved: ['legal'],
+        approvedDraft: { version: 1, contentHash: 'b'.repeat(64) },
+      },
+      { kind: 'draftApprove', obligationKey: 'a:b:c' },
       { kind: 'manual' },
     ]) {
       expect(panelModalContextSchema.safeParse({ v: 1, dialog, board: SAMPLE_BOARD }).success).toBe(

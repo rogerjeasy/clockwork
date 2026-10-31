@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { FIELD_TYPES, REQUIREMENTS } from '../../rules/templateTypes';
-import { issueKeySchema, utcInstantSchema } from '../../schemas';
+import { issueKeySchema, roleSchema, utcInstantSchema } from '../../schemas';
 import { defineContract } from '../define';
 import { obligationStateSchema } from './board';
 import { idempotencyKeySchema } from './mutations';
@@ -61,6 +61,41 @@ const versionSchema = z.object({
   contentHash: hash,
 });
 
+/**
+ * A notice's approvals (F6): the roles its rule requires, every approval of any
+ * version (one applies only to its own version, A1), the roles the caller may
+ * approve the latest version as, and why not when there are none.
+ */
+export const approvalViewSchema = z.object({
+  required: z.array(roleSchema).max(6),
+  approvals: z
+    .array(
+      z.object({
+        version: z.int().positive(),
+        role: roleSchema,
+        by: id,
+        at: utcInstantSchema,
+        comment: z.string().min(1).max(1000).nullable(),
+      }),
+    )
+    // Up to one per role per version: 500 versions times the six roles.
+    .max(3000),
+  canApproveAs: z.array(roleSchema).max(6),
+  blocked: z
+    .enum([
+      'not_required',
+      'not_saved',
+      'missing_required',
+      'earlier_edition',
+      'done',
+      'four_eyes',
+      'already_approved',
+      'no_role',
+    ])
+    .nullable(),
+});
+export type ApprovalView = z.infer<typeof approvalViewSchema>;
+
 export const draftsViewSchema = z.object({
   issueKey: issueKeySchema,
   generatedAt: utcInstantSchema,
@@ -78,6 +113,8 @@ export const draftsViewSchema = z.object({
         /** False when Clockwork has no template for it (a regime added later). */
         hasTemplate: z.boolean(),
         latestVersion: z.int().positive().nullable(),
+        /** Whether its latest version has every approval its rule requires (F6 A8). */
+        approval: z.enum(['not_required', 'awaiting', 'approved']).optional(),
       }),
     )
     .max(300),
@@ -95,6 +132,8 @@ export const draftsViewSchema = z.object({
       /** The saved version shown; null before the first save. */
       version: versionSchema.nullable(),
       versions: z.array(versionSchema).max(500),
+      /** Who must approve, who has, and what the caller may do (F6 A8). Added after v1 shipped. */
+      approval: approvalViewSchema.optional(),
     })
     .nullable(),
   people: z.array(z.object({ accountId: id, displayName: text })).max(100),
@@ -151,6 +190,28 @@ export const compareDrafts = defineContract({
       )
       .max(200),
   }),
+});
+
+/**
+ * Approves a saved version of a notice in one role (F6 A1–A4): bound to the
+ * version and the hash the approver saw, refused if a newer version exists,
+ * a required field is empty, or the approver saved it (four-eyes).
+ */
+export const approveDraft = defineContract({
+  version: 'v1',
+  area: 'drafts',
+  action: 'approve',
+  input: z.strictObject({
+    obligationKey: id,
+    version: z.int().positive(),
+    contentHash: hash,
+    role: roleSchema,
+    /** "I have reviewed the facts and the draft" (DESIGN.md S6). */
+    attested: z.literal(true),
+    comment: z.string().trim().min(1).max(1000).nullable(),
+    idempotencyKey: idempotencyKeySchema,
+  }),
+  output: draftsViewSchema,
 });
 
 /** The formats a notice is exported in (F5.2 E5, E6). */

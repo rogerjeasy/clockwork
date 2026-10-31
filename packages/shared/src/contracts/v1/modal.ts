@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { utcInstantSchema } from '../../schemas';
+import { roleSchema, utcInstantSchema } from '../../schemas';
 import { boardSchema, filedDraftSchema } from './board';
 import { classifyViewSchema, incidentFactPathSchema } from './classify';
 import { draftsViewSchema } from './drafts';
@@ -28,6 +28,13 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
     obligationKey,
     /** Opened from the Drafts tab: the saved version being filed (F5.2 E8). */
     draft: filedDraftSchema.optional(),
+    /** The roles still to approve that version, as the Drafts tab saw them (F6 A5). */
+    unapproved: z.array(roleSchema).max(6).optional(),
+    /**
+     * The latest version with every approval, when a newer one awaits approval:
+     * the person says which of the two was filed (F6 A5).
+     */
+    approvedDraft: filedDraftSchema.optional(),
   }),
   z.object({
     kind: z.literal('manual'),
@@ -51,6 +58,8 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('draftField'), obligationKey, fieldId: z.string().min(1).max(64) }),
   /** Compares two saved versions of a notice. */
   z.object({ kind: z.literal('draftCompare'), obligationKey }),
+  /** Reviews the latest saved version of a notice and approves it (DESIGN.md S6, F6 A7). */
+  z.object({ kind: z.literal('draftApprove'), obligationKey }),
 ]);
 export type PanelDialog = z.infer<typeof panelDialogSchema>;
 

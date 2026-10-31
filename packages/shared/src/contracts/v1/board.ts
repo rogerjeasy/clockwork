@@ -196,8 +196,22 @@ export const boardObligationSchema = z.object({
       reference: shortText.nullable(),
       /** The saved version of the notice that was filed, when recorded from the draft (F5.2 E8). */
       draft: filedDraftSchema.optional(),
+      /** Filed without the approvals its rule requires, and why (F6 A5). */
+      unapproved: z
+        .object({ roles: z.array(roleSchema).min(1), reason: z.string().min(1).max(1000) })
+        .optional(),
     })
     .nullable()
+    .optional(),
+  /**
+   * The latest saved version of its notice and the approvals that apply to it
+   * (F6 A9); null version before the first save. Never any draft content.
+   */
+  approval: z
+    .object({
+      version: z.int().positive().nullable(),
+      approved: z.array(z.object({ role: roleSchema, by: id, at: utcInstantSchema })).max(6),
+    })
     .optional(),
   /** What the caller may do with this obligation now, by the policy the server enforces. */
   actions: z.object({ recordSubmission: z.boolean() }).optional(),
