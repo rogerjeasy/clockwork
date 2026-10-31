@@ -8,6 +8,12 @@ export interface PlatformContext {
   readonly locale: string;
   /** What the opener passed, when this surface runs inside a Forge modal; validate it. */
   readonly modal?: unknown;
+  /** The Forge module rendering this surface, such as `jira:projectPage`. */
+  readonly moduleType?: string;
+  /** The project the module is rendered in, when it has one. */
+  readonly projectKey?: string;
+  /** The Jira site, e.g. `https://example.atlassian.net`, for links that open in a new tab. */
+  readonly siteUrl?: string;
 }
 
 /** Forge's named modal sizes: 400, 600, 800 and 968 px wide. */
@@ -42,6 +48,8 @@ export interface Platform {
   openModal(request: ModalRequest): Promise<void>;
   /** Closes the modal this surface runs in, handing `payload` to the opener. */
   closeModal(payload?: unknown): Promise<void>;
+  /** Takes the user to a Jira page in this tab, such as `/browse/INC-1`. */
+  navigate(path: string): Promise<void>;
   /** Epoch milliseconds. Injected so screenshots and tests can freeze time. */
   now(): number;
 }

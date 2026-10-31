@@ -1,0 +1,127 @@
+import { ROLE_LABELS } from '@clockwork/shared';
+
+const plural = (count: number, one: string, many: string) =>
+  `${String(count)} ${count === 1 ? one : many}`;
+
+/** Copy for the pages across incidents (DESIGN.md S9, S10, §7). Shared strings live in @clockwork/ui-shared. */
+export const PAGES_COPY = {
+  wall: {
+    title: 'Obligations across incidents',
+    views: {
+      attention: 'Needs attention',
+      due24h: 'Due in 24 h',
+      undecided: 'Awaiting decision',
+      all: 'All open',
+    },
+    viewTab: (label: string, count: number) => `${label} (${String(count)})`,
+    empty: {
+      attention: {
+        title: 'Nothing needs attention',
+        description: 'No deadline is overdue or due soon, and every incident has its decisions.',
+      },
+      due24h: {
+        title: 'Nothing due in the next 24 hours',
+        description: 'Deadlines further out are under All open.',
+      },
+      undecided: {
+        title: 'Every incident has its decisions',
+        description:
+          'Incidents that still need a classification or materiality decision appear here.',
+      },
+      all: {
+        title: 'No open obligations',
+        description:
+          'Clockwork watches incidents created in the last 90 days, and older ones with recent activity.',
+      },
+    },
+  },
+  project: {
+    title: (project: string) => `Regulatory clocks in ${project}`,
+    titleLoading: 'Regulatory clocks',
+    empty: {
+      title: 'No open obligations in this project',
+      description:
+        'Clockwork watches this project’s incidents created in the last 90 days, and older ones with recent activity.',
+    },
+    worstFilter: {
+      label: 'State',
+      all: 'All',
+      overdue: 'Overdue',
+      needs_decision: 'Needs decision',
+      due_soon: 'Due soon',
+    },
+  },
+  columns: {
+    incident: 'Incident',
+    obligation: 'Obligation',
+    state: 'State',
+    timeLeft: 'Time left',
+    due: 'Due',
+    owner: 'Owner',
+    decisions: 'Decisions',
+    open: 'Open',
+    next: 'Next deadline',
+  },
+  row: {
+    decisionNeeded: (regimes: string) => `Decision needed · ${regimes}`,
+    ifNotifiable: 'if notifiable',
+    noClock: 'No clock running yet',
+    decided: (regime: string, outcome: string) => `${regime}: ${outcome}`,
+    forEntities: (text: string, entities: string) => `${text} (${entities})`,
+    namedOwner: 'Named owner',
+    undecided: (regimes: string) => `Decision needed: ${regimes}`,
+    openCount: (count: number) => plural(count, 'obligation', 'obligations'),
+    none: '—',
+  },
+  filters: {
+    regime: 'Regime',
+    allRegimes: 'All',
+    project: 'Project',
+    allProjects: 'All',
+    mine: 'Mine',
+  },
+  refresh: 'Refresh',
+  updated: 'Updated',
+  truncated: {
+    title: 'Not every incident is shown',
+    body: (limit: number) =>
+      `More incidents qualified than one read covers: Clockwork shows the ${String(limit)} most recently created, and the ${String(limit)} older ones most recently active.`,
+    projectHint: 'A project’s Clockwork page reads that project’s incidents alone.',
+  },
+  namesUnavailable: {
+    title: 'Names unavailable',
+    body: 'Jira did not share people’s names with you, so owners show as their role.',
+  },
+  noMatch: {
+    title: 'Nothing matches these filters',
+    description: 'Clear a filter to see more.',
+  },
+  notConfigured: {
+    title: 'Clockwork is not set up yet',
+    description:
+      'No entity profile is set up, so no regulatory clock runs. A Jira admin can load the demo profile from the Clockwork panel on any incident.',
+  },
+  readiness: {
+    title: 'Project readiness',
+    ok: 'Ready',
+    missing: 'Needs attention',
+    items: {
+      profile: {
+        ok: 'Entity profile set up',
+        missing:
+          'No entity profile. A Jira admin can load the demo profile from the Clockwork panel on any incident.',
+      },
+      catalogue: {
+        ok: 'Impact catalogue loaded',
+        missing:
+          'No impact catalogue, so affected customers and contracts are unknown. Load the demo from an incident’s Impact tab.',
+      },
+      issue_types: {
+        ok: 'Incident issue type in use',
+        missing:
+          'This project has no Incident issue type, so the Clockwork panel never appears here. Add it in Project settings › Issue types.',
+      },
+    },
+  },
+  roles: ROLE_LABELS,
+} as const;

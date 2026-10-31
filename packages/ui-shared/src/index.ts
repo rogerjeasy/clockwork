@@ -22,6 +22,7 @@ export { DegradedBanner } from './states/DegradedBanner';
 export { QueryBoundary } from './states/QueryBoundary';
 export { Timestamp } from './format/Timestamp';
 export { SourceChip } from './format/SourceChip';
+export { StatusIcon } from './format/StatusIcon';
 export {
   STATE_PRESENTATION,
   TONE_ICON_COLOR,
@@ -34,6 +35,8 @@ export { ClockProgress, countdownText, filledSegments } from './clock/ClockMeter
 export { formatSpan, refreshEveryMs } from './clock/countdown';
 export { explainObligation, type ExplainContext, type ExplanationLine } from './clock/explain';
 export { ClockExplanation } from './clock/ClockExplanation';
+export { counterpartName, obligationTitle } from './clock/obligationText';
 export { CriticalityLozenge } from './impact/CriticalityLozenge';
 export { Card, type CardProps } from './layout/Card';
+export { DataTable, type DataColumn, type DataTableProps } from './table/DataTable';
 export { useLiveView, type LiveView } from './api/useLiveView';

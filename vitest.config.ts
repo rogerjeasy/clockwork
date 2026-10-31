@@ -17,6 +17,7 @@ export default defineConfig({
       { test: { name: 'tooling', include: ['config/**/*.test.ts'], environment: 'node' } },
       'packages/ui-shared/vitest.config.ts',
       'packages/ui-panel/vitest.config.ts',
+      'packages/ui-pages/vitest.config.ts',
     ],
     coverage: {
       provider: 'v8',

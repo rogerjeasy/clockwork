@@ -1,0 +1,29 @@
+{
+  "name": "@clockwork/ui-pages",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clockwork full pages: the project page and the global page's Obligations wall (jira:projectPage, jira:globalPage Custom UI resource).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./copy": "./src/copy.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@atlaskit/button": "25.6.1",
+    "@atlaskit/css": "1.1.7",
+    "@atlaskit/heading": "8.0.0",
+    "@atlaskit/link": "5.1.7",
+    "@atlaskit/primitives": "22.6.0",
+    "@atlaskit/section-message": "10.2.6",
+    "@atlaskit/tabs": "21.3.0",
+    "@atlaskit/tokens": "20.8.2",
+    "@clockwork/shared": "0.1.0",
+    "@clockwork/ui-shared": "0.1.0",
+    "react": "18.3.1"
+  }
+}

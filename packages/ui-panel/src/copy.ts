@@ -47,7 +47,6 @@ export const PANEL_COPY = {
     relief: (at: string) => `May be met by ${at} (closed-day relief)`,
     paused: (at: string) => `Paused since ${at}`,
     missed: 'Deadline passed before the downgrade',
-    missingRegulator: 'Regulator not set in the entity profile',
     manual: 'Added by hand',
     submitted: (at: string, channel: string, reference: string | null, by: string) =>
       `Submitted ${at} · ${channel}${reference === null ? '' : ` · ref ${reference}`} · recorded by ${by}`,

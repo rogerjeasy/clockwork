@@ -1,22 +1,8 @@
-import type { Board, BoardObligation, Counterpart } from '@clockwork/shared';
+import type { Board, BoardObligation } from '@clockwork/shared';
 import { PANEL_COPY } from '../../copy';
 
-/** Who the obligation is owed to, in a few words. */
-export function counterpartName(counterpart: Counterpart): string {
-  switch (counterpart.kind) {
-    case 'regulator':
-      return counterpart.shortName;
-    case 'party':
-      return counterpart.name;
-    case 'missing_regulator':
-      return PANEL_COPY.row.missingRegulator;
-  }
-}
-
-/** The regime and obligation, e.g. `DORA · Initial notification`. */
-export function titleOf(obligation: BoardObligation): string {
-  return `${obligation.regime.shortName} · ${obligation.label}`;
-}
+// Shared with the pages across incidents.
+export { counterpartName, obligationTitle as titleOf } from '@clockwork/ui-shared';
 
 /** A display name for an account on the board, falling back to the id. */
 export function nameOf(board: Board, accountId: string): string {

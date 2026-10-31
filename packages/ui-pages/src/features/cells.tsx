@@ -1,0 +1,130 @@
+import { cssMap } from '@atlaskit/css';
+import Link from '@atlaskit/link';
+import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
+import type { WallView } from '@clockwork/shared';
+import { formatDual } from '@clockwork/shared/time';
+import {
+  counterpartName,
+  countdownText,
+  obligationTitle,
+  usePlatform,
+  usePlatformContext,
+} from '@clockwork/ui-shared';
+import type { MouseEvent } from 'react';
+import { PAGES_COPY } from '../copy';
+import type { WallRow } from './wall/model';
+
+const C = PAGES_COPY.row;
+
+const styles = cssMap({
+  // Long summaries, keys and names wrap instead of widening the page (docs/standards/ui.md).
+  text: { minWidth: '0', overflowWrap: 'anywhere' },
+  // Countdowns use tabular numerals so digits do not jump (DESIGN.md §7).
+  countdown: { fontVariantNumeric: 'tabular-nums' },
+});
+
+/** The incident's key as a link to it, with its summary. */
+export function IncidentCell({ incident }: { incident: WallRow['incident'] }) {
+  const platform = usePlatform();
+  const { siteUrl } = usePlatformContext();
+  const path = `/browse/${incident.issueKey}`;
+  const open = (event: MouseEvent) => {
+    // A plain click moves the Jira page (Custom UI runs in an iframe); a
+    // modified click keeps the browser's own behaviour, such as a new tab.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
+      return;
+    event.preventDefault();
+    void platform.navigate(path);
+  };
+  return (
+    <Box xcss={styles.text}>
+      <Stack space="space.025">
+        <Text as="span" weight="medium">
+          <Link href={`${siteUrl ?? ''}${path}`} onClick={open}>
+            {incident.issueKey}
+          </Link>
+        </Text>
+        <Text as="span" size="small" color="color.text.subtle">
+          {incident.summary}
+        </Text>
+      </Stack>
+    </Box>
+  );
+}
+
+/** What is owed, to whom and by which entity; or which decisions an incident waits on. */
+export function ObligationCell({ row, view }: { row: WallRow; view: WallView }) {
+  if (row.kind === 'decision') {
+    return (
+      <Box xcss={styles.text}>
+        <Stack space="space.025">
+          <Text as="span" weight="medium">
+            {C.decisionNeeded(row.regimes.join(', '))}
+          </Text>
+          {row.dueAt !== null && (
+            <Text as="span" size="small" color="color.text.subtle">
+              {C.ifNotifiable}
+            </Text>
+          )}
+        </Stack>
+      </Box>
+    );
+  }
+  const { obligation } = row;
+  const entity = view.entities.find((candidate) => candidate.id === obligation.entityId);
+  return (
+    <Box xcss={styles.text}>
+      <Stack space="space.025">
+        <Text as="span" weight="medium">
+          {obligationTitle(obligation)}
+        </Text>
+        <Text as="span" size="small" color="color.text.subtle">
+          {[counterpartName(obligation.counterpart), entity?.name].filter(Boolean).join(' · ')}
+        </Text>
+      </Stack>
+    </Box>
+  );
+}
+
+/** The countdown, from the one shared timer. */
+export function TimeLeftCell({ row, now }: { row: WallRow; now: number }) {
+  if (row.dueAt === null || row.timing === null) {
+    return (
+      <Text as="span" size="small" color="color.text.subtlest">
+        {C.noClock}
+      </Text>
+    );
+  }
+  return (
+    <Box xcss={styles.countdown}>
+      <Text as="span" weight="medium">
+        {countdownText({ dueAt: row.dueAt, timing: row.timing, now })}
+      </Text>
+    </Box>
+  );
+}
+
+/** The due instant in the user's zone with UTC (DESIGN.md §7). */
+export function DueCell({ row }: { row: WallRow }) {
+  const { timezone } = usePlatformContext();
+  if (row.dueAt === null) return <Text as="span">{C.none}</Text>;
+  return (
+    <Box xcss={styles.text}>
+      <Text as="span" size="small">
+        <time dateTime={row.dueAt}>{formatDual(row.dueAt, timezone)}</time>
+      </Text>
+    </Box>
+  );
+}
+
+/** Who acts: a named owner, else the owning role. */
+export function ownerText(row: WallRow, view: WallView): string {
+  if (row.kind === 'decision') return C.none;
+  const { ownerAccount, ownerRole } = row.obligation;
+  if (ownerAccount !== null) {
+    const name = view.people.find((p) => p.accountId === ownerAccount)?.displayName;
+    // Without names (degraded), the role, else that someone is named: never a raw account id.
+    return name ?? (ownerRole === null ? C.namedOwner : PAGES_COPY.roles[ownerRole]);
+  }
+  return ownerRole === null ? C.none : PAGES_COPY.roles[ownerRole];
+}

@@ -19,6 +19,8 @@ export interface FakePlatformOptions {
   readonly onCloseModal?: (payload: unknown) => void;
   /** Realtime channels to publish on in tests; `unavailable` makes subscribing fail. */
   readonly channels?: FakeChannels | 'unavailable';
+  /** Called when the surface takes the user to another Jira page. */
+  readonly onNavigate?: (path: string) => void;
 }
 
 /** In-memory Realtime: what a test publishes reaches every subscriber of that channel. */
@@ -55,6 +57,7 @@ export function createFakePlatform(options: FakePlatformOptions = {}): Platform 
     accountId: 'preview-user',
     timezone: 'Europe/Dublin',
     locale: 'en-GB',
+    siteUrl: 'https://northwind.atlassian.net',
     ...options.context,
   };
   return {
@@ -80,6 +83,10 @@ export function createFakePlatform(options: FakePlatformOptions = {}): Platform 
     },
     closeModal(payload) {
       options.onCloseModal?.(payload);
+      return Promise.resolve();
+    },
+    navigate(path) {
+      options.onNavigate?.(path);
       return Promise.resolve();
     },
     now: () => options.now ?? Date.UTC(2026, 10, 14, 6, 44),

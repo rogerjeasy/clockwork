@@ -13,6 +13,12 @@ export const COPY = {
       'Clockwork sent an unexpected response. Try again; if it keeps happening, contact your Jira admin.',
   },
   progress: (percent: number) => `${String(percent)}% of the time elapsed`,
+  table: {
+    showMore: (count: number) => `Show ${String(count)} more`,
+  },
+  obligation: {
+    missingRegulator: 'Regulator not set in the entity profile',
+  },
   countdown: {
     left: (span: string) => `${span} left`,
     overdue: (span: string) => `Overdue by ${span}`,

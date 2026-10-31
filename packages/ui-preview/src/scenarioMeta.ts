@@ -1,6 +1,7 @@
 // Plain data about each scenario, importable from Playwright (Node) without
 // loading React components or CSS. scenarios.tsx adds how each one renders.
 import { COPY } from '@clockwork/ui-shared/copy';
+import { PAGES_COPY } from '@clockwork/ui-pages/copy';
 import { CLASSIFY_COPY, IMPACT_COPY, PANEL_COPY } from '@clockwork/ui-panel/copy';
 
 // Boards come from the real engine (BOARDS); each scenario freezes the fake
@@ -149,6 +150,36 @@ export const SCENARIO_META = [
     id: 'dialog-track',
     label: 'Dialog · track a contract clause',
     readyText: 'Customer notice · SLA §4.2',
+  },
+  {
+    id: 'wall-demo',
+    label: 'Global page · Obligations wall across four incidents',
+    readyText: 'Needs attention (4)',
+  },
+  {
+    id: 'wall-degraded',
+    label: 'Global page · names unavailable and the 200-incident cap reached',
+    readyText: PAGES_COPY.truncated.title,
+  },
+  {
+    id: 'wall-empty',
+    label: 'Global page · nothing open',
+    readyText: PAGES_COPY.wall.empty.attention.title,
+  },
+  {
+    id: 'wall-not-configured',
+    label: 'Global page · no entity profile',
+    readyText: PAGES_COPY.notConfigured.title,
+  },
+  {
+    id: 'project-demo',
+    label: 'Project page · incidents in INC',
+    readyText: 'DORA: Major ICT-related incident',
+  },
+  {
+    id: 'project-not-ready',
+    label: 'Project page · no incident issue type, no catalogue',
+    readyText: PAGES_COPY.readiness.items.issue_types.missing,
   },
   {
     id: 'states-gallery',

@@ -28,7 +28,7 @@ type IconComponent = typeof ClockIcon;
  * import is the whole `exports` object rather than the component (jsdom does
  * not, so unit tests cannot catch it). Unwrapping works in both modes.
  */
-function icon(imported: IconComponent): IconComponent {
+export function coreIcon(imported: IconComponent): IconComponent {
   const wrapped = imported as unknown as { default?: IconComponent };
   return typeof wrapped.default === 'function' ? wrapped.default : imported;
 }
@@ -47,73 +47,73 @@ export const STATE_PRESENTATION: Record<DisplayState, StatePresentation> = {
   needs_decision: {
     label: COPY.state.needs_decision,
     appearance: 'new',
-    Icon: icon(QuestionCircleIcon),
+    Icon: coreIcon(QuestionCircleIcon),
     tone: 'discovery',
   },
   not_started: {
     label: COPY.state.not_started,
     appearance: 'default',
-    Icon: icon(ClockIcon),
+    Icon: coreIcon(ClockIcon),
     tone: 'neutral',
   },
   running: {
     label: COPY.state.running,
     appearance: 'inprogress',
-    Icon: icon(StopwatchIcon),
+    Icon: coreIcon(StopwatchIcon),
     tone: 'information',
   },
   due_soon: {
     label: COPY.state.due_soon,
     appearance: 'moved',
-    Icon: icon(StatusWarningIcon),
+    Icon: coreIcon(StatusWarningIcon),
     tone: 'warning',
   },
   overdue: {
     label: COPY.state.overdue,
     appearance: 'removed',
-    Icon: icon(StatusErrorIcon),
+    Icon: coreIcon(StatusErrorIcon),
     tone: 'danger',
   },
   paused: {
     label: COPY.state.paused,
     appearance: 'default',
-    Icon: icon(VideoPauseIcon),
+    Icon: coreIcon(VideoPauseIcon),
     tone: 'neutral',
   },
   target: {
     label: COPY.state.target,
     appearance: 'inprogress',
-    Icon: icon(TargetIcon),
+    Icon: coreIcon(TargetIcon),
     tone: 'information',
   },
   target_passed: {
     label: COPY.state.target_passed,
     appearance: 'moved',
-    Icon: icon(TargetIcon),
+    Icon: coreIcon(TargetIcon),
     tone: 'warning',
   },
   submitted: {
     label: COPY.state.submitted,
     appearance: 'success',
-    Icon: icon(CheckCircleIcon),
+    Icon: coreIcon(CheckCircleIcon),
     tone: 'success',
   },
   amended: {
     label: COPY.state.amended,
     appearance: 'inprogress',
-    Icon: icon(RefreshIcon),
+    Icon: coreIcon(RefreshIcon),
     tone: 'information',
   },
   not_required: {
     label: COPY.state.not_required,
     appearance: 'default',
-    Icon: icon(CheckMarkIcon),
+    Icon: coreIcon(CheckMarkIcon),
     tone: 'neutral',
   },
   upcoming: {
     label: COPY.state.upcoming,
     appearance: 'default',
-    Icon: icon(CalendarIcon),
+    Icon: coreIcon(CalendarIcon),
     tone: 'neutral',
   },
 };

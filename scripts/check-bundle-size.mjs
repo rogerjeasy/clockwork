@@ -11,6 +11,10 @@ const BUDGETS = {
   // (F4.2) adds Atlaskit's Button, whose Tooltip brings Popper and top-layer;
   // dialogs stay lazy. Raise only with a reason recorded here.
   'packages/ui-panel/dist': 245 * 1024,
+  // F4.4: the project page and the global page share one resource. Each page,
+  // with its table, loads lazily; the shell, Atlaskit's Button and the theme
+  // runtime are what every page needs first.
+  'packages/ui-pages/dist': 215 * 1024,
 };
 
 const kib = (bytes) => `${(bytes / 1024).toFixed(1)} KiB`;

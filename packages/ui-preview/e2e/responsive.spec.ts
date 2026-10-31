@@ -28,7 +28,10 @@ for (const scenario of SCENARIOS) {
       test(`${scenario.id} · ${theme} · ${width}px`, async ({ page }, testInfo) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`/?scenario=${scenario.id}&theme=${theme}`);
-        await expect(page.getByText(scenario.readyText).first()).toBeVisible();
+        // Tables also render as cards below 480 px, one of the two hidden: wait for a visible copy.
+        await expect(
+          page.getByText(scenario.readyText).filter({ visible: true }).first(),
+        ).toBeVisible();
         // startSurface degrades silently if theming fails; make sure dark really is dark.
         await expect(page.locator('html')).toHaveAttribute('data-color-mode', theme);
         // Measure the settled screen: axe reads colours mid-fade as low contrast.

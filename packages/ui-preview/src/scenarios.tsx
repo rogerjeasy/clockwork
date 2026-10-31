@@ -1,4 +1,4 @@
-import type { Board, ClassifyView, ImpactView, PanelDialog } from '@clockwork/shared';
+import type { Board, ClassifyView, ImpactView, PanelDialog, WallView } from '@clockwork/shared';
 import {
   DegradedBanner,
   EmptyState,
@@ -7,7 +7,14 @@ import {
   NoAccess,
   PageShell,
 } from '@clockwork/ui-shared';
-import { BOARDS, CLASSIFY, IMPACTS, type FakePlatformOptions } from '@clockwork/ui-shared/testing';
+import {
+  BOARDS,
+  CLASSIFY,
+  IMPACTS,
+  WALLS,
+  type FakePlatformOptions,
+} from '@clockwork/ui-shared/testing';
+import { App as PagesApp } from '@clockwork/ui-pages';
 import { App as PanelApp, type PanelTab } from '@clockwork/ui-panel';
 import type { ReactElement } from 'react';
 import { SCENARIO_META, type ScenarioId } from './scenarioMeta';
@@ -42,6 +49,23 @@ const failing = (code: 'UPSTREAM_UNAVAILABLE' | 'NOT_FOUND', message: string): S
         },
       }),
     },
+  },
+});
+
+/** A full page: the global page's wall, or the INC project page. */
+const page = (
+  view: WallView,
+  moduleType: 'jira:globalPage' | 'jira:projectPage',
+): ScenarioSetup => ({
+  render: () => <PagesApp />,
+  platform: {
+    now: Date.parse(view.generatedAt),
+    context: {
+      moduleType,
+      accountId: 'acc-daniel',
+      ...(view.project && { projectKey: view.project.key }),
+    },
+    handlers: { 'v1.wall.get': () => ({ ok: true, data: view }) },
   },
 });
 
@@ -119,6 +143,12 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     },
     { classify: CLASSIFY.major },
   ),
+  'wall-demo': page(WALLS.demo, 'jira:globalPage'),
+  'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),
+  'wall-empty': page(WALLS.empty, 'jira:globalPage'),
+  'wall-not-configured': page(WALLS.noProfile, 'jira:globalPage'),
+  'project-demo': page(WALLS.project, 'jira:projectPage'),
+  'project-not-ready': page(WALLS.projectNotReady, 'jira:projectPage'),
   'dialog-services': dialog(BOARDS.decided, { kind: 'services' }, { impact: IMPACTS.demo }),
   'dialog-track': dialog(BOARDS.decided, {
     kind: 'manual',

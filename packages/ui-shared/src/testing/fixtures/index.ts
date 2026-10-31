@@ -5,10 +5,13 @@ import {
   type Board,
   type ClassifyView,
   type ImpactView,
+  type WallView,
+  wallViewSchema,
 } from '@clockwork/shared';
 import raw from './boards.json';
 import rawClassify from './classify.json';
 import rawImpacts from './impacts.json';
+import rawWalls from './walls.json';
 
 // Boards produced by the real engine (src/services/clocks/uiFixtures.test.ts),
 // validated against the contract so a fixture can never drift from it.
@@ -73,4 +76,26 @@ export const CLASSIFY = {
   readOnly: parseClassify(rawClassify.readOnly),
   /** A site with no entity profile. */
   noProfile: parseClassify(rawClassify.noProfile),
+} as const;
+
+// Walls produced by the real service (src/services/wall/uiFixtures.test.ts).
+const parseWall = (value: unknown): WallView => wallViewSchema.parse(value);
+
+export const WALLS = {
+  /**
+   * The global page at 04:50: INC-412 decided with DORA due in 54 minutes, INC-398's
+   * DORA notice overdue since Wednesday, INC-420 just opened and undecided, and
+   * INC-301 never decided since October.
+   */
+  demo: parseWall(rawWalls.demo),
+  /** The same incidents on the INC project page, set up. */
+  project: parseWall(rawWalls.project),
+  /** A project with no incident issue type, on a site without an impact catalogue. */
+  projectNotReady: parseWall(rawWalls.projectNotReady),
+  /** Nothing open anywhere the caller can see. */
+  empty: parseWall(rawWalls.empty),
+  /** A site with no entity profile. */
+  noProfile: parseWall(rawWalls.noProfile),
+  /** The demo wall for someone Jira will not show user names to. */
+  namesUnavailable: parseWall(rawWalls.namesUnavailable),
 } as const;

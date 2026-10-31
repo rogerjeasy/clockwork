@@ -16,6 +16,7 @@
     "@atlaskit/primitives": "22.6.0",
     "@atlaskit/tokens": "20.8.2",
     "@clockwork/shared": "0.1.0",
+    "@clockwork/ui-pages": "0.1.0",
     "@clockwork/ui-panel": "0.1.0",
     "@clockwork/ui-shared": "0.1.0",
     "react": "18.3.1"

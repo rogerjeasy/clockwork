@@ -1,4 +1,4 @@
-import { invoke, Modal, realtime, view } from '@forge/bridge';
+import { invoke, Modal, realtime, router, view } from '@forge/bridge';
 import type { Platform } from './types';
 
 // Realtime may deliver the payload as the JSON text it was published as.
@@ -14,11 +14,18 @@ function parseJson(text: string): unknown {
 export const forgeBridgePlatform: Platform = {
   async getContext() {
     const context = await view.getContext();
+    const moduleType: unknown = context.extension['type'];
+    const project: unknown = context.extension['project'];
+    const projectKey: unknown =
+      typeof project === 'object' && project !== null && 'key' in project ? project.key : undefined;
     return {
       ...(context.accountId !== undefined && { accountId: context.accountId }),
       timezone: context.timezone,
+      siteUrl: context.siteUrl,
       locale: context.locale,
       ...(context.extension['modal'] !== undefined && { modal: context.extension['modal'] }),
+      ...(typeof moduleType === 'string' && { moduleType }),
+      ...(typeof projectKey === 'string' && { projectKey }),
     };
   },
   invoke: (key, payload) => invoke(key, payload as Record<string, unknown>),
@@ -38,5 +45,7 @@ export const forgeBridgePlatform: Platform = {
   openModal: ({ context, size, onClose }) =>
     new Modal({ context, size, onClose, closeOnEscape: true }).open(),
   closeModal: (payload) => view.close(payload),
+  // Custom UI runs in a sandboxed iframe; the router moves the Jira page itself.
+  navigate: (path) => router.navigate(path),
   now: () => Date.now(),
 };
