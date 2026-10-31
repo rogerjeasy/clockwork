@@ -341,6 +341,7 @@ describe('SubmissionDialog', () => {
     );
     const dialog = await screen.findByRole('form', { name: S.title });
     await userEvent.click(within(dialog).getByLabelText(S.channels.portal));
+    await userEvent.type(within(dialog).getByLabelText(S.reason), 'Filed before approval.');
     const time = within(dialog).getByLabelText(PANEL_COPY.dialog.time('CET, Europe/Paris'));
     // DORA was classified at 01:44 UTC (02:44 CET); awareness was 01:12 UTC (02:12 CET).
     await userEvent.clear(time);
@@ -364,6 +365,7 @@ describe('SubmissionDialog', () => {
       createFakePlatform({ now: Date.parse(BOARDS.decided.generatedAt) }),
     );
     const dialog = await screen.findByRole('form', { name: S.title });
+    await userEvent.type(within(dialog).getByLabelText(S.reason), 'Filed before approval.');
     expect(within(dialog).getByRole('button', { name: S.confirm })).toBeDisabled();
     await userEvent.click(within(dialog).getByLabelText(S.channels.form));
     expect(within(dialog).getByRole('button', { name: S.confirm })).toBeEnabled();
@@ -381,6 +383,7 @@ describe('SubmissionDialog', () => {
         board={BOARDS.decided}
         obligationKey={DORA}
         draft={draft}
+        unapproved={[]}
         onClose={vi.fn()}
         onDone={onDone}
       />,
@@ -395,6 +398,98 @@ describe('SubmissionDialog', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: S.confirm }));
     expect(record).toHaveBeenCalledOnce();
     expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it('asks why a notice was filed without its approvals, and records the reason (F6 A5)', async () => {
+    const record = vi.fn(() => ({ ok: true as const, data: BOARDS.submittedUnapproved }));
+    renderWithPlatform(
+      <SubmissionDialog
+        board={BOARDS.decided}
+        obligationKey={DORA}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      createFakePlatform({
+        now: Date.parse(BOARDS.decided.generatedAt),
+        handlers: { 'v1.obligations.recordSubmission': record },
+      }),
+    );
+    const dialog = await screen.findByRole('form', { name: S.title });
+    expect(within(dialog).getByText(S.unapproved(['Legal Approver']))).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByLabelText(S.channels.portal));
+    const confirm = within(dialog).getByRole('button', { name: S.confirm });
+    expect(confirm).toBeDisabled();
+    await userEvent.type(within(dialog).getByLabelText(S.reason), 'Legal unreachable.');
+    // In the field and in the record shown before it is written.
+    expect(within(dialog).getAllByText('Legal unreachable.')).toHaveLength(2);
+    await userEvent.click(confirm);
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({ withoutApproval: { reason: 'Legal unreachable.' } }),
+    );
+  });
+
+  it('asks no reason for a version filed with every approval', async () => {
+    const record = vi.fn(() => ({ ok: true as const, data: BOARDS.submitted }));
+    renderWithPlatform(
+      <SubmissionDialog
+        board={BOARDS.decided}
+        obligationKey={DORA}
+        draft={{ version: 1, contentHash: 'a'.repeat(64) }}
+        unapproved={[]}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      createFakePlatform({
+        now: Date.parse(BOARDS.decided.generatedAt),
+        handlers: { 'v1.obligations.recordSubmission': record },
+      }),
+    );
+    const dialog = await screen.findByRole('form', { name: S.title });
+    expect(within(dialog).queryByLabelText(S.reason)).toBeNull();
+    await userEvent.click(within(dialog).getByLabelText(S.channels.portal));
+    await userEvent.click(within(dialog).getByRole('button', { name: S.confirm }));
+    expect(record).toHaveBeenCalledWith(
+      expect.not.objectContaining({ withoutApproval: expect.anything() as unknown }),
+    );
+  });
+
+  it('asks which version was filed when an approved one and a newer one exist (F6 A5)', async () => {
+    const record = vi.fn(() => ({ ok: true as const, data: BOARDS.submitted }));
+    const approved = { version: 1, contentHash: 'a'.repeat(64) };
+    renderWithPlatform(
+      <SubmissionDialog
+        board={BOARDS.decided}
+        obligationKey={DORA}
+        draft={{ version: 2, contentHash: 'b'.repeat(64) }}
+        unapproved={['legal']}
+        approvedDraft={approved}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />,
+      createFakePlatform({
+        now: Date.parse(BOARDS.decided.generatedAt),
+        handlers: { 'v1.obligations.recordSubmission': record },
+      }),
+    );
+    const dialog = await screen.findByRole('form', { name: S.title });
+    await userEvent.click(within(dialog).getByLabelText(S.channels.portal));
+    const confirm = within(dialog).getByRole('button', { name: S.confirm });
+    expect(confirm).toBeDisabled();
+    await userEvent.click(within(dialog).getByLabelText(S.filedApproved(1)));
+    // The approved version needs no reason.
+    expect(within(dialog).queryByLabelText(S.reason)).toBeNull();
+    await userEvent.click(confirm);
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ draft: approved }));
+    expect(record).toHaveBeenCalledWith(
+      expect.not.objectContaining({ withoutApproval: expect.anything() as unknown }),
+    );
+  });
+
+  it('says that two roles have not approved, in the plural', () => {
+    expect(S.unapproved(['Legal Approver', 'Compliance Owner'])).toBe(
+      'Legal Approver and Compliance Owner have not approved the text filed',
+    );
+    expect(S.unapproved(['Legal Approver'])).toBe('Legal Approver has not approved the text filed');
   });
 
   it('renders nothing for an obligation not on the board', () => {

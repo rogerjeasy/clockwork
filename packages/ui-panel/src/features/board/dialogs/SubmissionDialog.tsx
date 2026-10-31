@@ -1,8 +1,10 @@
 import { CharacterCounter, ErrorMessage, Fieldset, HelperMessage, Label } from '@atlaskit/form';
-import { Stack } from '@atlaskit/primitives/compiled';
+import SectionMessage from '@atlaskit/section-message';
+import TextArea from '@atlaskit/textarea';
+import { Stack, Text } from '@atlaskit/primitives/compiled';
 import { RadioGroup } from '@atlaskit/radio';
 import Textfield from '@atlaskit/textfield';
-import type { Board, FiledDraft, SubmissionChannel } from '@clockwork/shared';
+import type { Board, FiledDraft, Role, SubmissionChannel } from '@clockwork/shared';
 import { earliestSubmission, SUBMISSION_SKEW_MS } from '@clockwork/shared/clock';
 import { formatDual, fromEpochMs, localDateOf, localTimeOf } from '@clockwork/shared/time';
 import { useMutation, usePlatform, usePlatformContext } from '@clockwork/ui-shared';
@@ -14,6 +16,7 @@ import { DueTimeFields, toUtc } from './DueTimeFields';
 
 const S = PANEL_COPY.dialog.submission;
 const CHANNELS = Object.keys(S.channels) as SubmissionChannel[];
+const REASON_MAX = 1000;
 
 /**
  * Records that a notice was sent (DESIGN.md S7). The time is the one the person
@@ -25,6 +28,10 @@ export default function SubmissionDialog(props: {
   readonly obligationKey: string;
   /** Opened from the Drafts tab: the saved version being filed (F5.2 E8). */
   readonly draft?: FiledDraft | undefined;
+  /** The roles still to approve that version, as the Drafts tab saw them (F6 A5). */
+  readonly unapproved?: readonly Role[] | undefined;
+  /** The latest version with every approval, when the one above awaits it: either may have been filed. */
+  readonly approvedDraft?: FiledDraft | undefined;
   readonly onClose: () => void;
   readonly onDone: (board: Board, notice: string) => void;
 }) {
@@ -35,6 +42,11 @@ export default function SubmissionDialog(props: {
   const [time, setTime] = useState(() => localTimeOf(now, zone));
   const [channel, setChannel] = useState<SubmissionChannel | null>(null);
   const [reference, setReference] = useState('');
+  const [reason, setReason] = useState('');
+  // With two candidate versions the person says which was sent; otherwise it is the one named.
+  const [chosen, setChosen] = useState<'latest' | 'approved' | null>(
+    props.approvedDraft ? null : 'latest',
+  );
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const { run } = useMutation('v1.obligations.recordSubmission');
   const obligation = props.board.obligations.find(
@@ -59,12 +71,35 @@ export default function SubmissionDialog(props: {
       candidate.dependsOn === obligation.kind,
   );
   const trimmed = reference.trim();
+  const filedDraft = chosen === 'approved' ? props.approvedDraft : props.draft;
+  // Filed from the board, no approved text is named: every required role is missing.
+  const unapproved =
+    chosen === 'approved'
+      ? []
+      : props.draft && props.unapproved
+        ? props.unapproved
+        : obligation.approvals;
+  const roles = unapproved.map((role) => PANEL_COPY.roles[role]);
+  const { approval } = obligation;
+  // Only when the latest saved version carries every approval is the Drafts tab the better path.
+  const approvedOnBoard =
+    (approval?.version ?? null) !== null &&
+    approval !== undefined &&
+    obligation.approvals.every((role) => approval.approved.some((a) => a.role === role));
+  const why = reason.trim();
+  const reasonOk = unapproved.length === 0 || (why.length > 0 && why.length <= REASON_MAX);
   return (
     <ConfirmLegalAction
       title={S.title}
       confirmLabel={S.confirm}
       canConfirm={
-        sentAt !== null && !future && !beforeStart && channel !== null && trimmed.length <= 200
+        sentAt !== null &&
+        !future &&
+        !beforeStart &&
+        channel !== null &&
+        trimmed.length <= 200 &&
+        chosen !== null &&
+        reasonOk
       }
       onClose={props.onClose}
       onConfirm={async () => {
@@ -74,7 +109,8 @@ export default function SubmissionDialog(props: {
           submittedAt: sentAt,
           channel,
           reference: trimmed === '' ? null : trimmed,
-          ...(props.draft && { draft: props.draft }),
+          ...(filedDraft && { draft: filedDraft }),
+          ...(unapproved.length > 0 && { withoutApproval: { reason: why } }),
           idempotencyKey,
         });
         if (!envelope.ok) return envelope.error;
@@ -83,20 +119,52 @@ export default function SubmissionDialog(props: {
       }}
       record={[
         { label: S.obligation, value: titleOf(obligation) },
-        ...(props.draft
-          ? [{ label: S.filed, value: DRAFTS_COPY.file.filedVersion(props.draft.version) }]
-          : []),
+        ...(filedDraft
+          ? [{ label: S.filed, value: DRAFTS_COPY.file.filedVersion(filedDraft.version) }]
+          : props.draft
+            ? [{ label: S.filed, value: '—' }]
+            : []),
         { label: S.sentAt, value: sentAt === null ? '—' : formatDual(sentAt, zone) },
         { label: S.channel, value: channel === null ? '—' : S.channels[channel] },
         ...(trimmed === '' ? [] : [{ label: S.reference, value: trimmed }]),
         ...(dependants.length === 0
           ? []
           : [{ label: S.starts, value: dependants.map(titleOf).join(', ') }]),
+        ...(unapproved.length === 0
+          ? []
+          : [
+              { label: S.withoutApproval, value: roles.join(' and ') },
+              { label: S.reasonRecord, value: why === '' ? '—' : why },
+            ]),
         { label: PANEL_COPY.dialog.decision.recordedBy, value: PANEL_COPY.dialog.you },
         { label: PANEL_COPY.dialog.decision.recordedAt, value: PANEL_COPY.dialog.whenConfirmed },
       ]}
     >
       <Stack space="space.200">
+        {props.draft && props.approvedDraft && (
+          <Fieldset legend={S.whichFiled}>
+            <RadioGroup
+              name="cw-submission-filed"
+              value={chosen}
+              isRequired
+              options={[
+                { label: S.filedLatest(props.draft.version), value: 'latest' },
+                { label: S.filedApproved(props.approvedDraft.version), value: 'approved' },
+              ]}
+              onChange={(event) => {
+                setChosen(event.currentTarget.value as 'latest' | 'approved');
+              }}
+            />
+          </Fieldset>
+        )}
+        {unapproved.length > 0 && (
+          <SectionMessage appearance="warning" title={S.unapproved(roles)} headingLevel="h2">
+            <Stack space="space.050">
+              <Text as="p">{S.unapprovedHelp}</Text>
+              {!props.draft && approvedOnBoard && <Text as="p">{S.fromDrafts}</Text>}
+            </Stack>
+          </SectionMessage>
+        )}
         <Fieldset legend={S.channel}>
           <RadioGroup
             name="cw-submission-channel"
@@ -148,6 +216,24 @@ export default function SubmissionDialog(props: {
             inputId="cw-submission-reference"
           />
         </Stack>
+        {unapproved.length > 0 && (
+          <Stack space="space.050">
+            <Label htmlFor="cw-submission-reason">{S.reason}</Label>
+            <TextArea
+              id="cw-submission-reason"
+              isRequired
+              value={reason}
+              onChange={(event) => {
+                setReason(event.currentTarget.value);
+              }}
+            />
+            <CharacterCounter
+              currentValue={reason}
+              maxCharacters={REASON_MAX}
+              inputId="cw-submission-reason"
+            />
+          </Stack>
+        )}
       </Stack>
     </ConfirmLegalAction>
   );

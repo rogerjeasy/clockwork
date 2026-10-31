@@ -2,7 +2,7 @@ import Button from '@atlaskit/button/new';
 import { cssMap } from '@atlaskit/css';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
-import type { Board } from '@clockwork/shared';
+import type { Board, BoardObligation, Role } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import {
   Card,
@@ -71,6 +71,23 @@ function statusNote({ row, board, zone }: ObligationRowProps): string | null {
   return null;
 }
 
+/** Who must approve the notice and who has, after the owner (F6 A9); empty when none must. */
+function approvalText(board: Board, obligation: BoardObligation): string {
+  const required = obligation.approvals;
+  if (required.length === 0) return '';
+  const roles = (list: readonly Role[]) => list.map((role) => PANEL_COPY.roles[role]).join(', ');
+  const { approval } = obligation;
+  // A board from before approvals were tracked names the roles only.
+  if (!approval) return ` · ${R.approvers(roles(required))}`;
+  if (approval.version === null) return ` · ${R.needsApproval(roles(required))}`;
+  const open = required.filter((role) => !approval.approved.some((a) => a.role === role));
+  if (open.length > 0) return ` · ${R.awaitingApproval(roles(open), approval.version)}`;
+  const who = approval.approved
+    .map((a) => R.approvedBy(nameOf(board, a.by), PANEL_COPY.roles[a.role]))
+    .join(', ');
+  return ` · ${R.approved(who, approval.version)}`;
+}
+
 /** One obligation on the Clock Board (DESIGN.md S2). */
 export function ObligationRow(props: ObligationRowProps) {
   const { row, board, now, zone } = props;
@@ -79,6 +96,7 @@ export function ObligationRow(props: ObligationRowProps) {
   const entity = board.entities.find((candidate) => candidate.id === obligation.entityId);
   const owner = ownerOf(board, obligation);
   const note = statusNote(props);
+  const unapproved = obligation.submission?.unapproved;
   const quiet = state === 'submitted' || state === 'not_required';
   // Only a confirmed, still-open deadline can be extended or paused; the server
   // refuses the rest (provisional, finished, or missed before a downgrade).
@@ -147,12 +165,20 @@ export function ObligationRow(props: ObligationRowProps) {
             </Text>
           </Box>
         )}
+        {unapproved && (
+          <Box xcss={styles.text}>
+            <Text as="p" size="small">
+              {R.filedUnapproved(
+                unapproved.roles.map((role) => PANEL_COPY.roles[role]).join(' and '),
+                unapproved.reason,
+              )}
+            </Text>
+          </Box>
+        )}
         {owner !== null && !quiet && (
           <Text as="p" size="small" color="color.text.subtle">
             {owner}
-            {obligation.approvals.length > 0
-              ? ` · ${R.approvers(obligation.approvals.map((role) => PANEL_COPY.roles[role]).join(', '))}`
-              : ''}
+            {approvalText(board, obligation)}
           </Text>
         )}
 

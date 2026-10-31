@@ -81,7 +81,8 @@ export default function DraftCompareDialog(props: {
   );
 }
 
-function Changes(props: {
+/** The fields that changed between two saved versions, before and after. */
+export function Changes(props: {
   readonly selected: Selected;
   readonly from: number;
   readonly to: number;

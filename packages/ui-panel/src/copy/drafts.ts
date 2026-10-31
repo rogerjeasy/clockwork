@@ -18,6 +18,8 @@ export const DRAFTS_COPY = {
     open: (title: string) => `Draft ${title}`,
     draft: 'Draft',
     editShort: 'Edit',
+    approved: 'Approved',
+    awaitingApproval: 'Awaiting approval',
   },
   form: {
     region: 'Draft notice',
@@ -66,6 +68,52 @@ export const DRAFTS_COPY = {
     submitted: (at: string) => `Recorded as submitted ${at}.`,
     submittedVersion: (at: string, n: number) =>
       `Recorded as submitted ${at}, version ${String(n)} of this draft.`,
+  },
+  approval: {
+    region: 'Approval',
+    approved: (role: string, name: string, at: string) => `${role}: approved by ${name}, ${at}`,
+    awaiting: (role: string, n: number) => `${role}: awaiting approval of version ${String(n)}`,
+    awaitingUnsaved: (role: string) => `${role}: approves once a version is saved`,
+    earlier: (name: string, role: string, approved: number, latest: number) =>
+      `${name} approved version ${String(approved)} as ${role}. Version ${String(latest)} has changed since, so it needs approval again.`,
+    notRequired: 'This notice needs no approval.',
+    blocked: {
+      not_saved: 'Save a version to ask for approval.',
+      missing_required: 'Complete the required fields before approval.',
+      four_eyes: 'You wrote part of this text, so someone else must approve it (four-eyes).',
+      earlier_edition:
+        'This version was saved on an earlier edition of the form. Refill from facts to save it on the current one, then ask for approval.',
+      already_approved:
+        'You approved this version. Each other required role needs a second person.',
+      no_role: (roles: string) => `Approval needs: ${roles}.`,
+    },
+    review: 'Review and approve',
+  },
+  approve: {
+    title: 'Review and approve',
+    saved: (n: number, by: string, at: string) => `Version ${String(n)}, saved by ${by}, ${at}`,
+    hash: (hash: string) => `Content hash ${hash}`,
+    checklist: 'Checklist',
+    approvedSoFar: (who: string) => `Approved so far: ${who}`,
+    changesSince: (n: number) => `What changed since version ${String(n)}`,
+    changesSinceApproved: (n: number, name: string) =>
+      `What changed since version ${String(n)}, approved by ${name}`,
+    firstVersion: 'This is the first version of the notice.',
+    fields: 'The notice, field by field',
+    as: 'Approve as',
+    attest: 'I have reviewed the facts and the draft',
+    comment: 'Comment (optional)',
+    confirm: (role: string) => `Approve as ${role}`,
+    notice: 'Notice',
+    version: 'Version',
+    contentHash: 'Content hash',
+    role: 'Approved as',
+    by: 'Approved by',
+    at: 'Approved at',
+    done: (n: number, role: string) => `Version ${String(n)} approved as ${role}.`,
+    nothing:
+      'There is nothing for you to approve here now: the notice changed since this opened. Close it and check the Drafts tab.',
+    close: 'Close',
   },
   field: {
     requirement: NOTICE_COPY.requirement,

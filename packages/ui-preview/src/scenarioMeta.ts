@@ -179,6 +179,32 @@ export const SCENARIO_META = [
     readyText: DRAFTS_COPY.file.approximated,
   },
   {
+    id: 'drafts-reviewable',
+    label: 'Panel · DORA notice for the Legal Approver to review and approve',
+    readyText: DRAFTS_COPY.approval.review,
+  },
+  {
+    id: 'drafts-approved',
+    label: 'Panel · DORA notice approved by Legal',
+    readyText: 'Legal Approver: approved by Priya Varga',
+  },
+  {
+    id: 'drafts-replaced',
+    label: 'Panel · DORA notice changed after approval, awaiting approval again',
+    readyText: DRAFTS_COPY.approval.earlier('Priya Varga', 'Legal Approver', 1, 2),
+  },
+  {
+    id: 'dialog-draft-approve',
+    label: 'Dialog · review and approve a notice',
+    readyText: DRAFTS_COPY.approve.attest,
+  },
+  {
+    id: 'panel-submitted-unapproved',
+    label: 'Panel · DORA initial filed without Legal approval, with the reason',
+    click: 'waiting or closed',
+    readyText: 'Filed without the approval of Legal Approver',
+  },
+  {
     id: 'dialog-submit-draft',
     label: 'Dialog · record the submission of a saved notice',
     readyText: DRAFTS_COPY.file.filedVersion(1),

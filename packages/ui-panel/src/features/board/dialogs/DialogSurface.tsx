@@ -12,6 +12,7 @@ import {
 import { COPY, usePlatform } from '@clockwork/ui-shared';
 import { PANEL_COPY } from '../../../copy';
 import FactDialog from '../../classify/FactDialog';
+import DraftApproveDialog from '../../drafts/DraftApproveDialog';
 import DraftCompareDialog from '../../drafts/DraftCompareDialog';
 import DraftFieldDialog from '../../drafts/DraftFieldDialog';
 import ServicesDialog from '../../impact/ServicesDialog';
@@ -54,7 +55,9 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
     !context.success ||
     (context.data.dialog.kind === 'services' && !context.data.impact) ||
     (context.data.dialog.kind === 'fact' && !context.data.classify) ||
-    ((context.data.dialog.kind === 'draftField' || context.data.dialog.kind === 'draftCompare') &&
+    ((context.data.dialog.kind === 'draftField' ||
+      context.data.dialog.kind === 'draftCompare' ||
+      context.data.dialog.kind === 'draftApprove') &&
       context.data.drafts?.selected?.obligationKey !== context.data.dialog.obligationKey);
   if (!context.success || unreadable) {
     return (
@@ -108,6 +111,8 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
           board={board}
           obligationKey={dialog.obligationKey}
           draft={dialog.draft}
+          unapproved={dialog.unapproved}
+          approvedDraft={dialog.approvedDraft}
           onClose={close}
           onDone={done}
         />
@@ -141,5 +146,7 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
       );
     case 'draftCompare':
       return drafts && <DraftCompareDialog view={drafts} onClose={close} />;
+    case 'draftApprove':
+      return drafts && <DraftApproveDialog view={drafts} onClose={close} onDone={doneDrafts} />;
   }
 }

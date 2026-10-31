@@ -56,6 +56,10 @@ export function NoticePicker(props: {
                     o.latestVersion === null
                       ? C.notice.notStarted
                       : C.notice.version(o.latestVersion),
+                    o.latestVersion !== null && o.approval === 'approved' && C.notice.approved,
+                    o.latestVersion !== null &&
+                      o.approval === 'awaiting' &&
+                      C.notice.awaitingApproval,
                   ]
                     .filter(Boolean)
                     .join(' · ')}

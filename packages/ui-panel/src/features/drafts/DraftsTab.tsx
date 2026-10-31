@@ -177,6 +177,9 @@ function OpenNotice(props: {
                 onCompare={() => {
                   openDialog({ kind: 'draftCompare', obligationKey: props.obligationKey }, view);
                 }}
+                onReview={() => {
+                  openDialog({ kind: 'draftApprove', obligationKey: props.obligationKey }, view);
+                }}
                 onRefill={() =>
                   saveAndShow(view, { refill: true }, (n, before) =>
                     n === before ? C.done.nothingToRefill : C.done.refilled(n),
@@ -197,10 +200,32 @@ function OpenNotice(props: {
                       onRecord={() => {
                         const { number, contentHash } = selected.version ?? {};
                         if (number === undefined || contentHash === undefined) return;
+                        const approval = selected.approval;
+                        const missingOn = (n: number) =>
+                          approval?.required.filter(
+                            (role) =>
+                              !approval.approvals.some((a) => a.role === role && a.version === n),
+                          ) ?? [];
+                        const unapproved = missingOn(number);
+                        // A newer version may have been saved after the approved one was sent.
+                        const approved =
+                          unapproved.length > 0
+                            ? selected.versions.findLast(
+                                (v) => v.number < number && missingOn(v.number).length === 0,
+                              )
+                            : undefined;
                         props.onDialog({
                           kind: 'submit',
                           obligationKey: props.obligationKey,
                           draft: { version: number, contentHash },
+                          // The roles still to approve this version, which the dialog asks about (F6 A5).
+                          ...(approval && { unapproved }),
+                          ...(approved && {
+                            approvedDraft: {
+                              version: approved.number,
+                              contentHash: approved.contentHash,
+                            },
+                          }),
                         });
                       }}
                     />

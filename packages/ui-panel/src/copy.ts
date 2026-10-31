@@ -45,6 +45,13 @@ export const PANEL_COPY = {
     owner: (role: string) => `Owner: ${role}`,
     ownerAccount: (name: string) => `Owner: ${name}`,
     approvers: (roles: string) => `Approvers: ${roles}`,
+    needsApproval: (roles: string) => `Needs approval: ${roles}`,
+    awaitingApproval: (roles: string, n: number) =>
+      `Awaiting approval: ${roles} · version ${String(n)}`,
+    approved: (who: string, n: number) => `Approved by ${who} · version ${String(n)}`,
+    approvedBy: (name: string, role: string) => `${name} (${role})`,
+    filedUnapproved: (roles: string, reason: string) =>
+      `Filed without the approval of ${roles}: ${reason}`,
     relief: (at: string) => `May be met by ${at} (closed-day relief)`,
     paused: (at: string) => `Paused since ${at}`,
     missed: 'Deadline passed before the downgrade',
@@ -136,6 +143,18 @@ export const PANEL_COPY = {
       beforeStart:
         'This time is before the incident became known, or before the report it follows. Check the date and time.',
       confirm: 'Record submission',
+      unapproved: (roles: readonly string[]) =>
+        `${roles.join(' and ')} ${roles.length > 1 ? 'have' : 'has'} not approved the text filed`,
+      whichFiled: 'Which version was filed',
+      filedLatest: (n: number) => `Version ${String(n)}, the latest, awaiting approval`,
+      filedApproved: (n: number) => `Version ${String(n)}, approved`,
+      unapprovedHelp:
+        'Record what happened. Give the reason it was filed without approval; the board and the evidence will show it.',
+      fromDrafts:
+        'If an approved version was filed, record the submission from the Drafts tab to name it.',
+      reason: 'Why it was filed without approval',
+      withoutApproval: 'Filed without the approval of',
+      reasonRecord: 'Reason',
     },
     manual: {
       title: 'Add an obligation',

@@ -344,3 +344,83 @@ describe('issue panel: filing a notice from the Drafts tab (F5.2)', () => {
     expect(within(form).getByText(/, version 2 of this draft\.$/)).toBeInTheDocument();
   });
 });
+
+describe('issue panel: approving a notice (F6)', () => {
+  const A = C.approval;
+
+  it('offers the approver a review of the saved version, over the page', async () => {
+    const { form, opened } = await openDora(DRAFTS.reviewable, {}, BOARDS.decided);
+    const section = within(form).getByRole('region', { name: A.region });
+    expect(within(section).getByText(A.awaiting('Legal Approver', 1))).toBeInTheDocument();
+    await userEvent.click(within(section).getByRole('button', { name: A.review }));
+    expect(opened.at(-1)?.context).toMatchObject({
+      dialog: { kind: 'draftApprove', obligationKey: DORA },
+      drafts: { selected: { obligationKey: DORA } },
+    });
+    expect(await screen.findByRole('form', { name: C.approve.title })).toBeInTheDocument();
+  });
+
+  it('tells whoever saved the version that someone else must approve it', async () => {
+    const { form } = await openDora(DRAFTS.ready);
+    const section = within(form).getByRole('region', { name: A.region });
+    expect(within(section).getByText(A.blocked.four_eyes)).toBeInTheDocument();
+    expect(within(section).queryByRole('button', { name: A.review })).toBeNull();
+  });
+
+  it('names who approved the version, as what and when', async () => {
+    const { form } = await openDora(DRAFTS.approved);
+    const section = within(form).getByRole('region', { name: A.region });
+    expect(
+      within(section).getByText(/^Legal Approver: approved by Priya Varga, 2026-11-14 /),
+    ).toBeInTheDocument();
+  });
+
+  it('says when a newer version replaced an approval, so it needs approval again (A1)', async () => {
+    const { form } = await openDora(DRAFTS.replaced);
+    const section = within(form).getByRole('region', { name: A.region });
+    expect(
+      within(section).getByText(A.earlier('Priya Varga', 'Legal Approver', 1, 2)),
+    ).toBeInTheDocument();
+    expect(within(section).getByText(A.awaiting('Legal Approver', 2))).toBeInTheDocument();
+  });
+
+  it('marks each notice approved or awaiting approval in the list', async () => {
+    const list = {
+      ...DRAFTS.list,
+      obligations: DRAFTS.list.obligations.map((o, i) => ({
+        ...o,
+        latestVersion: 1,
+        approval: i === 0 ? ('approved' as const) : ('awaiting' as const),
+      })),
+    };
+    showPanel(BOARDS.fresh, {
+      'v1.drafts.get': () => ({ ok: true as const, data: list }),
+    });
+    await userEvent.click(await screen.findByRole('tab', { name: PANEL_COPY.tabs.drafts }));
+    const notices = await screen.findByRole('list', { name: C.notices });
+    expect(within(notices).getAllByText(/ · Approved$/)).toHaveLength(1);
+    expect(within(notices).getAllByText(/ · Awaiting approval$/).length).toBeGreaterThan(0);
+  });
+
+  it('files the version with the roles still to approve it, so the dialog asks why', async () => {
+    const { form, opened } = await openDora(DRAFTS.ready, {}, BOARDS.decided);
+    await userEvent.click(within(form).getByRole('button', { name: C.file.record }));
+    expect(opened.at(-1)?.context).toMatchObject({
+      dialog: { kind: 'submit', obligationKey: DORA, unapproved: ['legal'] },
+    });
+  });
+
+  it('offers the approved version too when a newer one awaits approval, so the record names what was sent', async () => {
+    const { form, opened } = await openDora(DRAFTS.replaced, {}, BOARDS.decided);
+    await userEvent.click(within(form).getByRole('button', { name: C.file.record }));
+    const versions = DRAFTS.replaced.selected?.versions ?? [];
+    expect(opened.at(-1)?.context).toMatchObject({
+      dialog: {
+        kind: 'submit',
+        draft: { version: 2, contentHash: versions[1]?.contentHash },
+        unapproved: ['legal'],
+        approvedDraft: { version: 1, contentHash: versions[0]?.contentHash },
+      },
+    });
+  });
+});

@@ -194,10 +194,35 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'drafts-saved': draftsTab(DRAFTS.saved),
   'drafts-ready': draftsTab(DRAFTS.ready, BOARDS.decided),
   'drafts-exported': draftsTab(DRAFTS.ready, BOARDS.decided),
+  'drafts-reviewable': draftsTab(DRAFTS.reviewable, BOARDS.decided),
+  'drafts-approved': draftsTab(DRAFTS.approved, BOARDS.decided),
+  'drafts-replaced': draftsTab(DRAFTS.replaced, BOARDS.decided),
+  'dialog-draft-approve': dialog(
+    BOARDS.decided,
+    { kind: 'draftApprove', obligationKey: DORA_INITIAL },
+    { drafts: DRAFTS.replaced },
+    {
+      'v1.drafts.compare': () => ({
+        ok: true,
+        data: {
+          changes: [
+            {
+              fieldId: '2.10',
+              label: 'Other relevant information',
+              before: null,
+              after: 'Recovery completed at 05:05 CET.',
+            },
+          ],
+        },
+      }),
+    },
+  ),
+  'panel-submitted-unapproved': panel(BOARDS.submittedUnapproved),
   'dialog-submit-draft': dialog(BOARDS.decided, {
     kind: 'submit',
     obligationKey: DORA_INITIAL,
     draft: { version: 1, contentHash: DRAFTS.ready.selected?.version?.contentHash ?? '' },
+    unapproved: ['legal'],
   }),
   'dialog-draft-field': dialog(
     BOARDS.fresh,

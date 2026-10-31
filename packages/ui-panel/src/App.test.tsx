@@ -310,6 +310,11 @@ describe('issue panel: recording a submission', () => {
       within(dialog).getByLabelText(PANEL_COPY.dialog.submission.reference),
       'CBI-2026-0412',
     );
+    // Filed from the board, so no approved version is named (F6 A5).
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.submission.reason),
+      'Filed before approval.',
+    );
     await userEvent.click(
       within(dialog).getByRole('button', { name: PANEL_COPY.dialog.submission.confirm }),
     );
@@ -320,8 +325,33 @@ describe('issue panel: recording a submission', () => {
       submittedAt: '2026-11-14T04:50:00.000Z',
       channel: 'portal',
       reference: 'CBI-2026-0412',
+      withoutApproval: { reason: 'Filed before approval.' },
       idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
     });
+  });
+
+  it('shows who must approve a notice, and who approved the version filed (F6 A9)', async () => {
+    show(BOARDS.decided);
+    const row = await screen.findByRole('article', { name: 'DORA · Initial notification' });
+    expect(within(row).getByText(/ · Needs approval: Legal Approver$/)).toBeInTheDocument();
+    const filed = BOARDS.submitted.obligations.find((o) => o.key === DORA);
+    expect(filed?.approval).toMatchObject({ version: 1, approved: [{ by: 'acc-priya' }] });
+  });
+
+  it('says when a notice was filed without its approvals, and why (F6 A5)', async () => {
+    show(BOARDS.submittedUnapproved);
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^Show \d+ waiting or closed$/ }),
+    );
+    const row = screen.getByRole('article', { name: 'DORA · Initial notification' });
+    expect(
+      within(row).getByText(
+        PANEL_COPY.row.filedUnapproved(
+          'Legal Approver',
+          'Legal could not be reached before the 4-hour deadline.',
+        ),
+      ),
+    ).toBeInTheDocument();
   });
 
   it('shows how and when a filed obligation was submitted', async () => {

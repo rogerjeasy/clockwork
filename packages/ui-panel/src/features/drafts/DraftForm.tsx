@@ -8,6 +8,7 @@ import { formatDual } from '@clockwork/shared/time';
 import { StatusIcon, usePlatformContext } from '@clockwork/ui-shared';
 import { useState, type ReactNode } from 'react';
 import { DRAFTS_COPY } from '../../copy';
+import { ApprovalSection } from './ApprovalSection';
 import { DraftFieldRow } from './DraftFieldRow';
 import { keptByRefill, requiredMissing } from './format';
 
@@ -35,6 +36,8 @@ export function DraftForm(props: {
   readonly onCompare: () => void;
   readonly onRefill: () => Promise<void>;
   readonly onMask: (fieldId: string) => void;
+  /** Opens the review of the latest version for approval (F6 A7). */
+  readonly onReview: () => void;
   /** Export and filing (F5.2), shown once a version is saved. */
   readonly filing?: (missingRequired: number) => ReactNode;
 }) {
@@ -107,6 +110,7 @@ export function DraftForm(props: {
             </Inline>
           )}
         </Stack>
+        <ApprovalSection view={props.view} selected={selected} onReview={props.onReview} />
         {version !== null && props.filing?.(missing)}
         <Inline space="space.100" shouldWrap>
           {fillable > 0 && version !== null && (
