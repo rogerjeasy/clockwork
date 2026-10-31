@@ -134,6 +134,7 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 - PII and secrets redaction pass before anything leaves the incident view; reviewer sees redactions.
 - Versioning with diff; the intermediate and final drafts inherit from earlier submissions and highlight what changed, as the regulations expect.
 - Export: PDF and structured JSON for every draft; DORA exports follow the ITS field list so compliance staff can paste or upload into the national portal. Submission is recorded manually (channel, timestamp, regulator reference number, who submitted) and that record closes the clock.
+- As built (F5.2): a saved version exports as PDF or JSON from the Drafts tab, with flagged details masked, once every required field has a value; each export is evidence of who took which version. A submission recorded from the draft names the version that was filed.
 - Amendments: SEC 8-K/A, DORA reclassification, GDPR phased notification are modelled as follow-on obligations.
 
 ### F6. Approval Workflow
