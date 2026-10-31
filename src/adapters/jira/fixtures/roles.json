@@ -1,0 +1,34 @@
+[
+  {
+    "actors": [],
+    "description": "A project role that represents administrators in a project",
+    "id": 10002,
+    "name": "Administrators",
+    "self": "https://your-domain.atlassian.net/rest/api/3/project/role/10002"
+  },
+  {
+    "actors": [],
+    "description": "Compliance owners of the project's incidents",
+    "id": 10100,
+    "name": "Compliance",
+    "self": "https://your-domain.atlassian.net/rest/api/3/project/role/10100"
+  },
+  {
+    "actors": [],
+    "description": "A project role that represents apps installed on the site",
+    "id": 10003,
+    "name": "atlassian-addons-project-access",
+    "self": "https://your-domain.atlassian.net/rest/api/3/project/role/10003"
+  },
+  {
+    "actors": [],
+    "description": "A project role that represents developers in a project",
+    "id": 10360,
+    "name": "Developers",
+    "scope": {
+      "project": { "id": "10000", "key": "KEY", "name": "Next Gen Project" },
+      "type": "PROJECT"
+    },
+    "self": "https://your-domain.atlassian.net/rest/api/3/project/MKY/role/10360"
+  }
+]

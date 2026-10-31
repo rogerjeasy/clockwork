@@ -83,7 +83,12 @@ async function view(options: {
     profiles: createMemoryProfileStore(options.profile === false ? null : DEMO_PROFILE),
     catalogue: createMemoryCatalogueStore(SEEDED),
     organizations: fakeOrganizations([{ id: '3', name: 'Acme Ltd' }]),
-    access: { forProject: () => Promise.resolve(access), holders: () => Promise.resolve([]) },
+    access: {
+      forProject: () => Promise.resolve(access),
+      forSite: () => Promise.resolve({ roles: [], jiraAdmin: access.jiraAdmin }),
+      jiraAdmin: () => Promise.resolve(access.jiraAdmin),
+      holders: () => Promise.resolve([]),
+    },
     regimes: BUILTIN_REGIMES,
     now: () => NOW,
     sha256: (input) => createHash('sha256').update(input).digest('hex'),

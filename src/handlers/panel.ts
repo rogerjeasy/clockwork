@@ -16,6 +16,7 @@ import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
 import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
+import { createSqlRoleMappingStore } from '../adapters/sql/roleMappingStore';
 import { allows, type Capability } from '../domain/access/policy';
 import {
   BUILTIN_REGIMES,
@@ -45,13 +46,20 @@ const nowIso = () => new Date().toISOString();
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 
 const jira = createJiraRestAdapter({ requestJira: asUser, http });
-const access = createCachedAccess(createJiraAccessAdapter({ requestJira: asUser, http }), {
-  ttlMs: 5 * 60_000,
-  now: () => Date.now(),
-});
 const sqlClient = createForgeSqlClient(sql);
+const roleMapping = createSqlRoleMappingStore({ client: sqlClient, sha256 });
+const access = createCachedAccess(
+  createJiraAccessAdapter({
+    requestJira: asUser,
+    // ARCHITECTURE.md §15: who is in a mapped project role or group, which a caller may not read.
+    requestJiraAsApp: (path) => api.asApp().requestJira(path),
+    mapping: async () => (await roleMapping.current())?.doc ?? null,
+    http,
+  }),
+  { ttlMs: 5 * 60_000, now: () => Date.now() },
+);
 const incidents = createSqlIncidentStore({ client: sqlClient, sha256 });
-const profiles = createSqlProfileStore({ client: sqlClient, now: nowIso });
+const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
 const events = createBoardEvents({ publish, logger });
 const catalogue = createSqlCatalogueStore({ client: sqlClient, now: nowIso });
 const organizations = createOrganizationsAdapter({
@@ -149,6 +157,10 @@ const defineHandler = createHandlerFactory({
     'draft.view': byRole('draft.view'),
     'draft.edit': byRole('draft.edit'),
     'draft.approve': byRole('draft.approve'),
+    // Settings live on the admin and global pages, never in an incident (F1.1 P1).
+    'settings.manage': () => Promise.resolve(false),
+    'profile.view': () => Promise.resolve(false),
+    'profile.edit': () => Promise.resolve(false),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),

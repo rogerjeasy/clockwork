@@ -11,6 +11,7 @@ import type { BoardEventsPort } from '../ports/boardEvents';
 import type { AppendRequest, IncidentStorePort, LoadedIncident } from '../ports/incidentStore';
 import type { JiraIssue, JiraPort, JiraUser } from '../ports/jira';
 import type { ProfileStorePort } from '../ports/profileStore';
+import type { SettingStore, SettingVersion, SettingWrite } from '../ports/settings';
 
 // In-memory ports for service tests. They behave like the adapters' contracts:
 // idempotency keys are honoured and records are folded from applied changes.
@@ -87,24 +88,66 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
   };
 }
 
+export interface MemorySettingStore<T> extends SettingStore<T> {
+  /** Every write that landed, in order. */
+  readonly saved: SettingWrite<T>[];
+  /** Makes the next save report a conflict, as a concurrent editor would. */
+  conflictNext(): void;
+}
+
+/** A setting log in memory, with the SQL log's compare-and-set and idempotency (F1.1 P5). */
+export function createMemorySettingStore<T>(
+  initial: T | null = null,
+  initialAt = '2026-01-01T00:00:00.000Z',
+): MemorySettingStore<T> {
+  const versions: SettingVersion<T>[] =
+    initial === null ? [] : [{ version: 0, doc: initial, by: null, at: initialAt, reason: null }];
+  const saved: SettingWrite<T>[] = [];
+  const keys = new Map<string, { requestHash: string; version: number }>();
+  let conflicts = 0;
+  return {
+    saved,
+    conflictNext() {
+      conflicts += 1;
+    },
+    current: () => Promise.resolve(versions.at(-1) ?? null),
+    applied(key) {
+      const used = keys.get(key);
+      return Promise.resolve(used ? { kind: 'applied' as const, ...used } : null);
+    },
+    history: (limit) => Promise.resolve(versions.toReversed().slice(0, limit)),
+    save(write) {
+      const used = keys.get(write.idempotencyKey);
+      if (used) {
+        return Promise.resolve(
+          used.requestHash === write.requestHash
+            ? { kind: 'repeat' as const, version: used.version }
+            : { kind: 'key_reused' as const },
+        );
+      }
+      const latest = versions.at(-1)?.version ?? 0;
+      if (conflicts > 0 || write.expectedVersion !== latest) {
+        conflicts = Math.max(0, conflicts - 1);
+        return Promise.resolve({ kind: 'conflict' as const });
+      }
+      const version = latest + 1;
+      versions.push({ version, doc: write.doc, by: write.by, at: write.at, reason: write.reason });
+      saved.push(write);
+      keys.set(write.idempotencyKey, { requestHash: write.requestHash, version });
+      return Promise.resolve({ kind: 'saved' as const, version });
+    },
+  };
+}
+
 export function createMemoryProfileStore(
   initial: EntityProfile | null = null,
   activatedAt = '2026-01-01T00:00:00.000Z',
-): ProfileStorePort {
-  let profile = initial;
+): ProfileStorePort & MemorySettingStore<EntityProfile> {
+  const log = createMemorySettingStore(initial, activatedAt);
   return {
-    get: () => Promise.resolve(profile),
-    activatedAt: () => Promise.resolve(profile ? activatedAt : null),
-    createIfMissing(next) {
-      if (profile) return Promise.resolve(false);
-      profile = next;
-      return Promise.resolve(true);
-    },
-    replace(expected, next) {
-      if (JSON.stringify(profile) !== JSON.stringify(expected)) return Promise.resolve(false);
-      profile = next;
-      return Promise.resolve(true);
-    },
+    ...log,
+    get: async () => (await log.current())?.doc ?? null,
+    activatedAt: async () => ((await log.current()) ? activatedAt : null),
   };
 }
 
@@ -115,6 +158,9 @@ export function fixedAccess(
 ): AccessPort {
   return {
     forProject: () => Promise.resolve(access),
+    // Site-wide, only group grants count (F1.1 P2); a test of that passes its own.
+    forSite: () => Promise.resolve({ roles: [], jiraAdmin: access.jiraAdmin }),
+    jiraAdmin: () => Promise.resolve(access.jiraAdmin),
     holders: typeof holders === 'function' ? holders : () => Promise.resolve(holders),
   };
 }

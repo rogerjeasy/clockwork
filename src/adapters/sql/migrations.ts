@@ -72,6 +72,27 @@ export const MIGRATIONS: readonly Migration[] = [
       updated_at VARCHAR(32) NOT NULL
     )`,
   },
+  // Site-wide settings as a hash-chained log (F1.1 P5): the Entity Profile and
+  // the role mapping. The (kind, version) key makes each save compare-and-set;
+  // entity_profile (v002) stays the version-0 profile until the first edit.
+  {
+    name: 'v005_setting_event',
+    statement: `CREATE TABLE IF NOT EXISTS setting_event (
+      kind VARCHAR(32) NOT NULL,
+      version INT NOT NULL,
+      doc_json MEDIUMTEXT NOT NULL,
+      reason TEXT NULL,
+      actor VARCHAR(128) NOT NULL,
+      at VARCHAR(32) NOT NULL,
+      prev_hash CHAR(64) NOT NULL,
+      hash CHAR(64) NOT NULL,
+      idempotency_key VARCHAR(64) NOT NULL,
+      request_hash CHAR(64) NOT NULL,
+      schema_version INT NOT NULL,
+      PRIMARY KEY (kind, version),
+      UNIQUE KEY uq_setting_event_idempotency (idempotency_key)
+    )`,
+  },
 ];
 
 /** The part of `@forge/sql`'s migration runner this module uses. */

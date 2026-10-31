@@ -24,7 +24,7 @@ const sqlClient = createForgeSqlClient(sql);
 const tick = createTickService({
   search: createIncidentSearchAdapter({ requestJira: asApp, http }),
   incidents: createSqlIncidentStore({ client: sqlClient, sha256 }),
-  profiles: createSqlProfileStore({ client: sqlClient, now: nowIso }),
+  profiles: createSqlProfileStore({ client: sqlClient, sha256 }),
   comments: createCommentAdapter({ requestJira: asApp, http }),
   regimes: BUILTIN_REGIMES,
   now: nowIso,

@@ -1,0 +1,23 @@
+{
+  "accountId": "5b10a2844c20165700ede21g",
+  "accountType": "atlassian",
+  "active": true,
+  "displayName": "Mia Krystof",
+  "groups": {
+    "size": 2,
+    "items": [
+      {
+        "name": "compliance-team",
+        "groupId": "276f955c-63d7-42c8-9520-92d01dca0625",
+        "self": "https://your-domain.atlassian.net/rest/api/3/group?groupId=276f955c-63d7-42c8-9520-92d01dca0625"
+      },
+      {
+        "name": "jira-developers",
+        "groupId": "952d12c3-5b5b-4d04-bb32-44d383afc4b2",
+        "self": "https://your-domain.atlassian.net/rest/api/3/group?groupId=952d12c3-5b5b-4d04-bb32-44d383afc4b2"
+      }
+    ]
+  },
+  "self": "https://your-domain.atlassian.net/rest/api/3/user?accountId=5b10a2844c20165700ede21g",
+  "timeZone": "Australia/Sydney"
+}

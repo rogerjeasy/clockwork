@@ -1,5 +1,6 @@
 import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import type { EntityProfile } from '@clockwork/shared/rules';
+import type { Hasher } from '../../domain/evidence/chain';
 import { PermissionError, UpstreamUnavailable, ValidationError } from '../../platform/errors';
 import type { BoardEventsPort } from '../../ports/boardEvents';
 import type { ImpactCataloguePort, StoredCatalogue } from '../../ports/impactCatalogue';
@@ -24,6 +25,8 @@ export interface DemoSeedDeps {
   readonly serviceDesk: ServiceDeskPort;
   readonly demo: DemoStory;
   readonly events: BoardEventsPort;
+  readonly now: () => string;
+  readonly sha256: Hasher;
 }
 
 const OWN_CATALOGUE = 'This site already describes its own services and customers.';
@@ -82,7 +85,11 @@ export async function seedDemo(
   context: ImpactContext,
   accountId: string,
 ): Promise<{ organizations: SeedOutcome }> {
-  const profile = await ensureDemoProfile(deps.profiles, deps.demo.profile);
+  const profile = await ensureDemoProfile(deps.profiles, deps.demo.profile, {
+    by: accountId,
+    at: deps.now(),
+    sha256: deps.sha256,
+  });
   if (!isDemo(context.stored, deps.demo.catalogue)) throw new ValidationError(OWN_CATALOGUE);
   const base = context.stored?.catalogue.customers.length
     ? context.stored.catalogue

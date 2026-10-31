@@ -73,7 +73,12 @@ async function view(options: {
     ),
     organizations: fakeOrganizations(options.organizations ?? [ACME]),
     serviceDesk: createFakeServiceDesk().desk,
-    access: { forProject: () => Promise.resolve(access), holders: () => Promise.resolve([]) },
+    access: {
+      forProject: () => Promise.resolve(access),
+      forSite: () => Promise.resolve({ roles: [], jiraAdmin: access.jiraAdmin }),
+      jiraAdmin: () => Promise.resolve(access.jiraAdmin),
+      holders: () => Promise.resolve([]),
+    },
     regimes: BUILTIN_REGIMES,
     demo: { profile: DEMO_PROFILE, catalogue: DEMO_CATALOGUE, ...DEMO_LINKS },
     now: () => now,

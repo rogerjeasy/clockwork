@@ -1,0 +1,42 @@
+{
+  "isLast": true,
+  "maxResults": 50,
+  "self": "https://your-domain.atlassian.net/rest/api/3/group/member?groupId=276f955c-63d7-42c8-9520-92d01dca0625&includeInactiveUsers=false&startAt=0&maxResults=50",
+  "startAt": 0,
+  "total": 3,
+  "values": [
+    {
+      "accountId": "5b10a2844c20165700ede21g",
+      "accountType": "atlassian",
+      "active": true,
+      "avatarUrls": {},
+      "displayName": "Mia",
+      "key": "",
+      "name": "",
+      "self": "https://your-domain.atlassian.net/rest/api/3/user?accountId=5b10a2844c20165700ede21g",
+      "timeZone": "Australia/Sydney"
+    },
+    {
+      "accountId": "5b10a0effa615349cb016cd8",
+      "accountType": "atlassian",
+      "active": false,
+      "avatarUrls": {},
+      "displayName": "Will",
+      "key": "",
+      "name": "",
+      "self": "https://your-domain.atlassian.net/rest/api/3/user?accountId=5b10a0effa615349cb016cd8",
+      "timeZone": "Australia/Sydney"
+    },
+    {
+      "accountId": "557058:automation-bot",
+      "accountType": "app",
+      "active": true,
+      "avatarUrls": {},
+      "displayName": "Automation for Jira",
+      "key": "",
+      "name": "",
+      "self": "https://your-domain.atlassian.net/rest/api/3/user?accountId=557058:automation-bot",
+      "timeZone": "UTC"
+    }
+  ]
+}

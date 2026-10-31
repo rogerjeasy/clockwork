@@ -20,6 +20,8 @@ modules:
         function: resolver-pages
       title: Clockwork
       icon: resource:icons;clock.svg
+  # The global page's sidebar (F1.1 P1): the wall across incidents, and the
+  # Entity Profile, which Compliance Owners edit as well as Jira admins.
   jira:globalPage:
     - key: cw-global-page
       resource: ui-pages
@@ -27,6 +29,23 @@ modules:
         function: resolver-pages
       title: Clockwork
       icon: resource:icons;clock.svg
+      pages:
+        - title: Obligations
+          route: obligations
+        - title: Entity profile
+          route: profile
+  # Jira settings → Apps (F1.1 P1): Setup and role mapping, for Jira admins, as
+  # tabs on one page, because the page Manage apps opens as "Get started" and
+  # "Configure" cannot have subpages.
+  jira:adminPage:
+    - key: cw-admin-page
+      resource: ui-pages
+      resolver:
+        function: resolver-admin
+      title: Clockwork
+      icon: resource:icons;clock.svg
+      useAsGetStarted: true
+      useAsConfig: true
   # Forge SQL: the evidence log and the entity profile. Adding it forced a major version.
   sql:
     - key: main
@@ -53,6 +72,8 @@ modules:
       handler: handlers/panel.handler
     - key: resolver-pages
       handler: handlers/pages.handler
+    - key: resolver-admin
+      handler: handlers/admin.handler
     - key: migrations
       handler: handlers/migrations.run
     - key: tick
@@ -85,6 +106,9 @@ permissions:
     - manage:servicedesk-customer
     # GET /rest/servicedeskapi/servicedesk to find the incident project's service desk (organizations adapter).
     - read:servicedesk-request
+    # GET /rest/api/3/role for the Roles page's project roles (directory adapter), and, as the app,
+    # GET /rest/api/3/group/member for who holds a role mapped to a group (access adapter, F1.1 P3).
+    - manage:jira-configuration
   content:
     styles:
       # Atlaskit and Compiled inject <style> tags at runtime.

@@ -1,15 +1,12 @@
 import type { EntityProfile } from '@clockwork/shared/rules';
+import type { SettingStore } from './settings';
 
-/** The installation's Entity Profile. */
-export interface ProfileStorePort {
+/** The installation's Entity Profile, kept as a log of versions (F1.1 P5). */
+export interface ProfileStorePort extends SettingStore<EntityProfile> {
   get(): Promise<EntityProfile | null>;
-  /** When the profile was set up: thresholds crossed before then are not chased. */
-  activatedAt(): Promise<string | null>;
-  /** Saves the profile only if none exists; returns false when one already did. */
-  createIfMissing(profile: EntityProfile): Promise<boolean>;
   /**
-   * Replaces the profile only if it is still `expected`, keeping the set-up
-   * time; false when it changed since it was read.
+   * When the profile was first set up: thresholds crossed before then are not
+   * chased. Editing the profile never moves it.
    */
-  replace(expected: EntityProfile, next: EntityProfile): Promise<boolean>;
+  activatedAt(): Promise<string | null>;
 }

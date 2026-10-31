@@ -138,7 +138,15 @@ describe('ImpactService.get', () => {
   it('offers no demo on a site with its own entity profile, where loading it would fail', async () => {
     const own = { ...DEMO_PROFILE, name: 'Contoso group' };
     const { impact, profiles } = setup({ access: ADMIN, catalogue: EMPTY_CATALOGUE });
-    await profiles.replace(DEMO_PROFILE, own);
+    await profiles.save({
+      doc: own,
+      expectedVersion: 0,
+      by: 'acc-admin',
+      at: NOW,
+      reason: null,
+      idempotencyKey: 'own-profile',
+      requestHash: 'r'.repeat(64),
+    });
     const view = await impact.get('INC-412', 'a');
     expect(view.access.canLoadDemo).toBe(false);
   });

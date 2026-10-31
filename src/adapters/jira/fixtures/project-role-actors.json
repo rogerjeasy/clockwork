@@ -1,0 +1,26 @@
+{
+  "actors": [
+    {
+      "actorGroup": {
+        "displayName": "jira-developers",
+        "groupId": "952d12c3-5b5b-4d04-bb32-44d383afc4b2",
+        "name": "jira-developers"
+      },
+      "displayName": "jira-developers",
+      "id": 10240,
+      "name": "jira-developers",
+      "type": "atlassian-group-role-actor",
+      "user": "jira-developers"
+    },
+    {
+      "actorUser": { "accountId": "5b10a0effa615349cb016cd9" },
+      "displayName": "Will Ponder",
+      "id": 10241,
+      "type": "atlassian-user-role-actor"
+    }
+  ],
+  "description": "A project role that represents compliance owners in a project",
+  "id": 10100,
+  "name": "Compliance",
+  "self": "https://your-domain.atlassian.net/rest/api/3/project/INC/role/10100"
+}

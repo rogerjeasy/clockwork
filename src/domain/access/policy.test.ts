@@ -139,4 +139,19 @@ describe('allowsDraft (F5 D6, DESIGN.md §4)', () => {
     expect(allows('draft.approve', as(['legal']))).toBe(true);
     expect(allows('draft.approve', as(['executive', 'auditor']))).toBe(false);
   });
+
+  it('lets only Jira admins map roles and see the setup (F1.1 P1)', () => {
+    expect(allows('settings.manage', as([], true))).toBe(true);
+    expect(allows('settings.manage', as(['compliance']))).toBe(false);
+  });
+
+  it('lets everyone read the entity profile (F1.1 P2)', () => {
+    expect(allows('profile.view', as([]))).toBe(true);
+  });
+
+  it('lets Jira admins and site-wide Compliance Owners edit the entity profile (F1.1 P2)', () => {
+    expect(allows('profile.edit', as([], true))).toBe(true);
+    expect(allows('profile.edit', as(['compliance']))).toBe(true);
+    expect(allows('profile.edit', as(['legal', 'dpo', 'account']))).toBe(false);
+  });
 });

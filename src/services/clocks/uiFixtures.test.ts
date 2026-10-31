@@ -11,8 +11,8 @@ import type { ProjectAccess } from '../../ports/access';
 import {
   createMemoryIncidentStore,
   createMemoryProfileStore,
-  fakeJira,
   createRecordingEvents,
+  fakeJira,
 } from '../../testing/fakes';
 import { createClockService } from './clockService';
 
@@ -83,7 +83,12 @@ async function board(options: {
           ? DEMO_PROFILE
           : options.profile,
     ),
-    access: { forProject: () => Promise.resolve(access), holders: () => Promise.resolve([]) },
+    access: {
+      forProject: () => Promise.resolve(access),
+      forSite: () => Promise.resolve({ roles: [], jiraAdmin: access.jiraAdmin }),
+      jiraAdmin: () => Promise.resolve(access.jiraAdmin),
+      holders: () => Promise.resolve([]),
+    },
     regimes: BUILTIN_REGIMES,
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
     grounds: () => Promise.resolve({ factsHash: '0'.repeat(64), record: null }),

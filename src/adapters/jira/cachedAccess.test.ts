@@ -13,8 +13,22 @@ function setup() {
   let now = 0;
   const forProject = vi.fn<AccessPort['forProject']>(() => Promise.resolve(ADMIN));
   const holders = vi.fn<AccessPort['holders']>(() => Promise.resolve(['acc-priya']));
-  const access = createCachedAccess({ forProject, holders }, { ttlMs: 300_000, now: () => now });
-  return { access, forProject, holders, advance: (ms: number) => (now += ms) };
+  const forSite = vi.fn<AccessPort['forSite']>(() =>
+    Promise.resolve({ roles: ['compliance'], jiraAdmin: true }),
+  );
+  const jiraAdmin = vi.fn<AccessPort['jiraAdmin']>(() => Promise.resolve(true));
+  const access = createCachedAccess(
+    { forProject, forSite, holders, jiraAdmin },
+    { ttlMs: 300_000, now: () => now },
+  );
+  return {
+    access,
+    forProject,
+    forSite,
+    holders,
+    jiraAdmin,
+    advance: (ms: number) => (now += ms),
+  };
 }
 
 const tomasz = { accountId: 'acc-tomasz', projectKey: 'INC' };
@@ -63,5 +77,24 @@ describe('createCachedAccess (ARCHITECTURE.md §15: roles cached for 5 minutes)'
     await access.holders(request);
     await expect(access.holders(request)).resolves.toEqual(['acc-priya']);
     expect(holders).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks Jira every time whether someone is a Jira admin', async () => {
+    const { access, jiraAdmin } = setup();
+    await access.jiraAdmin({ accountId: 'acc-tomasz' });
+    await access.jiraAdmin({ accountId: 'acc-tomasz' });
+    expect(jiraAdmin).toHaveBeenCalledTimes(2);
+  });
+
+  it('remembers a person’s site-wide access apart from their project access (F1.1 P2)', async () => {
+    const { access, forSite, forProject } = setup();
+    await access.forSite({ accountId: 'acc-tomasz' });
+    await expect(access.forSite({ accountId: 'acc-tomasz' })).resolves.toEqual({
+      roles: ['compliance'],
+      jiraAdmin: true,
+    });
+    await access.forProject(tomasz);
+    expect(forSite).toHaveBeenCalledTimes(1);
+    expect(forProject).toHaveBeenCalledTimes(1);
   });
 });
