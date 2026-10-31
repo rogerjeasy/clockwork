@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allows, allowsManual, allowsSubmission, type AccessFacts } from './policy';
+import { allows, allowsDraft, allowsManual, allowsSubmission, type AccessFacts } from './policy';
 
 const as = (
   roles: AccessFacts['roles'],
@@ -102,5 +102,36 @@ describe('allowsSubmission for contract notices', () => {
 
   it('keeps other hand-added obligations to the Compliance Owner', () => {
     expect(allowsSubmission(as(['account']), null)).toBe(false);
+  });
+});
+
+describe('allowsDraft (F5 D6, DESIGN.md §4)', () => {
+  it('lets Compliance and Legal view and edit every regime’s notice', () => {
+    for (const kind of ['classification', 'materiality', 'data_risk'] as const) {
+      expect(allowsDraft(as(['compliance']), kind)).toBe(true);
+      expect(allowsDraft(as(['legal']), kind)).toBe(true);
+    }
+  });
+
+  it('lets the DPO draft data-risk notices only', () => {
+    expect(allowsDraft(as(['dpo']), 'data_risk')).toBe(true);
+    expect(allowsDraft(as(['dpo']), 'classification')).toBe(false);
+  });
+
+  it('lets the Account Owner draft contract notices, beside Compliance and Legal', () => {
+    expect(allowsDraft(as(['account']), null, true)).toBe(true);
+    expect(allowsDraft(as(['account']), null, false)).toBe(false);
+    expect(allowsDraft(as(['compliance']), null, false)).toBe(true);
+  });
+
+  it('keeps drafts from responders, executives and auditors', () => {
+    expect(allowsDraft(as([]), 'classification')).toBe(false);
+    expect(allowsDraft(as(['executive', 'auditor']), 'data_risk')).toBe(false);
+  });
+
+  it('lets anyone who may draft some notice reach the Drafts tab', () => {
+    expect(allows('draft.view', as(['dpo']))).toBe(true);
+    expect(allows('draft.edit', as(['account']))).toBe(true);
+    expect(allows('draft.view', as(['executive']))).toBe(false);
   });
 });

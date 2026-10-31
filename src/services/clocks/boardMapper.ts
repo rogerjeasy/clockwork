@@ -164,6 +164,7 @@ export function toBoard(source: BoardSource): Board {
         // are added from the Impact tab, which checks with the contract in hand.
         addManual: profile !== null && allowsManual(facts, false),
         useDemoProfile: profile === null && allows('profile.useDemo', facts),
+        draft: allows('draft.view', facts),
       },
     },
   };

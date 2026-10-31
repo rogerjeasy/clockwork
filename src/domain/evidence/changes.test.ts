@@ -152,6 +152,7 @@ describe('EVENT_TYPE', () => {
       submission: 'obligation.submitted',
       impact_services: 'impact.services_set',
       fact: 'fact.recorded',
+      draft: 'draft.saved',
     });
   });
 });

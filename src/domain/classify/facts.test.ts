@@ -9,6 +9,7 @@ import {
   resolveFacts,
   type EnteredFact,
   type FactKey,
+  movesWithClock,
 } from './facts';
 
 const AWARENESS = '2026-11-14T01:12:00.000Z';
@@ -329,5 +330,21 @@ describe('inputsFor', () => {
       'incident.memberStatesAffected',
       'incident.clientsAffected',
     ]);
+  });
+});
+
+describe('movesWithClock', () => {
+  it('is true only for a duration Clockwork derives from awareness, not one a person entered', () => {
+    const derived = { kind: 'derived', from: 'incident' } as const;
+    const entered = {
+      kind: 'entered',
+      by: 'a',
+      at: '2026-11-14T02:00:00.000Z',
+      note: null,
+      overrides: true,
+    } as const;
+    expect(movesWithClock({ path: 'incident.durationHours', source: derived })).toBe(true);
+    expect(movesWithClock({ path: 'incident.durationHours', source: entered })).toBe(false);
+    expect(movesWithClock({ path: 'incident.downtimeHours', source: derived })).toBe(false);
   });
 });

@@ -1,0 +1,184 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { DraftsView } from '@clockwork/shared';
+import { describe, expect, it } from 'vitest';
+import type { RecordChange } from '../../domain/evidence/changes';
+import {
+  BUILTIN_REGIMES,
+  BUILTIN_TEMPLATES,
+  DEMO_CATALOGUE,
+  DEMO_PROFILE,
+} from '../../domain/rules/builtin';
+import type { ProjectAccess } from '../../ports/access';
+import {
+  createMemoryIncidentStore,
+  createMemoryProfileStore,
+  createRecordingEvents,
+  fakeJira,
+  fixedAccess,
+} from '../../testing/fakes';
+import { createMemoryCatalogueStore, fakeOrganizations } from '../../testing/impactFakes';
+import { createDraftService } from './draftService';
+
+// The drafts views the UI tests and the preview render, produced by the real
+// service, engine and templates: also the golden fill of each template on the
+// demo incident. Regenerate with UPDATE_UI_FIXTURES=1 after an intentional change.
+
+const FILE = fileURLToPath(
+  new URL('../../../packages/ui-shared/src/testing/fixtures/drafts.json', import.meta.url),
+);
+const ISSUE = {
+  id: '10412',
+  key: 'INC-412',
+  summary: 'Card payments failing at checkout',
+  projectKey: 'INC',
+  createdAt: '2026-11-14T01:12:00.000Z',
+};
+const COMPLIANCE: ProjectAccess = {
+  roles: ['compliance', 'legal', 'dpo'],
+  source: 'project_admin',
+  jiraAdmin: false,
+  canEditIssues: true,
+};
+const DORA = 'northwind-payments:eu-dora:initial';
+const GDPR = 'northwind-payments:eu-gdpr:supervisory_authority';
+let keys = 0;
+const key = () => `00000000-0000-4000-8000-${String((keys += 1)).padStart(12, '0')}`;
+
+const decision = (
+  regimeId: string,
+  outcome: string,
+  entityIds: string[],
+  kind: 'classification' | 'data_risk',
+): RecordChange => ({
+  kind: 'decision',
+  rationale: 'Assessed on the incident bridge.',
+  decision: {
+    id: `d-${regimeId}`,
+    regimeId,
+    entityIds,
+    kind,
+    outcome,
+    decidedAt: '2026-11-14T01:44:00.000Z',
+    decidedBy: 'acc-tomasz',
+  },
+});
+
+async function setup(now: string) {
+  let clock = '2026-11-14T01:44:00.000Z';
+  const incidents = createMemoryIncidentStore();
+  const record = async (change: RecordChange) =>
+    incidents.append({
+      issueId: ISSUE.id,
+      issueKey: ISSUE.key,
+      expectedHead: (await incidents.load(ISSUE.id)).head,
+      idempotencyKey: key(),
+      requestHash: 'r',
+      change,
+      actor: 'acc-tomasz',
+      at: clock,
+    });
+  await record({
+    kind: 'impact_services',
+    services: [
+      { id: 'auth-gateway', name: 'auth-gateway' },
+      { id: 'card-vault', name: 'card-vault' },
+    ],
+    reason: null,
+    by: 'acc-tomasz',
+    at: '2026-11-14T01:20:00.000Z',
+  });
+  await record({
+    kind: 'fact',
+    fact: {
+      path: 'incident.downtimeHours',
+      entityId: 'northwind-payments',
+      entry: { kind: 'value', value: 3 },
+      note: null,
+      by: 'acc-tomasz',
+      at: '2026-11-14T01:40:00.000Z',
+    },
+  });
+  await record(decision('eu-dora', 'major', ['northwind-payments'], 'classification'));
+  await record(
+    decision('eu-gdpr', 'risk', ['northwind-payments', 'northwind-digital'], 'data_risk'),
+  );
+  const service = createDraftService({
+    jira: fakeJira(ISSUE, [{ accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' }]),
+    incidents,
+    profiles: createMemoryProfileStore(DEMO_PROFILE),
+    catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
+    organizations: fakeOrganizations([]),
+    access: fixedAccess(COMPLIANCE),
+    regimes: BUILTIN_REGIMES,
+    templates: BUILTIN_TEMPLATES,
+    now: () => clock,
+    newId: () => `draft-${String(keys)}`,
+    sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
+    events: createRecordingEvents(),
+  });
+  const advance = (to: string) => {
+    clock = to;
+  };
+  advance(now);
+  return { service, record, advance };
+}
+
+async function generate(): Promise<Record<string, DraftsView>> {
+  const list = await (
+    await setup('2026-11-14T04:50:00.000Z')
+  ).service.get('INC-412', 'acc-tomasz', null);
+  const fresh = await (
+    await setup('2026-11-14T04:50:00.000Z')
+  ).service.get('INC-412', 'acc-tomasz', DORA);
+
+  const saving = await setup('2026-11-14T03:00:00.000Z');
+  await saving.service.save('INC-412', 'acc-tomasz', {
+    obligationKey: DORA,
+    basedOn: null,
+    edits: {
+      '2.4':
+        'Card authorisations for EU customers have failed since 01:05 CET. The authorisation gateway rejects requests after a configuration change; the cause is being confirmed.',
+      '2.7': 'it_security',
+      '2.9': true,
+      '1.15': 'EUR',
+    },
+    refill: false,
+    idempotencyKey: key(),
+  });
+  saving.advance('2026-11-14T03:20:00.000Z');
+  await saving.service.save('INC-412', 'acc-tomasz', {
+    obligationKey: DORA,
+    basedOn: 1,
+    edits: { '2.10': 'A customer reported card 4111 1111 1111 1111 as declined.' },
+    refill: false,
+    idempotencyKey: key(),
+  });
+  // A fact changes after the save: the filled value is marked, not overwritten.
+  await saving.record({
+    kind: 'fact',
+    fact: {
+      path: 'incident.clientsAffected',
+      entityId: 'northwind-payments',
+      entry: { kind: 'value', value: 4200 },
+      note: null,
+      by: 'acc-tomasz',
+      at: '2026-11-14T03:30:00.000Z',
+    },
+  });
+  saving.advance('2026-11-14T04:50:00.000Z');
+  const saved = await saving.service.get('INC-412', 'acc-tomasz', DORA);
+  const gdpr = await (
+    await setup('2026-11-14T04:50:00.000Z')
+  ).service.get('INC-412', 'acc-tomasz', GDPR);
+  return { list, fresh, saved, gdpr };
+}
+
+describe('UI drafts fixtures', () => {
+  it('match what the service, engine and templates produce', async () => {
+    const generated = `${JSON.stringify(await generate(), null, 2)}\n`;
+    if (process.env['UPDATE_UI_FIXTURES'] === '1') writeFileSync(FILE, generated);
+    expect(readFileSync(FILE, 'utf8')).toBe(generated);
+  });
+});

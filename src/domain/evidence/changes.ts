@@ -1,4 +1,5 @@
 import type { EnteredFact } from '../classify/facts';
+import type { DraftVersion } from '../drafts/draft';
 import type { Decision } from '../obligations/decisions';
 import type {
   Extension,
@@ -60,6 +61,11 @@ export type RecordChange =
        */
       readonly kind: 'fact';
       readonly fact: EnteredFact;
+    }
+  | {
+      /** A saved version of a notice (F5 D4). It feeds the Drafts tab, not the engine. */
+      readonly kind: 'draft';
+      readonly draft: DraftVersion;
     };
 
 /** The evidence event type of each kind of change. */
@@ -73,6 +79,7 @@ export const EVENT_TYPE = {
   submission: 'obligation.submitted',
   impact_services: 'impact.services_set',
   fact: 'fact.recorded',
+  draft: 'draft.saved',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */

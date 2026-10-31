@@ -1,9 +1,13 @@
 import { parseImpactCatalogue, type ImpactCatalogue } from '@clockwork/shared/impact';
 import {
+  checkTemplate,
   parseEntityProfile,
   parseRegime,
+  templateSchema,
   type EntityProfile,
   type Regime,
+  type Template,
+  type TemplateReport,
 } from '@clockwork/shared/rules';
 import northwindImpact from '../../../rules/demo/northwind-impact.json';
 import northwind from '../../../rules/demo/northwind-profile.json';
@@ -12,6 +16,11 @@ import gdpr from '../../../rules/regimes/eu-gdpr.json';
 import nis2 from '../../../rules/regimes/eu-nis2.json';
 import fcaPra from '../../../rules/regimes/uk-fca-pra.json';
 import sec from '../../../rules/regimes/us-sec-8k.json';
+import doraTemplate from '../../../rules/templates/eu-dora.json';
+import gdprTemplate from '../../../rules/templates/eu-gdpr.json';
+import manualTemplate from '../../../rules/templates/manual.json';
+import nis2Template from '../../../rules/templates/eu-nis2.json';
+import secTemplate from '../../../rules/templates/us-sec-8k.json';
 
 function nameOf(input: unknown, index: number): string {
   if (
@@ -41,6 +50,42 @@ export function loadRegimes(inputs: readonly unknown[]): readonly Regime[] {
 
 /** The regimes shipped with this app version (design D4). */
 export const BUILTIN_REGIMES: readonly Regime[] = loadRegimes([dora, nis2, gdpr, sec, fcaPra]);
+
+/** Validates notice templates, failing loudly on the first invalid one (F5 D2). */
+export function loadTemplates(inputs: readonly unknown[]): readonly Template[] {
+  return inputs.map((input) => {
+    const parsed = templateSchema.safeParse(input);
+    const problems = parsed.success ? checkTemplate(parsed.data) : [parsed.error.message];
+    if (!parsed.success || problems.length > 0) {
+      const name =
+        typeof input === 'object' && input !== null && 'regime' in input
+          ? String(input.regime)
+          : '?';
+      throw new Error(`Invalid template "${name}": ${problems.join(' ')}`);
+    }
+    return parsed.data;
+  });
+}
+
+/** The notice templates shipped with this app version. */
+export const BUILTIN_TEMPLATES: readonly Template[] = loadTemplates([
+  doraTemplate,
+  nis2Template,
+  gdprTemplate,
+  secTemplate,
+  manualTemplate,
+]);
+
+/** The template and report that serve an obligation, or null when none does. */
+export function templateReportFor(
+  templates: readonly Template[],
+  regimeId: string,
+  obligationKind: string,
+): { readonly template: Template; readonly report: TemplateReport } | null {
+  const template = templates.find((candidate) => candidate.regime === regimeId);
+  const report = template?.reports.find((r) => r.obligation_kinds.includes(obligationKind));
+  return template && report ? { template, report } : null;
+}
 
 /** Validates an Entity Profile, failing loudly when it is invalid. */
 export function loadProfile(input: unknown): EntityProfile {

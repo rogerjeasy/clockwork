@@ -3,7 +3,6 @@ import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import type { Regime } from '@clockwork/shared/rules';
 import { allows } from '../../domain/access/policy';
 import { decisionBasis, type DecisionBasis } from '../../domain/classify/basis';
-import { classify, type Classification } from '../../domain/classify/classification';
 import type { RecordChange } from '../../domain/evidence/changes';
 import { PermissionError, ValidationError } from '../../platform/errors';
 import type { AccessPort } from '../../ports/access';
@@ -60,21 +59,7 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
   const reader = createIncidentReader(deps);
   const load = (issueKey: string, accountId: string) => reader.read(issueKey, accountId);
 
-  function classificationOf(snapshot: IncidentSnapshot): Classification {
-    if (!snapshot.profile) {
-      return { facts: [], factsHash: deps.sha256(canonicalJson({ facts: [] })), regimes: [] };
-    }
-    return classify({
-      profile: snapshot.profile,
-      regimes: deps.regimes,
-      impact: reader.impactOf(snapshot),
-      awarenessAt: snapshot.issue.createdAt,
-      resolvedAt: snapshot.issue.resolvedAt ?? null,
-      now: snapshot.now,
-      entered: snapshot.facts,
-      sha256: deps.sha256,
-    });
-  }
+  const classificationOf = (snapshot: IncidentSnapshot) => reader.classificationOf(snapshot);
 
   async function view(snapshot: IncidentSnapshot): Promise<ClassifyView> {
     const accounts = [...new Set(snapshot.facts.map((fact) => fact.by))];

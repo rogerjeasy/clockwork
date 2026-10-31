@@ -15,13 +15,20 @@ import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { allows, type Capability } from '../domain/access/policy';
-import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_LINKS, DEMO_PROFILE } from '../domain/rules/builtin';
+import {
+  BUILTIN_REGIMES,
+  BUILTIN_TEMPLATES,
+  DEMO_CATALOGUE,
+  DEMO_LINKS,
+  DEMO_PROFILE,
+} from '../domain/rules/builtin';
 import { createAuthorizer, type Policy } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { createLogger } from '../platform/logger';
 import type { RequestContext } from '../platform/requestContext';
 import { createClassifyService } from '../services/classify/classifyService';
 import { createClockService } from '../services/clocks/clockService';
+import { createDraftService } from '../services/drafts/draftService';
 import { createImpactService } from '../services/impact/impactService';
 
 // Composition root for the issue panel: dependencies are built once per
@@ -93,6 +100,21 @@ const impact = createImpactService({
   events,
 });
 
+const drafts = createDraftService({
+  jira,
+  incidents,
+  profiles,
+  catalogue,
+  organizations,
+  access,
+  regimes: BUILTIN_REGIMES,
+  templates: BUILTIN_TEMPLATES,
+  now: nowIso,
+  newId: randomUUID,
+  sha256,
+  events,
+});
+
 const projectScope = z.object({ projectKey: z.string() });
 
 /** Checks a role-based capability with the same policy the board uses to offer actions. */
@@ -116,6 +138,8 @@ const defineHandler = createHandlerFactory({
     'profile.useDemo': byRole('profile.useDemo'),
     'impact.edit': byRole('impact.edit'),
     'facts.enter': byRole('facts.enter'),
+    'draft.view': byRole('draft.view'),
+    'draft.edit': byRole('draft.edit'),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),
@@ -202,6 +226,27 @@ const handlers = {
     scope: issueScope,
     run: ({ scope, caller, input }) =>
       classification.recordFact(scope.issueKey, caller.accountId, input),
+  }),
+  // Drafts: the role check here admits anyone who may draft some notice; the
+  // service checks each obligation's own regime (F5 D6).
+  'v1.drafts.get': defineHandler({
+    contract: contracts['v1.drafts.get'],
+    capability: 'draft.view',
+    scope: issueScope,
+    run: ({ scope, caller, input }) =>
+      drafts.get(scope.issueKey, caller.accountId, input.obligationKey),
+  }),
+  'v1.drafts.save': defineHandler({
+    contract: contracts['v1.drafts.save'],
+    capability: 'draft.edit',
+    scope: issueScope,
+    run: ({ scope, caller, input }) => drafts.save(scope.issueKey, caller.accountId, input),
+  }),
+  'v1.drafts.compare': defineHandler({
+    contract: contracts['v1.drafts.compare'],
+    capability: 'draft.view',
+    scope: issueScope,
+    run: ({ scope, caller, input }) => drafts.compare(scope.issueKey, caller.accountId, input),
   }),
 } satisfies Record<PanelContractKey, unknown>;
 

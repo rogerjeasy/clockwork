@@ -109,7 +109,14 @@ describe('getBoard with the demo profile', () => {
       roles: ['dpo'],
       source: 'mapped',
       decisionKinds: ['data_risk'],
-      can: { recordDecision: true, pauseExtend: false, addManual: false, useDemoProfile: false },
+      can: {
+        recordDecision: true,
+        pauseExtend: false,
+        addManual: false,
+        useDemoProfile: false,
+        // The DPO drafts data-risk notices (F5 D6).
+        draft: true,
+      },
     });
   });
 

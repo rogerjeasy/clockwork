@@ -123,6 +123,27 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
     }),
   }),
   z.object({
+    kind: z.literal('draft'),
+    draft: z.object({
+      id: text,
+      obligationKey: text,
+      version: z.int().positive(),
+      template: z.object({ id: text, version: text, report: text }),
+      // Field ids are the template's own: a field renamed later stays readable.
+      fields: z.record(
+        text,
+        z.object({
+          value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).nullable(),
+          origin: z.enum(['filled', 'edited', 'person', 'missing']),
+          sources: z.array(text),
+        }),
+      ),
+      contentHash: text,
+      savedBy: text,
+      savedAt: text,
+    }),
+  }),
+  z.object({
     kind: z.literal('impact_services'),
     services: z.array(z.object({ id: text, name: text })),
     reason: text.nullable(),

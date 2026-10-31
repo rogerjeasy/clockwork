@@ -1,6 +1,9 @@
 import { EMPTY_CATALOGUE, type IncidentImpact } from '@clockwork/shared/impact';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
+import { classify, type Classification } from '../../domain/classify/classification';
 import type { EnteredFact } from '../../domain/classify/facts';
+import type { DraftVersion } from '../../domain/drafts/draft';
+import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import {
   resolveImpact,
   type AffectedServicesRecord,
@@ -22,6 +25,7 @@ export interface IncidentReaderDeps {
   readonly access: AccessPort;
   readonly regimes: readonly Regime[];
   readonly now: () => string;
+  readonly sha256: Hasher;
 }
 
 /** Everything the Impact and Classify views of one incident are built from. */
@@ -33,6 +37,7 @@ export interface IncidentSnapshot {
   readonly records: IncidentRecords;
   readonly affected: AffectedServicesRecord | null;
   readonly facts: readonly EnteredFact[];
+  readonly drafts: readonly DraftVersion[];
   readonly access: ProjectAccess;
   readonly stored: StoredCatalogue | null;
   readonly organizations: OrganizationsOnIncident;
@@ -43,9 +48,11 @@ export interface IncidentReader {
   read(issueKey: string, accountId: string): Promise<IncidentSnapshot>;
   /** What the incident touches; null without an entity profile. */
   impactOf(snapshot: IncidentSnapshot): IncidentImpact | null;
+  /** The checklist assessment (F2); empty without an entity profile. */
+  classificationOf(snapshot: IncidentSnapshot): Classification;
 }
 
-/** One way to read an incident for the Impact and Classify tabs, so the two never disagree. */
+/** One way to read an incident for the Impact, Classify and Drafts tabs, so they never disagree. */
 export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
   return {
     async read(issueKey, accountId) {
@@ -70,10 +77,27 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
         records: loaded.records,
         affected: loaded.affected,
         facts: loaded.facts,
+        drafts: loaded.drafts,
         access,
         stored,
         organizations,
       };
+    },
+
+    classificationOf(snapshot) {
+      if (!snapshot.profile) {
+        return { facts: [], factsHash: deps.sha256(canonicalJson({ facts: [] })), regimes: [] };
+      }
+      return classify({
+        profile: snapshot.profile,
+        regimes: deps.regimes,
+        impact: this.impactOf(snapshot),
+        awarenessAt: snapshot.issue.createdAt,
+        resolvedAt: snapshot.issue.resolvedAt ?? null,
+        now: snapshot.now,
+        entered: snapshot.facts,
+        sha256: deps.sha256,
+      });
     },
 
     impactOf(snapshot) {

@@ -29,12 +29,13 @@ describe('JiraRestAdapter.getIssue', () => {
     await expect(adapter.getIssue('INC-7')).resolves.toEqual({
       id: '10042',
       key: 'INC-7',
+      summary: 'Card payments failing at checkout',
       projectKey: 'INC',
       createdAt: '2026-11-14T04:44:00.000Z',
       resolvedAt: null,
     });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
-      route`/rest/api/3/issue/${'INC-7'}?fields=created,project,resolutiondate`.value,
+      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate`.value,
     );
   });
 

@@ -81,6 +81,11 @@ const keyOf = (key: { readonly path: string; readonly entityId: string | null })
 // Duration so far is computed from awareness, so it moves every minute; the
 // hash binds to the awareness instant instead (F2 D16).
 const TIME_DERIVED: ReadonlySet<FactPath> = new Set<FactPath>(['incident.durationHours']);
+
+/** Whether a resolved fact's value moves with the clock: derived from awareness, not entered. */
+export function movesWithClock(fact: Pick<ResolvedFact, 'path' | 'source'>): boolean {
+  return fact.source.kind === 'derived' && TIME_DERIVED.has(fact.path);
+}
 const HOUR_MS = 3_600_000;
 
 function deriveIncident(input: ResolveFactsInput, path: IncidentFactPath): Derived | null {

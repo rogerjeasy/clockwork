@@ -224,6 +224,8 @@ describe('createAuthorizer', () => {
       'profile.useDemo': deny,
       'impact.edit': deny,
       'facts.enter': deny,
+      'draft.view': deny,
+      'draft.edit': deny,
     });
     await expect(
       authorizer.can('incident.view', { accountId: 'a' }, { issueKey: 'INC-1' }),

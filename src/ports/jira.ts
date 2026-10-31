@@ -3,6 +3,8 @@ export interface JiraIssue {
   /** Stable for the life of the issue; the key changes if it moves project. */
   readonly id: string;
   readonly key: string;
+  /** Absent where it was not read. */
+  readonly summary?: string | undefined;
   readonly projectKey: string;
   readonly createdAt: string;
   /** When the incident was resolved; null while open, absent where it was not read. */

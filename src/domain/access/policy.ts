@@ -10,7 +10,9 @@ export type Capability =
   | 'submission.record'
   | 'profile.useDemo'
   | 'impact.edit'
-  | 'facts.enter';
+  | 'facts.enter'
+  | 'draft.view'
+  | 'draft.edit';
 
 /** What the access check knows about a caller on one project. */
 export interface AccessFacts {
@@ -40,6 +42,19 @@ const MANUAL_SUBMITTERS: readonly Role[] = ['compliance'];
 // The Account Owner owns contractual customer notices (DESIGN.md §4, design D17).
 const CONTRACT_KEEPERS: readonly Role[] = ['compliance', 'legal', 'account'];
 const CONTRACT_SUBMITTERS: readonly Role[] = ['compliance', 'account'];
+// Notices carry incident detail and sometimes personal data (ADR-7): Compliance
+// and Legal draft every regime's, the DPO data-risk ones, the Account Owner
+// contract notices (F5 D6).
+const DRAFTERS: Record<DecisionKind, readonly Role[]> = {
+  classification: ['compliance', 'legal'],
+  materiality: ['compliance', 'legal'],
+  data_risk: ['compliance', 'legal', 'dpo'],
+};
+const MANUAL_DRAFTERS: readonly Role[] = ['compliance', 'legal'];
+const CONTRACT_DRAFTERS: readonly Role[] = ['compliance', 'legal', 'account'];
+const ANY_DRAFTER: readonly Role[] = [
+  ...new Set([...Object.values(DRAFTERS).flat(), ...CONTRACT_DRAFTERS]),
+];
 const ANY_SUBMITTER: readonly Role[] = [
   ...new Set([...Object.values(SUBMITTERS).flat(), ...MANUAL_SUBMITTERS, ...CONTRACT_SUBMITTERS]),
 ];
@@ -72,6 +87,11 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
     case 'facts.enter':
       // Recording facts is a responder's job, not a legal action (F3 D4, F2 D9).
       return facts.canEditIssues;
+    case 'draft.view':
+    case 'draft.edit':
+      // Without the obligation in hand, anyone who may draft some notice
+      // qualifies; the service then checks it with `allowsDraft`.
+      return holdsAny(facts, ANY_DRAFTER);
     case 'profile.useDemo':
       // Site-wide: every project's incidents would start clocks from it, so only
       // Jira admins, never roles granted by the project-admin bootstrap (D6).
@@ -100,4 +120,18 @@ export function allowsSubmission(
 ): boolean {
   if (kind !== null) return holdsAny(facts, SUBMITTERS[kind]);
   return holdsAny(facts, tracksContract ? CONTRACT_SUBMITTERS : MANUAL_SUBMITTERS);
+}
+
+/**
+ * Whether the caller may view and edit an obligation's notice, by the kind of
+ * decision its regime turns on; null for a hand-added obligation, which the
+ * Account Owner may draft too when it tracks a contract clause (F5 D6).
+ */
+export function allowsDraft(
+  facts: AccessFacts,
+  kind: DecisionKind | null,
+  tracksContract = false,
+): boolean {
+  if (kind !== null) return holdsAny(facts, DRAFTERS[kind]);
+  return holdsAny(facts, tracksContract ? CONTRACT_DRAFTERS : MANUAL_DRAFTERS);
 }

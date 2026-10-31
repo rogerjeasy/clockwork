@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUILTIN_REGIMES,
+  BUILTIN_TEMPLATES,
   DEMO_CATALOGUE,
   DEMO_LINKS,
   DEMO_PROFILE,
   loadCatalogue,
   loadProfile,
   loadRegimes,
+  loadTemplates,
+  templateReportFor,
 } from './builtin';
 
 describe('built-in regimes', () => {
@@ -81,5 +84,50 @@ describe('demo impact catalogue', () => {
 
   it('refuses to load an invalid catalogue', () => {
     expect(() => loadCatalogue({ schemaVersion: 1 })).toThrow(/Invalid impact catalogue/);
+  });
+});
+
+describe('BUILTIN_TEMPLATES (F5 D2)', () => {
+  it('has a notice for every obligation a shipped regime creates, and for hand-added ones', () => {
+    const missing = BUILTIN_REGIMES.flatMap((regime) =>
+      regime.obligations
+        .filter((o) => templateReportFor(BUILTIN_TEMPLATES, regime.id, o.kind) === null)
+        .map((o) => `${regime.id}:${o.kind}`),
+    );
+    expect(missing).toEqual([]);
+    expect(templateReportFor(BUILTIN_TEMPLATES, 'manual', 'manual')?.report.id).toBe('notice');
+  });
+
+  it('keeps the law’s numbering and the reports each field belongs to', () => {
+    const dora = templateReportFor(BUILTIN_TEMPLATES, 'eu-dora', 'initial');
+    expect(dora?.template.version).toBe('2026.10');
+    expect(dora?.report.fields.find((f) => f.field === '2.3')?.required).toBe('mandatory');
+    expect(dora?.report.fields.find((f) => f.field === '4.6')?.required).toBe('optional');
+  });
+
+  it('refuses a template that does not validate, naming it when it can', () => {
+    expect(() => loadTemplates([{ regime: 'x' }])).toThrow(/Invalid template "x"/);
+    expect(() => loadTemplates(['not a template'])).toThrow(/Invalid template "\?"/);
+  });
+
+  it('refuses a template whose parts do not fit together', () => {
+    const [dora] = BUILTIN_TEMPLATES;
+    const broken = {
+      ...dora,
+      reports: [
+        {
+          id: 'r',
+          label: 'R',
+          obligation_kinds: ['k'],
+          fields: [{ field: 'nope', required: 'mandatory' }],
+        },
+      ],
+    };
+    expect(() => loadTemplates([broken])).toThrow(/lists field nope/);
+  });
+
+  it('finds no notice for a regime or kind it does not know', () => {
+    expect(templateReportFor(BUILTIN_TEMPLATES, 'eu-dora', 'unknown')).toBeNull();
+    expect(templateReportFor(BUILTIN_TEMPLATES, 'nowhere', 'initial')).toBeNull();
   });
 });

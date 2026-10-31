@@ -17,6 +17,7 @@ const issueBodySchema = z.object({
   id: z.string().regex(/^\d+$/),
   key: issueKeySchema,
   fields: z.object({
+    summary: z.string(),
     created: z.string(),
     project: z.object({ key: z.string().min(1) }),
     resolutiondate: z.string().nullable().optional(),
@@ -42,7 +43,7 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
       const response = await requestWithRetry(
         () =>
           deps.requestJira(
-            route`/rest/api/3/issue/${issueKey}?fields=created,project,resolutiondate`,
+            route`/rest/api/3/issue/${issueKey}?fields=summary,created,project,resolutiondate`,
           ),
         deps.http,
       );
@@ -55,6 +56,7 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
       return {
         id: body.data.id,
         key: body.data.key,
+        summary: body.data.fields.summary,
         projectKey: body.data.fields.project.key,
         createdAt,
         // An unreadable resolution time is treated as still open: duration stays a lower bound.
