@@ -142,6 +142,7 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 - Roles mapped to Jira groups or project roles: Compliance Owner, Legal Approver, DPO, Executive, Account Owner (owns contractual customer notices). Each regime declares which roles must approve.
 - Approval is a signed action with the draft hash. Any edit after approval invalidates it and says so. Four-eyes enforced by validator before "Mark submitted".
 - Side-by-side review: draft, source facts, previous version diff, regulator checklist.
+- As built (F6.1, ARCHITECTURE ADR-31): an approval binds to one saved version and its content hash, in one of the roles the regime's rule names; a newer save leaves it in the record but no longer applying, and the Drafts tab says what changed since. Four-eyes: no one who wrote the text (saved any version since the last fully approved one) may approve it, and two required roles take two people. Approval waits for every required field and for the text to be on the current edition of the form. Recording a submission needs the approvals on the version filed; without them the person gives a reason, and the board and the evidence say the notice was filed without them. When an approved version and a newer one exist, the person says which was sent. Exports state who approved the version, or that it awaits approval. "Request approval", the wall's _Awaiting approval_ view and role mapping come later (F6.2, F1).
 
 ### F7. Evidence Vault
 
