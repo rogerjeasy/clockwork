@@ -129,6 +129,7 @@ export const PANEL_COPY = {
       sentAt: 'Sent at',
       sentHelp:
         'When it was sent, as on the receipt. Clockwork keeps its own time of recording beside it.',
+      filed: 'Filed text',
       reference: 'Regulator reference (optional)',
       starts: 'Starts the clock of',
       future: 'This time is in the future. Enter when it was sent.',

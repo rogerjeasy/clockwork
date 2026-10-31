@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { DRAFTS_COPY } from '../../copy';
 import { Notice } from '../board/Notice';
 import { DraftForm } from './DraftForm';
+import { FileNotice } from './FileNotice';
 import { NoticePicker } from './NoticePicker';
 
 const C = DRAFTS_COPY;
@@ -47,6 +48,8 @@ function rememberNotice(issueKey: string, key: string | null) {
 
 export interface DraftsTabProps {
   readonly board: Board;
+  /** Opens one of the board's dialogs, which hands the new board back to the panel. */
+  readonly onDialog: (dialog: PanelDialog) => void;
   /** Changes with every poll and teammate signal the panel receives. */
   readonly liveVersion: number;
 }
@@ -86,6 +89,7 @@ export default function DraftsTab(props: DraftsTabProps) {
             title={chosen.entityName ? `${chosen.title} · ${chosen.entityName}` : chosen.title}
             board={props.board}
             liveVersion={props.liveVersion}
+            onDialog={props.onDialog}
             onBack={() => {
               setOpen(null);
               void list.refresh();
@@ -102,6 +106,7 @@ function OpenNotice(props: {
   readonly title: string;
   readonly board: Board;
   readonly liveVersion: number;
+  readonly onDialog: (dialog: PanelDialog) => void;
   readonly onBack: () => void;
 }) {
   const live = useLiveView(
@@ -180,6 +185,27 @@ function OpenNotice(props: {
                 onMask={(fieldId) => {
                   void saveAndShow(view, { mask: [fieldId] }, (n) => C.done.masked(n));
                 }}
+                filing={(missingRequired) =>
+                  selected.version && (
+                    <FileNotice
+                      obligationKey={props.obligationKey}
+                      version={selected.version}
+                      missingRequired={missingRequired}
+                      obligation={props.board.obligations.find(
+                        (o) => o.key === props.obligationKey,
+                      )}
+                      onRecord={() => {
+                        const { number, contentHash } = selected.version ?? {};
+                        if (number === undefined || contentHash === undefined) return;
+                        props.onDialog({
+                          kind: 'submit',
+                          obligationKey: props.obligationKey,
+                          draft: { version: number, contentHash },
+                        });
+                      }}
+                    />
+                  )
+                }
               />
             </Stack>
           );

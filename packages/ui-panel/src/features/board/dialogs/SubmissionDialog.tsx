@@ -2,13 +2,13 @@ import { CharacterCounter, ErrorMessage, Fieldset, HelperMessage, Label } from '
 import { Stack } from '@atlaskit/primitives/compiled';
 import { RadioGroup } from '@atlaskit/radio';
 import Textfield from '@atlaskit/textfield';
-import type { Board, SubmissionChannel } from '@clockwork/shared';
+import type { Board, FiledDraft, SubmissionChannel } from '@clockwork/shared';
 import { earliestSubmission, SUBMISSION_SKEW_MS } from '@clockwork/shared/clock';
 import { formatDual, fromEpochMs, localDateOf, localTimeOf } from '@clockwork/shared/time';
 import { useMutation, usePlatform, usePlatformContext } from '@clockwork/ui-shared';
 import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
-import { PANEL_COPY } from '../../../copy';
+import { DRAFTS_COPY, PANEL_COPY } from '../../../copy';
 import { titleOf } from '../format';
 import { DueTimeFields, toUtc } from './DueTimeFields';
 
@@ -23,6 +23,8 @@ const CHANNELS = Object.keys(S.channels) as SubmissionChannel[];
 export default function SubmissionDialog(props: {
   readonly board: Board;
   readonly obligationKey: string;
+  /** Opened from the Drafts tab: the saved version being filed (F5.2 E8). */
+  readonly draft?: FiledDraft | undefined;
   readonly onClose: () => void;
   readonly onDone: (board: Board, notice: string) => void;
 }) {
@@ -72,6 +74,7 @@ export default function SubmissionDialog(props: {
           submittedAt: sentAt,
           channel,
           reference: trimmed === '' ? null : trimmed,
+          ...(props.draft && { draft: props.draft }),
           idempotencyKey,
         });
         if (!envelope.ok) return envelope.error;
@@ -80,6 +83,9 @@ export default function SubmissionDialog(props: {
       }}
       record={[
         { label: S.obligation, value: titleOf(obligation) },
+        ...(props.draft
+          ? [{ label: S.filed, value: DRAFTS_COPY.file.filedVersion(props.draft.version) }]
+          : []),
         { label: S.sentAt, value: sentAt === null ? '—' : formatDual(sentAt, zone) },
         { label: S.channel, value: channel === null ? '—' : S.channels[channel] },
         ...(trimmed === '' ? [] : [{ label: S.reference, value: trimmed }]),

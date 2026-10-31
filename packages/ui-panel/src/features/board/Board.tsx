@@ -106,7 +106,7 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
         {...(board.access.can.draft === true && {
           drafts: (
             <Suspense fallback={<LoadingSkeleton lines={4} />}>
-              <DraftsTab board={board} liveVersion={liveVersion} />
+              <DraftsTab board={board} liveVersion={liveVersion} onDialog={setDialog} />
             </Suspense>
           ),
         })}

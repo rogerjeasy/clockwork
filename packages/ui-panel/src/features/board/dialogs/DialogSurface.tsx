@@ -107,6 +107,7 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
         <SubmissionDialog
           board={board}
           obligationKey={dialog.obligationKey}
+          draft={dialog.draft}
           onClose={close}
           onDone={done}
         />

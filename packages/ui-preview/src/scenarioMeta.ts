@@ -167,6 +167,23 @@ export const SCENARIO_META = [
     readyText: DRAFTS_COPY.form.changed(1),
   },
   {
+    id: 'drafts-ready',
+    label: 'Panel · DORA notice complete: export and record submission',
+    readyText: DRAFTS_COPY.file.exportsSaved(1),
+  },
+  {
+    id: 'drafts-exported',
+    label: 'Panel · DORA notice exported as PDF, a detail masked, characters approximated',
+    // Clicked in the browser, so the matrix also runs the real download.
+    click: DRAFTS_COPY.file.exportPdf,
+    readyText: DRAFTS_COPY.file.approximated,
+  },
+  {
+    id: 'dialog-submit-draft',
+    label: 'Dialog · record the submission of a saved notice',
+    readyText: DRAFTS_COPY.file.filedVersion(1),
+  },
+  {
     id: 'dialog-draft-field',
     label: 'Dialog · write a notice field',
     readyText: DRAFTS_COPY.dialog.lookAt,

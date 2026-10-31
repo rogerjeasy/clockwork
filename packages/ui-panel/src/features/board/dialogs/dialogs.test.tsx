@@ -9,7 +9,7 @@ import {
   type FakeHandlers,
 } from '@clockwork/ui-shared/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { CLASSIFY_COPY, PANEL_COPY } from '../../../copy';
+import { CLASSIFY_COPY, DRAFTS_COPY, PANEL_COPY } from '../../../copy';
 import AddObligationDialog from './AddObligationDialog';
 import { toUtc } from './DueTimeFields';
 import ExtendDialog from './ExtendDialog';
@@ -367,6 +367,34 @@ describe('SubmissionDialog', () => {
     expect(within(dialog).getByRole('button', { name: S.confirm })).toBeDisabled();
     await userEvent.click(within(dialog).getByLabelText(S.channels.form));
     expect(within(dialog).getByRole('button', { name: S.confirm })).toBeEnabled();
+  });
+
+  it('names the saved version filed, and records it with the submission (F5.2 E8)', async () => {
+    const draft = { version: 2, contentHash: 'a'.repeat(64) };
+    const record = vi.fn((payload: unknown) => {
+      expect(payload).toMatchObject({ obligationKey: DORA, draft });
+      return { ok: true as const, data: BOARDS.submitted };
+    });
+    const onDone = vi.fn();
+    renderWithPlatform(
+      <SubmissionDialog
+        board={BOARDS.decided}
+        obligationKey={DORA}
+        draft={draft}
+        onClose={vi.fn()}
+        onDone={onDone}
+      />,
+      createFakePlatform({
+        now: Date.parse(BOARDS.decided.generatedAt),
+        handlers: { 'v1.obligations.recordSubmission': record },
+      }),
+    );
+    const dialog = await screen.findByRole('form', { name: S.title });
+    expect(within(dialog).getByText(DRAFTS_COPY.file.filedVersion(2))).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByLabelText(S.channels.portal));
+    await userEvent.click(within(dialog).getByRole('button', { name: S.confirm }));
+    expect(record).toHaveBeenCalledOnce();
+    expect(onDone).toHaveBeenCalledOnce();
   });
 
   it('renders nothing for an obligation not on the board', () => {

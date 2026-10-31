@@ -6,7 +6,7 @@ import { token } from '@atlaskit/tokens';
 import type { DraftsView } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { StatusIcon, usePlatformContext } from '@clockwork/ui-shared';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { DRAFTS_COPY } from '../../copy';
 import { DraftFieldRow } from './DraftFieldRow';
 import { keptByRefill, requiredMissing } from './format';
@@ -35,6 +35,8 @@ export function DraftForm(props: {
   readonly onCompare: () => void;
   readonly onRefill: () => Promise<void>;
   readonly onMask: (fieldId: string) => void;
+  /** Export and filing (F5.2), shown once a version is saved. */
+  readonly filing?: (missingRequired: number) => ReactNode;
 }) {
   const { selected } = props;
   const { timezone } = usePlatformContext();
@@ -105,6 +107,7 @@ export function DraftForm(props: {
             </Inline>
           )}
         </Stack>
+        {version !== null && props.filing?.(missing)}
         <Inline space="space.100" shouldWrap>
           {fillable > 0 && version !== null && (
             <Button

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { DraftsView, InputOf } from '@clockwork/shared';
+import type { Board, DraftsView, InputOf } from '@clockwork/shared';
 import { BOARDS, DRAFTS, type FakeHandlers } from '@clockwork/ui-shared/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { DRAFTS_COPY, PANEL_COPY } from '../../copy';
@@ -20,14 +20,14 @@ function drafts(selected: DraftsView, extra: FakeHandlers = {}) {
   };
 }
 
-async function openDrafts(selected: DraftsView, extra: FakeHandlers = {}) {
-  const shown = showPanel(BOARDS.fresh, drafts(selected, extra));
+async function openDrafts(selected: DraftsView, extra: FakeHandlers = {}, board = BOARDS.fresh) {
+  const shown = showPanel(board, drafts(selected, extra));
   await userEvent.click(await screen.findByRole('tab', { name: PANEL_COPY.tabs.drafts }));
   return shown;
 }
 
-async function openDora(selected: DraftsView, extra: FakeHandlers = {}) {
-  const shown = await openDrafts(selected, extra);
+async function openDora(selected: DraftsView, extra: FakeHandlers = {}, board = BOARDS.fresh) {
+  const shown = await openDrafts(selected, extra, board);
   await userEvent.click(
     await screen.findByRole('button', {
       name: C.notice.open('DORA · Initial notification, Northwind Payments Ltd'),
@@ -41,6 +41,27 @@ function savedAs(number: number): DraftsView {
   const selected = DRAFTS.saved.selected;
   if (!selected?.version) throw new Error('the fixture is saved');
   return { ...DRAFTS.saved, selected: { ...selected, version: { ...selected.version, number } } };
+}
+
+const PDF = {
+  filename: 'INC-412-eu-dora-initial-v1.pdf',
+  mediaType: 'application/pdf' as const,
+  base64: btoa('%PDF'),
+  masked: 1,
+  approximated: false,
+};
+
+/** Catches what the browser would download: jsdom has neither blob URLs nor downloads. */
+function downloads() {
+  const taken: { href: string; download: string }[] = [];
+  URL.createObjectURL = vi.fn(() => 'blob:clockwork/1');
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    taken.push({ href: this.href, download: this.download });
+  });
+  return taken;
 }
 
 const row = (form: HTMLElement, label: RegExp) => {
@@ -200,5 +221,126 @@ describe('issue panel: the Drafts tab (DESIGN.md S5)', () => {
       await screen.findByText(`${C.compare.after}: A customer reported a decline.`),
     ).toBeInTheDocument();
     expect(compare).toHaveBeenCalledWith(expect.objectContaining({ from: 1, to: 2 }));
+  });
+});
+
+describe('issue panel: filing a notice from the Drafts tab (F5.2)', () => {
+  const F = C.file;
+
+  it('exports the saved version as a PDF the browser downloads, and says what was masked', async () => {
+    const taken = downloads();
+    const exported = vi.fn((payload: unknown) => {
+      expect(payload).toMatchObject({ obligationKey: DORA, version: 1, format: 'pdf' });
+      return { ok: true as const, data: PDF };
+    });
+    const { form } = await openDora(DRAFTS.ready, { 'v1.drafts.export': exported });
+    await userEvent.click(within(form).getByRole('button', { name: F.exportPdf }));
+    expect(exported).toHaveBeenCalledOnce();
+    expect(taken).toEqual([{ href: 'blob:clockwork/1', download: PDF.filename }]);
+    expect(await within(form).findByText(F.exported(1, 'PDF', PDF.filename))).toBeInTheDocument();
+    expect(within(form).getByText(F.masked(1))).toBeInTheDocument();
+    await userEvent.click(within(form).getByRole('button', { name: F.downloadAgain }));
+    expect(taken).toHaveLength(2);
+    expect(exported).toHaveBeenCalledOnce();
+  });
+
+  it('says when the PDF could not write some characters exactly', async () => {
+    downloads();
+    const { form } = await openDora(DRAFTS.ready, {
+      'v1.drafts.export': () => ({
+        ok: true as const,
+        data: { ...PDF, masked: 0, approximated: true },
+      }),
+    });
+    await userEvent.click(within(form).getByRole('button', { name: F.exportPdf }));
+    expect(await within(form).findByText(F.approximated)).toBeInTheDocument();
+    expect(within(form).queryByText(F.masked(0))).not.toBeInTheDocument();
+  });
+
+  it('shows why an export was refused', async () => {
+    downloads();
+    const { form } = await openDora(DRAFTS.ready, {
+      'v1.drafts.export': () => ({
+        ok: false as const,
+        error: {
+          code: 'RULE',
+          message: 'Complete the required fields to export: 1.3.',
+          retryable: false,
+          requestId: 'r1',
+        },
+      }),
+    });
+    await userEvent.click(within(form).getByRole('button', { name: F.exportJson }));
+    expect(
+      await within(form).findByText('Complete the required fields to export: 1.3.'),
+    ).toBeInTheDocument();
+  });
+
+  it('waits for the required fields before it exports', async () => {
+    const { form } = await openDora(DRAFTS.saved);
+    expect(within(form).getByRole('button', { name: F.exportPdf })).toBeDisabled();
+    expect(within(form).getByText(F.needsRequired)).toBeInTheDocument();
+  });
+
+  it('counts a required list left empty as still to complete', async () => {
+    const selected = DRAFTS.ready.selected;
+    if (!selected) throw new Error('the fixture is open');
+    const cleared: DraftsView = {
+      ...DRAFTS.ready,
+      selected: {
+        ...selected,
+        fields: selected.fields.map((f) => (f.id === '1.4' ? { ...f, value: [] } : f)),
+      },
+    };
+    const { form } = await openDora(cleared);
+    expect(within(form).getByRole('button', { name: F.exportPdf })).toBeDisabled();
+    expect(within(form).getByText(C.form.missingRequired(1))).toBeInTheDocument();
+  });
+
+  it('offers no export before a version is saved', async () => {
+    const { form } = await openDora(DRAFTS.fresh);
+    expect(within(form).queryByRole('button', { name: F.exportPdf })).not.toBeInTheDocument();
+  });
+
+  it('records the submission of the saved version over the page', async () => {
+    const { form, opened } = await openDora(DRAFTS.ready, {}, BOARDS.decided);
+    await userEvent.click(within(form).getByRole('button', { name: F.record }));
+    const version = DRAFTS.ready.selected?.version;
+    expect(opened.at(-1)?.context).toMatchObject({
+      dialog: {
+        kind: 'submit',
+        obligationKey: DORA,
+        draft: { version: 1, contentHash: version?.contentHash },
+      },
+    });
+    const dialog = await screen.findByRole('form', { name: PANEL_COPY.dialog.submission.title });
+    expect(within(dialog).getByText(F.filedVersion(1))).toBeInTheDocument();
+  });
+
+  it('offers no submission where the board does not', async () => {
+    const { form } = await openDora(DRAFTS.ready);
+    expect(within(form).queryByRole('button', { name: F.record })).not.toBeInTheDocument();
+  });
+
+  it('says when the notice was filed from the board', async () => {
+    const { form } = await openDora(DRAFTS.ready, {}, BOARDS.submitted);
+    expect(within(form).queryByRole('button', { name: F.record })).not.toBeInTheDocument();
+    expect(within(form).getByText(/^Recorded as submitted 2026-11-14 .*\.$/)).toBeInTheDocument();
+  });
+
+  it('says which version was filed when it was recorded from the draft', async () => {
+    const filed = {
+      ...BOARDS.submitted,
+      obligations: BOARDS.submitted.obligations.map((o) =>
+        o.key === DORA && o.submission
+          ? {
+              ...o,
+              submission: { ...o.submission, draft: { version: 2, contentHash: 'a'.repeat(64) } },
+            }
+          : o,
+      ),
+    } satisfies Board;
+    const { form } = await openDora(DRAFTS.ready, {}, filed);
+    expect(within(form).getByText(/, version 2 of this draft\.$/)).toBeInTheDocument();
   });
 });

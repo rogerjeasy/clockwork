@@ -1,3 +1,5 @@
+import { NOTICE_COPY } from '@clockwork/shared';
+
 /** Drafts tab copy (DESIGN.md S5, F5). Part of the panel's one catalogue. */
 export const DRAFTS_COPY = {
   notices: 'Notices',
@@ -47,8 +49,26 @@ export const DRAFTS_COPY = {
       `Stays as written: ${fields} and ${String(more)} more.`,
     cancel: 'Cancel',
   },
+  file: {
+    region: 'File this notice',
+    exportPdf: 'Export PDF',
+    exportJson: 'Export JSON',
+    needsRequired: 'Complete the required fields to export this notice.',
+    exportsSaved: (n: number) =>
+      `Exports version ${String(n)} as saved, with flagged details masked.`,
+    exported: (n: number, format: string, filename: string) =>
+      `Version ${String(n)} exported as ${format}: ${filename}. If the download did not start, use Download again.`,
+    masked: NOTICE_COPY.masked,
+    approximated: NOTICE_COPY.approximated,
+    downloadAgain: 'Download again',
+    record: 'Record submission…',
+    filedVersion: (n: number) => `Version ${String(n)} of the draft`,
+    submitted: (at: string) => `Recorded as submitted ${at}.`,
+    submittedVersion: (at: string, n: number) =>
+      `Recorded as submitted ${at}, version ${String(n)} of this draft.`,
+  },
   field: {
-    requirement: { mandatory: 'Required', conditional: 'When it applies', optional: 'Optional' },
+    requirement: NOTICE_COPY.requirement,
     from: (sources: string) => `From ${sources}`,
     setByForm: 'Set by the form for this report',
     edited: 'Edited by a person',
@@ -63,9 +83,9 @@ export const DRAFTS_COPY = {
     maskShort: 'Remove it',
     onlyWhen: (condition: string) => `Only when: ${condition}`,
     edit: (label: string) => `Edit ${label}`,
-    empty: '—',
-    yes: 'Yes',
-    no: 'No',
+    empty: NOTICE_COPY.empty,
+    yes: NOTICE_COPY.yes,
+    no: NOTICE_COPY.no,
     findings: {
       card: 'Looks like a card number',
       iban: 'Looks like an IBAN',

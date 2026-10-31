@@ -1,4 +1,4 @@
-import type { DraftFieldView, DraftsView } from '@clockwork/shared';
+import { isUnanswered, type DraftFieldView, type DraftsView } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { DRAFTS_COPY } from '../../copy';
 
@@ -46,7 +46,7 @@ export function originText(field: DraftFieldView): string {
 
 /** Required fields with no value yet: what still stands between the draft and a complete notice. */
 export function requiredMissing(selected: Selected): number {
-  return selected.fields.filter((f) => f.required === 'mandatory' && f.value === null).length;
+  return selected.fields.filter((f) => f.required === 'mandatory' && isUnanswered(f.value)).length;
 }
 
 /** A value counted from awareness that moves with the clock until resolution (duration so far). */

@@ -28,6 +28,10 @@ for (const scenario of SCENARIOS) {
       test(`${scenario.id} · ${theme} · ${width}px`, async ({ page }, testInfo) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`/?scenario=${scenario.id}&theme=${theme}`);
+        // A scenario of a state an action leads to performs the action first.
+        if ('click' in scenario) {
+          await page.getByRole('button', { name: scenario.click }).first().click();
+        }
         // Tables also render as cards below 480 px, one of the two hidden: wait for a visible copy.
         await expect(
           page.getByText(scenario.readyText).filter({ visible: true }).first(),

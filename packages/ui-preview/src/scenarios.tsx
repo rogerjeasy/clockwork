@@ -103,10 +103,21 @@ const classify = (view: ClassifyView): ScenarioSetup => ({
 });
 
 /** The panel on its Drafts tab, the list or one notice opened. */
-const draftsTab = (selected: DraftsView | null): ScenarioSetup => ({
-  ...panel(BOARDS.fresh, {
+const draftsTab = (selected: DraftsView | null, board: Board = BOARDS.fresh): ScenarioSetup => ({
+  ...panel(board, {
     handlers: {
-      'v1.clocks.getBoard': () => ({ ok: true, data: BOARDS.fresh }),
+      'v1.clocks.getBoard': () => ({ ok: true, data: board }),
+      // A PDF the browser really downloads; its text is beside the point here.
+      'v1.drafts.export': () => ({
+        ok: true,
+        data: {
+          filename: 'INC-412-eu-dora-initial-v1.pdf',
+          mediaType: 'application/pdf',
+          base64: btoa('%PDF-1.7\n%%EOF\n'),
+          masked: 1,
+          approximated: true,
+        },
+      }),
       'v1.drafts.get': (payload) => ({
         ok: true,
         data:
@@ -118,7 +129,7 @@ const draftsTab = (selected: DraftsView | null): ScenarioSetup => ({
   }),
   tab: 'drafts',
   ...(selected?.selected && {
-    draftsOpen: `${BOARDS.fresh.issueKey}|${selected.selected.obligationKey}`,
+    draftsOpen: `${board.issueKey}|${selected.selected.obligationKey}`,
   }),
 });
 
@@ -181,6 +192,13 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'drafts-list': draftsTab(null),
   'drafts-fresh': draftsTab(DRAFTS.fresh),
   'drafts-saved': draftsTab(DRAFTS.saved),
+  'drafts-ready': draftsTab(DRAFTS.ready, BOARDS.decided),
+  'drafts-exported': draftsTab(DRAFTS.ready, BOARDS.decided),
+  'dialog-submit-draft': dialog(BOARDS.decided, {
+    kind: 'submit',
+    obligationKey: DORA_INITIAL,
+    draft: { version: 1, contentHash: DRAFTS.ready.selected?.version?.contentHash ?? '' },
+  }),
   'dialog-draft-field': dialog(
     BOARDS.fresh,
     { kind: 'draftField', obligationKey: DORA_INITIAL, fieldId: '2.4' },

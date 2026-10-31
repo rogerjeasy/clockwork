@@ -113,6 +113,8 @@ export const DRAFTS = {
   fresh: parseDrafts(rawDrafts.fresh),
   /** Version 2 saved: the description written, a card number flagged, clients changed since. */
   saved: parseDrafts(rawDrafts.saved),
+  /** Version 1 with every required field answered: ready to export and file (F5.2). */
+  ready: parseDrafts(rawDrafts.ready),
   /** GDPR's supervisory authority notification. */
   gdpr: parseDrafts(rawDrafts.gdpr),
 } as const;
