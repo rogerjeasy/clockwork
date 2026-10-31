@@ -5,8 +5,14 @@ import { calendarIdSchema, countryCodeSchema, duplicates, slugSchema } from './c
 // The Entity Profile (PRODUCT.md F1): the legal entities an installation reports
 // for. Stored data, so keys are camelCase like the rest of the app's records.
 
+// Every view of the profile lists all of it (F1.1, F1.2), so these caps are
+// the views' own: a profile within them can always be served.
+const name = z.string().min(1).max(200);
+const MAX_LIST = 50;
+const MAX_ENTITIES = 50;
+
 const regulatorSchema = z.strictObject({
-  name: z.string().min(1),
+  name,
   shortName: z.string().min(1).max(16),
   /** The zone the regulator's deadlines are shown and counted in. */
   zone: zoneSchema,
@@ -14,15 +20,17 @@ const regulatorSchema = z.strictObject({
 
 const entitySchema = z.strictObject({
   id: slugSchema,
-  name: z.string().min(1),
+  name,
   country: countryCodeSchema,
   zone: zoneSchema,
   /** The entity's public-holiday calendar, used for closed-day relief. */
   calendar: calendarIdSchema,
-  sectorTags: z.array(slugSchema),
-  jurisdictions: z.array(z.string().min(2).max(8)),
+  sectorTags: z.array(slugSchema).max(MAX_LIST),
+  jurisdictions: z.array(z.string().min(2).max(8)).max(MAX_LIST),
   /** Keyed by the `counterpart.regulator` names that regimes use, such as `dora`. */
-  regulators: z.record(slugSchema, regulatorSchema),
+  regulators: z
+    .record(slugSchema, regulatorSchema)
+    .refine((regulators) => Object.keys(regulators).length <= MAX_LIST, 'Too many regulators'),
   /**
    * The group entity this one belongs to. A parent is affected whenever a
    * subsidiary is: a listed parent reports a subsidiary's incident (SEC Item 1.05).
@@ -42,10 +50,10 @@ const closureSchema = z.strictObject({
 export const entityProfileSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
-    name: z.string().min(1),
-    entities: z.array(entitySchema).min(1),
+    name,
+    entities: z.array(entitySchema).min(1).max(MAX_ENTITIES),
     /** Ad-hoc closures no rule can predict, such as an unscheduled SEC closure. */
-    closures: z.array(closureSchema).default([]),
+    closures: z.array(closureSchema).max(500).default([]),
   })
   .superRefine((profile, ctx) => {
     for (const id of duplicates(profile.entities.map((entity) => entity.id))) {

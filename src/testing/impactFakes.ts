@@ -1,23 +1,21 @@
 import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import { PermissionError } from '../platform/errors';
 import type { ImpactCataloguePort, StoredCatalogue } from '../ports/impactCatalogue';
+import { createMemorySettingStore, type MemorySettingStore } from './fakes';
 import type { Organization, OrganizationsPort, ServiceDeskPort } from '../ports/organizations';
 
 // In-memory ports for the impact service's tests, behaving like the adapters.
 
 export function createMemoryCatalogueStore(
   initial: ImpactCatalogue | null = null,
-): ImpactCataloguePort & { readonly stored: () => StoredCatalogue | null } {
-  let stored: StoredCatalogue | null = initial && { catalogue: initial, version: 1 };
-  return {
-    stored: () => stored,
-    get: () => Promise.resolve(stored),
-    save(catalogue, expected) {
-      if ((stored?.version ?? null) !== expected) return Promise.resolve(false);
-      stored = { catalogue, version: (expected ?? 0) + 1 };
-      return Promise.resolve(true);
-    },
+): ImpactCataloguePort &
+  MemorySettingStore<ImpactCatalogue> & { readonly stored: () => StoredCatalogue | null } {
+  const log = createMemorySettingStore(initial);
+  const stored = () => {
+    const latest = log.latest();
+    return latest && { catalogue: latest.doc, version: latest.version };
   };
+  return { ...log, stored, get: () => Promise.resolve(stored()) };
 }
 
 export function fakeOrganizations(
@@ -26,6 +24,7 @@ export function fakeOrganizations(
   return {
     onIssue: () =>
       onIssue === 'unavailable' ? Promise.reject(new PermissionError()) : Promise.resolve(onIssue),
+    all: () => Promise.resolve(onIssue === 'unavailable' ? [] : onIssue),
   };
 }
 

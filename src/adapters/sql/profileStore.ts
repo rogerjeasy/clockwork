@@ -6,7 +6,7 @@ import { ConfigError } from '../../platform/errors';
 import type { ProfileStorePort } from '../../ports/profileStore';
 import type { SettingVersion } from '../../ports/settings';
 import type { SqlClient } from './client';
-import { createSqlSettingLog } from './settingLog';
+import { createSqlSettingLog, withVersionZero } from './settingLog';
 
 // One profile per installation (Forge SQL is per installation), kept as the
 // `profile` log of setting_event (F1.1 P5). A profile saved before the log
@@ -30,8 +30,6 @@ export interface SqlProfileStoreDeps {
 }
 
 export function createSqlProfileStore(deps: SqlProfileStoreDeps): ProfileStorePort {
-  const log = createSqlSettingLog(deps).of('profile', parseProfile);
-
   async function legacy(): Promise<SettingVersion<EntityProfile> | null> {
     const [row] = await deps.client.select(
       'SELECT profile_json, updated_at FROM entity_profile WHERE id = ?',
@@ -55,24 +53,13 @@ export function createSqlProfileStore(deps: SqlProfileStoreDeps): ProfileStorePo
     };
   }
 
-  async function current() {
-    return (await log.current()) ?? (await legacy());
-  }
+  const log = withVersionZero(createSqlSettingLog(deps).of('profile', parseProfile), legacy);
 
   return {
-    current,
-    applied: (key) => log.applied(key),
-    save: (write) => log.save(write),
-
-    async history(limit) {
-      const versions = await log.history(limit);
-      if (versions.length >= limit) return versions;
-      const old = await legacy();
-      return old ? [...versions, old] : versions;
-    },
+    ...log,
 
     async get() {
-      return (await current())?.doc ?? null;
+      return (await log.current())?.doc ?? null;
     },
 
     async activatedAt() {

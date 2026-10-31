@@ -94,4 +94,20 @@ describe('parseEntityProfile', () => {
       );
     });
   });
+
+  it('holds no more than every view of it carries (F1.2 review)', () => {
+    const entity = profile().entities[0]!;
+    const many = Array.from({ length: 51 }, (_, i) => ({ ...entity, id: `e-${String(i)}` }));
+    expect(issuesOf({ ...profile(), entities: many })).not.toEqual([]);
+    expect(issuesOf({ ...profile(), name: 'x'.repeat(201) })).not.toEqual([]);
+    expect(
+      issuesOf({ ...profile(), entities: [{ ...entity, name: 'x'.repeat(201) }] }),
+    ).not.toEqual([]);
+    const tags = Array.from({ length: 51 }, (_, i) => `t${String(i)}`);
+    expect(issuesOf({ ...profile(), entities: [{ ...entity, sectorTags: tags }] })).not.toEqual([]);
+    const regulator = { name: 'x'.repeat(201), shortName: 'X', zone: 'UTC' };
+    expect(
+      issuesOf({ ...profile(), entities: [{ ...entity, regulators: { dora: regulator } }] }),
+    ).not.toEqual([]);
+  });
 });

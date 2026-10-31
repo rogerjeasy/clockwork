@@ -61,7 +61,7 @@ const access = createCachedAccess(
 const incidents = createSqlIncidentStore({ client: sqlClient, sha256 });
 const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
 const events = createBoardEvents({ publish, logger });
-const catalogue = createSqlCatalogueStore({ client: sqlClient, now: nowIso });
+const catalogue = createSqlCatalogueStore({ client: sqlClient, sha256 });
 const organizations = createOrganizationsAdapter({
   requestJira: asUser,
   http,
@@ -159,8 +159,9 @@ const defineHandler = createHandlerFactory({
     'draft.approve': byRole('draft.approve'),
     // Settings live on the admin and global pages, never in an incident (F1.1 P1).
     'settings.manage': () => Promise.resolve(false),
-    'profile.view': () => Promise.resolve(false),
+    'settings.view': () => Promise.resolve(false),
     'profile.edit': () => Promise.resolve(false),
+    'catalogue.edit': () => Promise.resolve(false),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),

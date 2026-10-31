@@ -306,9 +306,21 @@ describe('ImpactService.loadDemo (design D11, D13, D14)', () => {
 
   it('asks to try again when someone else saved the catalogue meanwhile', async () => {
     const store = createMemoryCatalogueStore(null);
-    const racing = { ...store, save: () => Promise.resolve(false) };
+    const racing = { ...store, save: () => Promise.resolve({ kind: 'conflict' as const }) };
     await expect(
       setup({ access: ADMIN, catalogueStore: { ...racing, stored: store.stored } }).impact.loadDemo(
+        'INC-412',
+        'a',
+        { idempotencyKey: key() },
+      ),
+    ).rejects.toBeInstanceOf(UpstreamUnavailable);
+  });
+
+  it('asks to try again when the demo’s key was used for something else', async () => {
+    const store = createMemoryCatalogueStore(null);
+    const reused = { ...store, save: () => Promise.resolve({ kind: 'key_reused' as const }) };
+    await expect(
+      setup({ access: ADMIN, catalogueStore: { ...reused, stored: store.stored } }).impact.loadDemo(
         'INC-412',
         'a',
         { idempotencyKey: key() },

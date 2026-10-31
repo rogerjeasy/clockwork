@@ -12,9 +12,11 @@ import {
   createMemoryProfileStore,
   createMemorySettingStore,
 } from '../../testing/fakes';
-import { createMemoryCatalogueStore } from '../../testing/impactFakes';
+import { createMemoryCatalogueStore, fakeOrganizations } from '../../testing/impactFakes';
 import { createFakeDirectory, fakeUsers } from '../../testing/settingsFakes';
+import { createCatalogueService } from '../catalogue/catalogueService';
 import { createProfileService } from '../profile/profileService';
+import { createRegimeLibrary } from '../regimes/regimeLibrary';
 import { createRolesService } from './rolesService';
 import { createSetupService } from './setupService';
 
@@ -26,7 +28,11 @@ const FILE = fileURLToPath(
   new URL('../../../packages/ui-shared/src/testing/fixtures/settings.json', import.meta.url),
 );
 const NOW = '2026-11-14T04:50:00.000Z';
-const KEYS = ['5b6f0b1e-2a3c-4d5e-8f90-000000000001', '5b6f0b1e-2a3c-4d5e-8f90-000000000002'];
+const KEYS = [
+  '5b6f0b1e-2a3c-4d5e-8f90-000000000001',
+  '5b6f0b1e-2a3c-4d5e-8f90-000000000002',
+  '5b6f0b1e-2a3c-4d5e-8f90-000000000003',
+];
 const sha256 = (text: string) => String(text.length).padStart(64, '0');
 const PEOPLE = [
   { accountId: 'acc-ana', displayName: 'Ana Ferreira' },
@@ -138,6 +144,24 @@ const WITH_IRELAND: EntityProfile = {
   ],
 };
 
+function catalogueService(
+  catalogue: typeof DEMO_CATALOGUE | null,
+  site: SiteAccess = { roles: ['account'], jiraAdmin: false },
+) {
+  return createCatalogueService({
+    catalogue: createMemoryCatalogueStore(catalogue),
+    profiles: createMemoryProfileStore(DEMO_PROFILE),
+    access: { forSite: () => Promise.resolve(site) },
+    organizations: fakeOrganizations([
+      { id: '4', name: 'Acme Ltd' },
+      { id: '11', name: 'Initech Ireland Ltd' },
+    ]),
+    jira: fakeUsers(PEOPLE),
+    sha256,
+    now: () => NOW,
+  });
+}
+
 async function generate() {
   const setup = (profile: EntityProfile | null, mapping: RoleMapping | null, catalogue: boolean) =>
     createSetupService({
@@ -226,6 +250,42 @@ async function generate() {
       }),
     },
     history: { saved: await editor.history() },
+    regimes: await (async () => {
+      const library = (profile: EntityProfile | null) =>
+        createRegimeLibrary({
+          regimes: BUILTIN_REGIMES,
+          profiles: createMemoryProfileStore(profile),
+          now: () => NOW,
+        });
+      const demo = library(DEMO_PROFILE);
+      return {
+        list: await demo.list(),
+        none: await library(null).list(),
+        dora: await demo.get('eu-dora'),
+        gdpr: await demo.get('eu-gdpr'),
+        sec: await demo.get('us-sec-8k'),
+        fca: await demo.get('uk-fca-pra'),
+      };
+    })(),
+    catalogue: await (async () => {
+      const edited = catalogueService(DEMO_CATALOGUE);
+      const changed = await edited.change('acc-ana', {
+        change: {
+          kind: 'customer.upsert',
+          customer: { id: 'initech', name: 'Initech Ireland Ltd', country: 'IE', orgId: '11' },
+        },
+        expectedVersion: 0,
+        idempotencyKey: KEYS[2] ?? '',
+      });
+      return {
+        demo: await catalogueService(DEMO_CATALOGUE).get('acc-ana'),
+        readOnly: await catalogueService(DEMO_CATALOGUE, RESPONDER).get('acc-x'),
+        none: await catalogueService(null).get('acc-ana'),
+        changed,
+        history: await edited.history(),
+        organizations: await edited.organizations(),
+      };
+    })(),
   };
 }
 

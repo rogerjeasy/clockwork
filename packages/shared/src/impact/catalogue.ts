@@ -27,7 +27,8 @@ const name = z.string().trim().min(1).max(200);
 // Generous: these are wording copied from a contract, not identifiers.
 const clauseText = z.string().trim().min(1).max(500);
 
-const serviceSchema = z.strictObject({
+/** A service as the catalogue holds it. */
+export const serviceSchema = z.strictObject({
   id,
   name,
   criticality: criticalitySchema,
@@ -38,7 +39,8 @@ const serviceSchema = z.strictObject({
   description: z.string().trim().min(1).max(1000).optional(),
 });
 
-const customerSchema = z.strictObject({
+/** A customer as the catalogue holds it. */
+export const customerSchema = z.strictObject({
   id,
   name,
   country: countryCodeSchema.nullable(),
@@ -46,7 +48,8 @@ const customerSchema = z.strictObject({
   orgId: z.string().regex(/^\d+$/).max(32).nullable(),
 });
 
-const contractSchema = z.strictObject({
+/** A contract's notice clause as the catalogue holds it. */
+export const contractSchema = z.strictObject({
   id,
   customerId: id,
   /** Hours from awareness within which the clause asks for a notice. */

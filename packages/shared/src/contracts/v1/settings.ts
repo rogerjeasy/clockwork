@@ -198,40 +198,8 @@ export const obligationEffectSchema = z.object({
 });
 export type ObligationEffectView = z.infer<typeof obligationEffectSchema>;
 
-/** The most legal entities a profile holds: every view of it lists them all. */
-export const MAX_ENTITIES = 50;
-const MAX_NAME = 200;
-const MAX_LIST = 50;
-
-/**
- * The profile as an editor sends it: the stored schema, within the sizes every
- * view of the profile carries, so a save can never store a profile the views
- * then fail to serve (docs/standards/api.md, step 3).
- */
-const profileInputSchema = entityProfileSchema.superRefine((profile, ctx) => {
-  const issue = (message: string) => {
-    ctx.addIssue({ code: 'custom', message });
-  };
-  if (profile.name.length > MAX_NAME)
-    issue(`The profile name is longer than ${String(MAX_NAME)} characters`);
-  if (profile.entities.length > MAX_ENTITIES)
-    issue(`A profile holds at most ${String(MAX_ENTITIES)} legal entities`);
-  if (profile.closures.length > 500) issue('A profile holds at most 500 closures');
-  for (const entity of profile.entities) {
-    if (entity.name.length > MAX_NAME || entity.id.length > 64) {
-      issue(`An entity name is longer than ${String(MAX_NAME)} characters`);
-    }
-    const lists = [entity.sectorTags, entity.jurisdictions, Object.keys(entity.regulators)];
-    if (lists.some((list) => list.length > MAX_LIST)) issue(`${entity.name} lists too many values`);
-    for (const regulator of Object.values(entity.regulators)) {
-      if (regulator.name.length > MAX_NAME)
-        issue(`A regulator name is longer than ${String(MAX_NAME)} characters`);
-    }
-  }
-});
-
 const profileEdit = {
-  profile: profileInputSchema,
+  profile: entityProfileSchema,
   /** The version the editor read: 0 for a profile not yet saved through Clockwork. */
   expectedVersion: z.int().nonnegative(),
 };

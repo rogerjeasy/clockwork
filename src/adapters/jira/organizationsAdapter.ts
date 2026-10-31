@@ -111,15 +111,23 @@ export function createOrganizationsAdapter(
     return parsed(valueSchema.safeParse(issue.fields[id])) ?? [];
   }
 
+  const organizations = () =>
+    allPages(
+      deps,
+      (start) => route`/rest/servicedeskapi/organization?start=${start}&limit=${PAGE}`,
+      organizationSchema,
+    );
+
   return {
     onIssue,
 
+    async all() {
+      const found = await organizations();
+      return found.toSorted((a, b) => a.name.localeCompare(b.name));
+    },
+
     async ensureOrganizations(names) {
-      const existing = await allPages(
-        deps,
-        (start) => route`/rest/servicedeskapi/organization?start=${start}&limit=${PAGE}`,
-        organizationSchema,
-      );
+      const existing = await organizations();
       const ids = new Map(existing.map((org) => [org.name, org.id]));
       for (const name of names) {
         if (ids.has(name)) continue;

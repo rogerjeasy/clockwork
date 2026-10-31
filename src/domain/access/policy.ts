@@ -15,8 +15,9 @@ export type Capability =
   | 'draft.edit'
   | 'draft.approve'
   | 'settings.manage'
-  | 'profile.view'
-  | 'profile.edit';
+  | 'settings.view'
+  | 'profile.edit'
+  | 'catalogue.edit';
 
 /** What the access check knows about a caller on one project. */
 export interface AccessFacts {
@@ -104,9 +105,9 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
       // Site-wide: every project's incidents would start clocks from it, so only
       // Jira admins, never roles granted by the project-admin bootstrap (D6).
       return facts.jiraAdmin;
-    case 'profile.view':
-      // Entities, jurisdictions and regulators are not sensitive, and responders
-      // benefit from seeing whom the company reports to (F1.1 P2).
+    case 'settings.view':
+      // Site-wide settings anyone may read: the entity profile (whom the company
+      // reports to) and the impact catalogue, which the Impact tab shows anyway (F1.1 P2, F1.2 C2).
       return true;
     case 'settings.manage':
       // Who holds which role is the Jira admin's call, made in Jira settings (F1.1 P1).
@@ -115,6 +116,10 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
       // Site-wide like the demo profile, but compliance work: a Compliance Owner
       // may edit it too, when the facts are site roles, granted through a group (P2).
       return facts.jiraAdmin || facts.roles.includes('compliance');
+    case 'catalogue.edit':
+      // Site-wide like the profile: services are compliance work, customers and
+      // their contract clauses the Account Owner's (F1.2 C2).
+      return facts.jiraAdmin || holdsAny(facts, ['compliance', 'account']);
   }
 }
 

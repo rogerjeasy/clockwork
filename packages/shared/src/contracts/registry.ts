@@ -14,6 +14,12 @@ import {
   withdrawApproval,
 } from './v1/drafts';
 import {
+  catalogueHistory,
+  catalogueOrganizations,
+  changeCatalogue,
+  getCatalogue,
+} from './v1/catalogue';
+import {
   getProfile,
   getRoles,
   getSetup,
@@ -23,6 +29,7 @@ import {
   saveRoles,
   searchPrincipals,
 } from './v1/settings';
+import { getRegime, listRegimes } from './v1/regimes';
 import { getWall } from './v1/wall';
 
 /** Every callable, keyed by its versioned name. UI and backend both import this map. */
@@ -55,13 +62,29 @@ export const contracts = {
   [reviewProfile.key]: reviewProfile,
   [saveProfile.key]: saveProfile,
   [profileHistory.key]: profileHistory,
+  [getCatalogue.key]: getCatalogue,
+  [changeCatalogue.key]: changeCatalogue,
+  [catalogueOrganizations.key]: catalogueOrganizations,
+  [catalogueHistory.key]: catalogueHistory,
+  [listRegimes.key]: listRegimes,
+  [getRegime.key]: getRegime,
 } as const;
 
 export type Contracts = typeof contracts;
 export type ContractKey = keyof Contracts;
-/** The callables the full-page surfaces' resolver serves: the wall and the Entity Profile. */
+/** The callables the full-page surfaces' resolver serves: the wall, the Entity Profile and the catalogue. */
 export type PageContractKey =
-  'v1.wall.get' | 'v1.profile.get' | 'v1.profile.review' | 'v1.profile.save' | 'v1.profile.history';
+  | 'v1.wall.get'
+  | 'v1.profile.get'
+  | 'v1.profile.review'
+  | 'v1.profile.save'
+  | 'v1.profile.history'
+  | 'v1.catalogue.get'
+  | 'v1.catalogue.change'
+  | 'v1.catalogue.organizations'
+  | 'v1.catalogue.history'
+  | 'v1.regimes.list'
+  | 'v1.regimes.get';
 /** The callables the admin page's resolver serves, for Jira admins (F1.1 P1). */
 export type AdminContractKey =
   'v1.setup.get' | 'v1.roles.get' | 'v1.roles.save' | 'v1.roles.searchPrincipals';

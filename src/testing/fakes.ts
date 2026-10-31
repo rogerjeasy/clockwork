@@ -93,6 +93,8 @@ export interface MemorySettingStore<T> extends SettingStore<T> {
   readonly saved: SettingWrite<T>[];
   /** Makes the next save report a conflict, as a concurrent editor would. */
   conflictNext(): void;
+  /** The latest version, read at once, for assertions. */
+  latest(): SettingVersion<T> | null;
 }
 
 /** A setting log in memory, with the SQL log's compare-and-set and idempotency (F1.1 P5). */
@@ -110,6 +112,7 @@ export function createMemorySettingStore<T>(
     conflictNext() {
       conflicts += 1;
     },
+    latest: () => versions.at(-1) ?? null,
     current: () => Promise.resolve(versions.at(-1) ?? null),
     applied(key) {
       const used = keys.get(key);

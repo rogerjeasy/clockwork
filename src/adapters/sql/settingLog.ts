@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { canonicalJson, GENESIS_HASH, type Hasher } from '../../domain/evidence/chain';
 import { IntegrityError, ValidationError } from '../../platform/errors';
-import type { AppliedKey, SaveOutcome, SettingStore, SettingVersion } from '../../ports/settings';
+import {
+  MAX_SETTING_BYTES,
+  type AppliedKey,
+  type SaveOutcome,
+  type SettingStore,
+  type SettingVersion,
+} from '../../ports/settings';
 import type { SqlClient } from './client';
 
 // Site-wide settings as a hash-chained log (F1.1 P5). Forge SQL has no
@@ -11,11 +17,13 @@ import type { SqlClient } from './client';
 // rows, which a SELECT tells apart.
 
 const SCHEMA_VERSION = 1;
-export type SettingKind = 'profile' | 'roles';
+export type SettingKind = 'profile' | 'roles' | 'catalogue';
 
 // INSERT IGNORE truncates an oversized value with a warning, which would break
 // the hash; every value is checked against its column first.
-const LIMITS = { actor: 128, at: 32, idempotencyKey: 64, doc: 1_000_000, reason: 4000 } as const;
+const LIMITS = { actor: 128, at: 32, idempotencyKey: 64, reason: 4000 } as const;
+// Rows per history query: three documents at MAX_SETTING_BYTES stay under Forge SQL's 4 MiB answer.
+const HISTORY_PAGE = 3;
 
 // INT columns may come back as strings (Forge SQL data types).
 const rowSchema = z.object({
@@ -96,11 +104,13 @@ export function createSqlSettingLog(deps: SqlSettingLogDeps): SqlSettingLog {
 
         async save(write): Promise<SaveOutcome> {
           const doc = canonicalJson(write.doc);
+          if (new TextEncoder().encode(doc).length > MAX_SETTING_BYTES) {
+            throw new ValidationError('This change is too large to store.');
+          }
           const sizes = {
             actor: write.by,
             at: write.at,
             idempotencyKey: write.idempotencyKey,
-            doc,
             reason: write.reason ?? '',
           };
           for (const [column, value] of Object.entries(sizes)) {
@@ -145,14 +155,44 @@ export function createSqlSettingLog(deps: SqlSettingLogDeps): SqlSettingLog {
         },
 
         async history(limit) {
-          const rows = await deps.client.select(
-            `SELECT ${COLUMNS} FROM setting_event WHERE kind = ? ORDER BY version DESC LIMIT ?`,
-            kind,
-            limit,
-          );
-          return rows.map(toVersion);
+          const versions: SettingVersion<T>[] = [];
+          while (versions.length < limit) {
+            const size = Math.min(HISTORY_PAGE, limit - versions.length);
+            const rows = await deps.client.select(
+              `SELECT ${COLUMNS} FROM setting_event WHERE kind = ? ORDER BY version DESC LIMIT ? OFFSET ?`,
+              kind,
+              size,
+              versions.length,
+            );
+            versions.push(...rows.slice(0, size).map(toVersion));
+            if (rows.length < size) break;
+          }
+          return versions;
         },
       };
+    },
+  };
+}
+
+/**
+ * A setting that existed before its log: the old single-row document reads as
+ * version 0 until the first save, and closes the history (F1.1 P5, F1.2 C4).
+ */
+export function withVersionZero<T>(
+  log: SettingStore<T>,
+  legacy: () => Promise<SettingVersion<T> | null>,
+): SettingStore<T> {
+  return {
+    applied: (key) => log.applied(key),
+    save: (write) => log.save(write),
+    async current() {
+      return (await log.current()) ?? (await legacy());
+    },
+    async history(limit) {
+      const versions = await log.history(limit);
+      if (versions.length >= limit) return versions;
+      const old = await legacy();
+      return old ? [...versions, old] : versions;
     },
   };
 }

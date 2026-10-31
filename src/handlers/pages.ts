@@ -6,6 +6,7 @@ import sql from '@forge/sql';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
 import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
+import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapter';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
@@ -18,7 +19,9 @@ import { BUILTIN_REGIMES } from '../domain/rules/builtin';
 import { createAuthorizer } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { createLogger } from '../platform/logger';
+import { createCatalogueService } from '../services/catalogue/catalogueService';
 import { createProfileService } from '../services/profile/profileService';
+import { createRegimeLibrary } from '../services/regimes/regimeLibrary';
 import { createWallService } from '../services/wall/wallService';
 
 // Composition root for the full-page surfaces: the project page, and the global
@@ -48,11 +51,12 @@ const access = createCachedAccess(
   { ttlMs: 5 * 60_000, now: () => Date.now() },
 );
 
+const catalogueStore = createSqlCatalogueStore({ client: sqlClient, sha256 });
 const wall = createWallService({
   search,
   incidents,
   profiles,
-  catalogue: createSqlCatalogueStore({ client: sqlClient, now: nowIso }),
+  catalogue: catalogueStore,
   jira,
   regimes: BUILTIN_REGIMES,
   now: nowIso,
@@ -68,7 +72,32 @@ const profile = createProfileService({
   sha256,
 });
 
+const catalogue = createCatalogueService({
+  catalogue: catalogueStore,
+  profiles,
+  access,
+  organizations: createOrganizationsAdapter({
+    requestJira: asUser,
+    http,
+    now: () => performance.now(),
+    fieldTtlMs: 5 * 60_000,
+  }),
+  jira,
+  sha256,
+  now: nowIso,
+});
+
+const regimes = createRegimeLibrary({ regimes: BUILTIN_REGIMES, profiles, now: nowIso });
+
 const deny = () => Promise.resolve(false);
+/** A site-wide setting's edit: granted by site roles, which come from groups only (F1.1 P2). */
+const siteEdit =
+  (capability: 'profile.edit' | 'catalogue.edit') =>
+  async (caller: { readonly accountId: string }) =>
+    allows(capability, {
+      ...(await access.forSite({ accountId: caller.accountId })),
+      canEditIssues: false,
+    });
 const allow = () => Promise.resolve(true);
 
 const defineHandler = createHandlerFactory({
@@ -76,13 +105,10 @@ const defineHandler = createHandlerFactory({
   authorizer: createAuthorizer({
     // Enforced by Jira itself: incidents are searched as the user (F4.4 D4).
     'incident.view': allow,
-    'profile.view': allow,
+    'settings.view': allow,
     // Site-wide: Jira admins and Compliance Owners granted through a group (F1.1 P2).
-    'profile.edit': async (caller) =>
-      allows('profile.edit', {
-        ...(await access.forSite({ accountId: caller.accountId })),
-        canEditIssues: false,
-      }),
+    'profile.edit': siteEdit('profile.edit'),
+    'catalogue.edit': siteEdit('catalogue.edit'),
     // Every incident action happens in the incident's panel; roles are mapped in Jira settings.
     'decision.record': deny,
     'clock.pauseExtend': deny,
@@ -111,7 +137,7 @@ const handlers = {
   }),
   'v1.profile.get': defineHandler({
     contract: contracts['v1.profile.get'],
-    capability: 'profile.view',
+    capability: 'settings.view',
     scope: site,
     run: ({ caller }) => profile.get(caller.accountId),
   }),
@@ -129,9 +155,45 @@ const handlers = {
   }),
   'v1.profile.history': defineHandler({
     contract: contracts['v1.profile.history'],
-    capability: 'profile.view',
+    capability: 'settings.view',
     scope: site,
     run: () => profile.history(),
+  }),
+  'v1.catalogue.get': defineHandler({
+    contract: contracts['v1.catalogue.get'],
+    capability: 'settings.view',
+    scope: site,
+    run: ({ caller }) => catalogue.get(caller.accountId),
+  }),
+  'v1.catalogue.change': defineHandler({
+    contract: contracts['v1.catalogue.change'],
+    capability: 'catalogue.edit',
+    scope: site,
+    run: ({ input, caller }) => catalogue.change(caller.accountId, input),
+  }),
+  'v1.catalogue.organizations': defineHandler({
+    contract: contracts['v1.catalogue.organizations'],
+    capability: 'catalogue.edit',
+    scope: site,
+    run: () => catalogue.organizations(),
+  }),
+  'v1.catalogue.history': defineHandler({
+    contract: contracts['v1.catalogue.history'],
+    capability: 'settings.view',
+    scope: site,
+    run: () => catalogue.history(),
+  }),
+  'v1.regimes.list': defineHandler({
+    contract: contracts['v1.regimes.list'],
+    capability: 'settings.view',
+    scope: site,
+    run: () => regimes.list(),
+  }),
+  'v1.regimes.get': defineHandler({
+    contract: contracts['v1.regimes.get'],
+    capability: 'settings.view',
+    scope: site,
+    run: ({ input }) => regimes.get(input.id),
   }),
 } satisfies Record<PageContractKey, unknown>;
 

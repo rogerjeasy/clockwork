@@ -1,6 +1,12 @@
 // Site-wide settings kept as a log (F1.1 P5): every change is one append, the
 // latest version is the setting and the earlier ones are its history.
 
+/**
+ * The largest document one version may hold, in UTF-8 bytes. Three fit in one
+ * Forge SQL answer (4 MiB), which is how the history reads them.
+ */
+export const MAX_SETTING_BYTES = 1_000_000;
+
 /** One saved version of a setting. Version 0 is a profile from before the log began. */
 export interface SettingVersion<T> {
   readonly version: number;

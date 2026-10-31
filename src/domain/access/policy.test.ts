@@ -145,13 +145,20 @@ describe('allowsDraft (F5 D6, DESIGN.md §4)', () => {
     expect(allows('settings.manage', as(['compliance']))).toBe(false);
   });
 
-  it('lets everyone read the entity profile (F1.1 P2)', () => {
-    expect(allows('profile.view', as([]))).toBe(true);
+  it('lets everyone read the site-wide settings (F1.1 P2, F1.2 C2)', () => {
+    expect(allows('settings.view', as([]))).toBe(true);
   });
 
   it('lets Jira admins and site-wide Compliance Owners edit the entity profile (F1.1 P2)', () => {
     expect(allows('profile.edit', as([], true))).toBe(true);
     expect(allows('profile.edit', as(['compliance']))).toBe(true);
     expect(allows('profile.edit', as(['legal', 'dpo', 'account']))).toBe(false);
+  });
+
+  it('lets Jira admins, Compliance Owners and Account Owners edit the services, customers and contracts (F1.2 C2)', () => {
+    expect(allows('catalogue.edit', as([], true))).toBe(true);
+    expect(allows('catalogue.edit', as(['compliance']))).toBe(true);
+    expect(allows('catalogue.edit', as(['account']))).toBe(true);
+    expect(allows('catalogue.edit', as(['legal', 'dpo']))).toBe(false);
   });
 });

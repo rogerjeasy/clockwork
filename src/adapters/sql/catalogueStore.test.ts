@@ -1,80 +1,104 @@
 import { describe, expect, it, vi } from 'vitest';
+import { canonicalJson } from '../../domain/evidence/chain';
 import { DEMO_CATALOGUE } from '../../domain/rules/builtin';
 import { ConfigError, ValidationError } from '../../platform/errors';
 import { createSqlCatalogueStore } from './catalogueStore';
-import type { SqlClient } from './client';
+import type { SqlClient, SqlParam } from './client';
 
-const NOW = '2026-11-14T02:00:00.000Z';
+const legacyRow = {
+  catalogue_json: JSON.stringify(DEMO_CATALOGUE),
+  updated_at: '2026-11-01T09:00:00.000Z',
+};
+const eventRow = (version: number, doc: unknown = DEMO_CATALOGUE) => ({
+  version,
+  doc_json: canonicalJson(doc),
+  reason: null,
+  actor: 'acc-ana',
+  at: '2026-11-14T02:00:00.000Z',
+  hash: String(version).repeat(64),
+});
 
-function client(rows: unknown[], affectedRows = 1) {
+/** Answers each SELECT by the table it reads. */
+function client(tables: { legacy?: unknown[]; events?: unknown[] }, affectedRows = 1) {
   return {
-    select: vi.fn(() => Promise.resolve(rows)),
-    modify: vi.fn(() => Promise.resolve({ affectedRows })),
+    select: vi.fn((query: string, ...params: SqlParam[]) => {
+      if (query.includes('FROM impact_catalogue')) return Promise.resolve(tables.legacy ?? []);
+      const events = tables.events ?? [];
+      if (query.includes('version = ?')) {
+        return Promise.resolve(
+          events.filter((row) => (row as { version: number }).version === params[1]),
+        );
+      }
+      return Promise.resolve(events);
+    }),
+    modify: vi.fn<SqlClient['modify']>(() => Promise.resolve({ affectedRows })),
   } satisfies SqlClient;
 }
+const store = (sql: SqlClient) =>
+  createSqlCatalogueStore({ client: sql, sha256: () => 'f'.repeat(64) });
+const write = (doc: unknown, expectedVersion = 0) => ({
+  doc: doc as typeof DEMO_CATALOGUE,
+  expectedVersion,
+  by: 'acc-ana',
+  at: '2026-11-14T02:00:00.000Z',
+  reason: null,
+  idempotencyKey: 'k',
+  requestHash: 'r'.repeat(64),
+});
 
-const store = (sql: SqlClient) => createSqlCatalogueStore({ client: sql, now: () => NOW });
-
-describe('SqlCatalogueStore', () => {
+describe('SqlCatalogueStore (F1.2 C4)', () => {
   it('has no catalogue on a fresh installation', async () => {
-    const sql = client([]);
-    await expect(store(sql).get()).resolves.toBeNull();
-    expect(sql.select).toHaveBeenCalledWith(
-      'SELECT catalogue_json, version FROM impact_catalogue WHERE id = ?',
-      'default',
+    const catalogue = store(client({}));
+    await expect(catalogue.get()).resolves.toBeNull();
+    await expect(catalogue.history(10)).resolves.toEqual([]);
+  });
+
+  it('reads a catalogue from before the log began as version 0', async () => {
+    const catalogue = store(client({ legacy: [legacyRow] }));
+    await expect(catalogue.get()).resolves.toEqual({ catalogue: DEMO_CATALOGUE, version: 0 });
+    await expect(catalogue.current()).resolves.toMatchObject({ version: 0, by: null });
+  });
+
+  it('reads the latest saved version over the old row, and lists the history ending with it', async () => {
+    const sql = client({ legacy: [legacyRow], events: [eventRow(2), eventRow(1)] });
+    await expect(store(sql).get()).resolves.toEqual({ catalogue: DEMO_CATALOGUE, version: 2 });
+    const history = await store(sql).history(10);
+    expect(history.map((v) => v.version)).toEqual([2, 1, 0]);
+    expect((await store(sql).history(2)).map((v) => v.version)).toEqual([2, 1]);
+  });
+
+  it('refuses a stored catalogue that no longer validates', async () => {
+    const bad = (rows: { legacy?: unknown[]; events?: unknown[] }) => store(client(rows)).get();
+    await expect(
+      bad({ legacy: [{ ...legacyRow, catalogue_json: '{"schemaVersion":1}' }] }),
+    ).rejects.toBeInstanceOf(ConfigError);
+    await expect(
+      bad({ legacy: [{ ...legacyRow, catalogue_json: 'not json' }] }),
+    ).rejects.toBeInstanceOf(ConfigError);
+    await expect(bad({ legacy: [{ nothing: true }] })).rejects.toBeInstanceOf(ConfigError);
+    await expect(bad({ events: [eventRow(1, { schemaVersion: 1 })] })).rejects.toBeInstanceOf(
+      ConfigError,
     );
   });
 
-  it('reads and validates the stored catalogue with its version', async () => {
-    const rows = [{ catalogue_json: JSON.stringify(DEMO_CATALOGUE), version: 3 }];
-    await expect(store(client(rows)).get()).resolves.toEqual({
-      catalogue: DEMO_CATALOGUE,
-      version: 3,
+  it('saves the next version through the log', async () => {
+    const sql = client({ legacy: [legacyRow] });
+    await expect(store(sql).save(write(DEMO_CATALOGUE))).resolves.toEqual({
+      kind: 'saved',
+      version: 1,
     });
-  });
-
-  it('refuses a stored catalogue that no longer validates or parses', async () => {
-    for (const catalogue_json of ['{"schemaVersion":1}', 'not json']) {
-      await expect(store(client([{ catalogue_json, version: 1 }])).get()).rejects.toBeInstanceOf(
-        ConfigError,
-      );
-    }
-    await expect(store(client([{ version: 1 }])).get()).rejects.toBeInstanceOf(ConfigError);
-  });
-
-  it('creates the first catalogue only when none exists', async () => {
-    const sql = client([], 1);
-    await expect(store(sql).save(DEMO_CATALOGUE, null)).resolves.toBe(true);
-    expect(sql.modify).toHaveBeenCalledWith(
-      'INSERT IGNORE INTO impact_catalogue (id, catalogue_json, version, schema_version, updated_at) VALUES (?, ?, 1, 1, ?)',
-      'default',
-      JSON.stringify(DEMO_CATALOGUE),
-      NOW,
-    );
-    await expect(store(client([], 0)).save(DEMO_CATALOGUE, null)).resolves.toBe(false);
-  });
-
-  it('replaces the catalogue only if nobody saved since it was read', async () => {
-    const sql = client([], 1);
-    await expect(store(sql).save(DEMO_CATALOGUE, 3)).resolves.toBe(true);
-    expect(sql.modify).toHaveBeenCalledWith(
-      'UPDATE impact_catalogue SET catalogue_json = ?, version = ?, updated_at = ? WHERE id = ? AND version = ?',
-      JSON.stringify(DEMO_CATALOGUE),
-      4,
-      NOW,
-      'default',
-      3,
-    );
-    await expect(store(client([], 0)).save(DEMO_CATALOGUE, 3)).resolves.toBe(false);
+    expect(sql.modify.mock.calls[0]?.[0]).toMatch(/^INSERT IGNORE INTO setting_event/);
+    expect(sql.modify.mock.calls[0]?.[1]).toBe('catalogue');
+    await expect(store(client({})).applied('k')).resolves.toBeNull();
   });
 
   it('refuses to write a catalogue that would not validate, so a bad write cannot break every read', async () => {
-    const sql = client([], 1);
+    const sql = client({});
     const broken = {
       ...DEMO_CATALOGUE,
       customers: DEMO_CATALOGUE.customers.map((c) => ({ ...c, orgId: '' })),
     };
-    await expect(store(sql).save(broken, null)).rejects.toBeInstanceOf(ValidationError);
+    await expect(store(sql).save(write(broken))).rejects.toBeInstanceOf(ValidationError);
     expect(sql.modify).not.toHaveBeenCalled();
   });
 });

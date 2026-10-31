@@ -8,3 +8,4 @@ export * from './checklist';
 export * from './draftSources';
 export * from './template';
 export * from './vocabulary';
+export * from './slug';

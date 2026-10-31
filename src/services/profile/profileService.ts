@@ -10,6 +10,7 @@ import type { IncidentStorePort } from '../../ports/incidentStore';
 import type { IncidentSearchPort, JiraPort } from '../../ports/jira';
 import type { ProfileStorePort } from '../../ports/profileStore';
 import type { SettingVersion } from '../../ports/settings';
+import { peopleNamed } from '../settings/people';
 import { regimeSummary } from '../settings/regimeSummary';
 import { saveSetting } from '../settings/saveSetting';
 import { profileEffects } from './profileEffects';
@@ -59,14 +60,6 @@ export interface ProfileService {
  * time, each a version in the profile's log (P2, P5, P7).
  */
 export function createProfileService(deps: ProfileServiceDeps): ProfileService {
-  async function names(accountIds: readonly (string | null)[]) {
-    const ids = [...new Set(accountIds.filter((id) => id !== null))];
-    if (ids.length === 0) return [];
-    // A courtesy: the page reads without the names of who changed it.
-    const users = await deps.jira.getUsers(ids).catch(() => []);
-    return users.map(({ accountId, displayName }) => ({ accountId, displayName }));
-  }
-
   const readinessOf = (profile: EntityProfile | null, now: string) =>
     (profile?.entities ?? []).map((entity) =>
       readinessView(entityReadiness(entity, deps.regimes, now)),
@@ -81,7 +74,7 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
       readiness: readinessOf(current?.doc ?? null, now),
       regimes: deps.regimes.map(regimeSummary),
       canEdit: allows('profile.edit', { ...site, canEditIssues: false }),
-      people: await names([current?.by ?? null]),
+      people: await peopleNamed(deps.jira, [current?.by ?? null]),
     };
   }
 
@@ -140,7 +133,13 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
         reason: version.reason,
         changes: profileChanges(versions[index + 1]?.doc ?? null, version.doc).map(changeView),
       }));
-      return { entries, people: await names(entries.map((entry) => entry.by)) };
+      return {
+        entries,
+        people: await peopleNamed(
+          deps.jira,
+          entries.map((entry) => entry.by),
+        ),
+      };
     },
   };
 }

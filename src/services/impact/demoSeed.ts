@@ -1,6 +1,6 @@
 import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import type { EntityProfile } from '@clockwork/shared/rules';
-import type { Hasher } from '../../domain/evidence/chain';
+import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import { PermissionError, UpstreamUnavailable, ValidationError } from '../../platform/errors';
 import type { BoardEventsPort } from '../../ports/boardEvents';
 import type { ImpactCataloguePort, StoredCatalogue } from '../../ports/impactCatalogue';
@@ -96,8 +96,22 @@ export async function seedDemo(
     : deps.demo.catalogue;
   const { catalogue, outcome } = await linkOrganizations(deps, context, base);
   const changed = JSON.stringify(catalogue) !== JSON.stringify(context.stored?.catalogue);
-  if (changed && !(await deps.catalogue.save(catalogue, context.stored?.version ?? null)))
-    throw new UpstreamUnavailable(BUSY);
+  if (changed) {
+    // One key per version, as for the demo profile: two loads at once write it once.
+    const expectedVersion = context.stored?.version ?? 0;
+    const outcome = await deps.catalogue.save({
+      doc: catalogue,
+      expectedVersion,
+      by: accountId,
+      at: deps.now(),
+      reason: null,
+      idempotencyKey: `demo-catalogue-${String(expectedVersion + 1)}`,
+      requestHash: deps.sha256(canonicalJson({ catalogue, expectedVersion })),
+    });
+    if (outcome.kind === 'conflict' || outcome.kind === 'key_reused') {
+      throw new UpstreamUnavailable(BUSY);
+    }
+  }
   const named = catalogue.customers.find((c) => c.id === deps.demo.namedCustomerId)?.orgId;
   if (outcome === 'linked' && named) {
     // Best effort: the demo still works if the field is not on this project's screens.

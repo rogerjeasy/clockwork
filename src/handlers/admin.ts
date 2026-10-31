@@ -39,7 +39,7 @@ const access = createJiraAccessAdapter({
 const setup = createSetupService({
   profiles: createSqlProfileStore({ client: sqlClient, sha256 }),
   mapping,
-  catalogue: createSqlCatalogueStore({ client: sqlClient, now: nowIso }),
+  catalogue: createSqlCatalogueStore({ client: sqlClient, sha256 }),
   regimes: BUILTIN_REGIMES,
   now: nowIso,
 });
@@ -70,8 +70,9 @@ const defineHandler = createHandlerFactory({
     'draft.view': deny,
     'draft.edit': deny,
     'draft.approve': deny,
-    'profile.view': deny,
+    'settings.view': deny,
     'profile.edit': deny,
+    'catalogue.edit': deny,
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),

@@ -6,6 +6,7 @@ import type { ResponseLike } from '../http';
 import fields from './fixtures/fields.json';
 import empty from './fixtures/issue-organizations-empty.json';
 import named from './fixtures/issue-organizations.json';
+import orgs from './fixtures/servicedesk-organizations.json';
 import { createOrganizationsAdapter } from './organizationsAdapter';
 
 function adapterReturning(...responses: ResponseLike[]) {
@@ -26,6 +27,30 @@ function adapterReturning(...responses: ResponseLike[]) {
     },
   };
 }
+
+describe('OrganizationsAdapter.all (F1.2 C7)', () => {
+  it('lists the site’s organisations, page by page, sorted by name', async () => {
+    const page = (values: { id: string; name: string }[], isLastPage: boolean) =>
+      jsonResponse(200, { ...orgs, isLastPage, values });
+    const { adapter, paths } = adapterReturning(
+      page([{ id: '9', name: 'Zeta Ltd' }], false),
+      page([{ id: '4', name: 'Acme Ltd' }], true),
+    );
+    await expect(adapter.all()).resolves.toEqual([
+      { id: '4', name: 'Acme Ltd' },
+      { id: '9', name: 'Zeta Ltd' },
+    ]);
+    expect(paths()).toEqual([
+      '/rest/servicedeskapi/organization?start=0&limit=50',
+      '/rest/servicedeskapi/organization?start=50&limit=50',
+    ]);
+  });
+
+  it('reads the recorded answer', async () => {
+    const { adapter } = adapterReturning(jsonResponse(200, orgs));
+    await expect(adapter.all()).resolves.toEqual([{ id: '4', name: 'Acme Ltd' }]);
+  });
+});
 
 describe('OrganizationsAdapter.onIssue', () => {
   it('finds the Organizations field by its type, then reads only that field', async () => {

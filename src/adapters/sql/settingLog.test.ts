@@ -151,13 +151,43 @@ describe('SqlSettingLog (F1.1 P5)', () => {
     );
   });
 
-  it('lists the newest versions first', async () => {
-    const sql = client([[row(2), row(1)]]);
-    await expect(log(sql).history(20)).resolves.toHaveLength(2);
-    expect(sql.select).toHaveBeenCalledWith(
-      'SELECT version, doc_json, reason, actor, at, hash FROM setting_event WHERE kind = ? ORDER BY version DESC LIMIT ?',
+  it('lists the newest versions first, a few rows per query to stay under Forge SQL’s 4 MiB answer', async () => {
+    const sql = client([
+      [row(5), row(4), row(3)],
+      [row(2), row(1)],
+    ]);
+    await expect(log(sql).history(20)).resolves.toHaveLength(5);
+    expect(sql.select).toHaveBeenNthCalledWith(
+      1,
+      'SELECT version, doc_json, reason, actor, at, hash FROM setting_event WHERE kind = ? ORDER BY version DESC LIMIT ? OFFSET ?',
       'roles',
-      20,
+      3,
+      0,
     );
+    expect(sql.select).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('LIMIT ? OFFSET ?'),
+      'roles',
+      3,
+      3,
+    );
+    expect(sql.select).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops at the limit asked for', async () => {
+    const sql = client([
+      [row(5), row(4), row(3)],
+      [row(2), row(1), row(0)],
+    ]);
+    await expect(log(sql).history(4)).resolves.toHaveLength(4);
+    expect(sql.select).toHaveBeenNthCalledWith(2, expect.any(String), 'roles', 1, 3);
+  });
+
+  it('measures a document in bytes, as the database stores it', async () => {
+    const sql = client([[row(1)]]);
+    // 400,000 characters of three bytes each: within the character count, over the byte limit.
+    const wide = { ...doc, note: '€'.repeat(400_000) };
+    await expect(log(sql).save({ ...write, doc: wide })).rejects.toThrow(/too large/);
+    expect(sql.modify).not.toHaveBeenCalled();
   });
 });

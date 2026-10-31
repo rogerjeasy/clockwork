@@ -11,6 +11,8 @@ export interface OrganizationsPort {
    * has no Organizations field. Throws when Jira will not say.
    */
   onIssue(issueKey: string): Promise<readonly Organization[]>;
+  /** The site's organisations by name, for linking a catalogue customer to one (F1.2 C7). */
+  all(): Promise<readonly Organization[]>;
 }
 
 /** JSM organisations on a service desk, for the demo seed (design D11). Implementations act as the user. */

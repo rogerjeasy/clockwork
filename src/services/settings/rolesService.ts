@@ -15,6 +15,7 @@ import type { DirectoryPort } from '../../ports/directory';
 import type { JiraPort } from '../../ports/jira';
 import type { RoleMappingStorePort } from '../../ports/roleMapping';
 import type { SettingVersion } from '../../ports/settings';
+import { peopleNamed } from './people';
 import { saveSetting } from './saveSetting';
 
 type View = OutputOf<'v1.roles.get'>;
@@ -73,12 +74,10 @@ export function createRolesService(deps: RolesServiceDeps): RolesService {
       return { role, holding: holding.kind, principals };
     });
     const by = current?.by ?? null;
-    // A courtesy: the page shows the roles without the name of who changed them.
-    const people = by ? await deps.jira.getUsers([by]).catch(() => []) : [];
     return {
       roles,
       changed: current && { version: current.version, at: current.at, by },
-      people: people.map(({ accountId, displayName }) => ({ accountId, displayName })),
+      people: await peopleNamed(deps.jira, [by]),
     };
   }
 

@@ -20,8 +20,8 @@ modules:
         function: resolver-pages
       title: Clockwork
       icon: resource:icons;clock.svg
-  # The global page's sidebar (F1.1 P1): the wall across incidents, and the
-  # Entity Profile, which Compliance Owners edit as well as Jira admins.
+  # The global page's sidebar (F1.1 P1, F1.2 C1): the wall across incidents, the
+  # Entity Profile, and the services, customers and contracts (the impact catalogue).
   jira:globalPage:
     - key: cw-global-page
       resource: ui-pages
@@ -34,6 +34,10 @@ modules:
           route: obligations
         - title: Entity profile
           route: profile
+        - title: Services and customers
+          route: catalogue
+        - title: Regime library
+          route: regimes
   # Jira settings → Apps (F1.1 P1): Setup and role mapping, for Jira admins, as
   # tabs on one page, because the page Manage apps opens as "Get started" and
   # "Configure" cannot have subpages.
