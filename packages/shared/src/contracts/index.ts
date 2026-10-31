@@ -3,6 +3,8 @@ export {
   contracts,
   type Contracts,
   type ContractKey,
+  type PageContractKey,
+  type PanelContractKey,
   type InputOf,
   type OutputOf,
 } from './registry';
@@ -12,3 +14,4 @@ export * from './v1/events';
 export * from './v1/modal';
 export * from './v1/impact';
 export * from './v1/classify';
+export * from './v1/wall';

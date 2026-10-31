@@ -68,7 +68,11 @@ export function formatDual(iso: string, zone: string): string {
 
 /** `2 hours ago`, `in 30 minutes`: always shown next to an absolute time, never alone. */
 export function formatRelative(iso: string, nowIso: string): string {
-  return fromUtc(iso).toRelative({ base: fromUtc(nowIso), locale: 'en-GB' }) ?? '';
+  const at = fromUtc(iso);
+  const now = fromUtc(nowIso);
+  // Server and browser clocks differ by seconds; "in 2 seconds" would be noise.
+  if (at.isValid && now.isValid && Math.abs(at.diff(now).as('seconds')) < 60) return 'just now';
+  return at.toRelative({ base: now, locale: 'en-GB' }) ?? '';
 }
 
 /** A calendar date with its weekday, such as `Fri 2026-11-27`. */

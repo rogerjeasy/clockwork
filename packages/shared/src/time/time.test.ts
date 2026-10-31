@@ -70,6 +70,12 @@ describe('formatRelative', () => {
     expect(formatRelative('2026-11-14T02:44:00.000Z', WINTER)).toBe('2 hours ago');
     expect(formatRelative('2026-11-14T05:14:00.000Z', WINTER)).toBe('in 30 minutes');
   });
+
+  it('says "just now" within a minute either way, since server and browser clocks differ by seconds', () => {
+    expect(formatRelative(WINTER, WINTER)).toBe('just now');
+    expect(formatRelative('2026-11-14T04:44:20.000Z', WINTER)).toBe('just now');
+    expect(formatRelative('2026-11-14T04:43:10.000Z', WINTER)).toBe('just now');
+  });
 });
 
 describe('isUtcInstant', () => {

@@ -4,6 +4,7 @@ import { getClassification, recordFact } from './v1/classify';
 import { recordDecision } from './v1/decisions';
 import { getImpact, loadDemoImpact, setAffectedServices } from './v1/impact';
 import { addManualObligation, recordSubmission } from './v1/obligations';
+import { getWall } from './v1/wall';
 
 /** Every callable, keyed by its versioned name. UI and backend both import this map. */
 export const contracts = {
@@ -19,9 +20,13 @@ export const contracts = {
   [recordFact.key]: recordFact,
   [setAffectedServices.key]: setAffectedServices,
   [loadDemoImpact.key]: loadDemoImpact,
+  [getWall.key]: getWall,
 } as const;
 
 export type Contracts = typeof contracts;
 export type ContractKey = keyof Contracts;
+/** The callables the full-page surfaces' resolver serves; the issue panel's serves the rest. */
+export type PageContractKey = 'v1.wall.get';
+export type PanelContractKey = Exclude<ContractKey, PageContractKey>;
 export type InputOf<K extends ContractKey> = z.input<Contracts[K]['input']>;
 export type OutputOf<K extends ContractKey> = z.output<Contracts[K]['output']>;
