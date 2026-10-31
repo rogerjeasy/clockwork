@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite';
-import { uiPlugins } from '../../config/vite.ui';
+import { UI_BUILD, uiPlugins } from '../../config/vite.ui';
 
 export default defineConfig({
   plugins: uiPlugins(),
   base: './',
   server: { port: 4173, strictPort: true },
   preview: { port: 4173, strictPort: true },
-  build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 2048 },
+  // The surfaces' own CSS settings, so the preview orders styles as Forge serves them.
+  build: { ...UI_BUILD, chunkSizeWarningLimit: 2048 },
 });

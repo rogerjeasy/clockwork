@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { PluginOption } from 'vite';
 import { defineProject } from 'vitest/config';
 import { noFeatureGates } from './featureGates';
+import { sortCss } from './sortCss';
 
 const require = createRequire(import.meta.url);
 
@@ -23,8 +24,25 @@ export function uiPlugins(): PluginOption[] {
     importSources: ['@atlaskit/css'],
     transformerBabelPlugins: [require.resolve('@atlaskit/tokens/babel-plugin')],
   }) as PluginOption;
-  return [noFeatureGates(), compiledPlugin, react()];
+  return [noFeatureGates(), compiledPlugin, react(), sortCss()];
 }
+
+/**
+ * Build options every UI package shares. CSS goes in one file: Atlaskit and our
+ * own styles are atomic classes, and a class split into several chunks' CSS is
+ * redefined each time a chunk loads, so a base rule loaded late overrode an
+ * earlier media query (a table hidden at every width once a form's chunk
+ * loaded, F1.2). One file, sorted once it is written (./sortCss), puts every
+ * at-rule after the base rules it refines, whatever loads when.
+ */
+export const UI_BUILD = {
+  outDir: 'dist',
+  emptyOutDir: true,
+  sourcemap: false,
+  // The bundle budget is enforced by scripts/check-bundle-size.mjs instead of Vite's warning.
+  chunkSizeWarningLimit: 1024,
+  cssCodeSplit: false,
+} as const;
 
 const setupFile = fileURLToPath(new URL('./vitest.ui-setup.ts', import.meta.url));
 
