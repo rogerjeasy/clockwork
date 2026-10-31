@@ -129,6 +129,7 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 ### F5. Notification Composer
 
 - One draft per obligation, structured field-by-field to the regulator's template (DORA ITS Annex I fields; NIS2 early-warning minimal set: suspected malicious cause, cross-border impact; GDPR Art. 33(3) list; SEC Item 1.05 elements; HIPAA content; contractual letter).
+- As built (F5.1): drafting is deterministic (ARCHITECTURE ADR-29, the user's decision of 31 Oct 2026): fields fill from the incident's facts, its impact, its decisions and earlier submissions, each naming its source; narrative fields are written by people with the law's wording, guidance and the relevant facts beside them. The original LLM design follows.
 - Forge LLMs (Claude via Bedrock, default `claude-sonnet-5` **[call]**) fill fields only from incident facts, the Impact Graph summary and prior submissions, with each field showing its sources. Missing facts are flagged, not invented. Tone and length rules per regulator.
 - PII and secrets redaction pass before anything leaves the incident view; reviewer sees redactions.
 - Versioning with diff; the intermediate and final drafts inherit from earlier submissions and highlight what changed, as the regulations expect.
