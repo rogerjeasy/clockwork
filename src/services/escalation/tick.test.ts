@@ -10,7 +10,9 @@ import { createTickService } from './tick';
 const INCIDENT: TrackedIncident = {
   id: '10042',
   key: 'INC-412',
+  summary: 'Card payments failing at checkout',
   projectKey: 'INC',
+  projectName: 'Incidents',
   createdAt: '2026-11-14T01:12:00.000Z',
   assignee: 'acc-priya',
 };
@@ -130,7 +132,7 @@ describe('tick', () => {
   it('looks back 90 days for incidents, at most 500 per run', async () => {
     const { tick, recentIncidents } = setup();
     await tick.run();
-    expect(recentIncidents).toHaveBeenCalledWith('2026-08-16T04:50:00.000Z', 500);
+    expect(recentIncidents).toHaveBeenCalledWith('2026-08-16T04:50:00.000Z', 500, undefined);
   });
 
   it('records the escalation as evidence and chases the owner in one internal comment', async () => {
@@ -312,7 +314,7 @@ describe('tick', () => {
     const { tick, decide, posted, incidentsByIds } = setup({ incidents: [], older: [old] });
     await decide(old);
     await expect(tick.run()).resolves.toMatchObject({ incidents: 1 });
-    expect(incidentsByIds).toHaveBeenCalledWith(['10042']);
+    expect(incidentsByIds).toHaveBeenCalledWith(['10042'], undefined);
     expect(posted).toHaveLength(1);
   });
 

@@ -5,7 +5,7 @@ import { enteredFactsOf } from '../../domain/classify/entered';
 import { affectedServicesOf } from '../../domain/impact/affected';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
 import { IntegrityError, ValidationError } from '../../platform/errors';
-import type { IncidentStorePort } from '../../ports/incidentStore';
+import type { IncidentStorePort, LoadedIncident } from '../../ports/incidentStore';
 import { isIncidentFactPath } from '@clockwork/shared/rules';
 import { recordChangeSchema } from './changeSchema';
 import type { SqlClient } from './client';
@@ -75,6 +75,34 @@ function assertFits(values: Record<keyof typeof COLUMN_LIMITS, string>): void {
 }
 
 const activeRowSchema = z.object({ issue_id: z.string() });
+const issueEventRowSchema = eventRowSchema.extend({ issue_id: z.string() });
+// A bulk read asks for this many incidents per SELECT: a busy incident's events
+// times 50 stays far below Forge SQL's 4 MiB response limit (F4.4 D6).
+const LOAD_CHUNK = 50;
+
+type EventRow = z.infer<typeof eventRowSchema>;
+
+function parseRow<T>(schema: z.ZodType<T>, row: unknown): T {
+  const parsed = schema.safeParse(row);
+  if (!parsed.success) throw new IntegrityError({ cause: parsed.error });
+  return parsed.data;
+}
+
+/** An incident's events, oldest first, folded into what the services read. */
+function loadedFrom(events: readonly EventRow[]): LoadedIncident {
+  // Event types this version does not model (added later) are kept, not interpreted.
+  const changes = events
+    .map((event) => parseChange(event.type, event.payload_json))
+    .filter((change) => change !== null);
+  const last = events.at(-1);
+  return {
+    records: foldChanges(changes),
+    escalated: firedEscalations(changes),
+    affected: affectedServicesOf(changes),
+    facts: enteredFactsOf(changes),
+    head: last ? { seq: last.seq, hash: last.hash } : null,
+  };
+}
 
 export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStorePort {
   const { client } = deps;
@@ -84,23 +112,26 @@ export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStor
         'SELECT seq, type, payload_json, hash FROM incident_event WHERE issue_id = ? ORDER BY seq',
         issueId,
       );
-      const events = rows.map((row) => {
-        const event = eventRowSchema.safeParse(row);
-        if (!event.success) throw new IntegrityError({ cause: event.error });
-        return event.data;
-      });
-      // Event types this version does not model (added later) are kept, not interpreted.
-      const changes = events
-        .map((event) => parseChange(event.type, event.payload_json))
-        .filter((change) => change !== null);
-      const last = events.at(-1);
-      return {
-        records: foldChanges(changes),
-        escalated: firedEscalations(changes),
-        affected: affectedServicesOf(changes),
-        facts: enteredFactsOf(changes),
-        head: last ? { seq: last.seq, hash: last.hash } : null,
-      };
+      return loadedFrom(rows.map((row) => parseRow(eventRowSchema, row)));
+    },
+
+    async loadMany(issueIds) {
+      // Insertion order is the order asked, so the answer lines up with `issueIds`.
+      const events = new Map<string, EventRow[]>(issueIds.map((issueId) => [issueId, []]));
+      for (let start = 0; start < issueIds.length; start += LOAD_CHUNK) {
+        const chunk = issueIds.slice(start, start + LOAD_CHUNK);
+        const rows = await client.select(
+          `SELECT issue_id, seq, type, payload_json, hash FROM incident_event WHERE issue_id IN (${chunk.map(() => '?').join(', ')}) ORDER BY issue_id, seq`,
+          ...chunk,
+        );
+        for (const row of rows) {
+          const { issue_id: issueId, ...event } = parseRow(issueEventRowSchema, row);
+          const list = events.get(issueId);
+          if (!list) throw new IntegrityError();
+          list.push(event);
+        }
+      }
+      return [...events.values()].map(loadedFrom);
     },
 
     async activeSince(since, limit) {

@@ -6,7 +6,7 @@ import { foldChanges, type RecordChange } from '../domain/evidence/changes';
 import { PermissionError } from '../platform/errors';
 import type { AccessPort, ProjectAccess } from '../ports/access';
 import type { BoardEventsPort } from '../ports/boardEvents';
-import type { AppendRequest, IncidentStorePort } from '../ports/incidentStore';
+import type { AppendRequest, IncidentStorePort, LoadedIncident } from '../ports/incidentStore';
 import type { JiraIssue, JiraPort, JiraUser } from '../ports/jira';
 import type { ProfileStorePort } from '../ports/profileStore';
 
@@ -24,21 +24,27 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
   const applied: AppendRequest[] = [];
   let conflicts = 0;
   const forIssue = (issueId: string) => applied.filter((request) => request.issueId === issueId);
+  const loaded = (issueId: string): LoadedIncident => {
+    const changes = forIssue(issueId).map((request): RecordChange => request.change);
+    return {
+      records: foldChanges(changes),
+      escalated: firedEscalations(changes),
+      affected: affectedServicesOf(changes),
+      facts: enteredFactsOf(changes),
+      head:
+        changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
+    };
+  };
   return {
     applied,
     conflictNext(times = 1) {
       conflicts = times;
     },
     load(issueId) {
-      const changes = forIssue(issueId).map((request): RecordChange => request.change);
-      return Promise.resolve({
-        records: foldChanges(changes),
-        escalated: firedEscalations(changes),
-        affected: affectedServicesOf(changes),
-        facts: enteredFactsOf(changes),
-        head:
-          changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
-      });
+      return Promise.resolve(loaded(issueId));
+    },
+    loadMany(issueIds) {
+      return Promise.resolve(issueIds.map(loaded));
     },
     activeSince(since, limit) {
       const latest = new Map<string, string>();

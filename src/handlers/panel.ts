@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { contracts } from '@clockwork/shared';
+import { contracts, type PanelContractKey } from '@clockwork/shared';
 import api from '@forge/api';
 import { publish } from '@forge/realtime';
 import Resolver from '@forge/resolver';
@@ -203,7 +203,7 @@ const handlers = {
     run: ({ scope, caller, input }) =>
       classification.recordFact(scope.issueKey, caller.accountId, input),
   }),
-} satisfies Record<keyof typeof contracts, unknown>;
+} satisfies Record<PanelContractKey, unknown>;
 
 const resolver = new Resolver();
 for (const [key, handler] of Object.entries(handlers)) resolver.define(key, handler);

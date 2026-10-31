@@ -52,6 +52,8 @@ export interface AppendRequest {
  */
 export interface IncidentStorePort {
   load(issueId: string): Promise<LoadedIncident>;
+  /** Many incidents at once, for pages across incidents: one answer per id, in the order asked. */
+  loadMany(issueIds: readonly string[]): Promise<readonly LoadedIncident[]>;
   findApplied(idempotencyKey: string): Promise<AppliedRequest | null>;
   /** Issue ids with events at or after `since`, most recently active first, at most `limit`. */
   activeSince(since: string, limit: number): Promise<readonly string[]>;

@@ -1,0 +1,27 @@
+{
+  "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+  "self": "https://example.atlassian.net/rest/api/3/project/10000",
+  "id": "10000",
+  "key": "INC",
+  "name": "Incidents",
+  "issueTypes": [
+    {
+      "self": "https://example.atlassian.net/rest/api/3/issuetype/10004",
+      "id": "10004",
+      "name": "[System] Incident",
+      "subtask": false,
+      "hierarchyLevel": 0
+    },
+    {
+      "self": "https://example.atlassian.net/rest/api/3/issuetype/10001",
+      "id": "10001",
+      "name": "[System] Service request",
+      "subtask": false,
+      "hierarchyLevel": 0
+    }
+  ],
+  "projectTypeKey": "service_desk",
+  "simplified": false,
+  "style": "classic",
+  "isPrivate": false
+}

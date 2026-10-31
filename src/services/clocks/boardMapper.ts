@@ -27,13 +27,29 @@ export interface BoardSource {
   readonly now: string;
 }
 
+/** An obligation's decision as the contracts carry it, with its outcome's label. */
+export function decisionOf(
+  view: ObligationView,
+  regimes: readonly Regime[],
+): BoardObligation['decision'] {
+  if (!view.decision) return null;
+  const { outcome } = view.decision;
+  const outcomes = regimes.find((regime) => regime.id === view.regime.id)?.trigger.outcomes ?? [];
+  return {
+    id: view.decision.id,
+    outcome,
+    // Recorded decisions are validated against the regime, so the label exists.
+    outcomeLabel: outcomes.find((candidate) => candidate.id === outcome)?.label ?? outcome,
+    decidedAt: view.decision.decidedAt,
+    decidedBy: view.decision.decidedBy,
+  };
+}
+
 function toObligation(
   view: ObligationView,
   source: BoardSource,
   facts: AccessFacts,
 ): BoardObligation {
-  const outcomes =
-    source.regimes.find((regime) => regime.id === view.regime.id)?.trigger.outcomes ?? [];
   // The earliest submission is the one that met the deadline and anchors dependants.
   const submission =
     source.records.submissions
@@ -59,16 +75,7 @@ function toObligation(
       crossed: [...view.escalation.crossed],
       window: view.escalation.window,
     },
-    decision: view.decision && {
-      id: view.decision.id,
-      outcome: view.decision.outcome,
-      // Recorded decisions are validated against the regime, so the label exists.
-      outcomeLabel:
-        outcomes.find((outcome) => outcome.id === view.decision?.outcome)?.label ??
-        view.decision.outcome,
-      decidedAt: view.decision.decidedAt,
-      decidedBy: view.decision.decidedBy,
-    },
+    decision: decisionOf(view, source.regimes),
     clocks: view.clocks.map((clock) => ({
       ...clock,
       anchor:

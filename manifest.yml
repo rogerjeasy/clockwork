@@ -11,6 +11,22 @@ modules:
         issueType:
           - Incident
           - '[System] Incident'
+  # The Clock Board across incidents (F4.4): one resource for both pages, which
+  # picks its view from the module type. Read-only; acting happens in the incident.
+  jira:projectPage:
+    - key: cw-project-page
+      resource: ui-pages
+      resolver:
+        function: resolver-pages
+      title: Clockwork
+      icon: resource:icons;clock.svg
+  jira:globalPage:
+    - key: cw-global-page
+      resource: ui-pages
+      resolver:
+        function: resolver-pages
+      title: Clockwork
+      icon: resource:icons;clock.svg
   # Forge SQL: the evidence log and the entity profile. Adding it forced a major version.
   sql:
     - key: main
@@ -35,6 +51,8 @@ modules:
   function:
     - key: resolver-panel
       handler: handlers/panel.handler
+    - key: resolver-pages
+      handler: handlers/pages.handler
     - key: migrations
       handler: handlers/migrations.run
     - key: tick
@@ -43,6 +61,8 @@ modules:
 resources:
   - key: ui-panel
     path: packages/ui-panel/dist
+  - key: ui-pages
+    path: packages/ui-pages/dist
   - key: icons
     path: static/icons
 permissions:
@@ -50,7 +70,9 @@ permissions:
     # GET /rest/api/3/issue/{key} for the incident's Created time and project (Jira adapter),
     # and its Organizations field; GET /rest/api/3/field to find that field (organizations adapter);
     # GET /rest/api/3/mypermissions for the caller's admin permissions (access adapter);
-    # GET /rest/api/3/issuetype and POST /rest/api/3/search/jql for the tick's incidents.
+    # GET /rest/api/3/issuetype and POST /rest/api/3/search/jql for the tick's incidents,
+    # and as the user for the pages across incidents; GET /rest/api/3/project/{key} for a
+    # project page's name and issue types (incident search adapter).
     - read:jira-work
     # POST /rest/api/3/issue/{id}/comment for internal escalation comments (comment adapter);
     # PUT /rest/api/3/issue/{key} to name the demo customer in the Organizations field (organizations adapter).

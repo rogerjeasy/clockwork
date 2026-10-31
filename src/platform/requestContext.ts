@@ -8,6 +8,7 @@ const forgeContextSchema = z.looseObject({
   accountId: z.string().min(1).optional(),
   extension: z
     .looseObject({
+      type: z.string().optional(),
       issue: z.looseObject({ key: issueKeySchema }).optional(),
       project: z.looseObject({ key: z.string().min(1).max(255) }).optional(),
     })
@@ -21,6 +22,8 @@ export interface RequestContext {
   issueKey(): string;
   /** The project the module is rendered in. Throws when the module has none. */
   projectKey(): string;
+  /** The project page's project; null on any other page, such as the global page. */
+  pageProject(): string | null;
 }
 
 export function parseRequestContext(raw: unknown): RequestContext {
@@ -28,6 +31,11 @@ export function parseRequestContext(raw: unknown): RequestContext {
   if (!parsed.success)
     throw new ValidationError('The request context was not valid.', { cause: parsed.error });
   const { accountId, extension } = parsed.data;
+  const projectKey = () => {
+    const key = extension?.project?.key;
+    if (key === undefined) throw new ValidationError('This action needs a project.');
+    return key;
+  };
   return {
     accountId,
     issueKey: () => {
@@ -35,10 +43,7 @@ export function parseRequestContext(raw: unknown): RequestContext {
       if (key === undefined) throw new ValidationError('This action needs an issue.');
       return key;
     },
-    projectKey: () => {
-      const key = extension?.project?.key;
-      if (key === undefined) throw new ValidationError('This action needs a project.');
-      return key;
-    },
+    projectKey,
+    pageProject: () => (extension?.type === 'jira:projectPage' ? projectKey() : null),
   };
 }

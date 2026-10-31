@@ -6,6 +6,7 @@ import type { ResponseLike } from '../http';
 import issueTypes from './fixtures/issuetypes.json';
 import page1 from './fixtures/search-incidents-page1.json';
 import page2 from './fixtures/search-incidents-page2.json';
+import project from './fixtures/project.json';
 import { createIncidentSearchAdapter } from './incidentSearchAdapter';
 import type { JiraRequest } from './request';
 
@@ -32,14 +33,18 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
       {
         id: '10043',
         key: 'INC-8',
+        summary: 'Card payments failing at checkout',
         projectKey: 'INC',
+        projectName: 'Incidents',
         createdAt: '2026-11-15T08:00:00.000Z',
         assignee: 'acc-priya',
       },
       {
         id: '10042',
         key: 'INC-7',
+        summary: 'Login latency in the EU region',
         projectKey: 'INC',
+        projectName: 'Incidents',
         createdAt: '2026-11-14T04:44:00.000Z',
         assignee: null,
       },
@@ -49,7 +54,7 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
     expect(requestJira.mock.calls[1]?.[1]?.method).toBe('POST');
     expect(bodyOf(requestJira.mock.calls[1])).toEqual({
       jql: 'issuetype in (10004, 10020) AND created >= "2026-08-16" ORDER BY created DESC',
-      fields: ['created', 'project', 'assignee'],
+      fields: ['summary', 'created', 'project', 'assignee'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[2])).toMatchObject({ nextPageToken: 'page-2' });
@@ -95,6 +100,25 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
     );
   });
 
+  it('searches one project when asked, for the project page', async () => {
+    const { search, requestJira } = adapterReturning(
+      jsonResponse(200, issueTypes),
+      jsonResponse(200, { ...page1, nextPageToken: null }),
+    );
+    await search.recentIncidents('2026-08-16T04:50:00.000Z', 500, 'INC');
+    expect(bodyOf(requestJira.mock.calls[1])).toMatchObject({
+      jql: 'project = "INC" AND issuetype in (10004, 10020) AND created >= "2026-08-16" ORDER BY created DESC',
+    });
+  });
+
+  it('never puts anything but a project key into the query', async () => {
+    const { search, requestJira } = adapterReturning();
+    await expect(
+      search.recentIncidents('2026-08-16T04:50:00.000Z', 500, 'INC" OR project = "X'),
+    ).rejects.toThrow();
+    expect(requestJira).not.toHaveBeenCalled();
+  });
+
   it('ends on a null page token, as well as a missing one', async () => {
     const { search, requestJira } = adapterReturning(
       jsonResponse(200, issueTypes),
@@ -115,15 +139,53 @@ describe('IncidentSearchAdapter.incidentsByIds', () => {
     await expect(search.incidentsByIds(ids)).resolves.toHaveLength(2);
     expect(bodyOf(requestJira.mock.calls[0])).toEqual({
       jql: `id in (${ids.slice(0, 100).join(', ')})`,
-      fields: ['created', 'project', 'assignee'],
+      fields: ['summary', 'created', 'project', 'assignee'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[1])).toMatchObject({ jql: 'id in (10100)' });
   });
 
+  it('limits the ids to one project when asked', async () => {
+    const { search, requestJira } = adapterReturning(jsonResponse(200, page2));
+    await search.incidentsByIds(['10042'], 'INC');
+    expect(bodyOf(requestJira.mock.calls[0])).toMatchObject({
+      jql: 'project = "INC" AND id in (10042)',
+    });
+  });
+
   it('never puts anything but a numeric id into the query', async () => {
     const { search, requestJira } = adapterReturning();
     await expect(search.incidentsByIds(['10042) OR (project = X'])).rejects.toThrow();
+    expect(requestJira).not.toHaveBeenCalled();
+  });
+});
+
+describe('IncidentSearchAdapter.project', () => {
+  it('names the project and says whether it has an incident issue type', async () => {
+    const { search, requestJira } = adapterReturning(jsonResponse(200, project));
+    await expect(search.project('INC')).resolves.toEqual({
+      key: 'INC',
+      name: 'Incidents',
+      hasIncidentTypes: true,
+    });
+    expect(requestJira.mock.calls[0]?.[0].value).toBe(route`/rest/api/3/project/INC`.value);
+  });
+
+  it('says so when the project has no incident issue type', async () => {
+    const { search } = adapterReturning(
+      jsonResponse(200, { ...project, issueTypes: [project.issueTypes[1]] }),
+    );
+    await expect(search.project('INC')).resolves.toMatchObject({ hasIncidentTypes: false });
+  });
+
+  it('finds no project the caller cannot see', async () => {
+    const { search } = adapterReturning(jsonResponse(404, {}));
+    await expect(search.project('INC')).resolves.toBeNull();
+  });
+
+  it('never puts anything but a project key into the path', async () => {
+    const { search, requestJira } = adapterReturning();
+    await expect(search.project('../myself')).rejects.toThrow();
     expect(requestJira).not.toHaveBeenCalled();
   });
 });

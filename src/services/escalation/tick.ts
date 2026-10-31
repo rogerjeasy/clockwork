@@ -1,17 +1,17 @@
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
-import { addCalendarDays } from '@clockwork/shared/time';
 import { escalationsDue } from '../../domain/escalation/escalations';
 import { evaluate } from '../../domain/evaluate';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import type { RecordChange } from '../../domain/evidence/changes';
 import type { CommentPort } from '../../ports/comments';
 import type { IncidentStorePort } from '../../ports/incidentStore';
-import type { IncidentSearchPort, TrackedIncident } from '../../ports/jira';
+import type { TrackedIncident } from '../../ports/jira';
 import type { ProfileStorePort } from '../../ports/profileStore';
+import { trackedIncidents, type TrackedIncidentsDeps } from '../incident/trackedIncidents';
 import { escalationComment, mentionFor, type Chase } from './escalationComment';
 
 export interface TickDeps {
-  readonly search: IncidentSearchPort;
+  readonly search: TrackedIncidentsDeps['search'];
   readonly incidents: IncidentStorePort;
   readonly profiles: ProfileStorePort;
   readonly comments: CommentPort;
@@ -35,12 +35,8 @@ export interface TickService {
   run(): Promise<TickReport>;
 }
 
-// Clocks anchored on awareness close well within 90 days of it. Clocks anchored
-// on a later decision, submission or extension follow an event, so incidents
-// with events in the last 180 days are watched too. The caps keep a run inside
-// the scheduled trigger's time limit.
-const CREATED_LOOKBACK_DAYS = 90;
-const ACTIVE_LOOKBACK_DAYS = 180;
+// The caps keep a run inside the scheduled trigger's time limit: at most 500
+// recent incidents and 500 older ones with recent activity.
 const MAX_INCIDENTS = 500;
 // Each step records one escalation or absorbs one conflicting write; an
 // incident needing more catches up on the next run.
@@ -104,24 +100,6 @@ export function createTickService(deps: TickDeps): TickService {
     return chased.length;
   }
 
-  /** Recent incidents, then older ones with recent activity, each once. */
-  async function candidates(now: string) {
-    const [recent, active] = await Promise.all([
-      deps.search.recentIncidents(
-        addCalendarDays(now, -CREATED_LOOKBACK_DAYS, 'UTC'),
-        MAX_INCIDENTS,
-      ),
-      deps.incidents.activeSince(addCalendarDays(now, -ACTIVE_LOOKBACK_DAYS, 'UTC'), MAX_INCIDENTS),
-    ]);
-    const known = new Set(recent.map((incident) => incident.id));
-    const missing = active.filter((issueId) => !known.has(issueId));
-    const older = missing.length > 0 ? await deps.search.incidentsByIds(missing) : [];
-    return {
-      incidents: [...recent, ...older],
-      truncated: recent.length >= MAX_INCIDENTS || active.length >= MAX_INCIDENTS,
-    };
-  }
-
   return {
     async run() {
       const [profile, since] = await Promise.all([
@@ -132,7 +110,13 @@ export function createTickService(deps: TickDeps): TickService {
         return { profile: false, incidents: 0, escalated: 0, truncated: false, failures: [] };
       }
       const now = deps.now();
-      const { incidents, truncated } = await candidates(now);
+      const found = await trackedIncidents(deps, {
+        now,
+        recentLimit: MAX_INCIDENTS,
+        activeLimit: MAX_INCIDENTS,
+      });
+      const incidents = [...found.recent, ...found.older];
+      const truncated = found.recentCapped || found.activeCapped;
       let escalated = 0;
       const failures: { issueKey: string; error: unknown }[] = [];
       // One at a time: the run stays well inside Forge SQL and Jira rate limits.

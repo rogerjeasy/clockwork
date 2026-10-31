@@ -24,14 +24,35 @@ export interface JiraPort {
 
 /** An incident as the scheduled tick sees it. */
 export interface TrackedIncident extends JiraIssue {
+  readonly summary: string;
+  readonly projectName: string;
   /** Mentioned when an obligation has no named owner; null when unassigned. */
   readonly assignee: string | null;
 }
 
-/** Finds the incidents whose clocks may still run. Implementations read as the app. */
+export interface IncidentProject {
+  readonly key: string;
+  readonly name: string;
+  /** False when the project has no issue type the panel shows on, so no clock can run there. */
+  readonly hasIncidentTypes: boolean;
+}
+
+/**
+ * Finds the incidents whose clocks may still run, as the app (the tick) or as
+ * the user (pages), in one project when `projectKey` is given.
+ */
 export interface IncidentSearchPort {
   /** Incidents created at or after `createdSince`, newest first, at most `limit`. */
-  recentIncidents(createdSince: string, limit: number): Promise<readonly TrackedIncident[]>;
-  /** The given issues, in no particular order; ones that no longer exist are left out. */
-  incidentsByIds(issueIds: readonly string[]): Promise<readonly TrackedIncident[]>;
+  recentIncidents(
+    createdSince: string,
+    limit: number,
+    projectKey?: string,
+  ): Promise<readonly TrackedIncident[]>;
+  /** The given issues, in no particular order; ones that no longer exist, or are hidden, are left out. */
+  incidentsByIds(
+    issueIds: readonly string[],
+    projectKey?: string,
+  ): Promise<readonly TrackedIncident[]>;
+  /** A project's name and whether it uses an incident issue type; null if the caller cannot see it. */
+  project(projectKey: string): Promise<IncidentProject | null>;
 }

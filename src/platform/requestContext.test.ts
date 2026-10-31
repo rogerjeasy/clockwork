@@ -42,4 +42,21 @@ describe('parseRequestContext', () => {
   it('throws only when a project is asked for on a module without one', () => {
     expect(() => parseRequestContext({ accountId: 'a-1' }).projectKey()).toThrow(ValidationError);
   });
+
+  it('reads the project page’s project, and no project on the global page', () => {
+    const page = (extension: unknown) => parseRequestContext({ accountId: 'a-1', extension });
+    expect(page({ type: 'jira:projectPage', project: { key: 'INC' } }).pageProject()).toBe('INC');
+    expect(page({ type: 'jira:globalPage' }).pageProject()).toBeNull();
+    // Only the project page scopes by project: elsewhere a project in the context is ignored.
+    expect(page({ type: 'jira:globalPage', project: { key: 'INC' } }).pageProject()).toBeNull();
+  });
+
+  it('refuses a project page without its project', () => {
+    expect(() =>
+      parseRequestContext({
+        accountId: 'a-1',
+        extension: { type: 'jira:projectPage' },
+      }).pageProject(),
+    ).toThrow(ValidationError);
+  });
 });

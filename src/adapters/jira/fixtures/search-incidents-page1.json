@@ -6,8 +6,13 @@
       "self": "https://example.atlassian.net/rest/api/3/issue/10043",
       "key": "INC-8",
       "fields": {
+        "summary": "Card payments failing at checkout",
         "created": "2026-11-15T09:00:00.000+0100",
-        "project": { "id": "10000", "key": "INC", "name": "Incidents" },
+        "project": {
+          "id": "10000",
+          "key": "INC",
+          "name": "Incidents"
+        },
         "assignee": {
           "accountId": "acc-priya",
           "displayName": "Priya Varga",

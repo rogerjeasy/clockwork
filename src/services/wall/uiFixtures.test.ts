@@ -1,0 +1,180 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { WallView } from '@clockwork/shared';
+import type { DecisionKind } from '@clockwork/shared/rules';
+import { describe, expect, it } from 'vitest';
+import type { RecordChange } from '../../domain/evidence/changes';
+import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
+import type { IncidentProject, TrackedIncident } from '../../ports/jira';
+import { createMemoryIncidentStore, createMemoryProfileStore, fakeJira } from '../../testing/fakes';
+import { createMemoryCatalogueStore } from '../../testing/impactFakes';
+import { createWallService } from './wallService';
+
+// The walls the pages' UI tests and the preview render, produced by the real
+// service and engine. Regenerate with UPDATE_UI_FIXTURES=1 after an
+// intentional change.
+
+const FILE = fileURLToPath(
+  new URL('../../../packages/ui-shared/src/testing/fixtures/walls.json', import.meta.url),
+);
+const NOW = '2026-11-14T04:50:00.000Z';
+const PROJECT: IncidentProject = { key: 'INC', name: 'Incidents', hasIncidentTypes: true };
+
+const incident = (
+  id: string,
+  key: string,
+  summary: string,
+  createdAt: string,
+): TrackedIncident => ({
+  id,
+  key,
+  summary,
+  projectKey: 'INC',
+  projectName: 'Incidents',
+  createdAt,
+  assignee: null,
+});
+
+// A morning across incidents: one decided and running, one overdue since
+// Wednesday, one just opened and undecided, one never decided weeks ago.
+const CHECKOUT = incident(
+  '10412',
+  'INC-412',
+  'Card payments failing at checkout',
+  '2026-11-14T01:12:00.000Z',
+);
+const LOGIN = incident(
+  '10398',
+  'INC-398',
+  'EU login latency above 5 s',
+  '2026-11-11T08:30:00.000Z',
+);
+const EXPORT = incident(
+  '10420',
+  'INC-420',
+  'Nightly export wrote customer data to a public bucket',
+  '2026-11-14T03:55:00.000Z',
+);
+const OLD = incident('10301', 'INC-301', 'Intermittent card declines', '2026-10-20T10:00:00.000Z');
+const ALL = [EXPORT, CHECKOUT, LOGIN, OLD];
+
+const KIND: Record<string, DecisionKind> = {
+  'eu-dora': 'classification',
+  'eu-nis2': 'classification',
+  'eu-gdpr': 'data_risk',
+  'us-sec-8k': 'materiality',
+};
+
+const decision = (
+  regimeId: string,
+  outcome: string,
+  entityIds: string[],
+  at: string,
+  by = 'acc-tomasz',
+): RecordChange => ({
+  kind: 'decision',
+  rationale: 'Assessed on the incident bridge.',
+  decision: {
+    id: `${regimeId}-${at}`,
+    regimeId,
+    entityIds,
+    kind: KIND[regimeId] ?? 'classification',
+    outcome,
+    decidedAt: at,
+    decidedBy: by,
+  },
+});
+
+async function wall(options: {
+  readonly projectKey?: string;
+  readonly found?: readonly TrackedIncident[];
+  readonly profile?: boolean;
+  readonly catalogue?: boolean;
+  readonly project?: IncidentProject;
+  readonly users?: 'forbidden';
+}): Promise<WallView> {
+  const store = createMemoryIncidentStore();
+  const record = async (issue: TrackedIncident, changes: readonly RecordChange[]) => {
+    for (const [index, change] of changes.entries()) {
+      await store.append({
+        issueId: issue.id,
+        issueKey: issue.key,
+        expectedHead: index === 0 ? null : { seq: index, hash: `h${String(index)}` },
+        idempotencyKey: `${issue.id}-${String(index)}`,
+        requestHash: 'r',
+        change,
+        actor: 'acc-tomasz',
+        at: change.kind === 'decision' ? change.decision.decidedAt : NOW,
+      });
+    }
+  };
+  await record(CHECKOUT, [
+    decision('eu-dora', 'major', ['northwind-payments'], '2026-11-14T01:44:00.000Z'),
+    decision('eu-nis2', 'significant', ['northwind-digital'], '2026-11-14T01:50:00.000Z'),
+    decision(
+      'eu-gdpr',
+      'risk',
+      ['northwind-payments', 'northwind-digital'],
+      '2026-11-14T01:55:00.000Z',
+      'acc-daniel',
+    ),
+    decision('us-sec-8k', 'not_material', ['northwind-holdings'], '2026-11-14T02:10:00.000Z'),
+  ]);
+  await record(LOGIN, [
+    decision('eu-dora', 'major', ['northwind-payments'], '2026-11-11T09:10:00.000Z'),
+    decision('eu-nis2', 'not_significant', ['northwind-digital'], '2026-11-11T09:12:00.000Z'),
+    decision(
+      'eu-gdpr',
+      'unlikely_risk',
+      ['northwind-payments', 'northwind-digital'],
+      '2026-11-11T09:15:00.000Z',
+      'acc-daniel',
+    ),
+    decision('us-sec-8k', 'not_material', ['northwind-holdings'], '2026-11-11T09:20:00.000Z'),
+  ]);
+  const found = options.found ?? ALL;
+  const service = createWallService({
+    search: {
+      recentIncidents: () => Promise.resolve(found),
+      incidentsByIds: () => Promise.resolve([]),
+      project: () => Promise.resolve(options.project ?? PROJECT),
+    },
+    incidents: store,
+    profiles: createMemoryProfileStore(options.profile === false ? null : DEMO_PROFILE),
+    catalogue: createMemoryCatalogueStore(options.catalogue === false ? null : DEMO_CATALOGUE),
+    jira: fakeJira(
+      { id: '1', key: 'INC-1', projectKey: 'INC', createdAt: NOW },
+      options.users ?? [
+        { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
+        { accountId: 'acc-daniel', displayName: 'Daniel Okafor' },
+      ],
+    ),
+    regimes: BUILTIN_REGIMES,
+    now: () => NOW,
+  });
+  return service.get(options.projectKey ?? null);
+}
+
+async function generate(): Promise<Record<string, WallView>> {
+  return {
+    demo: await wall({}),
+    project: await wall({ projectKey: 'INC' }),
+    projectNotReady: await wall({
+      projectKey: 'INC',
+      found: [],
+      catalogue: false,
+      project: { ...PROJECT, hasIncidentTypes: false },
+    }),
+    empty: await wall({ found: [] }),
+    noProfile: await wall({ profile: false }),
+    namesUnavailable: await wall({ users: 'forbidden' }),
+  };
+}
+
+describe('UI wall fixtures', () => {
+  it('match what the service produces', async () => {
+    const generated = `${JSON.stringify(await generate(), null, 2)}\n`;
+    if (process.env['UPDATE_UI_FIXTURES'] === '1') writeFileSync(FILE, generated);
+    expect(readFileSync(FILE, 'utf8')).toBe(generated);
+  });
+});
