@@ -1,5 +1,6 @@
 import type { Board, InputOf } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
+import type { DraftApproval } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
 import type { Hasher } from '../../domain/evidence/chain';
 import type { RecordChange } from '../../domain/evidence/changes';
@@ -76,6 +77,8 @@ export interface Context {
   readonly records: IncidentRecords;
   /** Saved notice versions, which a submission from the draft names (F5.2 E8). */
   readonly drafts: readonly DraftVersion[];
+  /** Approvals of saved versions, which a submission's filed text is checked against (F6 A5). */
+  readonly approvals: readonly DraftApproval[];
   readonly head: ChainHead | null;
   readonly access: ProjectAccess;
   readonly evaluation: Evaluation;
@@ -114,6 +117,7 @@ export function createClockService(deps: ClockServiceDeps): ClockService {
         ...(manual.ownerAccount === null ? [] : [manual.ownerAccount]),
       ]),
       ...context.records.submissions.map((submission) => submission.recordedBy),
+      ...context.approvals.map((approval) => approval.by),
     ];
     // Names are a courtesy: a caller without "Browse users" still gets the board.
     let people: readonly JiraUser[] = [];

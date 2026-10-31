@@ -640,7 +640,7 @@ describe('recordSubmission', () => {
     setup.setNow('2026-11-25T18:50:00.000Z');
     return setup;
   }
-  const submit = (overrides: Record<string, unknown> = {}) => ({
+  const filing = (overrides: Record<string, unknown> = {}) => ({
     obligationKey: DORA,
     submittedAt: '2026-11-25T18:40:00.000Z',
     channel: 'portal' as const,
@@ -648,6 +648,9 @@ describe('recordSubmission', () => {
     idempotencyKey: key(),
     ...overrides,
   });
+  // Filed from the board, before anyone approved it: the reason F6 A5 asks for.
+  const submit = (overrides: Record<string, unknown> = {}) =>
+    filing({ withoutApproval: { reason: 'Filed before approval.' }, ...overrides });
 
   it('closes the obligation at the stated time, keeps its own time beside it, and starts what depends on it', async () => {
     const { clocks, incidents } = await majorDora();
@@ -915,6 +918,119 @@ describe('recordSubmission', () => {
       const change = incidents.applied.at(-1)?.change;
       if (change?.kind !== 'submission') throw new Error('a submission was recorded');
       expect(change.submission).not.toHaveProperty('draft');
+    });
+  });
+  describe('approvals (F6 A5, A9)', () => {
+    const HASH = 'd'.repeat(64);
+    const REASON = 'Legal unreachable before the deadline.';
+    async function drafted(approved: boolean) {
+      const setup = await majorDora();
+      const { incidents } = setup;
+      const append = async (change: Parameters<typeof incidents.append>[0]['change']) =>
+        incidents.append({
+          issueId: ISSUE.id,
+          issueKey: ISSUE.key,
+          expectedHead: (await incidents.load(ISSUE.id)).head,
+          idempotencyKey: key(),
+          requestHash: 'r',
+          change,
+          actor: 'acc-tomasz',
+          at: '2026-11-25T18:30:00.000Z',
+        });
+      await append({
+        kind: 'draft',
+        draft: {
+          id: 'v1',
+          obligationKey: DORA,
+          version: 1,
+          template: { id: 'eu-dora', version: '2026.10', report: 'initial' },
+          fields: {},
+          contentHash: HASH,
+          savedBy: 'acc-tomasz',
+          savedAt: '2026-11-25T18:30:00.000Z',
+        },
+      });
+      if (approved) {
+        await append({
+          kind: 'draft_approved',
+          approval: {
+            id: 'a1',
+            obligationKey: DORA,
+            version: 1,
+            contentHash: HASH,
+            role: 'legal',
+            by: 'acc-priya',
+            at: '2026-11-25T18:35:00.000Z',
+            comment: null,
+          },
+        });
+      }
+      return setup;
+    }
+    const lastSubmission = (incidents: ReturnType<typeof service>['incidents']) => {
+      const change = incidents.applied.at(-1)?.change;
+      if (change?.kind !== 'submission') throw new Error('a submission was recorded');
+      return change.submission;
+    };
+
+    it('shows on the board which version awaits approval, and who approved it', async () => {
+      const unsaved = await majorDora();
+      expect(
+        obligation(await unsaved.clocks.getBoard('INC-412', 'acc-tomasz'), DORA),
+      ).toMatchObject({ approval: { version: null, approved: [] } });
+      const { clocks } = await drafted(true);
+      expect(obligation(await clocks.getBoard('INC-412', 'acc-tomasz'), DORA)).toMatchObject({
+        approval: {
+          version: 1,
+          approved: [{ role: 'legal', by: 'acc-priya', at: '2026-11-25T18:35:00.000Z' }],
+        },
+      });
+    });
+
+    it('files an approved version without a reason', async () => {
+      const { clocks, incidents } = await drafted(true);
+      await clocks.recordSubmission(
+        'INC-412',
+        'acc-tomasz',
+        filing({ draft: { version: 1, contentHash: HASH } }),
+      );
+      expect(lastSubmission(incidents)).not.toHaveProperty('unapproved');
+    });
+
+    it('asks why a notice was filed without its approvals, from the board or the draft', async () => {
+      const { clocks, incidents } = await drafted(false);
+      const before = incidents.applied.length;
+      for (const named of [{}, { draft: { version: 1, contentHash: HASH } }]) {
+        const refused = clocks.recordSubmission('INC-412', 'acc-tomasz', filing(named));
+        await expect(refused).rejects.toBeInstanceOf(ValidationError);
+        await expect(refused).rejects.toThrow(/Legal Approver has not approved/);
+      }
+      expect(incidents.applied).toHaveLength(before);
+    });
+
+    it('records the missing roles and the reason, on the record and the board', async () => {
+      const { clocks, incidents } = await drafted(false);
+      const board = await clocks.recordSubmission(
+        'INC-412',
+        'acc-tomasz',
+        filing({ withoutApproval: { reason: REASON } }),
+      );
+      expect(lastSubmission(incidents)).toMatchObject({
+        unapproved: { roles: ['legal'], reason: REASON },
+      });
+      expect(obligation(board, DORA)).toMatchObject({
+        submission: { unapproved: { roles: ['legal'], reason: REASON } },
+      });
+    });
+
+    it('keeps no reason when the version filed was approved', async () => {
+      const { clocks, incidents } = await drafted(true);
+      await clocks.recordSubmission(
+        'INC-412',
+        'acc-tomasz',
+        filing({ draft: { version: 1, contentHash: HASH }, withoutApproval: { reason: REASON } }),
+      );
+      expect(lastSubmission(incidents)).not.toHaveProperty('unapproved');
     });
   });
 });

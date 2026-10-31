@@ -53,6 +53,7 @@ const defineHandler = createHandlerFactory({
     'facts.enter': deny,
     'draft.view': deny,
     'draft.edit': deny,
+    'draft.approve': deny,
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),

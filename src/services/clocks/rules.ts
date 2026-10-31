@@ -1,4 +1,4 @@
-import type { InputOf } from '@clockwork/shared';
+import { ROLE_LABELS, type InputOf, type Role } from '@clockwork/shared';
 import { earliestSubmission, SUBMISSION_SKEW_MS } from '@clockwork/shared/clock';
 import { fromEpochMs, toEpochMs } from '@clockwork/shared/time';
 import {
@@ -7,6 +7,7 @@ import {
   allowsSubmission,
   type Capability,
 } from '../../domain/access/policy';
+import { missingApprovals } from '../../domain/drafts/approvals';
 import type { RecordChange } from '../../domain/evidence/changes';
 import type { ObligationView } from '../../domain/obligations/view';
 import { entityFacts, evaluatePredicate } from '../../domain/rules/predicate';
@@ -278,6 +279,7 @@ export function submissionChange(
     );
   }
   const draft = input.draft && filedDraft(context, obligation.key, input.draft);
+  const unapproved = unapprovedFiling(context, obligation, draft?.version ?? null, input);
   return {
     kind: 'submission',
     submission: {
@@ -289,8 +291,32 @@ export function submissionChange(
       channel: input.channel,
       reference: input.reference,
       ...(draft && { draft }),
+      ...(unapproved && { unapproved }),
     },
   };
+}
+
+/**
+ * The approvals missing on the text filed, with the person's reason (F6 A5).
+ * Recording the truth is never refused, since the notice has already reached
+ * the regulator, but a filing without its approvals must say why.
+ */
+function unapprovedFiling(
+  context: Context,
+  obligation: ObligationView,
+  version: number | null,
+  input: InputOf<'v1.obligations.recordSubmission'>,
+): { readonly roles: readonly Role[]; readonly reason: string } | null {
+  const roles = missingApprovals(obligation.approvals, context.approvals, obligation.key, version);
+  if (roles.length === 0) return null;
+  if (!input.withoutApproval) {
+    const names = roles.map((role) => ROLE_LABELS[role]).join(' and ');
+    const verb = roles.length > 1 ? 'have' : 'has';
+    throw new ValidationError(
+      `${names} ${verb} not approved the text filed. Give the reason it was filed without approval.`,
+    );
+  }
+  return { roles, reason: input.withoutApproval.reason };
 }
 
 /**

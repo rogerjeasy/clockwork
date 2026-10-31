@@ -46,6 +46,8 @@ const doc = (overrides: Partial<NoticeDocument> = {}): NoticeDocument => ({
   ],
   masked: 0,
   missingRequired: [],
+  approval: { required: [], given: [] },
+  approvalLines: ['No approval is required for this notice.'],
   ...overrides,
 });
 
@@ -173,5 +175,17 @@ describe('NoticePdf (F5.2 E6)', () => {
     expect(page).toContain('First paragraph.\nSecond paragraph.');
     expect(page).not.toContain('0123456789'.repeat(20));
     expect(page?.replace(/\n/g, '')).toContain('0123456789'.repeat(20));
+  });
+
+  it('writes who approved the version, under its hash (F6 A6)', async () => {
+    const lines = [
+      'Approved by Priya Varga as Legal Approver, 2026-11-14 02:30 GMT (02:30 UTC).',
+      'Not yet approved by: Compliance Owner.',
+    ];
+    const { bytes } = await renderer.pdf(doc({ approvalLines: lines }));
+    const [first = ''] = await pagesText(bytes);
+    expect(first).toContain(`Approval: ${lines[0] ?? ''}`);
+    expect(first).toContain(`Approval: ${lines[1] ?? ''}`);
+    expect(first.indexOf('Approval:')).toBeGreaterThan(first.indexOf('Content hash'));
   });
 });

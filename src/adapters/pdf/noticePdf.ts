@@ -70,6 +70,7 @@ export function createNoticePdf(deps: NoticePdfDeps): NoticeRendererPort {
           `${String(doc.version)}, saved by ${doc.savedByName}, ${formatDual(doc.savedAt, doc.zone)}`,
         ],
         ['Content hash', doc.contentHash],
+        ...doc.approvalLines.map((line): [string, string] => ['Approval', line]),
         ['Form', doc.citation.ref],
       ];
       for (const [label, value] of meta) write(`${label}: ${value}`, regular, SIZE.small, SUBTLE);

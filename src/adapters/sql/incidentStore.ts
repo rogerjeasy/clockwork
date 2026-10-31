@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { canonicalJson, nextEvent, type Hasher } from '../../domain/evidence/chain';
 import { firedEscalations } from '../../domain/escalation/escalations';
 import { enteredFactsOf } from '../../domain/classify/entered';
+import { approvalsOf } from '../../domain/drafts/approvals';
 import { draftsOf } from '../../domain/drafts/stored';
 import { affectedServicesOf } from '../../domain/impact/affected';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
@@ -102,6 +103,7 @@ function loadedFrom(events: readonly EventRow[]): LoadedIncident {
     affected: affectedServicesOf(changes),
     facts: enteredFactsOf(changes),
     drafts: draftsOf(changes),
+    approvals: approvalsOf(changes),
     head: last ? { seq: last.seq, hash: last.hash } : null,
   };
 }

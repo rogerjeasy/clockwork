@@ -333,6 +333,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -414,6 +418,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -496,6 +504,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -586,6 +598,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -664,6 +680,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -754,6 +774,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -844,6 +868,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -925,6 +953,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -1015,6 +1047,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -1093,6 +1129,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -1174,6 +1214,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -1507,6 +1551,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -1594,6 +1642,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -1682,6 +1734,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -1778,6 +1834,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -1862,6 +1922,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -1958,6 +2022,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -2054,6 +2122,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -2141,6 +2213,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -2237,6 +2313,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -2321,6 +2401,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -2402,6 +2486,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -2462,6 +2550,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -2797,6 +2889,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -2884,6 +2980,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -2972,6 +3072,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -3068,6 +3172,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -3152,6 +3260,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -3248,6 +3360,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -3344,6 +3460,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -3431,6 +3551,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -3527,6 +3651,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -3611,6 +3739,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -3692,6 +3824,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -3752,6 +3888,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -4090,6 +4230,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -4171,6 +4315,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -4253,6 +4401,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -4348,6 +4500,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -4426,6 +4582,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -4521,6 +4681,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -4616,6 +4780,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -4697,6 +4865,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -4792,6 +4964,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -4870,6 +5046,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -5011,6 +5191,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -5397,6 +5581,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -5484,6 +5672,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -5572,6 +5764,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -5662,6 +5858,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -5740,6 +5940,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -5830,6 +6034,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -5920,6 +6128,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -6001,6 +6213,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -6091,6 +6307,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -6169,6 +6389,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -6250,6 +6474,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -6576,6 +6804,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -6663,6 +6895,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -6751,6 +6987,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -6847,6 +7087,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -6931,6 +7175,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -7027,6 +7275,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -7123,6 +7375,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -7210,6 +7466,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -7306,6 +7566,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -7390,6 +7654,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -7471,6 +7739,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -7531,6 +7803,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -7622,6 +7898,1369 @@
     }
   },
   "submitted": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T06:10:00.000Z",
+    "awareness": {
+      "at": "2026-11-14T01:12:00.000Z",
+      "source": "created"
+    },
+    "profile": {
+      "status": "configured",
+      "name": "Northwind group (demo)"
+    },
+    "entities": [
+      {
+        "id": "northwind-payments",
+        "name": "Northwind Payments Ltd"
+      },
+      {
+        "id": "northwind-digital",
+        "name": "Northwind Digital Services Ltd"
+      },
+      {
+        "id": "northwind-holdings",
+        "name": "Northwind Holdings Inc."
+      }
+    ],
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      },
+      {
+        "accountId": "acc-daniel",
+        "displayName": "Daniel Byrne"
+      },
+      {
+        "accountId": "acc-priya",
+        "displayName": "Priya Varga"
+      }
+    ],
+    "degraded": [],
+    "decidable": [
+      {
+        "regimeId": "eu-dora",
+        "regimeName": "DORA major ICT-related incident reporting",
+        "regimeShortName": "DORA",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "outcomes": [
+          {
+            "id": "major",
+            "label": "Major ICT-related incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_major",
+            "label": "Not a major ICT-related incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-nis2",
+        "regimeName": "NIS2 significant incident reporting",
+        "regimeShortName": "NIS2",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "significant",
+            "label": "Significant incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_significant",
+            "label": "Not a significant incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-gdpr",
+        "regimeName": "GDPR personal data breach notification",
+        "regimeShortName": "GDPR",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-payments",
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true
+          }
+        ]
+      },
+      {
+        "regimeId": "us-sec-8k",
+        "regimeName": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+        "regimeShortName": "SEC",
+        "decisionKind": "materiality",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "material",
+            "label": "Material cybersecurity incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_material",
+            "label": "Not material",
+            "notifiable": false
+          }
+        ]
+      }
+    ],
+    "decisionsNeeded": [
+      {
+        "regimeId": "us-sec-8k",
+        "regimeName": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+        "regimeShortName": "SEC",
+        "decisionKind": "materiality",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "material",
+            "label": "Material cybersecurity incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_material",
+            "label": "Not material",
+            "notifiable": false
+          }
+        ]
+      }
+    ],
+    "obligations": [
+      {
+        "key": "northwind-payments:eu-dora:initial",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "initial",
+        "label": "Initial notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-2",
+          "outcome": "major",
+          "outcomeLabel": "Major ICT-related incident",
+          "decidedAt": "2026-11-14T01:44:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "submitted",
+        "timing": null,
+        "startedAt": "2026-11-14T01:44:00.000Z",
+        "dueAt": "2026-11-14T05:44:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_classification",
+            "label": "4 h from classification",
+            "anchor": {
+              "event": "decision",
+              "at": "2026-11-14T01:44:00.000Z"
+            },
+            "duration": {
+              "amount": 4,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": "2026-11-14T05:44:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 4,
+                "at": "2026-11-14T05:44:00.000Z"
+              }
+            ],
+            "status": "governing"
+          },
+          {
+            "id": "from_awareness",
+            "label": "24 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-14T01:12:00.000Z"
+            },
+            "duration": {
+              "amount": 24,
+              "unit": "hours"
+            },
+            "backstop": true,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(2)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": "2026-11-15T01:12:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 24,
+                "at": "2026-11-15T01:12:00.000Z"
+              }
+            ],
+            "status": "superseded"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": {
+          "latestAt": "2026-11-16T12:00:00.000Z",
+          "closedDays": [
+            {
+              "date": "2026-11-14",
+              "reason": {
+                "kind": "weekend"
+              }
+            },
+            {
+              "date": "2026-11-15",
+              "reason": {
+                "kind": "weekend"
+              }
+            }
+          ],
+          "citation": {
+            "ref": "CDR (EU) 2025/301 Art. 5(4)-(5)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+          }
+        },
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_classification",
+            "startedAt": "2026-11-14T01:44:00.000Z",
+            "dueAt": "2026-11-14T05:44:00.000Z"
+          }
+        },
+        "submission": {
+          "submittedAt": "2026-11-14T05:40:00.000Z",
+          "recordedAt": "2026-11-14T05:52:00.000Z",
+          "recordedBy": "acc-tomasz",
+          "channel": "portal",
+          "reference": "CBI-2026-0412",
+          "draft": {
+            "version": 1,
+            "contentHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          }
+        },
+        "approval": {
+          "version": 1,
+          "approved": [
+            {
+              "role": "legal",
+              "by": "acc-priya",
+              "at": "2026-11-14T05:20:00.000Z"
+            }
+          ]
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-dora:intermediate",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "intermediate",
+        "label": "Intermediate report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-2",
+          "outcome": "major",
+          "outcomeLabel": "Major ICT-related incident",
+          "decidedAt": "2026-11-14T01:44:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-14T05:40:00.000Z",
+        "dueAt": "2026-11-17T05:40:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_initial",
+            "label": "72 h from the initial notification",
+            "anchor": {
+              "event": "submission",
+              "of": "initial",
+              "at": "2026-11-14T05:40:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": "2026-11-17T05:40:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-17T05:40:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_initial",
+            "startedAt": "2026-11-14T05:40:00.000Z",
+            "dueAt": "2026-11-17T05:40:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-payments:eu-dora:final",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "final",
+        "label": "Final report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal",
+          "compliance"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-2",
+          "outcome": "major",
+          "outcomeLabel": "Major ICT-related incident",
+          "decidedAt": "2026-11-14T01:44:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "not_started",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "intermediate",
+        "clocks": [
+          {
+            "id": "from_intermediate",
+            "label": "1 month from the intermediate report",
+            "anchor": {
+              "event": "submission",
+              "of": "intermediate",
+              "at": null
+            },
+            "duration": {
+              "amount": 1,
+              "unit": "months"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:supervisory_authority",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "supervisory_authority",
+        "label": "Supervisory authority notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-6",
+          "outcome": "risk",
+          "outcomeLabel": "Risk to individuals' rights and freedoms",
+          "decidedAt": "2026-11-14T01:55:00.000Z",
+          "decidedBy": "acc-daniel"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-14T01:12:00.000Z",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-14T01:12:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-17T01:12:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:data_subjects",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "data_subjects",
+        "label": "Communication to data subjects",
+        "counterpart": {
+          "kind": "party",
+          "name": "Affected data subjects"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-6",
+          "outcome": "risk",
+          "outcomeLabel": "Risk to individuals' rights and freedoms",
+          "decidedAt": "2026-11-14T01:55:00.000Z",
+          "decidedBy": "acc-daniel"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "not_required",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "soft",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "target",
+            "label": "Target: 48 h from the high-risk decision (no statutory period)",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 48,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "soft",
+            "pausable": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 34(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-nis2:early_warning",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-nis2",
+          "version": "2026.10",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2"
+        },
+        "kind": "early_warning",
+        "label": "Early warning",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "significant",
+          "outcomeLabel": "Significant incident",
+          "decidedAt": "2026-11-14T01:50:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-14T01:12:00.000Z",
+        "dueAt": "2026-11-15T01:12:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "24 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-14T01:12:00.000Z"
+            },
+            "duration": {
+              "amount": 24,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            "dueAt": "2026-11-15T01:12:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 24,
+                "at": "2026-11-15T01:12:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-digital:eu-nis2:notification",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-nis2",
+          "version": "2026.10",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2"
+        },
+        "kind": "notification",
+        "label": "Incident notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "significant",
+          "outcomeLabel": "Significant incident",
+          "decidedAt": "2026-11-14T01:50:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-14T01:12:00.000Z",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-14T01:12:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-17T01:12:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-digital:eu-nis2:final",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-nis2",
+          "version": "2026.10",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2"
+        },
+        "kind": "final",
+        "label": "Final report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "significant",
+          "outcomeLabel": "Significant incident",
+          "decidedAt": "2026-11-14T01:50:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "not_started",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "notification",
+        "clocks": [
+          {
+            "id": "from_notification",
+            "label": "1 month from the incident notification",
+            "anchor": {
+              "event": "submission",
+              "of": "notification",
+              "at": null
+            },
+            "duration": {
+              "amount": 1,
+              "unit": "months"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:supervisory_authority",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "supervisory_authority",
+        "label": "Supervisory authority notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-6",
+          "outcome": "risk",
+          "outcomeLabel": "Risk to individuals' rights and freedoms",
+          "decidedAt": "2026-11-14T01:55:00.000Z",
+          "decidedBy": "acc-daniel"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-14T01:12:00.000Z",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-14T01:12:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-17T01:12:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:data_subjects",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "data_subjects",
+        "label": "Communication to data subjects",
+        "counterpart": {
+          "kind": "party",
+          "name": "Affected data subjects"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-6",
+          "outcome": "risk",
+          "outcomeLabel": "Risk to individuals' rights and freedoms",
+          "decidedAt": "2026-11-14T01:55:00.000Z",
+          "decidedBy": "acc-daniel"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "not_required",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "soft",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "target",
+            "label": "Target: 48 h from the high-risk decision (no statutory period)",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 48,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "soft",
+            "pausable": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 34(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-sec-8k:item_1_05",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-sec-8k",
+          "version": "2026.10",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC"
+        },
+        "kind": "item_1_05",
+        "label": "Form 8-K Item 1.05",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "materiality",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_materiality",
+            "label": "4 business days from the materiality determination",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 4,
+              "unit": "business_days",
+              "calendar": "us-federal"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "Form 8-K General Instruction B.1",
+              "url": "https://www.sec.gov/files/form8-k.pdf"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "manual:id-8",
+        "entityId": null,
+        "regime": {
+          "id": "manual",
+          "version": "1",
+          "name": "Manual obligation",
+          "shortName": "Manual"
+        },
+        "kind": "manual",
+        "label": "Customer notice · MSA §12.3",
+        "counterpart": {
+          "kind": "party",
+          "name": "Acme Ltd"
+        },
+        "ownerRole": null,
+        "ownerAccount": null,
+        "approvals": [],
+        "decisionKind": null,
+        "awaitingDecision": false,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-14T02:05:00.000Z",
+        "dueAt": "2026-11-15T01:12:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [],
+        "source": {
+          "kind": "manual",
+          "createdBy": "acc-tomasz",
+          "createdAt": "2026-11-14T02:05:00.000Z",
+          "contractId": "acme-msa"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "manual",
+            "startedAt": "2026-11-14T02:05:00.000Z",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      }
+    ],
+    "upcoming": [
+      {
+        "regimeId": "uk-fca-pra",
+        "name": "UK FCA and PRA operational incident reporting",
+        "shortName": "FCA/PRA",
+        "effectiveFrom": "2027-03-18",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "reason": "not_in_force"
+      }
+    ],
+    "access": {
+      "roles": [
+        "compliance",
+        "legal",
+        "dpo"
+      ],
+      "source": "project_admin",
+      "decisionKinds": [
+        "classification",
+        "materiality",
+        "data_risk"
+      ],
+      "can": {
+        "recordDecision": true,
+        "pauseExtend": true,
+        "addManual": true,
+        "useDemoProfile": false,
+        "draft": true
+      }
+    }
+  },
+  "submittedUnapproved": {
     "issueKey": "INC-412",
     "generatedAt": "2026-11-14T06:10:00.000Z",
     "awareness": {
@@ -7917,7 +9556,17 @@
           "recordedAt": "2026-11-14T05:52:00.000Z",
           "recordedBy": "acc-tomasz",
           "channel": "portal",
-          "reference": "CBI-2026-0412"
+          "reference": "CBI-2026-0412",
+          "unapproved": {
+            "roles": [
+              "legal"
+            ],
+            "reason": "Legal could not be reached before the 4-hour deadline."
+          }
+        },
+        "approval": {
+          "version": null,
+          "approved": []
         },
         "actions": {
           "recordSubmission": false
@@ -8016,6 +9665,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -8104,6 +9757,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -8200,6 +9857,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -8284,6 +9945,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -8380,6 +10045,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -8476,6 +10145,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -8563,6 +10236,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -8659,6 +10336,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -8743,6 +10424,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -8824,6 +10509,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -8884,6 +10573,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": true
         }
@@ -9217,6 +10910,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -9304,6 +11001,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -9392,6 +11093,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -9488,6 +11193,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -9572,6 +11281,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -9668,6 +11381,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -9764,6 +11481,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -9851,6 +11572,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -9947,6 +11672,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -10031,6 +11760,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -10112,6 +11845,10 @@
           "window": null
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }
@@ -10172,6 +11909,10 @@
           }
         },
         "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
         "actions": {
           "recordSubmission": false
         }

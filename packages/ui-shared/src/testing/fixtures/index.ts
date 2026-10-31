@@ -37,8 +37,13 @@ export const BOARDS = {
   namesUnavailable: parse(raw.namesUnavailable),
   /** A profile no regime applies to. */
   noRegimes: parse(raw.noRegimes),
-  /** The decided incident at 06:10, DORA's initial notification filed at 05:40 (recorded 05:52). */
+  /**
+   * The decided incident at 06:10, DORA's initial notification saved by Tomasz,
+   * approved by Priya (Legal) and filed at 05:40 (recorded 05:52).
+   */
   submitted: parse(raw.submitted),
+  /** The same notice filed at 05:40 before Legal approved it, with the reason given (F6 A5). */
+  submittedUnapproved: parse(raw.submittedUnapproved),
   /** The decided incident, seen by a responder with no Clockwork role. */
   readOnly: parse(raw.readOnly),
 } as const;
@@ -115,6 +120,12 @@ export const DRAFTS = {
   saved: parseDrafts(rawDrafts.saved),
   /** Version 1 with every required field answered: ready to export and file (F5.2). */
   ready: parseDrafts(rawDrafts.ready),
+  /** The ready notice as Priya, the Legal Approver, sees it: hers to review and approve (F6). */
+  reviewable: parseDrafts(rawDrafts.reviewable),
+  /** The same, once Priya approved version 1. */
+  approved: parseDrafts(rawDrafts.approved),
+  /** Tomasz saved version 2 after Priya approved version 1: it awaits approval again (F6 A1). */
+  replaced: parseDrafts(rawDrafts.replaced),
   /** GDPR's supervisory authority notification. */
   gdpr: parseDrafts(rawDrafts.gdpr),
 } as const;

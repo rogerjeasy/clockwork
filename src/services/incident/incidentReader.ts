@@ -2,6 +2,7 @@ import { EMPTY_CATALOGUE, type IncidentImpact } from '@clockwork/shared/impact';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { classify, type Classification } from '../../domain/classify/classification';
 import type { EnteredFact } from '../../domain/classify/facts';
+import type { DraftApproval } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import {
@@ -38,6 +39,7 @@ export interface IncidentSnapshot {
   readonly affected: AffectedServicesRecord | null;
   readonly facts: readonly EnteredFact[];
   readonly drafts: readonly DraftVersion[];
+  readonly approvals: readonly DraftApproval[];
   readonly access: ProjectAccess;
   readonly stored: StoredCatalogue | null;
   readonly organizations: OrganizationsOnIncident;
@@ -78,6 +80,7 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
         affected: loaded.affected,
         facts: loaded.facts,
         drafts: loaded.drafts,
+        approvals: loaded.approvals,
         access,
         stored,
         organizations,

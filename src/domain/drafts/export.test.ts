@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_TEMPLATES, templateReportFor } from '../rules/builtin';
 import type { DraftVersion } from './draft';
-import { noticeDocument, noticeJson } from './export';
+import { missingRequired, noticeDocument, noticeJson } from './export';
 
 const found = templateReportFor(BUILTIN_TEMPLATES, 'eu-dora', 'initial');
 if (!found) throw new Error('DORA has an initial report');
@@ -26,6 +26,7 @@ const context = {
   savedByName: 'Tomasz Nowak',
   zone: 'Europe/Dublin',
   exportedAt: '2026-11-14T04:50:00.000Z',
+  approval: { required: [], given: [] },
 };
 
 const filled = (value: DraftVersion['fields'][string]['value']) => ({
@@ -164,3 +165,46 @@ function dora(kind: string) {
   if (!found) throw new Error('DORA has the report');
   return found;
 }
+
+describe('missingRequired (F5.2 E4, F6 A4)', () => {
+  it('lists the report’s mandatory fields with no answer, in the form’s order', () => {
+    const missing = missingRequired(template, report, { '1.1': filled('initial_notification') });
+    expect(missing).not.toContain('1.1');
+    expect(missing.slice(0, 2)).toEqual(['1.2', '1.3']);
+    expect(missing).toEqual(
+      noticeDocument({
+        template,
+        report,
+        version: version({ '1.1': filled('initial_notification') }),
+        context,
+      }).missingRequired,
+    );
+  });
+});
+
+describe('noticeDocument approvals (F6 A6)', () => {
+  const at = '2026-11-14T02:30:00.000Z';
+  const doc = (approval: Parameters<typeof noticeDocument>[0]['context']['approval']) =>
+    noticeDocument({ template, report, version: version({}), context: { ...context, approval } });
+
+  it('says who approved the version, as what and when, and who still must', () => {
+    const approved = doc({
+      required: ['legal', 'compliance'],
+      given: [{ role: 'legal', by: 'acc-priya', byName: 'Priya Varga', at }],
+    });
+    expect(approved.approvalLines).toEqual([
+      'Approved by Priya Varga as Legal Approver, 2026-11-14 02:30 GMT (02:30 UTC).',
+      'Not yet approved by: Compliance Owner.',
+    ]);
+    expect(noticeJson(approved)).toMatchObject({
+      approvalsRequired: ['legal', 'compliance'],
+      approvals: [{ role: 'legal', by: 'acc-priya', byName: 'Priya Varga', at }],
+    });
+  });
+
+  it('says when the notice needs no approval', () => {
+    expect(doc({ required: [], given: [] }).approvalLines).toEqual([
+      'No approval is required for this notice.',
+    ]);
+  });
+});

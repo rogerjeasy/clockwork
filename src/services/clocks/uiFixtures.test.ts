@@ -6,6 +6,7 @@ import type { EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
 import { createMemoryCatalogueStore } from '../../testing/impactFakes';
+import type { RecordChange } from '../../domain/evidence/changes';
 import type { ProjectAccess } from '../../ports/access';
 import {
   createMemoryIncidentStore,
@@ -32,12 +33,18 @@ const VIEWER: ProjectAccess = { roles: [], source: 'none', jiraAdmin: false, can
 const PEOPLE = [
   { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
   { accountId: 'acc-daniel', displayName: 'Daniel Byrne' },
+  { accountId: 'acc-priya', displayName: 'Priya Varga' },
 ];
 
 interface Step {
   readonly at: string;
   readonly by: string;
-  readonly act: (clocks: ReturnType<typeof createClockService>, key: string) => Promise<Board>;
+  readonly act: (
+    clocks: ReturnType<typeof createClockService>,
+    key: string,
+    /** Writes evidence another service records, such as a saved and approved notice. */
+    record: (change: RecordChange) => Promise<unknown>,
+  ) => Promise<unknown>;
 }
 
 async function board(options: {
@@ -51,12 +58,24 @@ async function board(options: {
   let now = options.awarenessAt;
   let ids = 0;
   let access = COMPLIANCE;
+  const incidents = createMemoryIncidentStore();
+  const record = async (change: RecordChange) =>
+    incidents.append({
+      issueId: '10412',
+      issueKey: 'INC-412',
+      expectedHead: (await incidents.load('10412')).head,
+      idempotencyKey: `record-${String((ids += 1))}`,
+      requestHash: 'r',
+      change,
+      actor: 'acc-tomasz',
+      at: now,
+    });
   const clocks = createClockService({
     jira: fakeJira(
       { id: '10412', key: 'INC-412', projectKey: 'INC', createdAt: options.awarenessAt },
       options.names ?? PEOPLE,
     ),
-    incidents: createMemoryIncidentStore(),
+    incidents,
     profiles: createMemoryProfileStore(
       options.profile === false
         ? null
@@ -75,7 +94,11 @@ async function board(options: {
   });
   for (const step of options.steps ?? []) {
     now = step.at;
-    await step.act(clocks, `00000000-0000-4000-8000-${String((ids += 1)).padStart(12, '0')}`);
+    await step.act(
+      clocks,
+      `00000000-0000-4000-8000-${String((ids += 1)).padStart(12, '0')}`,
+      record,
+    );
   }
   now = options.now;
   access = options.access ?? COMPLIANCE;
@@ -172,26 +195,19 @@ async function generate(): Promise<Record<string, Board>> {
         })),
       },
     }),
-    // DORA's initial notification filed at 05:40 (recorded at 05:52), so the
-    // intermediate report runs; the other regimes are as in `decided`.
+    // DORA's initial notification saved by Tomasz, approved by Priya (Legal)
+    // and filed at 05:40 (recorded at 05:52), so the intermediate report runs;
+    // the other regimes are as in `decided`.
     submitted: await board({
       awarenessAt,
       now: '2026-11-14T06:10:00.000Z',
-      steps: [
-        ...NORTHWIND_DECISIONS,
-        {
-          at: '2026-11-14T05:52:00.000Z',
-          by: 'acc-tomasz',
-          act: (clocks, key) =>
-            clocks.recordSubmission('INC-412', 'acc-tomasz', {
-              obligationKey: 'northwind-payments:eu-dora:initial',
-              submittedAt: '2026-11-14T05:40:00.000Z',
-              channel: 'portal',
-              reference: 'CBI-2026-0412',
-              idempotencyKey: key,
-            }),
-        },
-      ],
+      steps: [...NORTHWIND_DECISIONS, APPROVED_NOTICE, fileInitial(true)],
+    }),
+    // The same notice filed before anyone approved it (F6 A5).
+    submittedUnapproved: await board({
+      awarenessAt,
+      now: '2026-11-14T06:10:00.000Z',
+      steps: [...NORTHWIND_DECISIONS, fileInitial(false)],
     }),
     readOnly: await board({
       awarenessAt,
@@ -201,6 +217,64 @@ async function generate(): Promise<Record<string, Board>> {
     }),
   };
 }
+
+const DORA_INITIAL = 'northwind-payments:eu-dora:initial';
+const NOTICE_HASH = 'c'.repeat(64);
+
+/** Version 1 of the DORA initial notification, saved by Tomasz and approved by Priya. */
+const APPROVED_NOTICE: Step = {
+  at: '2026-11-14T05:20:00.000Z',
+  by: 'acc-priya',
+  act: async (_clocks, _key, record) => {
+    await record({
+      kind: 'draft',
+      draft: {
+        id: 'draft-1',
+        obligationKey: DORA_INITIAL,
+        version: 1,
+        template: { id: 'eu-dora', version: '2026.10', report: 'initial' },
+        fields: {},
+        contentHash: NOTICE_HASH,
+        savedBy: 'acc-tomasz',
+        savedAt: '2026-11-14T05:00:00.000Z',
+      },
+    });
+    return record({
+      kind: 'draft_approved',
+      approval: {
+        id: 'approval-1',
+        obligationKey: DORA_INITIAL,
+        version: 1,
+        contentHash: NOTICE_HASH,
+        role: 'legal',
+        by: 'acc-priya',
+        at: '2026-11-14T05:20:00.000Z',
+        comment: null,
+      },
+    });
+  },
+};
+
+/** DORA's initial notification filed at 05:40 and recorded at 05:52. */
+const fileInitial = (approved: boolean): Step => ({
+  at: '2026-11-14T05:52:00.000Z',
+  by: 'acc-tomasz',
+  act: (clocks, key) =>
+    clocks.recordSubmission('INC-412', 'acc-tomasz', {
+      obligationKey: DORA_INITIAL,
+      submittedAt: '2026-11-14T05:40:00.000Z',
+      channel: 'portal',
+      reference: 'CBI-2026-0412',
+      ...(approved
+        ? { draft: { version: 1, contentHash: NOTICE_HASH } }
+        : {
+            withoutApproval: {
+              reason: 'Legal could not be reached before the 4-hour deadline.',
+            },
+          }),
+      idempotencyKey: key,
+    }),
+});
 
 describe('UI board fixtures', () => {
   it('match what the engine and service produce', async () => {

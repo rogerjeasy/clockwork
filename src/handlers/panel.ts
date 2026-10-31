@@ -142,6 +142,7 @@ const defineHandler = createHandlerFactory({
     'facts.enter': byRole('facts.enter'),
     'draft.view': byRole('draft.view'),
     'draft.edit': byRole('draft.edit'),
+    'draft.approve': byRole('draft.approve'),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),
@@ -249,6 +250,14 @@ const handlers = {
     capability: 'draft.view',
     scope: issueScope,
     run: ({ scope, caller, input }) => drafts.compare(scope.issueKey, caller.accountId, input),
+  }),
+  // Admits anyone who may draft some notice; the service checks the role the
+  // obligation's rule requires, and four-eyes (F6 A2, A3).
+  'v1.drafts.approve': defineHandler({
+    contract: contracts['v1.drafts.approve'],
+    capability: 'draft.approve',
+    scope: issueScope,
+    run: ({ scope, caller, input }) => drafts.approve(scope.issueKey, caller.accountId, input),
   }),
   // A download is a view of a saved version: anyone who may read the draft may take it (F5.2 E1).
   'v1.drafts.export': defineHandler({

@@ -1,4 +1,5 @@
 import type { EnteredFact } from '../classify/facts';
+import type { DraftApproval } from '../drafts/approvals';
 import type { DraftExport, DraftVersion } from '../drafts/draft';
 import type { Decision } from '../obligations/decisions';
 import type {
@@ -71,6 +72,11 @@ export type RecordChange =
       /** A saved version left Clockwork as a file (F5.2 E2): who took which text, and when. */
       readonly kind: 'draft_exported';
       readonly exported: DraftExport;
+    }
+  | {
+      /** A saved version was approved in a role (F6 A1): bound to its content hash. */
+      readonly kind: 'draft_approved';
+      readonly approval: DraftApproval;
     };
 
 /** The evidence event type of each kind of change. */
@@ -86,6 +92,7 @@ export const EVENT_TYPE = {
   fact: 'fact.recorded',
   draft: 'draft.saved',
   draft_exported: 'draft.exported',
+  draft_approved: 'draft.approved',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -124,6 +131,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'fact':
       case 'draft':
       case 'draft_exported':
+      case 'draft_approved':
         break;
     }
   }

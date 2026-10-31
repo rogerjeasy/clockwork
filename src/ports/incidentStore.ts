@@ -1,5 +1,6 @@
 import type { FiredEscalations } from '../domain/escalation/escalations';
 import type { EnteredFact } from '../domain/classify/facts';
+import type { DraftApproval } from '../domain/drafts/approvals';
 import type { DraftVersion } from '../domain/drafts/draft';
 import type { AffectedServicesRecord } from '../domain/impact/resolve';
 import type { RecordChange } from '../domain/evidence/changes';
@@ -23,6 +24,8 @@ export interface LoadedIncident {
   readonly facts: readonly EnteredFact[];
   /** Saved notice versions, oldest first (F5 D4). */
   readonly drafts: readonly DraftVersion[];
+  /** Approvals of saved versions, oldest first (F6 A1). */
+  readonly approvals: readonly DraftApproval[];
   /** Null for an incident with no events yet. */
   readonly head: ChainHead | null;
 }

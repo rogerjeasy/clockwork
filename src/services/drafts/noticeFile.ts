@@ -1,6 +1,107 @@
 import type { NoticeFormat, OutputOf } from '@clockwork/shared';
-import { noticeJson, type NoticeDocument } from '../../domain/drafts/export';
+import type { EntityProfile, Template, TemplateReport } from '@clockwork/shared/rules';
+import type { DraftApproval } from '../../domain/drafts/approvals';
+import type { DraftVersion } from '../../domain/drafts/draft';
+import { noticeDocument, noticeJson, type NoticeDocument } from '../../domain/drafts/export';
+import type { ObligationView } from '../../domain/obligations/view';
+import { NotFoundError, RuleError } from '../../platform/errors';
 import type { NoticeRendererPort } from '../../ports/noticeRenderer';
+import { approvalsFor } from '../../domain/drafts/approvals';
+
+/** An obligation's notice, checked: it exists, the caller may draft it, Clockwork has its form. */
+export interface Notice {
+  readonly profile: EntityProfile;
+  readonly obligation: ObligationView;
+  readonly template: Template;
+  readonly report: TemplateReport;
+}
+
+/** What an export reads from the incident besides the notice. */
+interface ExportSnapshot {
+  readonly issue: { readonly key: string };
+  readonly now: string;
+  readonly drafts: readonly DraftVersion[];
+  readonly approvals: readonly DraftApproval[];
+}
+
+/** Why a version saved on an earlier edition of the form cannot be exported or approved yet. */
+export const earlierEdition = (then: 'export' | 'approve') =>
+  `This version was saved on an earlier edition of the form. Refill from facts to save it on the current one, check it, then ${then}.`;
+
+/**
+ * Whether a version was saved on the notice's current form: its labels,
+ * choices and required fields all come from the template, so a file or an
+ * approval of it must use the edition its text was written for.
+ */
+export function onCurrentEdition(notice: Notice, version: DraftVersion): boolean {
+  return (
+    version.template.version === notice.template.version &&
+    version.template.report === notice.report.id
+  );
+}
+
+export const noticeTitle = (o: ObligationView) => `${o.regime.shortName} · ${o.label}`;
+
+function fullCounterpart(obligation: ObligationView): string {
+  const { counterpart } = obligation;
+  if (counterpart.kind === 'regulator') return counterpart.name;
+  return counterpart.kind === 'party' ? counterpart.name : counterpart.regulator;
+}
+
+/** Names the first required fields still empty, so the person knows where to go. */
+export function missingMessage(ids: readonly string[], before: 'to export' | 'before approval') {
+  const shown = ids.slice(0, 5).join(', ');
+  const more = ids.length > 5 ? ` and ${String(ids.length - 5)} more` : '';
+  return `Complete the required fields ${before}: ${shown}${more}.`;
+}
+
+/** The saved version asked for, with its notice: it exists and is on the current form (F5.2 E1). */
+export function exportable(notice: Notice, snapshot: ExportSnapshot, versionNumber: number) {
+  const version = snapshot.drafts.find(
+    (d) => d.obligationKey === notice.obligation.key && d.version === versionNumber,
+  );
+  if (!version) throw new NotFoundError('This version of the notice does not exist.');
+  if (!onCurrentEdition(notice, version)) throw new RuleError(earlierEdition('export'));
+  return { notice, version };
+}
+
+/** The export model of a saved version, refused while a required field is empty (F5.2 E4). */
+export function exportDocument(
+  snapshot: ExportSnapshot,
+  { notice, version }: ReturnType<typeof exportable>,
+  nameOf: (accountId: string) => string,
+): NoticeDocument {
+  const { obligation } = notice;
+  const doc = noticeDocument({
+    template: notice.template,
+    report: notice.report,
+    version,
+    context: {
+      issueKey: snapshot.issue.key,
+      obligationTitle: noticeTitle(obligation),
+      counterpart: fullCounterpart(obligation),
+      entityName: notice.profile.entities.find((e) => e.id === obligation.entityId)?.name ?? null,
+      savedByName: nameOf(version.savedBy),
+      approval: {
+        required: obligation.approvals,
+        given: approvalsFor(snapshot.approvals, version.obligationKey, version.version).map(
+          ({ role, by, at }) => ({
+            role,
+            by,
+            byName: nameOf(by),
+            at,
+          }),
+        ),
+      },
+      zone: obligation.counterpart.kind === 'regulator' ? obligation.counterpart.zone : 'UTC',
+      exportedAt: snapshot.now,
+    },
+  });
+  if (doc.missingRequired.length > 0) {
+    throw new RuleError(missingMessage(doc.missingRequired, 'to export'));
+  }
+  return doc;
+}
 
 const MEDIA_TYPE = {
   pdf: 'application/pdf',

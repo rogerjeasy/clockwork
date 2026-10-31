@@ -262,6 +262,52 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.head).toMatchObject({ seq: 2 });
   });
 
+  it('reads back an approval, and a submission filed without one (F6 A5, A10)', async () => {
+    const approval = {
+      kind: 'draft_approved',
+      approval: {
+        id: 'a1',
+        obligationKey: 'northwind-payments:eu-dora:initial',
+        version: 2,
+        contentHash: 'b'.repeat(64),
+        role: 'legal',
+        by: 'acc-priya',
+        at: '2026-11-14T02:30:00.000Z',
+        comment: 'Checked against the CBI form.',
+      },
+    } as const;
+    const submission = {
+      kind: 'submission',
+      submission: {
+        id: 's1',
+        obligationKey: 'northwind-payments:eu-dora:intermediate',
+        submittedAt: '2026-11-14T05:40:00.000Z',
+        recordedAt: '2026-11-14T05:41:00.000Z',
+        recordedBy: 'acc-tomasz',
+        channel: 'portal',
+        reference: null,
+        unapproved: { roles: ['legal'], reason: 'Legal unreachable before the deadline.' },
+      },
+    } as const;
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'draft.approved',
+        payload_json: canonicalJson(approval),
+        hash: 'a'.repeat(64),
+      },
+      {
+        seq: '2',
+        type: 'obligation.submitted',
+        payload_json: canonicalJson(submission),
+        hash: 'c'.repeat(64),
+      },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.approvals).toEqual([approval.approval]);
+    expect(loaded.records.submissions).toEqual([submission.submission]);
+  });
+
   it('has no affected services until someone records them', async () => {
     await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({
       affected: null,

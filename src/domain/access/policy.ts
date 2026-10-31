@@ -12,7 +12,8 @@ export type Capability =
   | 'impact.edit'
   | 'facts.enter'
   | 'draft.view'
-  | 'draft.edit';
+  | 'draft.edit'
+  | 'draft.approve';
 
 /** What the access check knows about a caller on one project. */
 export interface AccessFacts {
@@ -91,6 +92,10 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
     case 'draft.edit':
       // Without the obligation in hand, anyone who may draft some notice
       // qualifies; the service then checks it with `allowsDraft`.
+      return holdsAny(facts, ANY_DRAFTER);
+    case 'draft.approve':
+      // An approver must be able to read the notice; which role approves it is
+      // the obligation's rule, checked by the service (F6 A2).
       return holdsAny(facts, ANY_DRAFTER);
     case 'profile.useDemo':
       // Site-wide: every project's incidents would start clocks from it, so only

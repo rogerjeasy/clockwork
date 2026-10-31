@@ -134,4 +134,9 @@ describe('allowsDraft (F5 D6, DESIGN.md §4)', () => {
     expect(allows('draft.edit', as(['account']))).toBe(true);
     expect(allows('draft.view', as(['executive']))).toBe(false);
   });
+
+  it('lets anyone who may draft some notice ask to approve one; the rule names the role (F6 A2)', () => {
+    expect(allows('draft.approve', as(['legal']))).toBe(true);
+    expect(allows('draft.approve', as(['executive', 'auditor']))).toBe(false);
+  });
 });

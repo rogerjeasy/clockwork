@@ -1,12 +1,11 @@
 import type { DraftsView, InputOf, OutputOf } from '@clockwork/shared';
 import { boardOrder } from '@clockwork/shared/clock';
-import type { EntityProfile, Template, TemplateReport } from '@clockwork/shared/rules';
+import type { Template } from '@clockwork/shared/rules';
 import { allowsDraft } from '../../domain/access/policy';
 import { movesWithClock } from '../../domain/classify/facts';
 import { applyEdits, compose, type ComposerField } from '../../domain/drafts/compose';
 import { maskFindings, scanForRedaction } from '../../domain/drafts/redaction';
 import type { DraftVersion } from '../../domain/drafts/draft';
-import { noticeDocument, type NoticeDocument } from '../../domain/drafts/export';
 import { fillReport } from '../../domain/drafts/fill';
 import { latestDraft } from '../../domain/drafts/stored';
 import { contentHash, diffFields } from '../../domain/drafts/versions';
@@ -26,8 +25,10 @@ import {
   type IncidentReaderDeps,
   type IncidentSnapshot,
 } from '../incident/incidentReader';
+import { approvalsFor } from '../../domain/drafts/approvals';
+import { approvalChange, approvalStatus, approvalView } from './approval';
 import { selectedView, wireValue } from './draftView';
-import { noticeFile } from './noticeFile';
+import { exportable, exportDocument, noticeFile, noticeTitle, type Notice } from './noticeFile';
 import { draftSourcesFor } from './sources';
 
 export interface DraftServiceDeps extends IncidentReaderDeps {
@@ -47,6 +48,12 @@ export interface DraftService {
     accountId: string,
     input: InputOf<'v1.drafts.compare'>,
   ): Promise<OutputOf<'v1.drafts.compare'>>;
+  /** Approves the latest saved version in one role, as evidence (F6 A1–A4). */
+  approve(
+    issueKey: string,
+    accountId: string,
+    input: InputOf<'v1.drafts.approve'>,
+  ): Promise<DraftsView>;
   /** A saved version as a file, recorded as evidence (F5.2 E1, E2). */
   export(
     issueKey: string,
@@ -58,34 +65,11 @@ export interface DraftService {
 const STALE =
   'Someone saved a newer version of this notice. Reopen it to see their changes, then save again.';
 const NO_TEMPLATE = 'Clockwork has no template for this notice yet.';
-const EARLIER_EDITION =
-  'This version was saved on an earlier edition of the form. Refill from facts to save it on the current one, check it, then export.';
 
 function shortCounterpart(obligation: ObligationView): string {
   const { counterpart } = obligation;
   if (counterpart.kind === 'regulator') return counterpart.shortName;
   return counterpart.kind === 'party' ? counterpart.name : counterpart.regulator;
-}
-
-function fullCounterpart(obligation: ObligationView): string {
-  const { counterpart } = obligation;
-  return counterpart.kind === 'regulator' ? counterpart.name : shortCounterpart(obligation);
-}
-
-const noticeTitle = (o: ObligationView) => `${o.regime.shortName} · ${o.label}`;
-
-/** Names the first required fields still empty, so the person knows where to go. */
-function missingMessage(ids: readonly string[]): string {
-  const shown = ids.slice(0, 5).join(', ');
-  const more = ids.length > 5 ? ` and ${String(ids.length - 5)} more` : '';
-  return `Complete the required fields to export: ${shown}${more}.`;
-}
-
-interface Notice {
-  readonly profile: EntityProfile;
-  readonly obligation: ObligationView;
-  readonly template: Template;
-  readonly report: TemplateReport;
 }
 
 export function createDraftService(deps: DraftServiceDeps): DraftService {
@@ -137,8 +121,15 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
     return { sources, versions, fields: compose(filled, saved, moving) };
   }
 
+  const subjectOf = (snapshot: IncidentSnapshot, notice: Notice) => ({
+    ...notice,
+    versions: snapshot.drafts.filter((d) => d.obligationKey === notice.obligation.key),
+    approvals: snapshot.approvals,
+  });
+
   async function view(
     snapshot: IncidentSnapshot,
+    accountId: string,
     obligationKey: string | null,
   ): Promise<DraftsView> {
     const allowed = obligationsOf(snapshot)
@@ -146,7 +137,14 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
       .toSorted((a, b) => boardOrder(a, b));
     const notice = obligationKey === null ? null : noticeOf(snapshot, obligationKey);
     const selected = notice && { notice, ...composed(snapshot, notice) };
-    const savers = [...new Set(selected?.versions.map((v) => v.savedBy) ?? [])];
+    const approvers = selected
+      ? snapshot.approvals
+          .filter((a) => a.obligationKey === selected.notice.obligation.key)
+          .map((a) => a.by)
+      : [];
+    const savers = [
+      ...new Set([...(selected?.versions.map((v) => v.savedBy) ?? []), ...approvers]),
+    ];
     // Names are a courtesy: the draft shows without them.
     const people: readonly JiraUser[] =
       savers.length === 0 ? [] : await deps.jira.getUsers(savers).catch(() => []);
@@ -164,10 +162,10 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
         awaitingDecision: o.awaitingDecision,
         hasTemplate: templateReportFor(deps.templates, o.regime.id, o.kind) !== null,
         latestVersion: latestDraft(snapshot.drafts, o.key)?.version ?? null,
+        approval: approvalStatus(o, latestDraft(snapshot.drafts, o.key), snapshot.approvals),
       })),
-      selected:
-        selected &&
-        selectedView({
+      selected: selected && {
+        ...selectedView({
           obligationKey: selected.notice.obligation.key,
           template: selected.notice.template,
           report: selected.notice.report,
@@ -175,6 +173,12 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
           sources: selected.sources,
           versions: selected.versions,
         }),
+        approval: approvalView(
+          subjectOf(snapshot, selected.notice),
+          accountId,
+          snapshot.access.roles,
+        ),
+      },
       people: people.map(({ accountId, displayName }) => ({ accountId, displayName })),
     };
   }
@@ -236,52 +240,9 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
     );
   }
 
-  /** The saved version asked for, with its notice: the caller may draft it and it exists (F5.2 E1). */
-  function exportable(snapshot: IncidentSnapshot, input: InputOf<'v1.drafts.export'>) {
-    const notice = noticeOf(snapshot, input.obligationKey);
-    const version = snapshot.drafts.find(
-      (d) => d.obligationKey === notice.obligation.key && d.version === input.version,
-    );
-    if (!version) throw new NotFoundError('This version of the notice does not exist.');
-    // The file must be the form the text was written for: labels, choices and
-    // required fields all come from the template.
-    if (
-      version.template.version !== notice.template.version ||
-      version.template.report !== notice.report.id
-    ) {
-      throw new RuleError(EARLIER_EDITION);
-    }
-    return { notice, version };
-  }
-
-  /** The export model of a saved version, refused while a required field is empty (F5.2 E4). */
-  function exportDocument(
-    snapshot: IncidentSnapshot,
-    { notice, version }: ReturnType<typeof exportable>,
-    savedByName: string,
-  ): NoticeDocument {
-    const { obligation } = notice;
-    const doc = noticeDocument({
-      template: notice.template,
-      report: notice.report,
-      version,
-      context: {
-        issueKey: snapshot.issue.key,
-        obligationTitle: noticeTitle(obligation),
-        counterpart: fullCounterpart(obligation),
-        entityName: notice.profile.entities.find((e) => e.id === obligation.entityId)?.name ?? null,
-        savedByName,
-        zone: obligation.counterpart.kind === 'regulator' ? obligation.counterpart.zone : 'UTC',
-        exportedAt: snapshot.now,
-      },
-    });
-    if (doc.missingRequired.length > 0) throw new RuleError(missingMessage(doc.missingRequired));
-    return doc;
-  }
-
   return {
     async get(issueKey, accountId, obligationKey) {
-      return view(await reader.read(issueKey, accountId), obligationKey);
+      return view(await reader.read(issueKey, accountId), accountId, obligationKey);
     },
 
     save(issueKey, accountId, input) {
@@ -291,7 +252,7 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
         request: { issueKey, ...withoutKey('draft', input) },
         actor: accountId,
         change: (snapshot) => draftChange(snapshot, accountId, input),
-        answer: (snapshot) => view(snapshot, input.obligationKey),
+        answer: (snapshot) => view(snapshot, accountId, input.obligationKey),
       });
     },
 
@@ -311,6 +272,24 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
       };
     },
 
+    approve(issueKey, accountId, input) {
+      return appendOnce(deps, {
+        load: () => reader.read(issueKey, accountId),
+        idempotencyKey: input.idempotencyKey,
+        request: { issueKey, ...withoutKey('draft.approve', input) },
+        actor: accountId,
+        change: (snapshot) =>
+          approvalChange(
+            subjectOf(snapshot, noticeOf(snapshot, input.obligationKey)),
+            accountId,
+            snapshot.access.roles,
+            input,
+            { id: deps.newId(), at: snapshot.now },
+          ),
+        answer: (snapshot) => view(snapshot, accountId, input.obligationKey),
+      });
+    },
+
     export(issueKey, accountId, input) {
       return appendOnce(deps, {
         load: () => reader.read(issueKey, accountId),
@@ -319,8 +298,12 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
         actor: accountId,
         announce: false,
         change: (snapshot) => {
-          const found = exportable(snapshot, input);
-          const doc = exportDocument(snapshot, found, found.version.savedBy);
+          const found = exportable(
+            noticeOf(snapshot, input.obligationKey),
+            snapshot,
+            input.version,
+          );
+          const doc = exportDocument(snapshot, found, (id) => id);
           return {
             kind: 'draft_exported',
             exported: {
@@ -336,11 +319,24 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
           };
         },
         answer: async (snapshot) => {
-          const found = exportable(snapshot, input);
-          const saver = found.version.savedBy;
-          // The name is a courtesy: the file carries the account id without it.
-          const people: readonly JiraUser[] = await deps.jira.getUsers([saver]).catch(() => []);
-          const name = people.find((p) => p.accountId === saver)?.displayName ?? saver;
+          const found = exportable(
+            noticeOf(snapshot, input.obligationKey),
+            snapshot,
+            input.version,
+          );
+          const named = [
+            found.version.savedBy,
+            ...approvalsFor(
+              snapshot.approvals,
+              found.version.obligationKey,
+              found.version.version,
+            ).map((a) => a.by),
+          ];
+          // Names are a courtesy: the file carries the account id without them.
+          const people: readonly JiraUser[] = await deps.jira
+            .getUsers([...new Set(named)])
+            .catch(() => []);
+          const name = (id: string) => people.find((p) => p.accountId === id)?.displayName ?? id;
           return noticeFile(exportDocument(snapshot, found, name), input.format, deps.renderer);
         },
       });

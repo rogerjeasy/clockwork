@@ -1,4 +1,4 @@
-import type { SubmissionChannel } from '@clockwork/shared';
+import type { Role, SubmissionChannel } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import type { Decision } from './decisions';
 
@@ -20,6 +20,11 @@ export interface Submission {
   readonly reference: string | null;
   /** The saved version of the notice that was filed, when recorded from the draft (F5.2 E8). */
   readonly draft?: { readonly version: number; readonly contentHash: string } | undefined;
+  /**
+   * Filed without the approvals its rule requires (F6 A5): the roles missing on
+   * the text filed, and the reason the person gave.
+   */
+  readonly unapproved?: { readonly roles: readonly Role[]; readonly reason: string } | undefined;
 }
 
 /** A pause of a pausable obligation; `resumedAt` is null while it lasts. */

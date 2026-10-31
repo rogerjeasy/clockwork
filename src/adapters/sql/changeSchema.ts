@@ -4,6 +4,7 @@ import {
   factSourceSchema,
   factValueSchema,
   NOTICE_FORMATS,
+  roleSchema,
   submissionChannelSchema,
 } from '@clockwork/shared';
 import { z } from 'zod';
@@ -111,6 +112,7 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       channel: submissionChannelSchema,
       reference: text.nullable(),
       draft: z.object({ version: z.int().positive(), contentHash: text }).optional(),
+      unapproved: z.object({ roles: z.array(roleSchema).min(1), reason: text }).optional(),
     }),
   }),
   z.object({
@@ -156,6 +158,19 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       masked: z.int().nonnegative(),
       by: text,
       at: text,
+    }),
+  }),
+  z.object({
+    kind: z.literal('draft_approved'),
+    approval: z.object({
+      id: text,
+      obligationKey: text,
+      version: z.int().positive(),
+      contentHash: text,
+      role: roleSchema,
+      by: text,
+      at: text,
+      comment: text.nullable(),
     }),
   }),
   z.object({

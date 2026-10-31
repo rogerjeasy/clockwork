@@ -105,7 +105,10 @@ async function setup(now: string) {
     decision('eu-gdpr', 'risk', ['northwind-payments', 'northwind-digital'], 'data_risk'),
   );
   const service = createDraftService({
-    jira: fakeJira(ISSUE, [{ accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' }]),
+    jira: fakeJira(ISSUE, [
+      { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
+      { accountId: 'acc-priya', displayName: 'Priya Varga' },
+    ]),
     incidents,
     profiles: createMemoryProfileStore(DEMO_PROFILE),
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
@@ -174,11 +177,45 @@ async function generate(): Promise<Record<string, DraftsView>> {
   const gdpr = await (
     await setup('2026-11-14T04:50:00.000Z')
   ).service.get('INC-412', 'acc-tomasz', GDPR);
-  return { list, fresh, saved, ready: await ready(), gdpr };
+  return { list, fresh, saved, ready: await ready(), gdpr, ...(await approvals()) };
+}
+
+/**
+ * The ready notice as Priya, the Legal Approver, sees it (F6): to review, once
+ * approved, and after Tomasz saved a further version that replaced her approval.
+ */
+async function approvals(): Promise<Record<string, DraftsView>> {
+  const { filing, view } = await readyNotice();
+  const reviewable = await filing.service.get('INC-412', 'acc-priya', DORA);
+  const hash = view.selected?.version?.contentHash ?? '';
+  filing.advance('2026-11-14T05:00:00.000Z');
+  const approved = await filing.service.approve('INC-412', 'acc-priya', {
+    obligationKey: DORA,
+    version: 1,
+    contentHash: hash,
+    role: 'legal',
+    attested: true,
+    comment: 'Checked against the CBI form.',
+    idempotencyKey: key(),
+  });
+  filing.advance('2026-11-14T05:10:00.000Z');
+  await filing.service.save('INC-412', 'acc-tomasz', {
+    obligationKey: DORA,
+    basedOn: 1,
+    edits: { '2.10': 'Recovery completed at 05:05 CET.' },
+    refill: false,
+    idempotencyKey: key(),
+  });
+  const replaced = await filing.service.get('INC-412', 'acc-priya', DORA);
+  return { reviewable, approved, replaced };
 }
 
 /** The DORA initial notification with every required field answered: ready to export and file. */
 async function ready(): Promise<DraftsView> {
+  return (await readyNotice()).view;
+}
+
+async function readyNotice() {
   const filing = await setup('2026-11-14T04:30:00.000Z');
   await filing.service.save('INC-412', 'acc-tomasz', {
     obligationKey: DORA,
@@ -201,7 +238,7 @@ async function ready(): Promise<DraftsView> {
     idempotencyKey: key(),
   });
   filing.advance('2026-11-14T04:50:00.000Z');
-  return filing.service.get('INC-412', 'acc-tomasz', DORA);
+  return { filing, view: await filing.service.get('INC-412', 'acc-tomasz', DORA) };
 }
 
 describe('UI drafts fixtures', () => {

@@ -186,6 +186,7 @@ describe('EVENT_TYPE', () => {
       fact: 'fact.recorded',
       draft: 'draft.saved',
       draft_exported: 'draft.exported',
+      draft_approved: 'draft.approved',
     });
   });
 });

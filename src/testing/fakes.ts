@@ -1,6 +1,7 @@
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { firedEscalations } from '../domain/escalation/escalations';
 import { enteredFactsOf } from '../domain/classify/entered';
+import { approvalsOf } from '../domain/drafts/approvals';
 import { draftsOf } from '../domain/drafts/stored';
 import { affectedServicesOf } from '../domain/impact/affected';
 import { foldChanges, type RecordChange } from '../domain/evidence/changes';
@@ -33,6 +34,7 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
       affected: affectedServicesOf(changes),
       facts: enteredFactsOf(changes),
       drafts: draftsOf(changes),
+      approvals: approvalsOf(changes),
       head:
         changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
     };

@@ -1,5 +1,5 @@
 import type { Requirement, Template, TemplateField, TemplateReport } from '@clockwork/shared/rules';
-import { isUnanswered, NOTICE_COPY } from '@clockwork/shared';
+import { isUnanswered, NOTICE_COPY, ROLE_LABELS, type Role } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import type { DraftValue, DraftVersion } from './draft';
 import { maskFindings, scanForRedaction } from './redaction';
@@ -15,6 +15,16 @@ export interface ExportContext {
   /** The regulator's zone, for times; UTC when unknown. */
   readonly zone: string;
   readonly exportedAt: string;
+  /** The roles the rule requires and the approvals of this version (F6 A6). */
+  readonly approval: {
+    readonly required: readonly Role[];
+    readonly given: readonly {
+      readonly role: Role;
+      readonly by: string;
+      readonly byName: string;
+      readonly at: string;
+    }[];
+  };
 }
 
 export interface NoticeField {
@@ -44,6 +54,8 @@ export interface NoticeDocument extends ExportContext {
   readonly masked: number;
   /** Mandatory fields with no value: export waits for them (F5.2 E4). */
   readonly missingRequired: readonly string[];
+  /** Who approved this version and who still must, in words (F6 A6). */
+  readonly approvalLines: readonly string[];
 }
 
 const EMPTY = NOTICE_COPY.empty;
@@ -73,6 +85,34 @@ function masked(field: TemplateField, value: DraftValue | null) {
   if (typeof value !== 'string') return { value, masked: 0 };
   const findings = scanForRedaction(value, { contact: field.contact ?? false });
   return { value: maskFindings(value, findings), masked: findings.length };
+}
+
+/**
+ * The report's mandatory fields with no answer, in the form's order: export
+ * and approval both wait for them (F5.2 E4, F6 A4).
+ */
+export function missingRequired(
+  template: Template,
+  report: TemplateReport,
+  fields: DraftVersion['fields'],
+): string[] {
+  const mandatory = new Set(
+    report.fields.filter((e) => e.required === 'mandatory').map((e) => e.field),
+  );
+  return template.fields
+    .filter((f) => mandatory.has(f.id) && isUnanswered(fields[f.id]?.value ?? null))
+    .map((f) => f.id);
+}
+
+function approvalLines({ approval, zone }: ExportContext): string[] {
+  if (approval.required.length === 0) return [NOTICE_COPY.noApproval];
+  const given = approval.given.map((a) =>
+    NOTICE_COPY.approvedBy(a.byName, ROLE_LABELS[a.role], formatDual(a.at, zone)),
+  );
+  const open = approval.required.filter((role) => !approval.given.some((a) => a.role === role));
+  return open.length === 0
+    ? given
+    : [...given, NOTICE_COPY.awaitingApproval(open.map((role) => ROLE_LABELS[role]).join(', '))];
 }
 
 /**
@@ -119,9 +159,9 @@ export function noticeDocument(input: {
     savedAt: version.savedAt,
     fields,
     masked: fields.reduce((sum, f) => sum + f.masked, 0),
-    missingRequired: fields
-      .filter((f) => f.required === 'mandatory' && isUnanswered(f.value))
-      .map((f) => f.id),
+    // Masking leaves a note of what was removed, so it never empties a field.
+    missingRequired: missingRequired(template, report, version.fields),
+    approvalLines: approvalLines(context),
   };
 }
 
@@ -139,6 +179,8 @@ export function noticeJson(doc: NoticeDocument) {
     savedAt: doc.savedAt,
     exportedAt: doc.exportedAt,
     masked: doc.masked,
+    approvalsRequired: doc.approval.required,
+    approvals: doc.approval.given,
     fields: doc.fields.map((f) => ({
       id: f.id,
       label: f.label,
