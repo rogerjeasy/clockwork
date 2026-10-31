@@ -24,9 +24,11 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Dialogs are lazy-loaded into the modal surface. Under the full suite with
-// coverage the first load can take longer than the 1 s default; a real wait,
-// not a retry, so a test still fails when the element never appears.
-configure({ asyncUtilTimeout: 5000 });
+// coverage, on a busy machine, the first load in a worker transforms every
+// dialog's Atlaskit graph and has taken over 5 s; a real wait, not a retry, so
+// a test still fails when the element never appears. It stays inside the 15 s
+// per-test limit (TEST_TIMEOUT_MS).
+configure({ asyncUtilTimeout: 10_000 });
 
 afterEach(() => {
   cleanup();

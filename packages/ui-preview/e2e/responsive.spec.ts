@@ -32,6 +32,9 @@ for (const scenario of SCENARIOS) {
         if ('click' in scenario) {
           await page.getByRole('button', { name: scenario.click }).first().click();
         }
+        if ('clickTab' in scenario) {
+          await page.getByRole('tab', { name: scenario.clickTab }).first().click();
+        }
         // Tables also render as cards below 480 px, one of the two hidden: wait for a visible copy.
         await expect(
           page.getByText(scenario.readyText).filter({ visible: true }).first(),
