@@ -47,5 +47,23 @@ export const forgeBridgePlatform: Platform = {
   closeModal: (payload) => view.close(payload),
   // Custom UI runs in a sandboxed iframe; the router moves the Jira page itself.
   navigate: (path) => router.navigate(path),
+  // Jira appends `path` to the page's URL as it is, so a route needs its leading slash
+  // (seen in real Jira: `…/{envId}profile` answered 404).
+  openPage: (moduleKey, route) =>
+    router.navigate({
+      target: 'module',
+      moduleKey,
+      ...(route !== undefined && { path: route.startsWith('/') ? route : `/${route}` }),
+    }),
+  // A page with subpages gets its route from the host's URL; the sidebar only
+  // changes that URL, so the app follows it through a history it listens to.
+  async watchRoute(onRoute) {
+    const history = await view.createHistory();
+    const routeOf = (pathname: string) => pathname.replace(/^\/+|\/+$/g, '');
+    onRoute(routeOf(history.location.pathname));
+    return history.listen((location) => {
+      onRoute(routeOf(location.pathname));
+    });
+  },
   now: () => Date.now(),
 };

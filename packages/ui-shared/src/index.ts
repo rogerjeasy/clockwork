@@ -7,6 +7,7 @@ export {
   useClient,
 } from './platform/PlatformProvider';
 export { startSurface } from './platform/startSurface';
+export { useRoute } from './platform/useRoute';
 export { createClient, CLIENT_REQUEST_ID, type Client } from './api/client';
 export { useQuery, type Query, type QueryState } from './api/useQuery';
 export { useNow } from './api/useNow';

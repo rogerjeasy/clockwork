@@ -1,5 +1,7 @@
 import { ROLE_LABELS } from '@clockwork/shared';
 
+export { SETTINGS_COPY } from './copy/settings';
+
 const plural = (count: number, one: string, many: string) =>
   `${String(count)} ${count === 1 ? one : many}`;
 
@@ -105,7 +107,7 @@ export const PAGES_COPY = {
   notConfigured: {
     title: 'Clockwork is not set up yet',
     description:
-      'No entity profile is set up, so no regulatory clock runs. A Jira admin can load the demo profile from the Clockwork panel on any incident.',
+      'No entity profile is set up, so no regulatory clock runs. Describe your legal entities on Apps › Clockwork › Entity profile, or load the demo from the Clockwork panel on any incident.',
   },
   readiness: {
     title: 'Project readiness',
@@ -115,7 +117,7 @@ export const PAGES_COPY = {
       profile: {
         ok: 'Entity profile set up',
         missing:
-          'No entity profile. A Jira admin can load the demo profile from the Clockwork panel on any incident.',
+          'No entity profile. Describe your legal entities on Apps › Clockwork › Entity profile, or load the demo from the Clockwork panel on any incident.',
       },
       catalogue: {
         ok: 'Impact catalogue loaded',

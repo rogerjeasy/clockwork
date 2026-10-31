@@ -9,12 +9,15 @@ import {
   wallViewSchema,
   draftsViewSchema,
   type DraftsView,
+  contracts,
+  type OutputOf,
 } from '@clockwork/shared';
 import raw from './boards.json';
 import rawClassify from './classify.json';
 import rawImpacts from './impacts.json';
 import rawWalls from './walls.json';
 import rawDrafts from './drafts.json';
+import rawSettings from './settings.json';
 
 // Boards produced by the real engine (src/services/clocks/uiFixtures.test.ts),
 // validated against the contract so a fixture can never drift from it.
@@ -132,4 +135,53 @@ export const DRAFTS = {
   withdrawn: parseDrafts(rawDrafts.withdrawn),
   /** GDPR's supervisory authority notification. */
   gdpr: parseDrafts(rawDrafts.gdpr),
+} as const;
+
+// Settings views produced by the real services (src/services/settings/uiFixtures.test.ts).
+const output = <K extends keyof typeof contracts>(key: K, value: unknown): OutputOf<K> =>
+  contracts[key].output.parse(value) as OutputOf<K>;
+
+export const SETTINGS = {
+  setup: {
+    /** A fresh site: no profile, no role mapping, no catalogue. */
+    fresh: output('v1.setup.get', rawSettings.setup.fresh),
+    /** The Northwind demo loaded; roles still held by project administrators. */
+    demo: output('v1.setup.get', rawSettings.setup.demo),
+    /** Roles mapped, and a new entity whose NIS2 regulator is not named yet. */
+    mapped: output('v1.setup.get', rawSettings.setup.mapped),
+  },
+  roles: {
+    /** Nothing mapped: project administrators act for Compliance, Legal and DPO. */
+    bootstrap: output('v1.roles.get', rawSettings.roles.bootstrap),
+    /** Compliance and Legal mapped to groups, Account Owner to a project role, by Ana. */
+    mapped: output('v1.roles.get', rawSettings.roles.mapped),
+    /** A mapping naming a group Jira no longer has. */
+    stale: output('v1.roles.get', rawSettings.roles.stale),
+  },
+  /** What the Roles page's picker offers before anything is typed. */
+  principals: output('v1.roles.searchPrincipals', rawSettings.principals),
+  profile: {
+    /** No profile yet, seen by a Jira admin. */
+    none: output('v1.profile.get', rawSettings.profile.none),
+    /** No profile yet, seen by someone who cannot set it up. */
+    noneReadOnly: output('v1.profile.get', rawSettings.profile.noneReadOnly),
+    /** The Northwind demo profile, from before the change history, seen by a Jira admin. */
+    demo: output('v1.profile.get', rawSettings.profile.demo),
+    /** The same, seen by a responder. */
+    readOnly: output('v1.profile.get', rawSettings.profile.readOnly),
+    /** Renamed by Ana: version 1. */
+    saved: output('v1.profile.get', rawSettings.profile.saved),
+    /** A new entity whose NIS2 regulator is not named yet. */
+    incomplete: output('v1.profile.get', rawSettings.profile.incomplete),
+  },
+  review: {
+    /** A first profile: every entity added, nothing runs yet. */
+    first: output('v1.profile.review', rawSettings.review.first),
+    /** Northwind Payments stops being a GDPR controller after GDPR was decided on INC-412. */
+    removesRecorded: output('v1.profile.review', rawSettings.review.removesRecorded),
+    /** A new NIS2 entity: its notices start on INC-412, and its regulator is still to name. */
+    addsEntity: output('v1.profile.review', rawSettings.review.addsEntity),
+  },
+  /** The history after Ana renamed the demo profile. */
+  history: output('v1.profile.history', rawSettings.history.saved),
 } as const;

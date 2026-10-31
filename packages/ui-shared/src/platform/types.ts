@@ -50,6 +50,17 @@ export interface Platform {
   closeModal(payload?: unknown): Promise<void>;
   /** Takes the user to a Jira page in this tab, such as `/browse/INC-1`. */
   navigate(path: string): Promise<void>;
+  /**
+   * Takes the user to another of this app's pages: a module by its manifest
+   * key, at one of its subpages' routes, such as the global page's `profile`.
+   */
+  openPage(moduleKey: string, route?: string): Promise<void>;
+  /**
+   * The subpage route this surface shows (`profile` for `/…/profile`; empty
+   * for the page itself), now and each time Jira's sidebar changes it.
+   * Resolves with a function that stops listening.
+   */
+  watchRoute(onRoute: (route: string) => void): Promise<() => void>;
   /** Epoch milliseconds. Injected so screenshots and tests can freeze time. */
   now(): number;
 }

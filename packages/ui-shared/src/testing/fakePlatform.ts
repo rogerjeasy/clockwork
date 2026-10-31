@@ -21,6 +21,10 @@ export interface FakePlatformOptions {
   readonly channels?: FakeChannels | 'unavailable';
   /** Called when the surface takes the user to another Jira page. */
   readonly onNavigate?: (path: string) => void;
+  /** Called when the surface opens another of the app's pages. */
+  readonly onOpenPage?: (moduleKey: string, route?: string) => void;
+  /** The subpage route shown, such as `profile`; the page itself when absent. */
+  readonly route?: string;
 }
 
 /** In-memory Realtime: what a test publishes reaches every subscriber of that channel. */
@@ -88,6 +92,14 @@ export function createFakePlatform(options: FakePlatformOptions = {}): Platform 
     navigate(path) {
       options.onNavigate?.(path);
       return Promise.resolve();
+    },
+    openPage(moduleKey, route) {
+      options.onOpenPage?.(moduleKey, route);
+      return Promise.resolve();
+    },
+    watchRoute(onRoute) {
+      onRoute(options.route ?? '');
+      return Promise.resolve(() => undefined);
     },
     now: () => options.now ?? Date.UTC(2026, 10, 14, 6, 44),
   };

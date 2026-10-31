@@ -20,7 +20,9 @@ import {
   CLASSIFY,
   DRAFTS,
   IMPACTS,
+  SETTINGS,
   WALLS,
+  type FakeHandlers,
   type FakePlatformOptions,
 } from '@clockwork/ui-shared/testing';
 import { App as PagesApp } from '@clockwork/ui-pages';
@@ -60,6 +62,25 @@ const failing = (code: 'UPSTREAM_UNAVAILABLE' | 'NOT_FOUND', message: string): S
         },
       }),
     },
+  },
+});
+
+const ok =
+  <T,>(data: T) =>
+  () => ({ ok: true as const, data });
+
+/** A settings page (F1.1): the admin page, or the global page's Entity profile subpage. */
+const settings = (where: 'jira:adminPage' | 'profile', handlers: FakeHandlers): ScenarioSetup => ({
+  render: () => <PagesApp />,
+  platform: {
+    now: Date.UTC(2026, 10, 14, 4, 50),
+    context: {
+      moduleType: where === 'profile' ? 'jira:globalPage' : where,
+      accountId: 'acc-ana',
+      timezone: 'Europe/Dublin',
+    },
+    ...(where === 'profile' && { route: 'profile' }),
+    handlers,
   },
 });
 
@@ -261,6 +282,36 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
       }),
     },
   ),
+  'admin-setup-fresh': settings('jira:adminPage', { 'v1.setup.get': ok(SETTINGS.setup.fresh) }),
+  'admin-setup-demo': settings('jira:adminPage', { 'v1.setup.get': ok(SETTINGS.setup.demo) }),
+  'admin-roles': settings('jira:adminPage', {
+    'v1.setup.get': ok(SETTINGS.setup.demo),
+    'v1.roles.get': ok(SETTINGS.roles.bootstrap),
+  }),
+  'admin-roles-mapped': settings('jira:adminPage', {
+    'v1.setup.get': ok(SETTINGS.setup.mapped),
+    'v1.roles.get': ok(SETTINGS.roles.stale),
+  }),
+  'admin-roles-edit': settings('jira:adminPage', {
+    'v1.setup.get': ok(SETTINGS.setup.mapped),
+    'v1.roles.get': ok(SETTINGS.roles.mapped),
+    'v1.roles.searchPrincipals': ok(SETTINGS.principals),
+  }),
+  'profile-demo': settings('profile', { 'v1.profile.get': ok(SETTINGS.profile.demo) }),
+  'profile-empty': settings('profile', { 'v1.profile.get': ok(SETTINGS.profile.none) }),
+  'profile-incomplete': settings('profile', {
+    'v1.profile.get': ok(SETTINGS.profile.incomplete),
+  }),
+  'profile-read-only': settings('profile', { 'v1.profile.get': ok(SETTINGS.profile.readOnly) }),
+  'profile-edit': settings('profile', { 'v1.profile.get': ok(SETTINGS.profile.demo) }),
+  'profile-review': settings('profile', {
+    'v1.profile.get': ok(SETTINGS.profile.demo),
+    'v1.profile.review': ok(SETTINGS.review.removesRecorded),
+  }),
+  'profile-history': settings('profile', {
+    'v1.profile.get': ok(SETTINGS.profile.saved),
+    'v1.profile.history': ok(SETTINGS.history),
+  }),
   'wall-demo': page(WALLS.demo, 'jira:globalPage'),
   'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),
   'wall-approval': page(WALLS.demo, 'jira:globalPage'),

@@ -1,7 +1,7 @@
 // Plain data about each scenario, importable from Playwright (Node) without
 // loading React components or CSS. scenarios.tsx adds how each one renders.
 import { COPY } from '@clockwork/ui-shared/copy';
-import { PAGES_COPY } from '@clockwork/ui-pages/copy';
+import { PAGES_COPY, SETTINGS_COPY } from '@clockwork/ui-pages/copy';
 import { CLASSIFY_COPY, DRAFTS_COPY, IMPACT_COPY, PANEL_COPY } from '@clockwork/ui-panel/copy';
 
 // Boards come from the real engine (BOARDS); each scenario freezes the fake
@@ -274,6 +274,76 @@ export const SCENARIO_META = [
     id: 'project-not-ready',
     label: 'Project page · no incident issue type, no catalogue',
     readyText: PAGES_COPY.readiness.items.issue_types.missing,
+  },
+  {
+    id: 'admin-setup-fresh',
+    label: 'Admin page · setup of a fresh site',
+    readyText: SETTINGS_COPY.setup.profile.missing,
+  },
+  {
+    id: 'admin-setup-demo',
+    label: 'Admin page · setup with the demo loaded',
+    readyText: SETTINGS_COPY.setup.profile.ready(3, ['DORA', 'GDPR', 'NIS2', 'SEC']),
+  },
+  {
+    id: 'admin-roles',
+    label: 'Admin page · roles held by project administrators',
+    clickTab: SETTINGS_COPY.admin.tabs.roles,
+    readyText: SETTINGS_COPY.roles.projectAdmins,
+  },
+  {
+    id: 'admin-roles-mapped',
+    label: 'Admin page · roles mapped, one group gone from Jira',
+    clickTab: SETTINGS_COPY.admin.tabs.roles,
+    readyText: SETTINGS_COPY.roles.gone,
+  },
+  {
+    id: 'admin-roles-edit',
+    label: 'Admin page · mapping Legal Approver',
+    clickTab: SETTINGS_COPY.admin.tabs.roles,
+    click: SETTINGS_COPY.roles.editLabel('Legal Approver'),
+    readyText: SETTINGS_COPY.roles.picker.label('Legal Approver'),
+  },
+  {
+    id: 'profile-demo',
+    label: 'Entity profile · the Northwind group',
+    readyText: 'DORA: Central Bank of Ireland (CBI)',
+  },
+  {
+    id: 'profile-empty',
+    label: 'Entity profile · none yet, for a Jira admin',
+    readyText: SETTINGS_COPY.profile.empty.title,
+  },
+  {
+    id: 'profile-incomplete',
+    label: 'Entity profile · a regulator still to name',
+    readyText: SETTINGS_COPY.profile.card.missingRegulator('NIS2'),
+  },
+  {
+    id: 'profile-read-only',
+    label: 'Entity profile · read by a responder',
+    readyText: SETTINGS_COPY.profile.readOnly,
+  },
+  {
+    id: 'profile-edit',
+    label: 'Entity profile · editing an entity',
+    click: SETTINGS_COPY.profile.editLabel('Northwind Payments Ltd'),
+    readyText: SETTINGS_COPY.profile.form.titleEdit('Northwind Payments Ltd'),
+  },
+  {
+    id: 'profile-review',
+    label: 'Entity profile · reviewing a change that removes recorded obligations',
+    click: [
+      SETTINGS_COPY.profile.editLabel('Northwind Payments Ltd'),
+      SETTINGS_COPY.profile.form.review,
+    ],
+    readyText: SETTINGS_COPY.profile.review.reason,
+  },
+  {
+    id: 'profile-history',
+    label: 'Entity profile · change history',
+    click: SETTINGS_COPY.profile.history,
+    readyText: SETTINGS_COPY.profile.historyList.legacy,
   },
   {
     id: 'states-gallery',

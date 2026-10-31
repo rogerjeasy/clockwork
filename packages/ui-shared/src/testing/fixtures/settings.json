@@ -1,0 +1,2049 @@
+{
+  "setup": {
+    "fresh": {
+      "generatedAt": "2026-11-14T04:50:00.000Z",
+      "profile": {
+        "status": "missing",
+        "entities": [],
+        "readiness": [],
+        "changed": null
+      },
+      "roles": [
+        {
+          "role": "compliance",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "legal",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "dpo",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "account",
+          "holding": "nobody",
+          "mapped": 0
+        }
+      ],
+      "catalogue": null,
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        }
+      ]
+    },
+    "demo": {
+      "generatedAt": "2026-11-14T04:50:00.000Z",
+      "profile": {
+        "status": "ready",
+        "entities": [
+          {
+            "id": "northwind-payments",
+            "name": "Northwind Payments Ltd"
+          },
+          {
+            "id": "northwind-digital",
+            "name": "Northwind Digital Services Ltd"
+          },
+          {
+            "id": "northwind-holdings",
+            "name": "Northwind Holdings Inc."
+          }
+        ],
+        "readiness": [
+          {
+            "entityId": "northwind-payments",
+            "applies": [
+              "eu-dora",
+              "eu-gdpr"
+            ],
+            "upcoming": [
+              {
+                "regimeId": "uk-fca-pra",
+                "effectiveFrom": "2027-03-18"
+              }
+            ],
+            "regulators": [
+              {
+                "key": "dora",
+                "regimeIds": [
+                  "eu-dora"
+                ],
+                "set": true
+              },
+              {
+                "key": "gdpr",
+                "regimeIds": [
+                  "eu-gdpr"
+                ],
+                "set": true
+              }
+            ],
+            "missing": []
+          },
+          {
+            "entityId": "northwind-digital",
+            "applies": [
+              "eu-nis2",
+              "eu-gdpr"
+            ],
+            "upcoming": [],
+            "regulators": [
+              {
+                "key": "nis2",
+                "regimeIds": [
+                  "eu-nis2"
+                ],
+                "set": true
+              },
+              {
+                "key": "gdpr",
+                "regimeIds": [
+                  "eu-gdpr"
+                ],
+                "set": true
+              }
+            ],
+            "missing": []
+          },
+          {
+            "entityId": "northwind-holdings",
+            "applies": [
+              "us-sec-8k"
+            ],
+            "upcoming": [],
+            "regulators": [
+              {
+                "key": "sec",
+                "regimeIds": [
+                  "us-sec-8k"
+                ],
+                "set": true
+              }
+            ],
+            "missing": []
+          }
+        ],
+        "changed": {
+          "version": 0,
+          "at": "2026-11-01T09:00:00.000Z",
+          "by": null
+        }
+      },
+      "roles": [
+        {
+          "role": "compliance",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "legal",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "dpo",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "account",
+          "holding": "nobody",
+          "mapped": 0
+        }
+      ],
+      "catalogue": {
+        "services": 4,
+        "customers": 12
+      },
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        }
+      ]
+    },
+    "mapped": {
+      "generatedAt": "2026-11-14T04:50:00.000Z",
+      "profile": {
+        "status": "incomplete",
+        "entities": [
+          {
+            "id": "northwind-payments",
+            "name": "Northwind Payments Ltd"
+          },
+          {
+            "id": "northwind-digital",
+            "name": "Northwind Digital Services Ltd"
+          },
+          {
+            "id": "northwind-holdings",
+            "name": "Northwind Holdings Inc."
+          },
+          {
+            "id": "northwind-cloud",
+            "name": "Northwind Cloud Ltd"
+          }
+        ],
+        "readiness": [
+          {
+            "entityId": "northwind-payments",
+            "applies": [
+              "eu-dora",
+              "eu-gdpr"
+            ],
+            "upcoming": [
+              {
+                "regimeId": "uk-fca-pra",
+                "effectiveFrom": "2027-03-18"
+              }
+            ],
+            "regulators": [
+              {
+                "key": "dora",
+                "regimeIds": [
+                  "eu-dora"
+                ],
+                "set": true
+              },
+              {
+                "key": "gdpr",
+                "regimeIds": [
+                  "eu-gdpr"
+                ],
+                "set": true
+              }
+            ],
+            "missing": []
+          },
+          {
+            "entityId": "northwind-digital",
+            "applies": [
+              "eu-nis2",
+              "eu-gdpr"
+            ],
+            "upcoming": [],
+            "regulators": [
+              {
+                "key": "nis2",
+                "regimeIds": [
+                  "eu-nis2"
+                ],
+                "set": true
+              },
+              {
+                "key": "gdpr",
+                "regimeIds": [
+                  "eu-gdpr"
+                ],
+                "set": true
+              }
+            ],
+            "missing": []
+          },
+          {
+            "entityId": "northwind-holdings",
+            "applies": [
+              "us-sec-8k"
+            ],
+            "upcoming": [],
+            "regulators": [
+              {
+                "key": "sec",
+                "regimeIds": [
+                  "us-sec-8k"
+                ],
+                "set": true
+              }
+            ],
+            "missing": []
+          },
+          {
+            "entityId": "northwind-cloud",
+            "applies": [
+              "eu-nis2"
+            ],
+            "upcoming": [],
+            "regulators": [
+              {
+                "key": "nis2",
+                "regimeIds": [
+                  "eu-nis2"
+                ],
+                "set": false
+              }
+            ],
+            "missing": [
+              "nis2"
+            ]
+          }
+        ],
+        "changed": {
+          "version": 0,
+          "at": "2026-11-01T09:00:00.000Z",
+          "by": null
+        }
+      },
+      "roles": [
+        {
+          "role": "compliance",
+          "holding": "mapped",
+          "mapped": 1
+        },
+        {
+          "role": "legal",
+          "holding": "mapped",
+          "mapped": 2
+        },
+        {
+          "role": "dpo",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "account",
+          "holding": "mapped",
+          "mapped": 1
+        }
+      ],
+      "catalogue": {
+        "services": 4,
+        "customers": 12
+      },
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        }
+      ]
+    }
+  },
+  "roles": {
+    "bootstrap": {
+      "roles": [
+        {
+          "role": "compliance",
+          "holding": "project_admins",
+          "principals": []
+        },
+        {
+          "role": "legal",
+          "holding": "project_admins",
+          "principals": []
+        },
+        {
+          "role": "dpo",
+          "holding": "project_admins",
+          "principals": []
+        },
+        {
+          "role": "account",
+          "holding": "nobody",
+          "principals": []
+        }
+      ],
+      "changed": null,
+      "people": []
+    },
+    "mapped": {
+      "roles": [
+        {
+          "role": "compliance",
+          "holding": "mapped",
+          "principals": [
+            {
+              "kind": "group",
+              "groupId": "g-compliance",
+              "name": "compliance-team",
+              "found": true
+            }
+          ]
+        },
+        {
+          "role": "legal",
+          "holding": "mapped",
+          "principals": [
+            {
+              "kind": "group",
+              "groupId": "g-legal",
+              "name": "company-legal",
+              "found": true
+            }
+          ]
+        },
+        {
+          "role": "dpo",
+          "holding": "project_admins",
+          "principals": []
+        },
+        {
+          "role": "account",
+          "holding": "mapped",
+          "principals": [
+            {
+              "kind": "project_role",
+              "roleId": 10100,
+              "name": "Compliance",
+              "found": true
+            }
+          ]
+        }
+      ],
+      "changed": {
+        "version": 1,
+        "at": "2026-11-14T04:50:00.000Z",
+        "by": "acc-ana"
+      },
+      "people": [
+        {
+          "accountId": "acc-ana",
+          "displayName": "Ana Ferreira"
+        }
+      ]
+    },
+    "stale": {
+      "roles": [
+        {
+          "role": "compliance",
+          "holding": "mapped",
+          "principals": [
+            {
+              "kind": "group",
+              "groupId": "g-compliance",
+              "name": "compliance-team",
+              "found": true
+            }
+          ]
+        },
+        {
+          "role": "legal",
+          "holding": "mapped",
+          "principals": [
+            {
+              "kind": "group",
+              "groupId": "g-legal",
+              "name": "company-legal",
+              "found": true
+            },
+            {
+              "kind": "group",
+              "groupId": "g-gone",
+              "name": "old-legal",
+              "found": false
+            }
+          ]
+        },
+        {
+          "role": "dpo",
+          "holding": "project_admins",
+          "principals": []
+        },
+        {
+          "role": "account",
+          "holding": "mapped",
+          "principals": [
+            {
+              "kind": "project_role",
+              "roleId": 10100,
+              "name": "Compliance",
+              "found": true
+            }
+          ]
+        }
+      ],
+      "changed": {
+        "version": 0,
+        "at": "2026-01-01T00:00:00.000Z",
+        "by": null
+      },
+      "people": []
+    }
+  },
+  "principals": {
+    "groups": [
+      {
+        "groupId": "g-compliance",
+        "name": "compliance-team"
+      },
+      {
+        "groupId": "g-legal",
+        "name": "company-legal"
+      },
+      {
+        "groupId": "g-devs",
+        "name": "jira-developers"
+      }
+    ],
+    "projectRoles": [
+      {
+        "roleId": 10002,
+        "name": "Administrators",
+        "description": "Project administrators"
+      },
+      {
+        "roleId": 10100,
+        "name": "Compliance",
+        "description": "Compliance owners"
+      }
+    ]
+  },
+  "profile": {
+    "none": {
+      "profile": null,
+      "changed": null,
+      "readiness": [],
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        }
+      ],
+      "canEdit": true,
+      "people": []
+    },
+    "noneReadOnly": {
+      "profile": null,
+      "changed": null,
+      "readiness": [],
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        }
+      ],
+      "canEdit": false,
+      "people": []
+    },
+    "demo": {
+      "profile": {
+        "schemaVersion": 1,
+        "name": "Northwind group (demo)",
+        "entities": [
+          {
+            "id": "northwind-payments",
+            "name": "Northwind Payments Ltd",
+            "country": "IE",
+            "zone": "Europe/Dublin",
+            "calendar": "ie-public",
+            "sectorTags": [
+              "payment_institution",
+              "gdpr_controller",
+              "uk_fca_regulated"
+            ],
+            "jurisdictions": [
+              "EU",
+              "IE",
+              "UK"
+            ],
+            "regulators": {
+              "dora": {
+                "name": "Central Bank of Ireland",
+                "shortName": "CBI",
+                "zone": "Europe/Dublin"
+              },
+              "gdpr": {
+                "name": "Data Protection Commission",
+                "shortName": "DPC",
+                "zone": "Europe/Dublin"
+              },
+              "fca": {
+                "name": "Financial Conduct Authority",
+                "shortName": "FCA",
+                "zone": "Europe/London"
+              }
+            },
+            "parentId": "northwind-holdings"
+          },
+          {
+            "id": "northwind-digital",
+            "name": "Northwind Digital Services Ltd",
+            "country": "IE",
+            "zone": "Europe/Dublin",
+            "calendar": "ie-public",
+            "sectorTags": [
+              "nis2_essential",
+              "digital_infrastructure",
+              "gdpr_controller",
+              "managed_service_provider"
+            ],
+            "jurisdictions": [
+              "EU",
+              "IE"
+            ],
+            "regulators": {
+              "nis2": {
+                "name": "National Cyber Security Centre",
+                "shortName": "NCSC-IE",
+                "zone": "Europe/Dublin"
+              },
+              "gdpr": {
+                "name": "Data Protection Commission",
+                "shortName": "DPC",
+                "zone": "Europe/Dublin"
+              }
+            },
+            "parentId": "northwind-holdings"
+          },
+          {
+            "id": "northwind-holdings",
+            "name": "Northwind Holdings Inc.",
+            "country": "US",
+            "zone": "America/New_York",
+            "calendar": "us-federal",
+            "sectorTags": [
+              "sec_registrant"
+            ],
+            "jurisdictions": [
+              "US"
+            ],
+            "regulators": {
+              "sec": {
+                "name": "U.S. Securities and Exchange Commission",
+                "shortName": "SEC",
+                "zone": "America/New_York"
+              }
+            }
+          }
+        ],
+        "closures": []
+      },
+      "changed": {
+        "version": 0,
+        "at": "2026-11-01T09:00:00.000Z",
+        "by": null
+      },
+      "readiness": [
+        {
+          "entityId": "northwind-payments",
+          "applies": [
+            "eu-dora",
+            "eu-gdpr"
+          ],
+          "upcoming": [
+            {
+              "regimeId": "uk-fca-pra",
+              "effectiveFrom": "2027-03-18"
+            }
+          ],
+          "regulators": [
+            {
+              "key": "dora",
+              "regimeIds": [
+                "eu-dora"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-digital",
+          "applies": [
+            "eu-nis2",
+            "eu-gdpr"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "nis2",
+              "regimeIds": [
+                "eu-nis2"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-holdings",
+          "applies": [
+            "us-sec-8k"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "sec",
+              "regimeIds": [
+                "us-sec-8k"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        }
+      ],
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        }
+      ],
+      "canEdit": true,
+      "people": []
+    },
+    "readOnly": {
+      "profile": {
+        "schemaVersion": 1,
+        "name": "Northwind group (demo)",
+        "entities": [
+          {
+            "id": "northwind-payments",
+            "name": "Northwind Payments Ltd",
+            "country": "IE",
+            "zone": "Europe/Dublin",
+            "calendar": "ie-public",
+            "sectorTags": [
+              "payment_institution",
+              "gdpr_controller",
+              "uk_fca_regulated"
+            ],
+            "jurisdictions": [
+              "EU",
+              "IE",
+              "UK"
+            ],
+            "regulators": {
+              "dora": {
+                "name": "Central Bank of Ireland",
+                "shortName": "CBI",
+                "zone": "Europe/Dublin"
+              },
+              "gdpr": {
+                "name": "Data Protection Commission",
+                "shortName": "DPC",
+                "zone": "Europe/Dublin"
+              },
+              "fca": {
+                "name": "Financial Conduct Authority",
+                "shortName": "FCA",
+                "zone": "Europe/London"
+              }
+            },
+            "parentId": "northwind-holdings"
+          },
+          {
+            "id": "northwind-digital",
+            "name": "Northwind Digital Services Ltd",
+            "country": "IE",
+            "zone": "Europe/Dublin",
+            "calendar": "ie-public",
+            "sectorTags": [
+              "nis2_essential",
+              "digital_infrastructure",
+              "gdpr_controller",
+              "managed_service_provider"
+            ],
+            "jurisdictions": [
+              "EU",
+              "IE"
+            ],
+            "regulators": {
+              "nis2": {
+                "name": "National Cyber Security Centre",
+                "shortName": "NCSC-IE",
+                "zone": "Europe/Dublin"
+              },
+              "gdpr": {
+                "name": "Data Protection Commission",
+                "shortName": "DPC",
+                "zone": "Europe/Dublin"
+              }
+            },
+            "parentId": "northwind-holdings"
+          },
+          {
+            "id": "northwind-holdings",
+            "name": "Northwind Holdings Inc.",
+            "country": "US",
+            "zone": "America/New_York",
+            "calendar": "us-federal",
+            "sectorTags": [
+              "sec_registrant"
+            ],
+            "jurisdictions": [
+              "US"
+            ],
+            "regulators": {
+              "sec": {
+                "name": "U.S. Securities and Exchange Commission",
+                "shortName": "SEC",
+                "zone": "America/New_York"
+              }
+            }
+          }
+        ],
+        "closures": []
+      },
+      "changed": {
+        "version": 0,
+        "at": "2026-11-01T09:00:00.000Z",
+        "by": null
+      },
+      "readiness": [
+        {
+          "entityId": "northwind-payments",
+          "applies": [
+            "eu-dora",
+            "eu-gdpr"
+          ],
+          "upcoming": [
+            {
+              "regimeId": "uk-fca-pra",
+              "effectiveFrom": "2027-03-18"
+            }
+          ],
+          "regulators": [
+            {
+              "key": "dora",
+              "regimeIds": [
+                "eu-dora"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-digital",
+          "applies": [
+            "eu-nis2",
+            "eu-gdpr"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "nis2",
+              "regimeIds": [
+                "eu-nis2"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-holdings",
+          "applies": [
+            "us-sec-8k"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "sec",
+              "regimeIds": [
+                "us-sec-8k"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        }
+      ],
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        }
+      ],
+      "canEdit": false,
+      "people": []
+    },
+    "saved": {
+      "profile": {
+        "schemaVersion": 1,
+        "name": "Northwind group",
+        "entities": [
+          {
+            "id": "northwind-payments",
+            "name": "Northwind Payments Ltd",
+            "country": "IE",
+            "zone": "Europe/Dublin",
+            "calendar": "ie-public",
+            "sectorTags": [
+              "payment_institution",
+              "gdpr_controller",
+              "uk_fca_regulated"
+            ],
+            "jurisdictions": [
+              "EU",
+              "IE",
+              "UK"
+            ],
+            "regulators": {
+              "dora": {
+                "name": "Central Bank of Ireland",
+                "shortName": "CBI",
+                "zone": "Europe/Dublin"
+              },
+              "gdpr": {
+                "name": "Data Protection Commission",
+                "shortName": "DPC",
+                "zone": "Europe/Dublin"
+              },
+              "fca": {
+                "name": "Financial Conduct Authority",
+                "shortName": "FCA",
+                "zone": "Europe/London"
+              }
+            },
+            "parentId": "northwind-holdings"
+          },
+          {
+            "id": "northwind-digital",
+            "name": "Northwind Digital Services Ltd",
+            "country": "IE",
+            "zone": "Europe/Dublin",
+            "calendar": "ie-public",
+            "sectorTags": [
+              "nis2_essential",
+              "digital_infrastructure",
+              "gdpr_controller",
+              "managed_service_provider"
+            ],
+            "jurisdictions": [
+              "EU",
+              "IE"
+            ],
+            "regulators": {
+              "nis2": {
+                "name": "National Cyber Security Centre",
+                "shortName": "NCSC-IE",
+                "zone": "Europe/Dublin"
+              },
+              "gdpr": {
+                "name": "Data Protection Commission",
+                "shortName": "DPC",
+                "zone": "Europe/Dublin"
+              }
+            },
+            "parentId": "northwind-holdings"
+          },
+          {
+            "id": "northwind-holdings",
+            "name": "Northwind Holdings Inc.",
+            "country": "US",
+            "zone": "America/New_York",
+            "calendar": "us-federal",
+            "sectorTags": [
+              "sec_registrant"
+            ],
+            "jurisdictions": [
+              "US"
+            ],
+            "regulators": {
+              "sec": {
+                "name": "U.S. Securities and Exchange Commission",
+                "shortName": "SEC",
+                "zone": "America/New_York"
+              }
+            }
+          }
+        ],
+        "closures": []
+      },
+      "changed": {
+        "version": 1,
+        "at": "2026-11-14T04:50:00.000Z",
+        "by": "acc-ana"
+      },
+      "readiness": [
+        {
+          "entityId": "northwind-payments",
+          "applies": [
+            "eu-dora",
+            "eu-gdpr"
+          ],
+          "upcoming": [
+            {
+              "regimeId": "uk-fca-pra",
+              "effectiveFrom": "2027-03-18"
+            }
+          ],
+          "regulators": [
+            {
+              "key": "dora",
+              "regimeIds": [
+                "eu-dora"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-digital",
+          "applies": [
+            "eu-nis2",
+            "eu-gdpr"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "nis2",
+              "regimeIds": [
+                "eu-nis2"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-holdings",
+          "applies": [
+            "us-sec-8k"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "sec",
+              "regimeIds": [
+                "us-sec-8k"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        }
+      ],
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        }
+      ],
+      "canEdit": true,
+      "people": [
+        {
+          "accountId": "acc-ana",
+          "displayName": "Ana Ferreira"
+        }
+      ]
+    },
+    "incomplete": {
+      "profile": {
+        "schemaVersion": 1,
+        "name": "Northwind group (demo)",
+        "entities": [
+          {
+            "id": "northwind-payments",
+            "name": "Northwind Payments Ltd",
+            "country": "IE",
+            "zone": "Europe/Dublin",
+            "calendar": "ie-public",
+            "sectorTags": [
+              "payment_institution",
+              "gdpr_controller",
+              "uk_fca_regulated"
+            ],
+            "jurisdictions": [
+              "EU",
+              "IE",
+              "UK"
+            ],
+            "regulators": {
+              "dora": {
+                "name": "Central Bank of Ireland",
+                "shortName": "CBI",
+                "zone": "Europe/Dublin"
+              },
+              "gdpr": {
+                "name": "Data Protection Commission",
+                "shortName": "DPC",
+                "zone": "Europe/Dublin"
+              },
+              "fca": {
+                "name": "Financial Conduct Authority",
+                "shortName": "FCA",
+                "zone": "Europe/London"
+              }
+            },
+            "parentId": "northwind-holdings"
+          },
+          {
+            "id": "northwind-digital",
+            "name": "Northwind Digital Services Ltd",
+            "country": "IE",
+            "zone": "Europe/Dublin",
+            "calendar": "ie-public",
+            "sectorTags": [
+              "nis2_essential",
+              "digital_infrastructure",
+              "gdpr_controller",
+              "managed_service_provider"
+            ],
+            "jurisdictions": [
+              "EU",
+              "IE"
+            ],
+            "regulators": {
+              "nis2": {
+                "name": "National Cyber Security Centre",
+                "shortName": "NCSC-IE",
+                "zone": "Europe/Dublin"
+              },
+              "gdpr": {
+                "name": "Data Protection Commission",
+                "shortName": "DPC",
+                "zone": "Europe/Dublin"
+              }
+            },
+            "parentId": "northwind-holdings"
+          },
+          {
+            "id": "northwind-holdings",
+            "name": "Northwind Holdings Inc.",
+            "country": "US",
+            "zone": "America/New_York",
+            "calendar": "us-federal",
+            "sectorTags": [
+              "sec_registrant"
+            ],
+            "jurisdictions": [
+              "US"
+            ],
+            "regulators": {
+              "sec": {
+                "name": "U.S. Securities and Exchange Commission",
+                "shortName": "SEC",
+                "zone": "America/New_York"
+              }
+            }
+          },
+          {
+            "id": "northwind-cloud",
+            "name": "Northwind Cloud Ltd",
+            "country": "IE",
+            "zone": "Europe/Dublin",
+            "calendar": "ie-public",
+            "sectorTags": [
+              "nis2_important",
+              "digital_infrastructure"
+            ],
+            "jurisdictions": [
+              "EU",
+              "IE"
+            ],
+            "regulators": {},
+            "parentId": "northwind-holdings"
+          }
+        ],
+        "closures": []
+      },
+      "changed": {
+        "version": 0,
+        "at": "2026-11-01T09:00:00.000Z",
+        "by": null
+      },
+      "readiness": [
+        {
+          "entityId": "northwind-payments",
+          "applies": [
+            "eu-dora",
+            "eu-gdpr"
+          ],
+          "upcoming": [
+            {
+              "regimeId": "uk-fca-pra",
+              "effectiveFrom": "2027-03-18"
+            }
+          ],
+          "regulators": [
+            {
+              "key": "dora",
+              "regimeIds": [
+                "eu-dora"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-digital",
+          "applies": [
+            "eu-nis2",
+            "eu-gdpr"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "nis2",
+              "regimeIds": [
+                "eu-nis2"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-holdings",
+          "applies": [
+            "us-sec-8k"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "sec",
+              "regimeIds": [
+                "us-sec-8k"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-cloud",
+          "applies": [
+            "eu-nis2"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "nis2",
+              "regimeIds": [
+                "eu-nis2"
+              ],
+              "set": false
+            }
+          ],
+          "missing": [
+            "nis2"
+          ]
+        }
+      ],
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        }
+      ],
+      "canEdit": true,
+      "people": []
+    }
+  },
+  "review": {
+    "first": {
+      "changes": [
+        {
+          "kind": "profile_named",
+          "name": "Northwind group (demo)"
+        },
+        {
+          "kind": "entity_added",
+          "entityId": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "kind": "entity_added",
+          "entityId": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "kind": "entity_added",
+          "entityId": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "readiness": [
+        {
+          "entityId": "northwind-payments",
+          "applies": [
+            "eu-dora",
+            "eu-gdpr"
+          ],
+          "upcoming": [
+            {
+              "regimeId": "uk-fca-pra",
+              "effectiveFrom": "2027-03-18"
+            }
+          ],
+          "regulators": [
+            {
+              "key": "dora",
+              "regimeIds": [
+                "eu-dora"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-digital",
+          "applies": [
+            "eu-nis2",
+            "eu-gdpr"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "nis2",
+              "regimeIds": [
+                "eu-nis2"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-holdings",
+          "applies": [
+            "us-sec-8k"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "sec",
+              "regimeIds": [
+                "us-sec-8k"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        }
+      ],
+      "effects": [],
+      "truncated": false,
+      "reasonRequired": false
+    },
+    "removesRecorded": {
+      "changes": [
+        {
+          "kind": "entity_changed",
+          "entityId": "northwind-payments",
+          "name": "Northwind Payments Ltd",
+          "fields": [
+            "sectorTags"
+          ]
+        }
+      ],
+      "readiness": [
+        {
+          "entityId": "northwind-payments",
+          "applies": [
+            "eu-dora"
+          ],
+          "upcoming": [
+            {
+              "regimeId": "uk-fca-pra",
+              "effectiveFrom": "2027-03-18"
+            }
+          ],
+          "regulators": [
+            {
+              "key": "dora",
+              "regimeIds": [
+                "eu-dora"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-digital",
+          "applies": [
+            "eu-nis2",
+            "eu-gdpr"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "nis2",
+              "regimeIds": [
+                "eu-nis2"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-holdings",
+          "applies": [
+            "us-sec-8k"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "sec",
+              "regimeIds": [
+                "us-sec-8k"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        }
+      ],
+      "effects": [
+        {
+          "issueKey": "INC-412",
+          "summary": "Card payments failing at checkout",
+          "obligationKey": "northwind-payments:eu-gdpr:supervisory_authority",
+          "title": "GDPR · Supervisory authority notification (Northwind Payments Ltd)",
+          "kind": "removed",
+          "recorded": true,
+          "from": null,
+          "to": null
+        },
+        {
+          "issueKey": "INC-412",
+          "summary": "Card payments failing at checkout",
+          "obligationKey": "northwind-payments:eu-gdpr:data_subjects",
+          "title": "GDPR · Communication to data subjects (Northwind Payments Ltd)",
+          "kind": "removed",
+          "recorded": true,
+          "from": null,
+          "to": null
+        }
+      ],
+      "truncated": false,
+      "reasonRequired": true
+    },
+    "addsEntity": {
+      "changes": [
+        {
+          "kind": "entity_added",
+          "entityId": "northwind-cloud",
+          "name": "Northwind Cloud Ltd"
+        }
+      ],
+      "readiness": [
+        {
+          "entityId": "northwind-payments",
+          "applies": [
+            "eu-dora",
+            "eu-gdpr"
+          ],
+          "upcoming": [
+            {
+              "regimeId": "uk-fca-pra",
+              "effectiveFrom": "2027-03-18"
+            }
+          ],
+          "regulators": [
+            {
+              "key": "dora",
+              "regimeIds": [
+                "eu-dora"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-digital",
+          "applies": [
+            "eu-nis2",
+            "eu-gdpr"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "nis2",
+              "regimeIds": [
+                "eu-nis2"
+              ],
+              "set": true
+            },
+            {
+              "key": "gdpr",
+              "regimeIds": [
+                "eu-gdpr"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-holdings",
+          "applies": [
+            "us-sec-8k"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "sec",
+              "regimeIds": [
+                "us-sec-8k"
+              ],
+              "set": true
+            }
+          ],
+          "missing": []
+        },
+        {
+          "entityId": "northwind-cloud",
+          "applies": [
+            "eu-nis2"
+          ],
+          "upcoming": [],
+          "regulators": [
+            {
+              "key": "nis2",
+              "regimeIds": [
+                "eu-nis2"
+              ],
+              "set": false
+            }
+          ],
+          "missing": [
+            "nis2"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "issueKey": "INC-412",
+          "summary": "Card payments failing at checkout",
+          "obligationKey": "northwind-cloud:eu-nis2:early_warning",
+          "title": "NIS2 · Early warning (Northwind Cloud Ltd)",
+          "kind": "added",
+          "recorded": false,
+          "from": null,
+          "to": null
+        },
+        {
+          "issueKey": "INC-412",
+          "summary": "Card payments failing at checkout",
+          "obligationKey": "northwind-cloud:eu-nis2:notification",
+          "title": "NIS2 · Incident notification (Northwind Cloud Ltd)",
+          "kind": "added",
+          "recorded": false,
+          "from": null,
+          "to": null
+        },
+        {
+          "issueKey": "INC-412",
+          "summary": "Card payments failing at checkout",
+          "obligationKey": "northwind-cloud:eu-nis2:final",
+          "title": "NIS2 · Final report (Northwind Cloud Ltd)",
+          "kind": "added",
+          "recorded": false,
+          "from": null,
+          "to": null
+        }
+      ],
+      "truncated": false,
+      "reasonRequired": false
+    }
+  },
+  "history": {
+    "saved": {
+      "entries": [
+        {
+          "version": 1,
+          "at": "2026-11-14T04:50:00.000Z",
+          "by": "acc-ana",
+          "reason": null,
+          "changes": [
+            {
+              "kind": "profile_named",
+              "name": "Northwind group"
+            }
+          ]
+        },
+        {
+          "version": 0,
+          "at": "2026-11-01T09:00:00.000Z",
+          "by": null,
+          "reason": null,
+          "changes": [
+            {
+              "kind": "profile_named",
+              "name": "Northwind group (demo)"
+            },
+            {
+              "kind": "entity_added",
+              "entityId": "northwind-payments",
+              "name": "Northwind Payments Ltd"
+            },
+            {
+              "kind": "entity_added",
+              "entityId": "northwind-digital",
+              "name": "Northwind Digital Services Ltd"
+            },
+            {
+              "kind": "entity_added",
+              "entityId": "northwind-holdings",
+              "name": "Northwind Holdings Inc."
+            }
+          ]
+        }
+      ],
+      "people": [
+        {
+          "accountId": "acc-ana",
+          "displayName": "Ana Ferreira"
+        }
+      ]
+    }
+  }
+}
