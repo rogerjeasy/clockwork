@@ -11,12 +11,16 @@ const BUDGETS = {
   // (F4.2) adds Atlaskit's Button, whose Tooltip brings Popper and top-layer;
   // dialogs stay lazy. F5 (250): the typed client validates every response, so
   // the Drafts contracts load up front; the Drafts tab, its copy and its
-  // dialogs stay lazy. Raise only with a reason recorded here.
-  'packages/ui-panel/dist': 250 * 1024,
+  // dialogs stay lazy. F6.2 (240): Atlaskit's Statsig feature-gate client
+  // (about 29 KiB gzip) is stubbed out (config/featureGates.ts), leaving the
+  // panel at 219 KiB; the budget drops to keep that headroom from creeping
+  // away. Raise only with a reason recorded here.
+  'packages/ui-panel/dist': 240 * 1024,
   // F4.4: the project page and the global page share one resource. Each page,
   // with its table, loads lazily; the shell, Atlaskit's Button and the theme
-  // runtime are what every page needs first.
-  'packages/ui-pages/dist': 215 * 1024,
+  // runtime are what every page needs first. F6.2 (200): the same feature-gate
+  // stub leaves the pages at 183 KiB.
+  'packages/ui-pages/dist': 200 * 1024,
 };
 
 const kib = (bytes) => `${(bytes / 1024).toFixed(1)} KiB`;

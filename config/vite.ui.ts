@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import type { PluginOption } from 'vite';
 import { defineProject } from 'vitest/config';
+import { noFeatureGates } from './featureGates';
 
 const require = createRequire(import.meta.url);
 
@@ -13,6 +14,8 @@ const require = createRequire(import.meta.url);
  * the tokens plugin first turns `token('space.300')` into a static CSS variable
  * Compiled can extract. Babel plugins are passed as resolved paths because
  * Compiled resolves bare names from a virtual base outside node_modules.
+ * Atlaskit's feature-gate client is replaced by a stub that answers every gate
+ * off, as the client itself does when nothing initialises it (./featureGates).
  */
 export function uiPlugins(): PluginOption[] {
   const compiledPlugin: PluginOption = compiled({
@@ -20,7 +23,7 @@ export function uiPlugins(): PluginOption[] {
     importSources: ['@atlaskit/css'],
     transformerBabelPlugins: [require.resolve('@atlaskit/tokens/babel-plugin')],
   }) as PluginOption;
-  return [compiledPlugin, react()];
+  return [noFeatureGates(), compiledPlugin, react()];
 }
 
 const setupFile = fileURLToPath(new URL('./vitest.ui-setup.ts', import.meta.url));
