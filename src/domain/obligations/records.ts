@@ -18,6 +18,8 @@ export interface Submission {
   readonly channel: SubmissionChannel;
   /** The regulator's reference, when it gave one. */
   readonly reference: string | null;
+  /** The saved version of the notice that was filed, when recorded from the draft (F5.2 E8). */
+  readonly draft?: { readonly version: number; readonly contentHash: string } | undefined;
 }
 
 /** A pause of a pausable obligation; `resumedAt` is null while it lasts. */

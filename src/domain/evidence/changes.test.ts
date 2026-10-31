@@ -132,6 +132,38 @@ describe('foldChanges', () => {
     expect(records).toEqual(foldChanges([]));
   });
 
+  it('keeps saved and exported notices out of the records the engine evaluates', () => {
+    const records = foldChanges([
+      {
+        kind: 'draft',
+        draft: {
+          id: 'v1',
+          obligationKey: 'northwind-payments:eu-dora:initial',
+          version: 1,
+          template: { id: 'eu-dora', version: '2026.10', report: 'initial' },
+          fields: {},
+          contentHash: 'a'.repeat(64),
+          savedBy: 'acc-tomasz',
+          savedAt: '2026-11-14T03:20:00.000Z',
+        },
+      },
+      {
+        kind: 'draft_exported',
+        exported: {
+          id: 'e1',
+          obligationKey: 'northwind-payments:eu-dora:initial',
+          version: 1,
+          contentHash: 'a'.repeat(64),
+          format: 'pdf',
+          masked: 0,
+          by: 'acc-tomasz',
+          at: '2026-11-14T03:25:00.000Z',
+        },
+      },
+    ]);
+    expect(records).toEqual(foldChanges([]));
+  });
+
   it('ignores a resume for a pause it has not seen', () => {
     const records = foldChanges([
       { kind: 'resume', pauseId: 'p9', obligationKey: 'x', resumedAt: '2026-11-27T15:00:00.000Z' },
@@ -153,6 +185,7 @@ describe('EVENT_TYPE', () => {
       impact_services: 'impact.services_set',
       fact: 'fact.recorded',
       draft: 'draft.saved',
+      draft_exported: 'draft.exported',
     });
   });
 });

@@ -63,6 +63,7 @@ function toObligation(
       recordedBy: submission.recordedBy,
       channel: submission.channel,
       reference: submission.reference,
+      ...(submission.draft && { draft: submission.draft }),
     },
     actions: {
       recordSubmission:

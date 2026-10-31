@@ -10,6 +10,7 @@ import { createCachedAccess } from '../adapters/jira/cachedAccess';
 import { createBoardEvents } from '../adapters/realtime/boardEvents';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapter';
+import { createNoticePdf } from '../adapters/pdf/noticePdf';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
 import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
@@ -109,6 +110,7 @@ const drafts = createDraftService({
   access,
   regimes: BUILTIN_REGIMES,
   templates: BUILTIN_TEMPLATES,
+  renderer: createNoticePdf({ producer: 'Clockwork for Jira Service Management' }),
   now: nowIso,
   newId: randomUUID,
   sha256,
@@ -247,6 +249,13 @@ const handlers = {
     capability: 'draft.view',
     scope: issueScope,
     run: ({ scope, caller, input }) => drafts.compare(scope.issueKey, caller.accountId, input),
+  }),
+  // A download is a view of a saved version: anyone who may read the draft may take it (F5.2 E1).
+  'v1.drafts.export': defineHandler({
+    contract: contracts['v1.drafts.export'],
+    capability: 'draft.view',
+    scope: issueScope,
+    run: ({ scope, caller, input }) => drafts.export(scope.issueKey, caller.accountId, input),
   }),
 } satisfies Record<PanelContractKey, unknown>;
 

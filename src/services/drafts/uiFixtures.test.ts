@@ -117,6 +117,8 @@ async function setup(now: string) {
     newId: () => `draft-${String(keys)}`,
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
     events: createRecordingEvents(),
+    // The views never render a file.
+    renderer: { pdf: () => Promise.reject(new Error('not rendered here')) },
   });
   const advance = (to: string) => {
     clock = to;
@@ -172,7 +174,34 @@ async function generate(): Promise<Record<string, DraftsView>> {
   const gdpr = await (
     await setup('2026-11-14T04:50:00.000Z')
   ).service.get('INC-412', 'acc-tomasz', GDPR);
-  return { list, fresh, saved, gdpr };
+  return { list, fresh, saved, ready: await ready(), gdpr };
+}
+
+/** The DORA initial notification with every required field answered: ready to export and file. */
+async function ready(): Promise<DraftsView> {
+  const filing = await setup('2026-11-14T04:30:00.000Z');
+  await filing.service.save('INC-412', 'acc-tomasz', {
+    obligationKey: DORA,
+    basedOn: null,
+    edits: {
+      '1.3': '549300NWPAYMENTS00012',
+      '1.7': 'Aoife Byrne',
+      '1.8': 'aoife.byrne@northwind.example',
+      '1.9': '+353 1 555 0100',
+      '1.10': 'Tomasz Nowak',
+      '1.11': 'tomasz.nowak@northwind.example',
+      '1.12': '+353 1 555 0101',
+      '1.15': 'EUR',
+      '2.4':
+        'Card authorisations for EU customers have failed since 01:05 CET. The authorisation gateway rejects requests after a configuration change; the change has been rolled back and recovery is under way.',
+      '2.7': 'it_security',
+      '2.9': true,
+    },
+    refill: false,
+    idempotencyKey: key(),
+  });
+  filing.advance('2026-11-14T04:50:00.000Z');
+  return filing.service.get('INC-412', 'acc-tomasz', DORA);
 }
 
 describe('UI drafts fixtures', () => {

@@ -1,3 +1,4 @@
+import { isUnanswered } from '@clockwork/shared';
 import type {
   DraftSourcePath,
   Requirement,
@@ -34,9 +35,7 @@ type Fill = Pick<FilledField, 'value' | 'origin' | 'sources' | 'missing'>;
 
 const TESTS_MET: DraftSourcePath = 'checklist.testsMet';
 // An empty list or blank text answers nothing: the field stays missing (F5 §4).
-const isEmpty = (value: DraftValue) =>
-  (typeof value === 'string' && value.trim() === '') ||
-  (Array.isArray(value) && value.length === 0);
+const isEmpty = (value: DraftValue) => isUnanswered(value);
 const filled = (value: DraftValue, sources: readonly DraftSourcePath[]): Fill => ({
   value,
   origin: 'filled',

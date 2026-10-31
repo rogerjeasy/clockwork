@@ -844,4 +844,77 @@ describe('recordSubmission', () => {
     );
     expect(obligation(after, manual.key)).toMatchObject({ state: 'submitted' });
   });
+
+  describe('from the draft (F5.2 E8)', () => {
+    const HASH = 'd'.repeat(64);
+    async function drafted() {
+      const setup = await majorDora();
+      const { incidents } = setup;
+      await incidents.append({
+        issueId: ISSUE.id,
+        issueKey: ISSUE.key,
+        expectedHead: (await incidents.load(ISSUE.id)).head,
+        idempotencyKey: key(),
+        requestHash: 'r',
+        change: {
+          kind: 'draft',
+          draft: {
+            id: 'v1',
+            obligationKey: DORA,
+            version: 1,
+            template: { id: 'eu-dora', version: '2026.10', report: 'initial' },
+            fields: {},
+            contentHash: HASH,
+            savedBy: 'acc-tomasz',
+            savedAt: '2026-11-25T18:30:00.000Z',
+          },
+        },
+        actor: 'acc-tomasz',
+        at: '2026-11-25T18:30:00.000Z',
+      });
+      return setup;
+    }
+
+    it('names the saved version that was filed, on the record and the board', async () => {
+      const { clocks, incidents } = await drafted();
+      const board = await clocks.recordSubmission(
+        'INC-412',
+        'acc-tomasz',
+        submit({ draft: { version: 1, contentHash: HASH } }),
+      );
+      expect(obligation(board, DORA)).toMatchObject({
+        submission: { draft: { version: 1, contentHash: HASH } },
+      });
+      expect(incidents.applied.at(-1)?.change).toMatchObject({
+        kind: 'submission',
+        submission: { draft: { version: 1, contentHash: HASH } },
+      });
+    });
+
+    it('refuses a version that was never saved, or whose text is not the one the person saw', async () => {
+      const { clocks } = await drafted();
+      await expect(
+        clocks.recordSubmission(
+          'INC-412',
+          'acc-tomasz',
+          submit({ draft: { version: 2, contentHash: HASH } }),
+        ),
+      ).rejects.toBeInstanceOf(NotFoundError);
+      await expect(
+        clocks.recordSubmission(
+          'INC-412',
+          'acc-tomasz',
+          submit({ draft: { version: 1, contentHash: 'e'.repeat(64) } }),
+        ),
+      ).rejects.toBeInstanceOf(ValidationError);
+    });
+
+    it('records no version when filed from the board', async () => {
+      const { clocks, incidents } = await drafted();
+      await clocks.recordSubmission('INC-412', 'acc-tomasz', submit());
+      const change = incidents.applied.at(-1)?.change;
+      if (change?.kind !== 'submission') throw new Error('a submission was recorded');
+      expect(change.submission).not.toHaveProperty('draft');
+    });
+  });
 });

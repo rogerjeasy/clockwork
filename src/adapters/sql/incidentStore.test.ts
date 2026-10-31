@@ -216,6 +216,52 @@ describe('SqlIncidentStore.load', () => {
     });
   });
 
+  it('reads back a submission that names the filed version, and keeps an export as evidence only', async () => {
+    const submission = {
+      kind: 'submission',
+      submission: {
+        id: 's1',
+        obligationKey: 'northwind-payments:eu-dora:initial',
+        submittedAt: '2026-11-14T05:40:00.000Z',
+        recordedAt: '2026-11-14T05:41:00.000Z',
+        recordedBy: 'acc-tomasz',
+        channel: 'portal',
+        reference: null,
+        draft: { version: 2, contentHash: 'b'.repeat(64) },
+      },
+    } as const;
+    const exported = {
+      kind: 'draft_exported',
+      exported: {
+        id: 'e1',
+        obligationKey: 'northwind-payments:eu-dora:initial',
+        version: 2,
+        contentHash: 'b'.repeat(64),
+        format: 'json',
+        masked: 1,
+        by: 'acc-tomasz',
+        at: '2026-11-14T05:30:00.000Z',
+      },
+    } as const;
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'draft.exported',
+        payload_json: canonicalJson(exported),
+        hash: 'a'.repeat(64),
+      },
+      {
+        seq: '2',
+        type: 'obligation.submitted',
+        payload_json: canonicalJson(submission),
+        hash: 'c'.repeat(64),
+      },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.records.submissions).toEqual([submission.submission]);
+    expect(loaded.head).toMatchObject({ seq: 2 });
+  });
+
   it('has no affected services until someone records them', async () => {
     await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({
       affected: null,

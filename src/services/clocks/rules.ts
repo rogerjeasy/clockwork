@@ -277,6 +277,7 @@ export function submissionChange(
       'This time is before the incident became known, or before the report it follows. Check the date and time.',
     );
   }
+  const draft = input.draft && filedDraft(context, obligation.key, input.draft);
   return {
     kind: 'submission',
     submission: {
@@ -287,6 +288,28 @@ export function submissionChange(
       recordedBy: accountId,
       channel: input.channel,
       reference: input.reference,
+      ...(draft && { draft }),
     },
   };
+}
+
+/**
+ * The saved version a submission names (F5.2 E8), checked against the
+ * evidence: it must exist, and still be the text the person filed.
+ */
+function filedDraft(
+  context: Context,
+  obligationKey: string,
+  named: { readonly version: number; readonly contentHash: string },
+): { readonly version: number; readonly contentHash: string } {
+  const saved = context.drafts.find(
+    (d) => d.obligationKey === obligationKey && d.version === named.version,
+  );
+  if (!saved) throw new NotFoundError('This version of the notice does not exist.');
+  if (saved.contentHash !== named.contentHash) {
+    throw new ValidationError(
+      'This version of the notice is not the one you opened. Reopen the draft and try again.',
+    );
+  }
+  return { version: saved.version, contentHash: saved.contentHash };
 }

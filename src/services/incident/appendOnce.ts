@@ -38,6 +38,8 @@ export interface AppendOnceRequest<C extends AppendContext, R> {
   readonly change: (context: C) => RecordChange | null;
   /** What the caller gets back, from the incident as it now stands. */
   readonly answer: (context: C) => Promise<R>;
+  /** False for evidence that changes no view (an export), so open panels do not refetch. */
+  readonly announce?: boolean;
 }
 
 /**
@@ -74,7 +76,7 @@ export async function appendOnce<C extends AppendContext, R>(
       at: context.now,
     });
     if (outcome === 'appended') {
-      await deps.events.boardChanged(request.actor);
+      if (request.announce !== false) await deps.events.boardChanged(request.actor);
       return request.answer(await request.load());
     }
   }

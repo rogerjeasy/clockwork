@@ -3,6 +3,7 @@ import {
   factEntrySchema,
   factSourceSchema,
   factValueSchema,
+  NOTICE_FORMATS,
   submissionChannelSchema,
 } from '@clockwork/shared';
 import { z } from 'zod';
@@ -109,6 +110,7 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       recordedBy: text,
       channel: submissionChannelSchema,
       reference: text.nullable(),
+      draft: z.object({ version: z.int().positive(), contentHash: text }).optional(),
     }),
   }),
   z.object({
@@ -141,6 +143,19 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       contentHash: text,
       savedBy: text,
       savedAt: text,
+    }),
+  }),
+  z.object({
+    kind: z.literal('draft_exported'),
+    exported: z.object({
+      id: text,
+      obligationKey: text,
+      version: z.int().positive(),
+      contentHash: text,
+      format: z.enum(NOTICE_FORMATS),
+      masked: z.int().nonnegative(),
+      by: text,
+      at: text,
     }),
   }),
   z.object({

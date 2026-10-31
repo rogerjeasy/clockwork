@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import type { InputOf } from '@clockwork/shared';
+import type { DraftsView, InputOf } from '@clockwork/shared';
+import type { NoticeDocument } from '../../domain/drafts/export';
 import { describe, expect, it } from 'vitest';
 import type { RecordChange } from '../../domain/evidence/changes';
 import {
@@ -19,7 +20,7 @@ import {
   fixedAccess,
 } from '../../testing/fakes';
 import { createMemoryCatalogueStore, fakeOrganizations } from '../../testing/impactFakes';
-import { createDraftService } from './draftService';
+import { createDraftService, type DraftServiceDeps } from './draftService';
 
 const ISSUE = {
   id: '10042',
@@ -69,6 +70,8 @@ async function setup(
   } = {},
 ) {
   const incidents = createMemoryIncidentStore();
+  const rendered: NoticeDocument[] = [];
+  const events = createRecordingEvents();
   const record = async (change: RecordChange) =>
     incidents.append({
       issueId: ISSUE.id,
@@ -92,7 +95,7 @@ async function setup(
   });
   await record(decision('eu-dora', 'major', ['northwind-payments'], 'classification'));
   await record(decision('eu-gdpr', 'risk', ['northwind-payments'], 'data_risk'));
-  const service = createDraftService({
+  const deps: DraftServiceDeps = {
     jira: fakeJira(
       ISSUE,
       options.users ?? [{ accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' }],
@@ -109,9 +112,19 @@ async function setup(
     now: () => NOW,
     newId: () => 'draft-1',
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
-    events: createRecordingEvents(),
-  });
-  return { service, incidents, record };
+    events,
+    renderer: {
+      pdf: (doc: NoticeDocument) => {
+        rendered.push(doc);
+        return Promise.resolve({ bytes: Uint8Array.from([37, 80, 68, 70]), approximated: true });
+      },
+    },
+  };
+  const service = createDraftService(deps);
+  /** The same incident read by a deploy that ships other templates. */
+  const withTemplates = (templates: readonly Template[]) =>
+    createDraftService({ ...deps, templates });
+  return { service, incidents, record, rendered, withTemplates, events };
 }
 
 const save = (overrides: Partial<InputOf<'v1.drafts.save'>> = {}): InputOf<'v1.drafts.save'> => ({
@@ -359,6 +372,38 @@ describe('DraftService for other notices', () => {
     expect(list.obligations.every((o) => o.key === notice?.key)).toBe(true);
   });
 
+  it('exports a contract notice addressed to the customer, in UTC, naming the few fields left', async () => {
+    const { service, record, rendered } = await setup(ACCOUNT);
+    await record(CONTRACT);
+    const key = (await service.get('INC-412', 'acc-amy', null)).obligations[0]?.key ?? '';
+    const first = await service.save('INC-412', 'acc-amy', save({ obligationKey: key, edits: {} }));
+    const missing = (first.selected?.fields ?? []).filter(
+      (f) => f.required === 'mandatory' && f.value === null,
+    );
+    expect(missing.length).toBeGreaterThan(0);
+    expect(missing.length).toBeLessThanOrEqual(5);
+    await expect(
+      service.export('INC-412', 'acc-amy', exporting({ obligationKey: key, version: 1 })),
+    ).rejects.toThrow(
+      `Complete the required fields to export: ${missing.map((f) => f.id).join(', ')}.`,
+    );
+    await service.save(
+      'INC-412',
+      'acc-amy',
+      save({ obligationKey: key, basedOn: 1, edits: completing(first) }),
+    );
+    await service.export(
+      'INC-412',
+      'acc-amy',
+      exporting({ obligationKey: key, version: 2, format: 'pdf' }),
+    );
+    expect(rendered.at(-1)).toMatchObject({
+      counterpart: 'Acme Ltd',
+      entityName: null,
+      zone: 'UTC',
+    });
+  });
+
   it('carries the regulator’s reference of the filed initial notification into the intermediate report', async () => {
     const { service, record } = await setup();
     await record({
@@ -508,5 +553,177 @@ describe('DraftService masking (F5 D7)', () => {
     await expect(
       service.save('INC-412', 'acc-tomasz', save({ mask: ['2.9'] })),
     ).rejects.toBeInstanceOf(ValidationError);
+  });
+});
+
+/** Edits that give every empty required field a value of its type: a notice ready to export. */
+type DraftValueView = NonNullable<DraftsView['selected']>['fields'][number]['value'] & {};
+
+function completing(view: DraftsView): Record<string, DraftValueView> {
+  const fields = view.selected?.fields ?? [];
+  return Object.fromEntries(
+    fields
+      .filter((f) => f.required === 'mandatory' && f.value === null)
+      .map((f): [string, DraftValueView] => {
+        const first = f.choices?.[0]?.code ?? 'other';
+        switch (f.type) {
+          case 'number':
+            return [f.id, 1];
+          case 'boolean':
+            return [f.id, false];
+          case 'choice':
+            return [f.id, first];
+          case 'multi_choice':
+            return [f.id, [first]];
+          case 'country_list':
+            return [f.id, ['IE']];
+          case 'datetime':
+            return [f.id, '2026-11-14T02:00:00.000Z'];
+          case 'date':
+            return [f.id, '2026-11-14'];
+          default:
+            return [f.id, `Stated for ${f.id}`];
+        }
+      }),
+  );
+}
+
+const exporting = (
+  overrides: Partial<InputOf<'v1.drafts.export'>> = {},
+): InputOf<'v1.drafts.export'> => ({
+  obligationKey: DORA,
+  version: 2,
+  format: 'json',
+  idempotencyKey: key(),
+  ...overrides,
+});
+
+/** A DORA initial notification saved twice: version 1 incomplete, version 2 complete with a card number in 2.4. */
+async function savedNotice(access: ProjectAccess = COMPLIANCE) {
+  const ready = await setup(access);
+  const first = await ready.service.save(
+    'INC-412',
+    'acc-tomasz',
+    save({ edits: { '2.4': 'Card 4111 1111 1111 1111 declined at checkout' } }),
+  );
+  await ready.service.save('INC-412', 'acc-tomasz', save({ basedOn: 1, edits: completing(first) }));
+  return ready;
+}
+
+const decoded = (base64: string): unknown => JSON.parse(Buffer.from(base64, 'base64').toString());
+
+describe('DraftService.export (F5.2 E1–E5)', () => {
+  it('hands over the saved version as JSON, flagged details masked, and records who took it', async () => {
+    const { service, incidents, events } = await savedNotice();
+    const announced = events.sent.length;
+    const file = await service.export('INC-412', 'acc-tomasz', exporting());
+    // Evidence only: no open panel needs to refetch.
+    expect(events.sent).toHaveLength(announced);
+    expect(file).toMatchObject({
+      filename: 'INC-412-eu-dora-initial-v2.json',
+      mediaType: 'application/json',
+      masked: 1,
+      approximated: false,
+    });
+    const json = decoded(file.base64);
+    expect(json).toMatchObject({
+      format: 'clockwork.notice.v1',
+      incident: 'INC-412',
+      obligation: 'DORA · Initial notification',
+      recipient: 'Central Bank of Ireland',
+      entity: 'Northwind Payments Ltd',
+      version: 2,
+      exportedAt: NOW,
+    });
+    expect(JSON.stringify(json)).not.toContain('4111');
+    const change = incidents.applied.at(-1)?.change;
+    expect(change).toEqual({
+      kind: 'draft_exported',
+      exported: {
+        id: 'draft-1',
+        obligationKey: DORA,
+        version: 2,
+        contentHash: expect.stringMatching(/^[0-9a-f]{64}$/) as unknown,
+        format: 'json',
+        masked: 1,
+        by: 'acc-tomasz',
+        at: NOW,
+      },
+    });
+  });
+
+  it('renders the PDF through the renderer, named for the person who saved it', async () => {
+    const { service, rendered } = await savedNotice();
+    const file = await service.export('INC-412', 'acc-tomasz', exporting({ format: 'pdf' }));
+    expect(file).toMatchObject({
+      filename: 'INC-412-eu-dora-initial-v2.pdf',
+      mediaType: 'application/pdf',
+      base64: Buffer.from([37, 80, 68, 70]).toString('base64'),
+      approximated: true,
+    });
+    expect(rendered.at(-1)).toMatchObject({
+      savedByName: 'Tomasz Nowak',
+      zone: 'Europe/Dublin',
+      version: 2,
+    });
+  });
+
+  it('answers a repeated export with the file again, recording it once', async () => {
+    const { service, incidents } = await savedNotice();
+    const input = exporting();
+    await service.export('INC-412', 'acc-tomasz', input);
+    await service.export('INC-412', 'acc-tomasz', input);
+    expect(incidents.applied.filter((r) => r.change.kind === 'draft_exported')).toHaveLength(1);
+  });
+
+  it('waits for the required fields, naming them (E4)', async () => {
+    const { service } = await savedNotice();
+    const refused = service.export('INC-412', 'acc-tomasz', exporting({ version: 1 }));
+    await expect(refused).rejects.toBeInstanceOf(RuleError);
+    // The first five by the form's order, then how many more.
+    await expect(refused).rejects.toThrow(
+      /^Complete the required fields to export: 1\.3, 1\.7, [\d., ]+ and \d+ more\.$/,
+    );
+  });
+
+  it('refuses a version that was never saved, and a notice the caller may not draft', async () => {
+    const { service } = await savedNotice();
+    await expect(
+      service.export('INC-412', 'acc-tomasz', exporting({ version: 9 })),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    const { service: forDpo } = await setup(DPO);
+    await expect(forDpo.export('INC-412', 'acc-dpo', exporting())).rejects.toBeInstanceOf(
+      PermissionError,
+    );
+  });
+
+  it('refuses a version saved on an earlier edition of the form, until a save puts it on the current one', async () => {
+    const { withTemplates } = await savedNotice();
+    const later = withTemplates(
+      BUILTIN_TEMPLATES.map((t) => (t.regime === 'eu-dora' ? { ...t, version: '2026.11' } : t)),
+    );
+    await expect(later.export('INC-412', 'acc-tomasz', exporting())).rejects.toThrow(
+      /earlier edition of the form/,
+    );
+    const resaved = await later.save(
+      'INC-412',
+      'acc-tomasz',
+      save({ basedOn: 2, edits: {}, refill: true }),
+    );
+    expect(resaved.selected?.version?.number).toBe(3);
+    const file = await later.export('INC-412', 'acc-tomasz', exporting({ version: 3 }));
+    expect(decoded(file.base64)).toMatchObject({ template: { version: '2026.11' } });
+  });
+
+  it('names the saver by account when Jira will not share names', async () => {
+    const blind = await setup(COMPLIANCE, { users: 'forbidden' });
+    const first = await blind.service.save('INC-412', 'acc-tomasz', save());
+    await blind.service.save(
+      'INC-412',
+      'acc-tomasz',
+      save({ basedOn: 1, edits: completing(first) }),
+    );
+    await blind.service.export('INC-412', 'acc-tomasz', exporting({ format: 'pdf' }));
+    expect(blind.rendered.at(-1)).toMatchObject({ savedByName: 'acc-tomasz' });
   });
 });

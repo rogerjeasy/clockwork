@@ -1,3 +1,5 @@
+import type { NoticeFormat } from '@clockwork/shared';
+
 /** A field's value: text, a number, yes/no, or a list of choices or countries. */
 export type DraftValue = string | number | boolean | readonly string[];
 
@@ -28,4 +30,17 @@ export interface DraftVersion {
   readonly contentHash: string;
   readonly savedBy: string;
   readonly savedAt: string;
+}
+
+/** A saved version taken out of Clockwork as a file, stored as a `draft.exported` evidence event (F5.2 E2). */
+export interface DraftExport {
+  readonly id: string;
+  readonly obligationKey: string;
+  readonly version: number;
+  readonly contentHash: string;
+  readonly format: NoticeFormat;
+  /** Flagged details masked in the file (F5.2 E3). */
+  readonly masked: number;
+  readonly by: string;
+  readonly at: string;
 }

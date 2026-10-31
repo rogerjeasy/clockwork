@@ -1,5 +1,6 @@
 import type { Board, InputOf } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
+import type { DraftVersion } from '../../domain/drafts/draft';
 import type { Hasher } from '../../domain/evidence/chain';
 import type { RecordChange } from '../../domain/evidence/changes';
 import { evaluate, type Evaluation } from '../../domain/evaluate';
@@ -73,6 +74,8 @@ export interface Context {
   readonly issue: JiraIssue;
   readonly profile: EntityProfile | null;
   readonly records: IncidentRecords;
+  /** Saved notice versions, which a submission from the draft names (F5.2 E8). */
+  readonly drafts: readonly DraftVersion[];
   readonly head: ChainHead | null;
   readonly access: ProjectAccess;
   readonly evaluation: Evaluation;
