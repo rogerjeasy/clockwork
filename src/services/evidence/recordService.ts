@@ -178,11 +178,18 @@ export function createRecordService(deps: RecordServiceDeps): RecordService {
       const events = await deps.incidents.chain(issueId);
       const head = events.at(-1);
       const saved = await state.incident(issueId);
+      // Its readers might not be allowed to see this incident in Jira, and one
+      // space cannot narrow by issue security: such incidents stay in Jira, and a
+      // page written before the level was set is withdrawn, current or not (F7 C10).
+      if ((await deps.jira.getIssue(issueId)).secured === true) {
+        if (saved) {
+          await confluence.removePage(saved.pageId);
+          await state.clearIncident(issueId);
+        }
+        return 'restricted';
+      }
       const current = saved !== null && head !== undefined && saved.syncedSeq >= head.seq;
       if (!head || (current && options.force !== true)) return 'unchanged';
-      // Its readers might not be allowed to see this incident in Jira, and one
-      // space cannot narrow by issue security: such incidents stay in Jira (F7 C10).
-      if ((await deps.jira.getIssue(issueId)).secured === true) return 'restricted';
       const reach = await confluence.reach();
       const at = deps.now();
       await state.saveReach({ status: reach.status, at });

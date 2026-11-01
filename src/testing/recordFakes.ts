@@ -103,6 +103,11 @@ export function createFakeConfluence(
       page.version += 1;
       return Promise.resolve(ref(page));
     },
+    removePage(pageId) {
+      const index = pages.findIndex((p) => p.id === pageId);
+      if (index >= 0) pages.splice(index, 1);
+      return Promise.resolve();
+    },
     attach(pageId, file) {
       const page = pages.find((p) => p.id === pageId);
       if (!page) return Promise.reject(new NotFoundError());
@@ -147,5 +152,9 @@ export function createMemoryRecordState(): RecordStatePort & {
     saveSpace: (state) => put('space', state),
     incident: (issueId) => get(`incident:${issueId}`),
     saveIncident: (issueId, state) => put(`incident:${issueId}`, state),
+    clearIncident: (issueId) => {
+      docs.delete(`incident:${issueId}`);
+      return Promise.resolve();
+    },
   };
 }

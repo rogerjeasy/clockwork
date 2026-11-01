@@ -141,6 +141,8 @@ permissions:
     - read:page:confluence
     # POST /wiki/api/v2/pages and PUT /wiki/api/v2/pages/{id}: the incident's page.
     - write:page:confluence
+    # DELETE /wiki/api/v2/pages/{id}: withdraws the page of an incident that got a security level.
+    - delete:page:confluence
     # PUT /wiki/rest/api/content/{id}/child/attachment: the evidence pack and filed notices.
     - write:attachment:confluence
     - read:content-details:confluence

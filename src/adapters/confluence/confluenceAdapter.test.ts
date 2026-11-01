@@ -1,6 +1,6 @@
 import { route } from '@forge/api';
 import { describe, expect, it, vi } from 'vitest';
-import { UpstreamUnavailable } from '../../platform/errors';
+import { PermissionError, UpstreamUnavailable } from '../../platform/errors';
 import { instantRetries, jsonResponse } from '../../testing/http';
 import type { ResponseLike } from '../http';
 import { createConfluenceAdapter, type ConfluenceRequest } from './confluenceAdapter';
@@ -262,6 +262,23 @@ describe('ConfluenceAdapter pages (F7 C3)', () => {
       status: 'current',
       version: { number: 2, message: 'Event 7' },
     });
+  });
+});
+
+describe('ConfluenceAdapter.removePage (F7 C10)', () => {
+  it('moves the page to the trash, and takes a page already gone as done', async () => {
+    const { confluence, requestConfluence } = adapter(jsonResponse(204, {}), jsonResponse(404, {}));
+    await confluence.removePage('131073');
+    expect(call(requestConfluence, 0)).toMatchObject({
+      path: route`/wiki/api/v2/pages/${'131073'}`.value,
+      init: { method: 'DELETE' },
+    });
+    await expect(confluence.removePage('131073')).resolves.toBeUndefined();
+  });
+
+  it('says when Confluence refuses', async () => {
+    const { confluence } = adapter(jsonResponse(403, {}));
+    await expect(confluence.removePage('131073')).rejects.toBeInstanceOf(PermissionError);
   });
 });
 

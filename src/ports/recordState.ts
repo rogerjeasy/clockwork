@@ -43,4 +43,6 @@ export interface RecordStatePort {
   saveSpace(state: SpaceState): Promise<void>;
   incident(issueId: string): Promise<IncidentRecordState | null>;
   saveIncident(issueId: string, state: IncidentRecordState): Promise<void>;
+  /** Forgets an incident's page, once withdrawn. */
+  clearIncident(issueId: string): Promise<void>;
 }

@@ -221,6 +221,35 @@ describe('RecordService.syncIncident (F7.3)', () => {
     expect(confluence.pages).toEqual([]);
   });
 
+  it('withdraws a page written before the incident got a security level, even when it is current', async () => {
+    const harness = await filed();
+    const { service, confluence, state } = record(harness);
+    await service.syncIncident(ISSUE.id);
+    expect(confluence.pages).toHaveLength(1);
+    const jira = harness.deps.jira;
+    // The same Confluence and bookkeeping, after someone set a security level.
+    const withdrawn = createRecordService({
+      ...harness.deps,
+      jira: {
+        ...jira,
+        getIssue: async (key: string) => ({ ...(await jira.getIssue(key)), secured: true }),
+      },
+      confluence: confluence.port,
+      state,
+      comments: { addInternal: () => Promise.resolve() },
+      roleMapping: () => Promise.resolve(MAPPING),
+      noticeRenderer: harness.deps.renderer,
+      recordRenderer: {
+        recordPdf: () => Promise.resolve({ bytes: new Uint8Array(), approximated: false }),
+      },
+      archive: { zip: () => new Uint8Array() },
+      sha256Bytes,
+    });
+    await expect(withdrawn.syncIncident(ISSUE.id)).resolves.toBe('restricted');
+    expect(confluence.pages).toEqual([]);
+    await expect(state.incident(ISSUE.id)).resolves.toBeNull();
+  });
+
   it('degrades when Confluence is not connected: the evidence stays in Jira, the state says why', async () => {
     const harness = await filed();
     const { service, confluence, state } = record(harness, { reach: { status: 'unavailable' } });

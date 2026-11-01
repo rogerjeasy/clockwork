@@ -75,6 +75,14 @@ describe('SqlRecordStateStore (F7.3)', () => {
     });
   });
 
+  it('forgets an incident’s page in one delete', async () => {
+    const { store, calls } = sql();
+    await store.clearIncident('10412');
+    expect(calls).toEqual([
+      { query: 'DELETE FROM record_state WHERE id = ?', params: ['incident:10412'] },
+    ]);
+  });
+
   it('refuses a row it cannot read', async () => {
     const { store } = sql({ space: { spaceId: 1 } });
     await expect(store.space()).rejects.toBeInstanceOf(IntegrityError);

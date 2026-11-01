@@ -62,6 +62,8 @@ export interface ConfluencePort {
     report: EvidenceReport,
     message: string,
   ): Promise<RecordPageRef>;
+  /** Moves a page and its attachments to the space's trash; one already gone is fine (F7 C10). */
+  removePage(pageId: string): Promise<void>;
   /** Uploads a file, as a new version when the page already has one by that name. */
   attach(pageId: string, file: AttachedFile): Promise<void>;
 }

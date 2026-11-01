@@ -266,6 +266,20 @@ export function createConfluenceAdapter(deps: ConfluenceAdapterDeps): Confluence
       return { ...toPage(updated), url: page.url };
     },
 
+    async removePage(pageId) {
+      const response = await requestWithRetry(
+        () =>
+          deps.requestConfluence(route`/wiki/api/v2/pages/${pageId}`, {
+            method: 'DELETE',
+            headers: {},
+          }),
+        // Deleting twice ends the same way: the page is in the trash, or gone.
+        { ...deps.http, idempotent: true },
+      );
+      if (response.status === 404) return;
+      ensureOk(response);
+    },
+
     async attach(pageId, file) {
       const boundary = deps.boundary();
       await send(

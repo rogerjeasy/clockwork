@@ -62,5 +62,8 @@ export function createSqlRecordStateStore(deps: SqlRecordStateStoreDeps): Record
     saveSpace: (state) => write('space', state),
     incident: (issueId) => read(`incident:${issueId}`, incidentSchema),
     saveIncident: (issueId, state) => write(`incident:${issueId}`, state),
+    async clearIncident(issueId) {
+      await client.modify('DELETE FROM record_state WHERE id = ?', `incident:${issueId}`);
+    },
   };
 }
