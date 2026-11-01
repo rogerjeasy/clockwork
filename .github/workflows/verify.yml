@@ -15,7 +15,9 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The Playwright matrix (744 screens at four widths, two themes) takes about
+    # 15 minutes on the runner's two CPUs, after about 5 for the rest.
+    timeout-minutes: 40
     env:
       FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
       FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
