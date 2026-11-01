@@ -39,7 +39,7 @@ npm run preview         # every surface with a fake platform at http://localhost
 | Command               | What it does                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------ |
 | `npm run verify`      | Every gate: format, lint, typecheck, unit tests with coverage, build, bundle budget, e2e, `forge lint` |
-| `npm run verify:ci`   | Everything in `verify` except `forge lint` (what CI runs without Forge credentials)                    |
+| `npm run verify:ci`   | What CI runs: format, lint, typecheck, unit tests, build and budget, and a Playwright smoke run        |
 | `npm run verify:fast` | Format, lint, typecheck, unit tests (what the pre-commit hook runs)                                    |
 | `npm run test:watch`  | Vitest in watch mode                                                                                   |
 | `npm run e2e`         | Playwright: every preview scenario at 360, 768, 1024 and 1440 px, light and dark, with axe             |
