@@ -153,6 +153,7 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 - A Confluence **Regulatory Record** page per incident, generated and kept current, with the timeline and links. Permission-restricted to the compliance space.
 - **Evidence Pack** export (ZIP: PDF timeline, all submitted documents, decision records, JSON log) for supervisors and auditors.
 - Auditors work from the restricted Confluence Regulatory Records space and the exported Evidence Pack. Clockwork never shows a user data about an incident they cannot open in Jira.
+- As built (F7.1, F7.2): the incident panel's Evidence tab shows the chain in words, expands each event, copies hashes and verifies the chain on the server; Executive and Auditor are mappable roles that see it. The Evidence Pack is a ZIP downloaded from the tab and recorded as evidence: the record as a PDF (obligations and outcomes, decision records with their facts, the timeline), every filed notice, the decision records and the log as JSON, a manifest of SHA-256 digests and instructions for verifying the chain with any SHA-256 tool. As built (F7.3): Clockwork creates a restricted Confluence space "Regulatory Records" the first time an incident records evidence and keeps one page per incident current with the record, its evidence pack attached; the incident gets a link comment only. Its readers are the groups mapped to the evidence roles; a Jira admin can give themselves access from the Setup page. Clockwork is therefore a Jira and Confluence app (ARCHITECTURE ADR-36).
 
 ### F8. Rovo agent "Clockwork"
 
