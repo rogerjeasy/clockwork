@@ -1,0 +1,11 @@
+{
+  "id": "131073",
+  "status": "current",
+  "title": "INC-412 · Regulatory Record",
+  "spaceId": "98305",
+  "version": { "number": 1 },
+  "_links": {
+    "webui": "/spaces/CWRR/pages/131073/INC-412+Regulatory+Record",
+    "base": "https://northwind.atlassian.net/wiki"
+  }
+}

@@ -18,7 +18,7 @@ import type { SettingVersion } from '../../ports/settings';
 import { peopleNamed } from './people';
 import { saveSetting } from './saveSetting';
 
-type View = OutputOf<'v1.roles.get'>;
+type View = OutputOf<'v2.roles.get'>;
 
 const NO_GROUP = 'One of the groups no longer exists in Jira. Remove it and save again.';
 const NO_ROLE = 'One of the project roles no longer exists in Jira. Remove it and save again.';
@@ -34,7 +34,7 @@ export interface RolesServiceDeps {
 
 export interface RolesService {
   get(): Promise<View>;
-  save(accountId: string, input: InputOf<'v1.roles.save'>): Promise<View>;
+  save(accountId: string, input: InputOf<'v2.roles.save'>): Promise<View>;
   search(
     input: InputOf<'v1.roles.searchPrincipals'>,
   ): Promise<OutputOf<'v1.roles.searchPrincipals'>>;
@@ -87,7 +87,7 @@ export function createRolesService(deps: RolesServiceDeps): RolesService {
    * blocks saving another; new ones are looked up in Jira, which must have them.
    */
   async function build(
-    input: InputOf<'v1.roles.save'>,
+    input: InputOf<'v2.roles.save'>,
     current: RoleMapping | null,
   ): Promise<RoleMapping> {
     const known = new Map(

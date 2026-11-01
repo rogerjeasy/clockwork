@@ -190,6 +190,7 @@ describe('EVENT_TYPE', () => {
       draft_approval_withdrawn: 'draft.approval_withdrawn',
       approval_requested: 'approval.requested',
       approval_request_unposted: 'approval.request_unposted',
+      pack_exported: 'evidence.pack_exported',
     });
   });
 });

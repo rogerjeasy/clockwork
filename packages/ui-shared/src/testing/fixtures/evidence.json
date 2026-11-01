@@ -1,0 +1,860 @@
+{
+  "full": {
+    "generatedAt": "2026-11-14T06:10:00.000Z",
+    "issueKey": "INC-412",
+    "entries": [
+      {
+        "seq": 1,
+        "at": "2026-11-14T01:20:00.000Z",
+        "type": "impact.services_set",
+        "category": "fact",
+        "actor": "acc-tomasz",
+        "title": "Affected services: auth-gateway, card-vault",
+        "details": [],
+        "hash": "09b380b017f709607da9f753b2965a637250f0eb6e2b412c661b0526e81c6ea4",
+        "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "data": "{\n  \"at\": \"2026-11-14T01:20:00.000Z\",\n  \"by\": \"acc-tomasz\",\n  \"kind\": \"impact_services\",\n  \"reason\": null,\n  \"services\": [\n    {\n      \"id\": \"auth-gateway\",\n      \"name\": \"auth-gateway\"\n    },\n    {\n      \"id\": \"card-vault\",\n      \"name\": \"card-vault\"\n    }\n  ]\n}"
+      },
+      {
+        "seq": 2,
+        "at": "2026-11-14T01:40:00.000Z",
+        "type": "fact.recorded",
+        "category": "fact",
+        "actor": "acc-tomasz",
+        "title": "Fact entered: Service downtime",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Value",
+            "text": "3 h"
+          },
+          {
+            "kind": "text",
+            "label": "Legal entity",
+            "text": "Northwind Payments Ltd"
+          },
+          {
+            "kind": "text",
+            "label": "Note",
+            "text": "From the incident bridge: card authorisations down since 01:05."
+          }
+        ],
+        "hash": "27c41372306271a55bd6896c4b36c09322332012e70844c87f8b4634d069782c",
+        "prevHash": "09b380b017f709607da9f753b2965a637250f0eb6e2b412c661b0526e81c6ea4",
+        "data": "{\n  \"fact\": {\n    \"at\": \"2026-11-14T01:40:00.000Z\",\n    \"by\": \"acc-tomasz\",\n    \"entityId\": \"northwind-payments\",\n    \"entry\": {\n      \"kind\": \"value\",\n      \"value\": 3\n    },\n    \"note\": \"From the incident bridge: card authorisations down since 01:05.\",\n    \"path\": \"incident.downtimeHours\"\n  },\n  \"kind\": \"fact\"\n}"
+      },
+      {
+        "seq": 3,
+        "at": "2026-11-14T01:44:00.000Z",
+        "type": "decision.recorded",
+        "category": "decision",
+        "actor": "acc-tomasz",
+        "title": "DORA: Major ICT-related incident",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Decision",
+            "text": "Classification"
+          },
+          {
+            "kind": "text",
+            "label": "Legal entities",
+            "text": "Northwind Payments Ltd"
+          },
+          {
+            "kind": "text",
+            "label": "Rationale",
+            "text": "Critical service down for more than two hours; clients in five Member States."
+          },
+          {
+            "kind": "text",
+            "label": "Rule version",
+            "text": "2026.10"
+          },
+          {
+            "kind": "hash",
+            "label": "Facts hash",
+            "hash": "7f2a0119162128ad93d596788d1f03c07bb38c28c9729be9c499282c162011f8"
+          },
+          {
+            "kind": "text",
+            "label": "Facts reviewed",
+            "text": "Yes"
+          },
+          {
+            "kind": "text",
+            "label": "Facts on record",
+            "text": "2 facts"
+          }
+        ],
+        "hash": "7efc9333aa7014d8869f7477e21f138cada191123f27c2f48edbb26014c7817e",
+        "prevHash": "27c41372306271a55bd6896c4b36c09322332012e70844c87f8b4634d069782c",
+        "data": "{\n  \"decision\": {\n    \"basis\": {\n      \"assessments\": [],\n      \"awarenessAt\": \"2026-11-14T01:12:00.000Z\",\n      \"facts\": [\n        {\n          \"bound\": \"exact\",\n          \"entityId\": \"northwind-payments\",\n          \"path\": \"incident.downtimeHours\",\n          \"source\": {\n            \"at\": \"2026-11-14T01:40:00.000Z\",\n            \"by\": \"acc-tomasz\",\n            \"kind\": \"entered\",\n            \"note\": null,\n            \"overrides\": false\n          },\n          \"value\": 3\n        },\n        {\n          \"bound\": \"at_least\",\n          \"entityId\": \"northwind-payments\",\n          \"path\": \"incident.memberStatesAffected\",\n          \"source\": {\n            \"from\": \"impact\",\n            \"kind\": \"derived\"\n          },\n          \"value\": 5\n        }\n      ],\n      \"factsHash\": \"7f2a0119162128ad93d596788d1f03c07bb38c28c9729be9c499282c162011f8\",\n      \"regimeVersion\": \"2026.10\",\n      \"reviewed\": true\n    },\n    \"decidedAt\": \"2026-11-14T01:44:00.000Z\",\n    \"decidedBy\": \"acc-tomasz\",\n    \"entityIds\": [\n      \"northwind-payments\"\n    ],\n    \"id\": \"d-dora\",\n    \"kind\": \"classification\",\n    \"outcome\": \"major\",\n    \"regimeId\": \"eu-dora\"\n  },\n  \"kind\": \"decision\",\n  \"rationale\": \"Critical service down for more than two hours; clients in five Member States.\"\n}"
+      },
+      {
+        "seq": 4,
+        "at": "2026-11-14T03:20:00.000Z",
+        "type": "draft.saved",
+        "category": "draft",
+        "actor": "acc-tomasz",
+        "title": "Notice saved: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Form",
+            "text": "eu-dora 2026.10 · initial"
+          },
+          {
+            "kind": "text",
+            "label": "Fields",
+            "text": "1 filled from facts, 1 written by a person, 1 empty"
+          },
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          }
+        ],
+        "hash": "fd4a23714bc09fb8642df62317fd608b1140f1050497c41b8bef321347e2dfe6",
+        "prevHash": "7efc9333aa7014d8869f7477e21f138cada191123f27c2f48edbb26014c7817e",
+        "data": "{\n  \"draft\": {\n    \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n    \"fields\": {\n      \"2.10\": {\n        \"origin\": \"missing\",\n        \"sources\": [],\n        \"value\": \"Withheld here: the text is in the Drafts tab and the evidence pack.\"\n      },\n      \"2.4\": {\n        \"origin\": \"person\",\n        \"sources\": [],\n        \"value\": \"Withheld here: the text is in the Drafts tab and the evidence pack.\"\n      },\n      \"2.6\": {\n        \"origin\": \"filled\",\n        \"sources\": [\n          \"impact.memberStates\"\n        ],\n        \"value\": \"Withheld here: the text is in the Drafts tab and the evidence pack.\"\n      }\n    },\n    \"id\": \"v2\",\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"savedAt\": \"2026-11-14T03:20:00.000Z\",\n    \"savedBy\": \"acc-tomasz\",\n    \"template\": {\n      \"id\": \"eu-dora\",\n      \"report\": \"initial\",\n      \"version\": \"2026.10\"\n    },\n    \"version\": 2\n  },\n  \"kind\": \"draft\"\n}"
+      },
+      {
+        "seq": 5,
+        "at": "2026-11-14T04:15:00.000Z",
+        "type": "clock.escalated",
+        "category": "clock",
+        "actor": null,
+        "title": "Owner chased: DORA · Initial notification, Northwind Payments Ltd, 75 % of the time used",
+        "details": [
+          {
+            "kind": "instant",
+            "label": "Due",
+            "at": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "kind": "people",
+            "label": "Asked",
+            "accountIds": [
+              "acc-tomasz"
+            ]
+          }
+        ],
+        "hash": "17ea7aba721cb9dc758bfdf68074a6a032dbdb916d29dd4aaacc8c2fb7da5411",
+        "prevHash": "fd4a23714bc09fb8642df62317fd608b1140f1050497c41b8bef321347e2dfe6",
+        "data": "{\n  \"clockId\": \"from_classification\",\n  \"dueAt\": \"2026-11-14T05:44:00.000Z\",\n  \"extensionId\": null,\n  \"kind\": \"escalation\",\n  \"mentioned\": [\n    \"acc-tomasz\"\n  ],\n  \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n  \"startedAt\": \"2026-11-14T01:44:00.000Z\",\n  \"threshold\": 0.75\n}"
+      },
+      {
+        "seq": 6,
+        "at": "2026-11-14T04:30:00.000Z",
+        "type": "approval.requested",
+        "category": "approval",
+        "actor": "acc-tomasz",
+        "title": "Approval requested: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Roles asked for",
+            "text": "Legal Approver"
+          },
+          {
+            "kind": "people",
+            "label": "Asked",
+            "accountIds": [
+              "acc-priya"
+            ]
+          }
+        ],
+        "hash": "8870af050c65c3c9293a35738e2a15fc9fc51d6056b999f6463d85ca75014429",
+        "prevHash": "17ea7aba721cb9dc758bfdf68074a6a032dbdb916d29dd4aaacc8c2fb7da5411",
+        "data": "{\n  \"kind\": \"approval_requested\",\n  \"request\": {\n    \"at\": \"2026-11-14T04:30:00.000Z\",\n    \"by\": \"acc-tomasz\",\n    \"id\": \"r1\",\n    \"mentioned\": [\n      \"acc-priya\"\n    ],\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"roles\": [\n      \"legal\"\n    ],\n    \"version\": 2\n  }\n}"
+      },
+      {
+        "seq": 7,
+        "at": "2026-11-14T05:00:00.000Z",
+        "type": "draft.approved",
+        "category": "approval",
+        "actor": "acc-priya",
+        "title": "Approved as Legal Approver: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "details": [
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          },
+          {
+            "kind": "text",
+            "label": "Comment",
+            "text": "Checked against the CBI form."
+          }
+        ],
+        "hash": "0cc3fb5c184f14e2b05ca5ebadfab83d3df6351af3377db041e5bb6f3502a6af",
+        "prevHash": "8870af050c65c3c9293a35738e2a15fc9fc51d6056b999f6463d85ca75014429",
+        "data": "{\n  \"approval\": {\n    \"at\": \"2026-11-14T05:00:00.000Z\",\n    \"by\": \"acc-priya\",\n    \"comment\": \"Checked against the CBI form.\",\n    \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n    \"id\": \"a1\",\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"role\": \"legal\",\n    \"version\": 2\n  },\n  \"kind\": \"draft_approved\"\n}"
+      },
+      {
+        "seq": 8,
+        "at": "2026-11-14T05:35:00.000Z",
+        "type": "draft.exported",
+        "category": "export",
+        "actor": "acc-tomasz",
+        "title": "Notice exported: DORA · Initial notification, Northwind Payments Ltd, version 2 as PDF",
+        "details": [
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          },
+          {
+            "kind": "text",
+            "label": "Flagged details masked",
+            "text": "0"
+          }
+        ],
+        "hash": "c95dfcfa7d11b1734b735b5d24313f267f61aa745d8a5fe2b1cc90a8b75ec402",
+        "prevHash": "0cc3fb5c184f14e2b05ca5ebadfab83d3df6351af3377db041e5bb6f3502a6af",
+        "data": "{\n  \"exported\": {\n    \"at\": \"2026-11-14T05:35:00.000Z\",\n    \"by\": \"acc-tomasz\",\n    \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n    \"format\": \"pdf\",\n    \"id\": \"x1\",\n    \"masked\": 0,\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"version\": 2\n  },\n  \"kind\": \"draft_exported\"\n}"
+      },
+      {
+        "seq": 9,
+        "at": "2026-11-14T05:52:00.000Z",
+        "type": "obligation.submitted",
+        "category": "submission",
+        "actor": "acc-tomasz",
+        "title": "Submitted: DORA · Initial notification, Northwind Payments Ltd",
+        "details": [
+          {
+            "kind": "instant",
+            "label": "Sent",
+            "at": "2026-11-14T05:40:00.000Z"
+          },
+          {
+            "kind": "instant",
+            "label": "Recorded",
+            "at": "2026-11-14T05:52:00.000Z"
+          },
+          {
+            "kind": "text",
+            "label": "Channel",
+            "text": "Regulator portal"
+          },
+          {
+            "kind": "text",
+            "label": "Reference",
+            "text": "CBI-2026-00412"
+          },
+          {
+            "kind": "text",
+            "label": "Version filed",
+            "text": "Version 2"
+          },
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          }
+        ],
+        "hash": "b5cad205b173e355e2ae8f023648d961ad5edf0f8779fd9ff026493e796bce5b",
+        "prevHash": "c95dfcfa7d11b1734b735b5d24313f267f61aa745d8a5fe2b1cc90a8b75ec402",
+        "data": "{\n  \"kind\": \"submission\",\n  \"submission\": {\n    \"channel\": \"portal\",\n    \"draft\": {\n      \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n      \"version\": 2\n    },\n    \"id\": \"s1\",\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"recordedAt\": \"2026-11-14T05:52:00.000Z\",\n    \"recordedBy\": \"acc-tomasz\",\n    \"reference\": \"CBI-2026-00412\",\n    \"submittedAt\": \"2026-11-14T05:40:00.000Z\"\n  }\n}"
+      }
+    ],
+    "omitted": 0,
+    "head": {
+      "seq": 9,
+      "hash": "b5cad205b173e355e2ae8f023648d961ad5edf0f8779fd9ff026493e796bce5b"
+    },
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      },
+      {
+        "accountId": "acc-priya",
+        "displayName": "Priya Varga"
+      }
+    ],
+    "degraded": [],
+    "can": {
+      "exportPack": true
+    }
+  },
+  "auditor": {
+    "generatedAt": "2026-11-14T06:10:00.000Z",
+    "issueKey": "INC-412",
+    "entries": [
+      {
+        "seq": 1,
+        "at": "2026-11-14T01:20:00.000Z",
+        "type": "impact.services_set",
+        "category": "fact",
+        "actor": "acc-tomasz",
+        "title": "Affected services: auth-gateway, card-vault",
+        "details": [],
+        "hash": "09b380b017f709607da9f753b2965a637250f0eb6e2b412c661b0526e81c6ea4",
+        "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "data": "{\n  \"at\": \"2026-11-14T01:20:00.000Z\",\n  \"by\": \"acc-tomasz\",\n  \"kind\": \"impact_services\",\n  \"reason\": null,\n  \"services\": [\n    {\n      \"id\": \"auth-gateway\",\n      \"name\": \"auth-gateway\"\n    },\n    {\n      \"id\": \"card-vault\",\n      \"name\": \"card-vault\"\n    }\n  ]\n}"
+      },
+      {
+        "seq": 2,
+        "at": "2026-11-14T01:40:00.000Z",
+        "type": "fact.recorded",
+        "category": "fact",
+        "actor": "acc-tomasz",
+        "title": "Fact entered: Service downtime",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Value",
+            "text": "3 h"
+          },
+          {
+            "kind": "text",
+            "label": "Legal entity",
+            "text": "Northwind Payments Ltd"
+          },
+          {
+            "kind": "text",
+            "label": "Note",
+            "text": "From the incident bridge: card authorisations down since 01:05."
+          }
+        ],
+        "hash": "27c41372306271a55bd6896c4b36c09322332012e70844c87f8b4634d069782c",
+        "prevHash": "09b380b017f709607da9f753b2965a637250f0eb6e2b412c661b0526e81c6ea4",
+        "data": "{\n  \"fact\": {\n    \"at\": \"2026-11-14T01:40:00.000Z\",\n    \"by\": \"acc-tomasz\",\n    \"entityId\": \"northwind-payments\",\n    \"entry\": {\n      \"kind\": \"value\",\n      \"value\": 3\n    },\n    \"note\": \"From the incident bridge: card authorisations down since 01:05.\",\n    \"path\": \"incident.downtimeHours\"\n  },\n  \"kind\": \"fact\"\n}"
+      },
+      {
+        "seq": 3,
+        "at": "2026-11-14T01:44:00.000Z",
+        "type": "decision.recorded",
+        "category": "decision",
+        "actor": "acc-tomasz",
+        "title": "DORA: Major ICT-related incident",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Decision",
+            "text": "Classification"
+          },
+          {
+            "kind": "text",
+            "label": "Legal entities",
+            "text": "Northwind Payments Ltd"
+          },
+          {
+            "kind": "text",
+            "label": "Rationale",
+            "text": "Critical service down for more than two hours; clients in five Member States."
+          },
+          {
+            "kind": "text",
+            "label": "Rule version",
+            "text": "2026.10"
+          },
+          {
+            "kind": "hash",
+            "label": "Facts hash",
+            "hash": "7f2a0119162128ad93d596788d1f03c07bb38c28c9729be9c499282c162011f8"
+          },
+          {
+            "kind": "text",
+            "label": "Facts reviewed",
+            "text": "Yes"
+          },
+          {
+            "kind": "text",
+            "label": "Facts on record",
+            "text": "2 facts"
+          }
+        ],
+        "hash": "7efc9333aa7014d8869f7477e21f138cada191123f27c2f48edbb26014c7817e",
+        "prevHash": "27c41372306271a55bd6896c4b36c09322332012e70844c87f8b4634d069782c",
+        "data": "{\n  \"decision\": {\n    \"basis\": {\n      \"assessments\": [],\n      \"awarenessAt\": \"2026-11-14T01:12:00.000Z\",\n      \"facts\": [\n        {\n          \"bound\": \"exact\",\n          \"entityId\": \"northwind-payments\",\n          \"path\": \"incident.downtimeHours\",\n          \"source\": {\n            \"at\": \"2026-11-14T01:40:00.000Z\",\n            \"by\": \"acc-tomasz\",\n            \"kind\": \"entered\",\n            \"note\": null,\n            \"overrides\": false\n          },\n          \"value\": 3\n        },\n        {\n          \"bound\": \"at_least\",\n          \"entityId\": \"northwind-payments\",\n          \"path\": \"incident.memberStatesAffected\",\n          \"source\": {\n            \"from\": \"impact\",\n            \"kind\": \"derived\"\n          },\n          \"value\": 5\n        }\n      ],\n      \"factsHash\": \"7f2a0119162128ad93d596788d1f03c07bb38c28c9729be9c499282c162011f8\",\n      \"regimeVersion\": \"2026.10\",\n      \"reviewed\": true\n    },\n    \"decidedAt\": \"2026-11-14T01:44:00.000Z\",\n    \"decidedBy\": \"acc-tomasz\",\n    \"entityIds\": [\n      \"northwind-payments\"\n    ],\n    \"id\": \"d-dora\",\n    \"kind\": \"classification\",\n    \"outcome\": \"major\",\n    \"regimeId\": \"eu-dora\"\n  },\n  \"kind\": \"decision\",\n  \"rationale\": \"Critical service down for more than two hours; clients in five Member States.\"\n}"
+      },
+      {
+        "seq": 4,
+        "at": "2026-11-14T03:20:00.000Z",
+        "type": "draft.saved",
+        "category": "draft",
+        "actor": "acc-tomasz",
+        "title": "Notice saved: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Form",
+            "text": "eu-dora 2026.10 · initial"
+          },
+          {
+            "kind": "text",
+            "label": "Fields",
+            "text": "1 filled from facts, 1 written by a person, 1 empty"
+          },
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          }
+        ],
+        "hash": "fd4a23714bc09fb8642df62317fd608b1140f1050497c41b8bef321347e2dfe6",
+        "prevHash": "7efc9333aa7014d8869f7477e21f138cada191123f27c2f48edbb26014c7817e",
+        "data": "{\n  \"draft\": {\n    \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n    \"fields\": {\n      \"2.10\": {\n        \"origin\": \"missing\",\n        \"sources\": [],\n        \"value\": \"Withheld here: the text is in the Drafts tab and the evidence pack.\"\n      },\n      \"2.4\": {\n        \"origin\": \"person\",\n        \"sources\": [],\n        \"value\": \"Withheld here: the text is in the Drafts tab and the evidence pack.\"\n      },\n      \"2.6\": {\n        \"origin\": \"filled\",\n        \"sources\": [\n          \"impact.memberStates\"\n        ],\n        \"value\": \"Withheld here: the text is in the Drafts tab and the evidence pack.\"\n      }\n    },\n    \"id\": \"v2\",\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"savedAt\": \"2026-11-14T03:20:00.000Z\",\n    \"savedBy\": \"acc-tomasz\",\n    \"template\": {\n      \"id\": \"eu-dora\",\n      \"report\": \"initial\",\n      \"version\": \"2026.10\"\n    },\n    \"version\": 2\n  },\n  \"kind\": \"draft\"\n}"
+      },
+      {
+        "seq": 5,
+        "at": "2026-11-14T04:15:00.000Z",
+        "type": "clock.escalated",
+        "category": "clock",
+        "actor": null,
+        "title": "Owner chased: DORA · Initial notification, Northwind Payments Ltd, 75 % of the time used",
+        "details": [
+          {
+            "kind": "instant",
+            "label": "Due",
+            "at": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "kind": "people",
+            "label": "Asked",
+            "accountIds": [
+              "acc-tomasz"
+            ]
+          }
+        ],
+        "hash": "17ea7aba721cb9dc758bfdf68074a6a032dbdb916d29dd4aaacc8c2fb7da5411",
+        "prevHash": "fd4a23714bc09fb8642df62317fd608b1140f1050497c41b8bef321347e2dfe6",
+        "data": "{\n  \"clockId\": \"from_classification\",\n  \"dueAt\": \"2026-11-14T05:44:00.000Z\",\n  \"extensionId\": null,\n  \"kind\": \"escalation\",\n  \"mentioned\": [\n    \"acc-tomasz\"\n  ],\n  \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n  \"startedAt\": \"2026-11-14T01:44:00.000Z\",\n  \"threshold\": 0.75\n}"
+      },
+      {
+        "seq": 6,
+        "at": "2026-11-14T04:30:00.000Z",
+        "type": "approval.requested",
+        "category": "approval",
+        "actor": "acc-tomasz",
+        "title": "Approval requested: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Roles asked for",
+            "text": "Legal Approver"
+          },
+          {
+            "kind": "people",
+            "label": "Asked",
+            "accountIds": [
+              "acc-priya"
+            ]
+          }
+        ],
+        "hash": "8870af050c65c3c9293a35738e2a15fc9fc51d6056b999f6463d85ca75014429",
+        "prevHash": "17ea7aba721cb9dc758bfdf68074a6a032dbdb916d29dd4aaacc8c2fb7da5411",
+        "data": "{\n  \"kind\": \"approval_requested\",\n  \"request\": {\n    \"at\": \"2026-11-14T04:30:00.000Z\",\n    \"by\": \"acc-tomasz\",\n    \"id\": \"r1\",\n    \"mentioned\": [\n      \"acc-priya\"\n    ],\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"roles\": [\n      \"legal\"\n    ],\n    \"version\": 2\n  }\n}"
+      },
+      {
+        "seq": 7,
+        "at": "2026-11-14T05:00:00.000Z",
+        "type": "draft.approved",
+        "category": "approval",
+        "actor": "acc-priya",
+        "title": "Approved as Legal Approver: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "details": [
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          },
+          {
+            "kind": "text",
+            "label": "Comment",
+            "text": "Checked against the CBI form."
+          }
+        ],
+        "hash": "0cc3fb5c184f14e2b05ca5ebadfab83d3df6351af3377db041e5bb6f3502a6af",
+        "prevHash": "8870af050c65c3c9293a35738e2a15fc9fc51d6056b999f6463d85ca75014429",
+        "data": "{\n  \"approval\": {\n    \"at\": \"2026-11-14T05:00:00.000Z\",\n    \"by\": \"acc-priya\",\n    \"comment\": \"Checked against the CBI form.\",\n    \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n    \"id\": \"a1\",\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"role\": \"legal\",\n    \"version\": 2\n  },\n  \"kind\": \"draft_approved\"\n}"
+      },
+      {
+        "seq": 8,
+        "at": "2026-11-14T05:35:00.000Z",
+        "type": "draft.exported",
+        "category": "export",
+        "actor": "acc-tomasz",
+        "title": "Notice exported: DORA · Initial notification, Northwind Payments Ltd, version 2 as PDF",
+        "details": [
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          },
+          {
+            "kind": "text",
+            "label": "Flagged details masked",
+            "text": "0"
+          }
+        ],
+        "hash": "c95dfcfa7d11b1734b735b5d24313f267f61aa745d8a5fe2b1cc90a8b75ec402",
+        "prevHash": "0cc3fb5c184f14e2b05ca5ebadfab83d3df6351af3377db041e5bb6f3502a6af",
+        "data": "{\n  \"exported\": {\n    \"at\": \"2026-11-14T05:35:00.000Z\",\n    \"by\": \"acc-tomasz\",\n    \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n    \"format\": \"pdf\",\n    \"id\": \"x1\",\n    \"masked\": 0,\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"version\": 2\n  },\n  \"kind\": \"draft_exported\"\n}"
+      },
+      {
+        "seq": 9,
+        "at": "2026-11-14T05:52:00.000Z",
+        "type": "obligation.submitted",
+        "category": "submission",
+        "actor": "acc-tomasz",
+        "title": "Submitted: DORA · Initial notification, Northwind Payments Ltd",
+        "details": [
+          {
+            "kind": "instant",
+            "label": "Sent",
+            "at": "2026-11-14T05:40:00.000Z"
+          },
+          {
+            "kind": "instant",
+            "label": "Recorded",
+            "at": "2026-11-14T05:52:00.000Z"
+          },
+          {
+            "kind": "text",
+            "label": "Channel",
+            "text": "Regulator portal"
+          },
+          {
+            "kind": "text",
+            "label": "Reference",
+            "text": "CBI-2026-00412"
+          },
+          {
+            "kind": "text",
+            "label": "Version filed",
+            "text": "Version 2"
+          },
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          }
+        ],
+        "hash": "b5cad205b173e355e2ae8f023648d961ad5edf0f8779fd9ff026493e796bce5b",
+        "prevHash": "c95dfcfa7d11b1734b735b5d24313f267f61aa745d8a5fe2b1cc90a8b75ec402",
+        "data": "{\n  \"kind\": \"submission\",\n  \"submission\": {\n    \"channel\": \"portal\",\n    \"draft\": {\n      \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n      \"version\": 2\n    },\n    \"id\": \"s1\",\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"recordedAt\": \"2026-11-14T05:52:00.000Z\",\n    \"recordedBy\": \"acc-tomasz\",\n    \"reference\": \"CBI-2026-00412\",\n    \"submittedAt\": \"2026-11-14T05:40:00.000Z\"\n  }\n}"
+      }
+    ],
+    "omitted": 0,
+    "head": {
+      "seq": 9,
+      "hash": "b5cad205b173e355e2ae8f023648d961ad5edf0f8779fd9ff026493e796bce5b"
+    },
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      },
+      {
+        "accountId": "acc-priya",
+        "displayName": "Priya Varga"
+      }
+    ],
+    "degraded": [],
+    "can": {
+      "exportPack": true
+    }
+  },
+  "namesUnavailable": {
+    "generatedAt": "2026-11-14T06:10:00.000Z",
+    "issueKey": "INC-412",
+    "entries": [
+      {
+        "seq": 1,
+        "at": "2026-11-14T01:20:00.000Z",
+        "type": "impact.services_set",
+        "category": "fact",
+        "actor": "acc-tomasz",
+        "title": "Affected services: auth-gateway, card-vault",
+        "details": [],
+        "hash": "09b380b017f709607da9f753b2965a637250f0eb6e2b412c661b0526e81c6ea4",
+        "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "data": "{\n  \"at\": \"2026-11-14T01:20:00.000Z\",\n  \"by\": \"acc-tomasz\",\n  \"kind\": \"impact_services\",\n  \"reason\": null,\n  \"services\": [\n    {\n      \"id\": \"auth-gateway\",\n      \"name\": \"auth-gateway\"\n    },\n    {\n      \"id\": \"card-vault\",\n      \"name\": \"card-vault\"\n    }\n  ]\n}"
+      },
+      {
+        "seq": 2,
+        "at": "2026-11-14T01:40:00.000Z",
+        "type": "fact.recorded",
+        "category": "fact",
+        "actor": "acc-tomasz",
+        "title": "Fact entered: Service downtime",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Value",
+            "text": "3 h"
+          },
+          {
+            "kind": "text",
+            "label": "Legal entity",
+            "text": "Northwind Payments Ltd"
+          },
+          {
+            "kind": "text",
+            "label": "Note",
+            "text": "From the incident bridge: card authorisations down since 01:05."
+          }
+        ],
+        "hash": "27c41372306271a55bd6896c4b36c09322332012e70844c87f8b4634d069782c",
+        "prevHash": "09b380b017f709607da9f753b2965a637250f0eb6e2b412c661b0526e81c6ea4",
+        "data": "{\n  \"fact\": {\n    \"at\": \"2026-11-14T01:40:00.000Z\",\n    \"by\": \"acc-tomasz\",\n    \"entityId\": \"northwind-payments\",\n    \"entry\": {\n      \"kind\": \"value\",\n      \"value\": 3\n    },\n    \"note\": \"From the incident bridge: card authorisations down since 01:05.\",\n    \"path\": \"incident.downtimeHours\"\n  },\n  \"kind\": \"fact\"\n}"
+      },
+      {
+        "seq": 3,
+        "at": "2026-11-14T01:44:00.000Z",
+        "type": "decision.recorded",
+        "category": "decision",
+        "actor": "acc-tomasz",
+        "title": "DORA: Major ICT-related incident",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Decision",
+            "text": "Classification"
+          },
+          {
+            "kind": "text",
+            "label": "Legal entities",
+            "text": "Northwind Payments Ltd"
+          },
+          {
+            "kind": "text",
+            "label": "Rationale",
+            "text": "Critical service down for more than two hours; clients in five Member States."
+          },
+          {
+            "kind": "text",
+            "label": "Rule version",
+            "text": "2026.10"
+          },
+          {
+            "kind": "hash",
+            "label": "Facts hash",
+            "hash": "7f2a0119162128ad93d596788d1f03c07bb38c28c9729be9c499282c162011f8"
+          },
+          {
+            "kind": "text",
+            "label": "Facts reviewed",
+            "text": "Yes"
+          },
+          {
+            "kind": "text",
+            "label": "Facts on record",
+            "text": "2 facts"
+          }
+        ],
+        "hash": "7efc9333aa7014d8869f7477e21f138cada191123f27c2f48edbb26014c7817e",
+        "prevHash": "27c41372306271a55bd6896c4b36c09322332012e70844c87f8b4634d069782c",
+        "data": "{\n  \"decision\": {\n    \"basis\": {\n      \"assessments\": [],\n      \"awarenessAt\": \"2026-11-14T01:12:00.000Z\",\n      \"facts\": [\n        {\n          \"bound\": \"exact\",\n          \"entityId\": \"northwind-payments\",\n          \"path\": \"incident.downtimeHours\",\n          \"source\": {\n            \"at\": \"2026-11-14T01:40:00.000Z\",\n            \"by\": \"acc-tomasz\",\n            \"kind\": \"entered\",\n            \"note\": null,\n            \"overrides\": false\n          },\n          \"value\": 3\n        },\n        {\n          \"bound\": \"at_least\",\n          \"entityId\": \"northwind-payments\",\n          \"path\": \"incident.memberStatesAffected\",\n          \"source\": {\n            \"from\": \"impact\",\n            \"kind\": \"derived\"\n          },\n          \"value\": 5\n        }\n      ],\n      \"factsHash\": \"7f2a0119162128ad93d596788d1f03c07bb38c28c9729be9c499282c162011f8\",\n      \"regimeVersion\": \"2026.10\",\n      \"reviewed\": true\n    },\n    \"decidedAt\": \"2026-11-14T01:44:00.000Z\",\n    \"decidedBy\": \"acc-tomasz\",\n    \"entityIds\": [\n      \"northwind-payments\"\n    ],\n    \"id\": \"d-dora\",\n    \"kind\": \"classification\",\n    \"outcome\": \"major\",\n    \"regimeId\": \"eu-dora\"\n  },\n  \"kind\": \"decision\",\n  \"rationale\": \"Critical service down for more than two hours; clients in five Member States.\"\n}"
+      },
+      {
+        "seq": 4,
+        "at": "2026-11-14T03:20:00.000Z",
+        "type": "draft.saved",
+        "category": "draft",
+        "actor": "acc-tomasz",
+        "title": "Notice saved: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Form",
+            "text": "eu-dora 2026.10 · initial"
+          },
+          {
+            "kind": "text",
+            "label": "Fields",
+            "text": "1 filled from facts, 1 written by a person, 1 empty"
+          },
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          }
+        ],
+        "hash": "fd4a23714bc09fb8642df62317fd608b1140f1050497c41b8bef321347e2dfe6",
+        "prevHash": "7efc9333aa7014d8869f7477e21f138cada191123f27c2f48edbb26014c7817e",
+        "data": "{\n  \"draft\": {\n    \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n    \"fields\": {\n      \"2.10\": {\n        \"origin\": \"missing\",\n        \"sources\": [],\n        \"value\": \"Withheld here: the text is in the Drafts tab and the evidence pack.\"\n      },\n      \"2.4\": {\n        \"origin\": \"person\",\n        \"sources\": [],\n        \"value\": \"Withheld here: the text is in the Drafts tab and the evidence pack.\"\n      },\n      \"2.6\": {\n        \"origin\": \"filled\",\n        \"sources\": [\n          \"impact.memberStates\"\n        ],\n        \"value\": \"Withheld here: the text is in the Drafts tab and the evidence pack.\"\n      }\n    },\n    \"id\": \"v2\",\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"savedAt\": \"2026-11-14T03:20:00.000Z\",\n    \"savedBy\": \"acc-tomasz\",\n    \"template\": {\n      \"id\": \"eu-dora\",\n      \"report\": \"initial\",\n      \"version\": \"2026.10\"\n    },\n    \"version\": 2\n  },\n  \"kind\": \"draft\"\n}"
+      },
+      {
+        "seq": 5,
+        "at": "2026-11-14T04:15:00.000Z",
+        "type": "clock.escalated",
+        "category": "clock",
+        "actor": null,
+        "title": "Owner chased: DORA · Initial notification, Northwind Payments Ltd, 75 % of the time used",
+        "details": [
+          {
+            "kind": "instant",
+            "label": "Due",
+            "at": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "kind": "people",
+            "label": "Asked",
+            "accountIds": [
+              "acc-tomasz"
+            ]
+          }
+        ],
+        "hash": "17ea7aba721cb9dc758bfdf68074a6a032dbdb916d29dd4aaacc8c2fb7da5411",
+        "prevHash": "fd4a23714bc09fb8642df62317fd608b1140f1050497c41b8bef321347e2dfe6",
+        "data": "{\n  \"clockId\": \"from_classification\",\n  \"dueAt\": \"2026-11-14T05:44:00.000Z\",\n  \"extensionId\": null,\n  \"kind\": \"escalation\",\n  \"mentioned\": [\n    \"acc-tomasz\"\n  ],\n  \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n  \"startedAt\": \"2026-11-14T01:44:00.000Z\",\n  \"threshold\": 0.75\n}"
+      },
+      {
+        "seq": 6,
+        "at": "2026-11-14T04:30:00.000Z",
+        "type": "approval.requested",
+        "category": "approval",
+        "actor": "acc-tomasz",
+        "title": "Approval requested: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "details": [
+          {
+            "kind": "text",
+            "label": "Roles asked for",
+            "text": "Legal Approver"
+          },
+          {
+            "kind": "people",
+            "label": "Asked",
+            "accountIds": [
+              "acc-priya"
+            ]
+          }
+        ],
+        "hash": "8870af050c65c3c9293a35738e2a15fc9fc51d6056b999f6463d85ca75014429",
+        "prevHash": "17ea7aba721cb9dc758bfdf68074a6a032dbdb916d29dd4aaacc8c2fb7da5411",
+        "data": "{\n  \"kind\": \"approval_requested\",\n  \"request\": {\n    \"at\": \"2026-11-14T04:30:00.000Z\",\n    \"by\": \"acc-tomasz\",\n    \"id\": \"r1\",\n    \"mentioned\": [\n      \"acc-priya\"\n    ],\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"roles\": [\n      \"legal\"\n    ],\n    \"version\": 2\n  }\n}"
+      },
+      {
+        "seq": 7,
+        "at": "2026-11-14T05:00:00.000Z",
+        "type": "draft.approved",
+        "category": "approval",
+        "actor": "acc-priya",
+        "title": "Approved as Legal Approver: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "details": [
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          },
+          {
+            "kind": "text",
+            "label": "Comment",
+            "text": "Checked against the CBI form."
+          }
+        ],
+        "hash": "0cc3fb5c184f14e2b05ca5ebadfab83d3df6351af3377db041e5bb6f3502a6af",
+        "prevHash": "8870af050c65c3c9293a35738e2a15fc9fc51d6056b999f6463d85ca75014429",
+        "data": "{\n  \"approval\": {\n    \"at\": \"2026-11-14T05:00:00.000Z\",\n    \"by\": \"acc-priya\",\n    \"comment\": \"Checked against the CBI form.\",\n    \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n    \"id\": \"a1\",\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"role\": \"legal\",\n    \"version\": 2\n  },\n  \"kind\": \"draft_approved\"\n}"
+      },
+      {
+        "seq": 8,
+        "at": "2026-11-14T05:35:00.000Z",
+        "type": "draft.exported",
+        "category": "export",
+        "actor": "acc-tomasz",
+        "title": "Notice exported: DORA · Initial notification, Northwind Payments Ltd, version 2 as PDF",
+        "details": [
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          },
+          {
+            "kind": "text",
+            "label": "Flagged details masked",
+            "text": "0"
+          }
+        ],
+        "hash": "c95dfcfa7d11b1734b735b5d24313f267f61aa745d8a5fe2b1cc90a8b75ec402",
+        "prevHash": "0cc3fb5c184f14e2b05ca5ebadfab83d3df6351af3377db041e5bb6f3502a6af",
+        "data": "{\n  \"exported\": {\n    \"at\": \"2026-11-14T05:35:00.000Z\",\n    \"by\": \"acc-tomasz\",\n    \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n    \"format\": \"pdf\",\n    \"id\": \"x1\",\n    \"masked\": 0,\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"version\": 2\n  },\n  \"kind\": \"draft_exported\"\n}"
+      },
+      {
+        "seq": 9,
+        "at": "2026-11-14T05:52:00.000Z",
+        "type": "obligation.submitted",
+        "category": "submission",
+        "actor": "acc-tomasz",
+        "title": "Submitted: DORA · Initial notification, Northwind Payments Ltd",
+        "details": [
+          {
+            "kind": "instant",
+            "label": "Sent",
+            "at": "2026-11-14T05:40:00.000Z"
+          },
+          {
+            "kind": "instant",
+            "label": "Recorded",
+            "at": "2026-11-14T05:52:00.000Z"
+          },
+          {
+            "kind": "text",
+            "label": "Channel",
+            "text": "Regulator portal"
+          },
+          {
+            "kind": "text",
+            "label": "Reference",
+            "text": "CBI-2026-00412"
+          },
+          {
+            "kind": "text",
+            "label": "Version filed",
+            "text": "Version 2"
+          },
+          {
+            "kind": "hash",
+            "label": "Content hash",
+            "hash": "c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4"
+          }
+        ],
+        "hash": "b5cad205b173e355e2ae8f023648d961ad5edf0f8779fd9ff026493e796bce5b",
+        "prevHash": "c95dfcfa7d11b1734b735b5d24313f267f61aa745d8a5fe2b1cc90a8b75ec402",
+        "data": "{\n  \"kind\": \"submission\",\n  \"submission\": {\n    \"channel\": \"portal\",\n    \"draft\": {\n      \"contentHash\": \"c908b2e34ac3895cb6fb37e9d40386a150c477dc70c524fb6bac9c654816cbf4\",\n      \"version\": 2\n    },\n    \"id\": \"s1\",\n    \"obligationKey\": \"northwind-payments:eu-dora:initial\",\n    \"recordedAt\": \"2026-11-14T05:52:00.000Z\",\n    \"recordedBy\": \"acc-tomasz\",\n    \"reference\": \"CBI-2026-00412\",\n    \"submittedAt\": \"2026-11-14T05:40:00.000Z\"\n  }\n}"
+      }
+    ],
+    "omitted": 0,
+    "head": {
+      "seq": 9,
+      "hash": "b5cad205b173e355e2ae8f023648d961ad5edf0f8779fd9ff026493e796bce5b"
+    },
+    "people": [],
+    "degraded": [
+      "people"
+    ],
+    "can": {
+      "exportPack": true
+    }
+  },
+  "empty": {
+    "generatedAt": "2026-11-14T06:10:00.000Z",
+    "issueKey": "INC-412",
+    "entries": [],
+    "omitted": 0,
+    "head": null,
+    "people": [],
+    "degraded": [],
+    "can": {
+      "exportPack": true
+    }
+  },
+  "verified": {
+    "status": "valid",
+    "events": 9,
+    "headHash": "b5cad205b173e355e2ae8f023648d961ad5edf0f8779fd9ff026493e796bce5b",
+    "verifiedAt": "2026-11-14T06:10:00.000Z"
+  },
+  "broken": {
+    "status": "broken",
+    "events": 9,
+    "brokenAt": 3,
+    "reason": "hash_mismatch",
+    "verifiedAt": "2026-11-14T06:10:00.000Z"
+  }
+}

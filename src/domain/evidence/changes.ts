@@ -93,7 +93,21 @@ export type RecordChange =
       readonly kind: 'approval_request_unposted';
       readonly requestId: string;
       readonly at: string;
+    }
+  | {
+      /** The incident's evidence left Clockwork as a pack (F7 P4): who took the record, and when. */
+      readonly kind: 'pack_exported';
+      readonly pack: EvidencePackExport;
     };
+
+/** An evidence pack taken out of Clockwork (F7 P4), recorded once the pack is built. */
+export interface EvidencePackExport {
+  readonly id: string;
+  /** The last event the pack holds: it covers events 1 to this one, not its own export. */
+  readonly coversSeq: number;
+  readonly by: string;
+  readonly at: string;
+}
 
 /** The evidence event type of each kind of change. */
 export const EVENT_TYPE = {
@@ -112,6 +126,7 @@ export const EVENT_TYPE = {
   draft_approval_withdrawn: 'draft.approval_withdrawn',
   approval_requested: 'approval.requested',
   approval_request_unposted: 'approval.request_unposted',
+  pack_exported: 'evidence.pack_exported',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -154,6 +169,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'draft_approval_withdrawn':
       case 'approval_requested':
       case 'approval_request_unposted':
+      case 'pack_exported':
         break;
     }
   }

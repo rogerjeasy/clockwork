@@ -33,6 +33,19 @@ describe('resolveRoles (F1.1 P3)', () => {
     expect(resolveRoles(mapping({}), member())).toEqual([]);
   });
 
+  it('grants Executive and Auditor only through their mapping, never to project admins (F7 V2)', () => {
+    const roles = mapping({ auditor: [group('g-audit')], executive: [projectRole(10300)] });
+    expect(resolveRoles(roles, member({ groupIds: ['g-audit'], projectRoleIds: [10300] }))).toEqual(
+      [
+        { role: 'executive', via: 'mapping' },
+        { role: 'auditor', via: 'mapping' },
+      ],
+    );
+    const bootstrap = resolveRoles(null, member({ projectAdmin: true })).map((held) => held.role);
+    expect(bootstrap).not.toContain('executive');
+    expect(bootstrap).not.toContain('auditor');
+  });
+
   it('grants a mapped role through a group or a project role on this project', () => {
     const roles = mapping({ legal: [group('g-legal')], account: [projectRole(10200)] });
     expect(resolveRoles(roles, member({ groupIds: ['g-legal'] }))).toEqual([

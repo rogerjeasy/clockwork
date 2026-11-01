@@ -139,7 +139,7 @@ export async function setup(
   /** The same incident read by a deploy that ships other templates. */
   const withTemplates = (templates: readonly Template[]) =>
     createDraftService({ ...deps, templates });
-  return { service, incidents, record, rendered, withTemplates, events, comments };
+  return { service, deps, incidents, record, rendered, withTemplates, events, comments };
 }
 
 export const save = (

@@ -1,4 +1,7 @@
+import { createHash } from 'node:crypto';
 import type { EntityProfile } from '@clockwork/shared/rules';
+import { EVENT_TYPE } from '../domain/evidence/changes';
+import { nextEvent, type EvidenceEvent } from '../domain/evidence/chain';
 import { firedEscalations } from '../domain/escalation/escalations';
 import { enteredFactsOf } from '../domain/classify/entered';
 import { approvalsOf, requestsOf, withdrawalsOf } from '../domain/drafts/approvals';
@@ -8,13 +11,20 @@ import { foldChanges, type RecordChange } from '../domain/evidence/changes';
 import { PermissionError } from '../platform/errors';
 import type { AccessPort, ProjectAccess } from '../ports/access';
 import type { BoardEventsPort } from '../ports/boardEvents';
-import type { AppendRequest, IncidentStorePort, LoadedIncident } from '../ports/incidentStore';
+import type {
+  AppendRequest,
+  IncidentStorePort,
+  LoadedIncident,
+  StoredEvent,
+} from '../ports/incidentStore';
 import type { JiraIssue, JiraPort, JiraUser } from '../ports/jira';
 import type { ProfileStorePort } from '../ports/profileStore';
 import type { SettingStore, SettingVersion, SettingWrite } from '../ports/settings';
 
 // In-memory ports for service tests. They behave like the adapters' contracts:
 // idempotency keys are honoured and records are folded from applied changes.
+
+const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 
 export interface MemoryIncidentStore extends IncidentStorePort {
   /** Every request appended, in order. */
@@ -52,6 +62,25 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
     },
     loadMany(issueIds) {
       return Promise.resolve(issueIds.map(loaded));
+    },
+    chain(issueId) {
+      // Hashed for real, as the SQL store writes them, so verification can be tested end to end.
+      let last: EvidenceEvent | null = null;
+      const events: StoredEvent[] = forIssue(issueId).map((request) => {
+        last = nextEvent(
+          last,
+          {
+            issueKey: request.issueKey,
+            type: EVENT_TYPE[request.change.kind],
+            payload: request.change,
+            actor: request.actor,
+            at: request.at,
+          },
+          sha256,
+        );
+        return { ...last, change: request.change };
+      });
+      return Promise.resolve(events);
     },
     activeSince(since, limit) {
       const latest = new Map<string, string>();
@@ -173,9 +202,12 @@ export function fakeJira(
   users: readonly JiraUser[] | 'forbidden' = [],
 ): JiraPort {
   return {
-    // Each key is its own issue, with its own id, unless it is the issue given.
+    // Each key is its own issue, with its own id, unless it is the issue given,
+    // asked for by its key or, as Jira also accepts, by its id.
     getIssue: (key) =>
-      Promise.resolve({ ...issue, key, id: key === issue.key ? issue.id : `id-${key}` }),
+      Promise.resolve(
+        key === issue.key || key === issue.id ? issue : { ...issue, key, id: `id-${key}` },
+      ),
     getUsers: (ids) =>
       users === 'forbidden'
         ? Promise.reject(new PermissionError())

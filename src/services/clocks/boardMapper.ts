@@ -184,6 +184,7 @@ export function toBoard(source: BoardSource): Board {
         addManual: profile !== null && allowsManual(facts, false),
         useDemoProfile: profile === null && allows('profile.useDemo', facts),
         draft: allows('draft.view', facts),
+        evidence: allows('evidence.view', facts),
       },
     },
   };

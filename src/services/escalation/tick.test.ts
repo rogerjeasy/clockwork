@@ -6,6 +6,7 @@ import type { CommentBody, CommentPort } from '../../ports/comments';
 import type { TrackedIncident } from '../../ports/jira';
 import { createMemoryIncidentStore, createMemoryProfileStore } from '../../testing/fakes';
 import { createTickService } from './tick';
+import { segmentText } from '../../testing/comments';
 
 const INCIDENT: TrackedIncident = {
   id: '10042',
@@ -120,13 +121,7 @@ function setup(
 }
 
 const text = (body: CommentBody | undefined) =>
-  (body ?? [])
-    .map((paragraph) =>
-      paragraph
-        .map((segment) => (segment.kind === 'text' ? segment.text : `@${segment.accountId}`))
-        .join(''),
-    )
-    .join('\n');
+  (body ?? []).map((paragraph) => paragraph.map(segmentText).join('')).join('\n');
 
 describe('tick', () => {
   it('looks back 90 days for incidents, at most 500 per run', async () => {

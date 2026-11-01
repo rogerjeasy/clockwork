@@ -116,8 +116,17 @@ describe('getBoard with the demo profile', () => {
         useDemoProfile: false,
         // The DPO drafts data-risk notices (F5 D6).
         draft: true,
+        // and reads the evidence (F7 V1).
+        evidence: true,
       },
     });
+  });
+
+  it('offers the Evidence tab to an Auditor, who drafts nothing (F7 V1)', async () => {
+    const board = await service({
+      access: { roles: ['auditor'], source: 'mapped', jiraAdmin: false, canEditIssues: false },
+    }).clocks.getBoard('INC-412', 'acc-tomasz');
+    expect(board.access.can).toMatchObject({ draft: false, evidence: true });
   });
 
   it('names the people who decided, so the board can say who confirmed', async () => {

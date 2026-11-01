@@ -14,6 +14,7 @@ import {
   savedForApproval,
   setup,
 } from '../../testing/draftFixtures';
+import { segmentText } from '../../testing/comments';
 
 const requesting = (
   overrides: Partial<InputOf<'v1.drafts.requestApproval'>> = {},
@@ -24,11 +25,7 @@ const requesting = (
   ...overrides,
 });
 
-const text = (body: CommentBody) =>
-  body
-    .flat()
-    .map((s) => (s.kind === 'text' ? s.text : `@${s.accountId}`))
-    .join('');
+const text = (body: CommentBody) => body.flat().map(segmentText).join('');
 
 describe('DraftService.requestApproval (F6.2 R2–R5)', () => {
   it('records the request, then @mentions everyone who could approve in an internal comment', async () => {

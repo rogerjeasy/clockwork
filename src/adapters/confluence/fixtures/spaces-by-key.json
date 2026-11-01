@@ -1,0 +1,13 @@
+{
+  "results": [
+    {
+      "id": "98305",
+      "key": "CWRR",
+      "name": "Regulatory Records",
+      "type": "global",
+      "status": "current",
+      "_links": { "webui": "/spaces/CWRR" }
+    }
+  ],
+  "_links": { "base": "https://northwind.atlassian.net/wiki" }
+}

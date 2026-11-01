@@ -98,6 +98,18 @@ export interface ObligationView {
   };
 }
 
+/** An obligation as every surface and file names it: "DORA · Initial notification". */
+export function obligationTitle(obligation: Pick<ObligationView, 'regime' | 'label'>): string {
+  return `${obligation.regime.shortName} · ${obligation.label}`;
+}
+
+/** Whom the notice goes to, in full; a regulator not named yet reads by its key. */
+export function counterpartName(obligation: Pick<ObligationView, 'counterpart'>): string {
+  const { counterpart } = obligation;
+  if (counterpart.kind === 'regulator') return counterpart.name;
+  return counterpart.kind === 'party' ? counterpart.name : counterpart.regulator;
+}
+
 /** Identifies the clock window that escalation thresholds are measured on. */
 export interface EscalationWindow {
   readonly clockId: string;

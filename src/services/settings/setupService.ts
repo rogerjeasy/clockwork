@@ -1,4 +1,9 @@
-import { MAPPABLE_ROLES, type OutputOf, type RoleMapping } from '@clockwork/shared';
+import {
+  MAPPABLE_ROLES,
+  type OutputOf,
+  type RecordSiteView,
+  type RoleMapping,
+} from '@clockwork/shared';
 import type { Regime } from '@clockwork/shared/rules';
 import { heldBy } from '../../domain/access/roles';
 import { entityReadiness } from '../../domain/profile/readiness';
@@ -8,7 +13,7 @@ import type { SettingStore } from '../../ports/settings';
 import { readinessView } from '../profile/views';
 import { regimeSummary } from './regimeSummary';
 
-type View = OutputOf<'v1.setup.get'>;
+type View = OutputOf<'v2.setup.get'>;
 
 export interface SetupServiceDeps {
   readonly profiles: Pick<ProfileStorePort, 'current'>;
@@ -16,6 +21,8 @@ export interface SetupServiceDeps {
   readonly catalogue: Pick<ImpactCataloguePort, 'get'>;
   readonly regimes: readonly Regime[];
   readonly now: () => string;
+  /** Where the Confluence record stands (F7 C9); absent where it is not wired. */
+  readonly record?: () => Promise<RecordSiteView>;
 }
 
 export interface SetupService {
@@ -27,10 +34,12 @@ export function createSetupService(deps: SetupServiceDeps): SetupService {
   return {
     async get() {
       const now = deps.now();
-      const [profile, mapping, catalogue] = await Promise.all([
+      const [profile, mapping, catalogue, record] = await Promise.all([
         deps.profiles.current(),
         deps.mapping.current(),
         deps.catalogue.get(),
+        // The rest of the page never waits on Confluence failing: the card is left out.
+        deps.record?.().catch(() => undefined),
       ]);
       const entities = profile?.doc.entities ?? [];
       const readiness = entities.map((entity) =>
@@ -63,6 +72,7 @@ export function createSetupService(deps: SetupServiceDeps): SetupService {
           customers: catalogue.catalogue.customers.length,
         },
         regimes: deps.regimes.map(regimeSummary),
+        ...(record && { record }),
       };
     },
   };

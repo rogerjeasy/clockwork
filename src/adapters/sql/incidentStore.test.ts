@@ -401,6 +401,86 @@ describe('SqlIncidentStore.load', () => {
   });
 });
 
+describe('SqlIncidentStore.chain', () => {
+  const pause: RecordChange = {
+    kind: 'pause',
+    pause: {
+      id: 'p1',
+      obligationKey: 'np:eu-dora:initial',
+      pausedAt: '2026-11-14T02:00:00.000Z',
+      resumedAt: null,
+      reason: 'Waiting for the regulator.',
+    },
+  };
+  const first = nextEvent(
+    null,
+    {
+      issueKey: 'INC-412',
+      type: 'decision.recorded',
+      payload: decision,
+      actor: 'acc-tomasz',
+      at: '2026-11-14T01:44:00.000Z',
+    },
+    sha256,
+  );
+  // Written when the issue had another key: the hash covers the key at the time.
+  const second = nextEvent(
+    first,
+    {
+      issueKey: 'OPS-7',
+      type: 'clock.paused',
+      payload: pause,
+      actor: 'system',
+      at: '2026-11-14T02:00:00.000Z',
+    },
+    sha256,
+  );
+  const row = (event: typeof first) => ({
+    seq: String(event.seq),
+    issue_key: event.issueKey,
+    type: event.type,
+    payload_json: canonicalJson(event.payload),
+    actor: event.actor,
+    at: event.at,
+    prev_hash: event.prevHash,
+    hash: event.hash,
+  });
+
+  it('reads every event exactly as hashed, oldest first, with the change it records', async () => {
+    const { client, calls } = scripted([row(first), row(second)]);
+    const events = await store(client).chain('10042');
+    expect(calls[0]).toEqual({
+      query:
+        'SELECT seq, issue_key, type, payload_json, actor, at, prev_hash, hash FROM incident_event WHERE issue_id = ? ORDER BY seq',
+      params: ['10042'],
+    });
+    expect(events).toEqual([
+      { ...first, change: decision },
+      { ...second, change: pause },
+    ]);
+  });
+
+  it('keeps an event this version does not model, and one it cannot read, without interpreting them', async () => {
+    const later = { ...row(first), type: 'note.added', payload_json: '{"text":"later"}' };
+    const damaged = { ...row(second), payload_json: '{"kind":"pause"}' };
+    const garbled = { ...row(second), seq: '3', payload_json: 'not json' };
+    const { client } = scripted([later, damaged, garbled]);
+    const events = await store(client).chain('10042');
+    expect(events.map((event) => event.change)).toEqual([null, null, null]);
+    expect(events[0]?.payload).toEqual({ text: 'later' });
+    expect(events[1]?.payload).toEqual({ kind: 'pause' });
+    // Its hash can no longer match, which verification reports.
+    expect(events[2]?.payload).toEqual({ unreadable: 'not json' });
+  });
+
+  it('refuses a row without its place in the chain, and reads a damaged hash for verification to report', async () => {
+    const { client } = scripted([{ ...row(first), seq: 'x' }]);
+    await expect(store(client).chain('10042')).rejects.toBeInstanceOf(IntegrityError);
+    const damaged = scripted([{ ...row(first), hash: 'short' }]);
+    await expect(store(damaged.client).chain('10042')).resolves.toMatchObject([{ hash: 'short' }]);
+  });
+});
+
 describe('SqlIncidentStore.loadMany', () => {
   const row = (issueId: string, seq: number) => ({
     issue_id: issueId,

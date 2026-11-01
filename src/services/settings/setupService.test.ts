@@ -39,6 +39,8 @@ describe('SetupService.get (F1.1 P10)', () => {
       { role: 'legal', holding: 'project_admins', mapped: 0 },
       { role: 'dpo', holding: 'project_admins', mapped: 0 },
       { role: 'account', holding: 'nobody', mapped: 0 },
+      { role: 'executive', holding: 'nobody', mapped: 0 },
+      { role: 'auditor', holding: 'nobody', mapped: 0 },
     ]);
     expect(view.regimes.map((regime) => regime.id)).toEqual(BUILTIN_REGIMES.map((r) => r.id));
   });
@@ -75,5 +77,39 @@ describe('SetupService.get (F1.1 P10)', () => {
     }).get();
     expect(view.profile.status).toBe('incomplete');
     expect(view.profile.readiness[0]?.missing).toEqual(['dora', 'gdpr']);
+  });
+});
+
+describe('SetupService.get, the Confluence record (F7 C9)', () => {
+  const record = {
+    status: 'ready' as const,
+    space: { key: 'CWRR', url: null, managedAccess: true, readerGroups: 1 },
+    projectRolesOnly: false,
+  };
+
+  it('says where the Confluence record stands', async () => {
+    const service = createSetupService({
+      profiles: createMemoryProfileStore(DEMO_PROFILE, '2026-11-01T09:00:00.000Z'),
+      mapping: createMemorySettingStore<RoleMapping>(null),
+      catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
+      regimes: BUILTIN_REGIMES,
+      now: () => NOW,
+      record: () => Promise.resolve(record),
+    });
+    await expect(service.get()).resolves.toMatchObject({ record });
+  });
+
+  it('still shows the rest of the page when Confluence cannot be asked', async () => {
+    const service = createSetupService({
+      profiles: createMemoryProfileStore(DEMO_PROFILE, '2026-11-01T09:00:00.000Z'),
+      mapping: createMemorySettingStore<RoleMapping>(null),
+      catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
+      regimes: BUILTIN_REGIMES,
+      now: () => NOW,
+      record: () => Promise.reject(new Error('Confluence is down')),
+    });
+    const view = await service.get();
+    expect(view.record).toBeUndefined();
+    expect(view.profile.status).toBe('ready');
   });
 });

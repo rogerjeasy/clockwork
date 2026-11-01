@@ -28,6 +28,16 @@
           "role": "account",
           "holding": "nobody",
           "mapped": 0
+        },
+        {
+          "role": "executive",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "auditor",
+          "holding": "nobody",
+          "mapped": 0
         }
       ],
       "catalogue": null,
@@ -195,6 +205,16 @@
         },
         {
           "role": "account",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "executive",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "auditor",
           "holding": "nobody",
           "mapped": 0
         }
@@ -392,6 +412,16 @@
           "role": "account",
           "holding": "mapped",
           "mapped": 1
+        },
+        {
+          "role": "executive",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "auditor",
+          "holding": "nobody",
+          "mapped": 0
         }
       ],
       "catalogue": {
@@ -469,6 +499,16 @@
           "role": "account",
           "holding": "nobody",
           "principals": []
+        },
+        {
+          "role": "executive",
+          "holding": "nobody",
+          "principals": []
+        },
+        {
+          "role": "auditor",
+          "holding": "nobody",
+          "principals": []
         }
       ],
       "changed": null,
@@ -516,6 +556,16 @@
               "found": true
             }
           ]
+        },
+        {
+          "role": "executive",
+          "holding": "nobody",
+          "principals": []
+        },
+        {
+          "role": "auditor",
+          "holding": "nobody",
+          "principals": []
         }
       ],
       "changed": {
@@ -578,6 +628,16 @@
               "found": true
             }
           ]
+        },
+        {
+          "role": "executive",
+          "holding": "nobody",
+          "principals": []
+        },
+        {
+          "role": "auditor",
+          "holding": "nobody",
+          "principals": []
         }
       ],
       "changed": {

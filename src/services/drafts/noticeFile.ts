@@ -3,7 +3,11 @@ import type { EntityProfile, Template, TemplateReport } from '@clockwork/shared/
 import type { DraftApproval } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
 import { noticeDocument, noticeJson, type NoticeDocument } from '../../domain/drafts/export';
-import type { ObligationView } from '../../domain/obligations/view';
+import {
+  counterpartName,
+  obligationTitle,
+  type ObligationView,
+} from '../../domain/obligations/view';
 import { NotFoundError, RuleError } from '../../platform/errors';
 import type { NoticeRendererPort } from '../../ports/noticeRenderer';
 import { approvalsFor } from '../../domain/drafts/approvals';
@@ -40,14 +44,6 @@ export function onCurrentEdition(notice: Notice, version: DraftVersion): boolean
   );
 }
 
-export const noticeTitle = (o: ObligationView) => `${o.regime.shortName} · ${o.label}`;
-
-function fullCounterpart(obligation: ObligationView): string {
-  const { counterpart } = obligation;
-  if (counterpart.kind === 'regulator') return counterpart.name;
-  return counterpart.kind === 'party' ? counterpart.name : counterpart.regulator;
-}
-
 /** Names the first required fields still empty, so the person knows where to go. */
 export function missingMessage(ids: readonly string[], before: 'to export' | 'before approval') {
   const shown = ids.slice(0, 5).join(', ');
@@ -68,18 +64,34 @@ export function exportable(notice: Notice, snapshot: ExportSnapshot, versionNumb
 /** The export model of a saved version, refused while a required field is empty (F5.2 E4). */
 export function exportDocument(
   snapshot: ExportSnapshot,
+  found: ReturnType<typeof exportable>,
+  nameOf: (accountId: string) => string,
+): NoticeDocument {
+  const doc = savedDocument(snapshot, found, nameOf);
+  if (doc.missingRequired.length > 0) {
+    throw new RuleError(missingMessage(doc.missingRequired, 'to export'));
+  }
+  return doc;
+}
+
+/**
+ * The export model of a saved version as it stands, gaps included: a version
+ * already filed is evidence as it was, so the evidence pack never refuses it (F7 P2).
+ */
+export function savedDocument(
+  snapshot: ExportSnapshot,
   { notice, version }: ReturnType<typeof exportable>,
   nameOf: (accountId: string) => string,
 ): NoticeDocument {
   const { obligation } = notice;
-  const doc = noticeDocument({
+  return noticeDocument({
     template: notice.template,
     report: notice.report,
     version,
     context: {
       issueKey: snapshot.issue.key,
-      obligationTitle: noticeTitle(obligation),
-      counterpart: fullCounterpart(obligation),
+      obligationTitle: obligationTitle(obligation),
+      counterpart: counterpartName(obligation),
       entityName: notice.profile.entities.find((e) => e.id === obligation.entityId)?.name ?? null,
       savedByName: nameOf(version.savedBy),
       approval: {
@@ -97,10 +109,6 @@ export function exportDocument(
       exportedAt: snapshot.now,
     },
   });
-  if (doc.missingRequired.length > 0) {
-    throw new RuleError(missingMessage(doc.missingRequired, 'to export'));
-  }
-  return doc;
 }
 
 const MEDIA_TYPE = {
@@ -114,6 +122,22 @@ export async function noticeFile(
   format: NoticeFormat,
   renderer: NoticeRendererPort,
 ): Promise<OutputOf<'v1.drafts.export'>> {
+  const { filename, file } = await noticeBytes(doc, format, renderer);
+  return {
+    filename,
+    mediaType: MEDIA_TYPE[format],
+    base64: Buffer.from(file.bytes).toString('base64'),
+    masked: doc.masked,
+    approximated: file.approximated,
+  };
+}
+
+/** A notice's file name and bytes, as a download and inside an evidence pack. */
+export async function noticeBytes(
+  doc: NoticeDocument,
+  format: NoticeFormat,
+  renderer: NoticeRendererPort,
+) {
   const filename = `${doc.issueKey}-${doc.regime}-${doc.report.id}-v${String(doc.version)}.${format}`;
   const file =
     format === 'pdf'
@@ -122,11 +146,5 @@ export async function noticeFile(
           bytes: new TextEncoder().encode(`${JSON.stringify(noticeJson(doc), null, 2)}\n`),
           approximated: false,
         };
-  return {
-    filename,
-    mediaType: MEDIA_TYPE[format],
-    base64: Buffer.from(file.bytes).toString('base64'),
-    masked: doc.masked,
-    approximated: file.approximated,
-  };
+  return { filename, file };
 }

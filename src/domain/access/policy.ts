@@ -17,7 +17,9 @@ export type Capability =
   | 'settings.manage'
   | 'settings.view'
   | 'profile.edit'
-  | 'catalogue.edit';
+  | 'catalogue.edit'
+  | 'evidence.view'
+  | 'evidence.export';
 
 /** What the access check knows about a caller on one project. */
 export interface AccessFacts {
@@ -63,6 +65,10 @@ const ANY_DRAFTER: readonly Role[] = [
 const ANY_SUBMITTER: readonly Role[] = [
   ...new Set([...Object.values(SUBMITTERS).flat(), ...MANUAL_SUBMITTERS, ...CONTRACT_SUBMITTERS]),
 ];
+
+// The evidence record and its pack go to those who answer to a supervisor or
+// audit them (DESIGN.md §4, F7 V1); the Account Owner keeps the customer notices.
+const EVIDENCE_READERS: readonly Role[] = ['compliance', 'legal', 'dpo', 'executive', 'auditor'];
 
 const holdsAny = (facts: AccessFacts, roles: readonly Role[]) =>
   facts.roles.some((role) => roles.includes(role));
@@ -116,6 +122,9 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
       // Site-wide like the demo profile, but compliance work: a Compliance Owner
       // may edit it too, when the facts are site roles, granted through a group (P2).
       return facts.jiraAdmin || facts.roles.includes('compliance');
+    case 'evidence.view':
+    case 'evidence.export':
+      return holdsAny(facts, EVIDENCE_READERS);
     case 'catalogue.edit':
       // Site-wide like the profile: services are compliance work, customers and
       // their contract clauses the Account Owner's (F1.2 C2).

@@ -1,22 +1,27 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { contracts, type PanelContractKey } from '@clockwork/shared';
 import api from '@forge/api';
+import { Queue } from '@forge/events';
 import { publish } from '@forge/realtime';
 import Resolver from '@forge/resolver';
 import sql from '@forge/sql';
 import { z } from 'zod';
+import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
 import { createCommentAdapter } from '../adapters/jira/commentAdapter';
 import { createBoardEvents } from '../adapters/realtime/boardEvents';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapter';
+import { createEvidencePdf } from '../adapters/pdf/evidencePdf';
 import { createNoticePdf } from '../adapters/pdf/noticePdf';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
 import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
+import { createSqlRecordStateStore } from '../adapters/sql/recordStateStore';
 import { createSqlRoleMappingStore } from '../adapters/sql/roleMappingStore';
+import { createZipArchive } from '../adapters/zip/zipArchive';
 import { allows, type Capability } from '../domain/access/policy';
 import {
   BUILTIN_REGIMES,
@@ -32,6 +37,9 @@ import type { RequestContext } from '../platform/requestContext';
 import { createClassifyService } from '../services/classify/classifyService';
 import { createClockService } from '../services/clocks/clockService';
 import { createDraftService } from '../services/drafts/draftService';
+import { createEvidenceService } from '../services/evidence/evidenceService';
+import { recordStatusOf } from '../services/evidence/recordService';
+import { withRecordSync } from '../services/evidence/recordTrigger';
 import { createImpactService } from '../services/impact/impactService';
 
 // Composition root for the issue panel: dependencies are built once per
@@ -58,7 +66,16 @@ const access = createCachedAccess(
   }),
   { ttlMs: 5 * 60_000, now: () => Date.now() },
 );
-const incidents = createSqlIncidentStore({ client: sqlClient, sha256 });
+const recordQueue = createRecordQueue({
+  push: (event) => new Queue({ key: 'regulatory-record' }).push(event),
+});
+const recordState = createSqlRecordStateStore({ client: sqlClient, now: nowIso });
+// Every change that lands schedules the incident's Confluence record (F7 C4).
+const incidents = withRecordSync(
+  createSqlIncidentStore({ client: sqlClient, sha256 }),
+  recordQueue,
+  logger,
+);
 const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
 const events = createBoardEvents({ publish, logger });
 const catalogue = createSqlCatalogueStore({ client: sqlClient, sha256 });
@@ -110,6 +127,9 @@ const impact = createImpactService({
   events,
 });
 
+const PRODUCER = 'Clockwork for Jira Service Management';
+const noticeRenderer = createNoticePdf({ producer: PRODUCER });
+
 const drafts = createDraftService({
   jira,
   incidents,
@@ -119,7 +139,7 @@ const drafts = createDraftService({
   access,
   regimes: BUILTIN_REGIMES,
   templates: BUILTIN_TEMPLATES,
-  renderer: createNoticePdf({ producer: 'Clockwork for Jira Service Management' }),
+  renderer: noticeRenderer,
   now: nowIso,
   newId: randomUUID,
   sha256,
@@ -129,6 +149,27 @@ const drafts = createDraftService({
     requestJira: (path, init) => api.asApp().requestJira(path, init),
     http,
   }),
+});
+
+const evidence = createEvidenceService({
+  jira,
+  incidents,
+  profiles,
+  catalogue,
+  organizations,
+  access,
+  regimes: BUILTIN_REGIMES,
+  templates: BUILTIN_TEMPLATES,
+  noticeRenderer,
+  recordRenderer: createEvidencePdf({ producer: PRODUCER }),
+  archive: createZipArchive(),
+  recordStatus: (issueId, headSeq) => recordStatusOf(recordState, issueId, headSeq),
+  recordQueue,
+  sha256Bytes: (bytes) => createHash('sha256').update(bytes).digest('hex'),
+  now: nowIso,
+  newId: randomUUID,
+  sha256,
+  events,
 });
 
 const projectScope = z.object({ projectKey: z.string() });
@@ -162,6 +203,8 @@ const defineHandler = createHandlerFactory({
     'settings.view': () => Promise.resolve(false),
     'profile.edit': () => Promise.resolve(false),
     'catalogue.edit': () => Promise.resolve(false),
+    'evidence.view': byRole('evidence.view'),
+    'evidence.export': byRole('evidence.export'),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),
@@ -311,6 +354,43 @@ const handlers = {
     capability: 'draft.view',
     scope: issueScope,
     run: ({ scope, caller, input }) => drafts.export(scope.issueKey, caller.accountId, input),
+  }),
+  // The Evidence tab and pack (F7): the evidence roles, checked again by the service.
+  'v1.evidence.get': defineHandler({
+    contract: contracts['v1.evidence.get'],
+    capability: 'evidence.view',
+    scope: issueScope,
+    run: ({ scope, caller }) => evidence.get(scope.issueKey, caller.accountId),
+  }),
+  'v1.evidence.verify': defineHandler({
+    contract: contracts['v1.evidence.verify'],
+    capability: 'evidence.view',
+    scope: issueScope,
+    run: async ({ scope, caller, requestId }) => {
+      const check = await evidence.verify(scope.issueKey, caller.accountId);
+      // A broken chain means stored evidence changed: worth an alert (F7 V7).
+      if (check.status === 'broken') {
+        logger.error('evidence.chain_broken', {
+          component: 'evidence',
+          requestId,
+          issueKey: scope.issueKey,
+          outcome: check.reason,
+        });
+      }
+      return check;
+    },
+  }),
+  'v1.evidence.exportPack': defineHandler({
+    contract: contracts['v1.evidence.exportPack'],
+    capability: 'evidence.export',
+    scope: issueScope,
+    run: ({ scope, caller, input }) => evidence.exportPack(scope.issueKey, caller.accountId, input),
+  }),
+  'v1.evidence.syncRecord': defineHandler({
+    contract: contracts['v1.evidence.syncRecord'],
+    capability: 'evidence.view',
+    scope: issueScope,
+    run: ({ scope, caller }) => evidence.syncRecord(scope.issueKey, caller.accountId),
   }),
 } satisfies Record<PanelContractKey, unknown>;
 

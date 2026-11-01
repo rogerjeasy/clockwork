@@ -162,3 +162,19 @@ describe('allowsDraft (F5 D6, DESIGN.md §4)', () => {
     expect(allows('catalogue.edit', as(['legal', 'dpo']))).toBe(false);
   });
 });
+
+describe('evidence (F7 V1, DESIGN.md §4)', () => {
+  it('lets Compliance, Legal, the DPO, Executives and Auditors read and export the evidence', () => {
+    for (const role of ['compliance', 'legal', 'dpo', 'executive', 'auditor'] as const) {
+      expect(allows('evidence.view', as([role]))).toBe(true);
+      expect(allows('evidence.export', as([role]))).toBe(true);
+    }
+  });
+
+  it('keeps it from responders and from the Account Owner, who has the customer notices', () => {
+    for (const roles of [[], ['account']] as const) {
+      expect(allows('evidence.view', as(roles, true, true))).toBe(false);
+      expect(allows('evidence.export', as(roles, true, true))).toBe(false);
+    }
+  });
+});

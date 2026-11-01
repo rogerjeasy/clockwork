@@ -41,6 +41,9 @@ describe('RolesService.get (F1.1 P3)', () => {
       ['legal', 'project_admins'],
       ['dpo', 'project_admins'],
       ['account', 'nobody'],
+      // Evidence readers have no stand-in either (F7 V2).
+      ['executive', 'nobody'],
+      ['auditor', 'nobody'],
     ]);
     expect(view.changed).toBeNull();
   });

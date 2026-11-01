@@ -1,3 +1,5 @@
+import { AppError, UpstreamUnavailable } from './errors';
+
 // Only these fields are ever written. Anything else is dropped, so incident
 // text, draft content and personal data cannot reach Forge logs by accident.
 const ALLOWED_FIELDS = [
@@ -13,6 +15,8 @@ const ALLOWED_FIELDS = [
   'status',
   'upstreamCode',
   'attempt',
+  // The product API a refusal came from, without its query: `PUT /wiki/rest/api/content/{id}/…`.
+  'operation',
   // Counts from the scheduled tick.
   'incidents',
   'escalated',
@@ -55,5 +59,26 @@ export function createLogger(sink: Sink = console): Logger {
     error: (event, fields) => {
       write('error', event, fields);
     },
+  };
+}
+
+/** Error fields safe to log: names and HTTP status only, never messages or bodies. */
+export function errorFields(error: unknown): LogFields {
+  const name = error instanceof Error ? error.name : 'unknown';
+  // The cause's name tells a schema mismatch (ZodError) from a refusal.
+  const cause =
+    error instanceof Error && error.cause instanceof Error ? `:${error.cause.name}` : '';
+  // A platform client's own error code (Forge events' InternalServerError
+  // carries one) names the refusal without its message.
+  const code =
+    error instanceof Error
+      ? (error.cause as { errorCode?: unknown } | undefined)?.errorCode
+      : undefined;
+  return {
+    errorCode: error instanceof AppError ? error.code : 'INTERNAL',
+    errorName: `${name}${cause}`,
+    ...(error instanceof UpstreamUnavailable &&
+      error.status !== undefined && { status: error.status }),
+    ...((typeof code === 'string' || typeof code === 'number') && { upstreamCode: code }),
   };
 }

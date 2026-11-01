@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createLogger } from './logger';
+import { PermissionError, UpstreamUnavailable } from './errors';
+import { createLogger, errorFields } from './logger';
 
 function fakeSink() {
   return { log: vi.fn(), warn: vi.fn(), error: vi.fn() };
@@ -48,5 +49,28 @@ describe('createLogger', () => {
     const sink = fakeSink();
     createLogger(sink).info('x', { requestId: { nested: true } } as never);
     expect(JSON.parse(String(sink.log.mock.calls[0]?.[0]))).toEqual({ level: 'info', event: 'x' });
+  });
+});
+
+describe('errorFields', () => {
+  it('describes an error by its code, names and HTTP status, never its message', () => {
+    expect(
+      errorFields(new UpstreamUnavailable(undefined, { status: 409, cause: new TypeError('x') })),
+    ).toEqual({
+      errorCode: 'UPSTREAM_UNAVAILABLE',
+      errorName: 'UpstreamUnavailable:TypeError',
+      status: 409,
+    });
+    expect(errorFields(new PermissionError())).toEqual({
+      errorCode: 'PERMISSION',
+      errorName: 'PermissionError',
+    });
+    expect(errorFields('boom')).toEqual({ errorCode: 'INTERNAL', errorName: 'unknown' });
+    const refused = Object.assign(new Error('queue says no'), { errorCode: 'QUEUE_NOT_FOUND' });
+    expect(errorFields(new UpstreamUnavailable(undefined, { cause: refused }))).toEqual({
+      errorCode: 'UPSTREAM_UNAVAILABLE',
+      errorName: 'UpstreamUnavailable:Error',
+      upstreamCode: 'QUEUE_NOT_FOUND',
+    });
   });
 });

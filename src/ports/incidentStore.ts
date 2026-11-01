@@ -9,8 +9,9 @@ import type { DraftVersion } from '../domain/drafts/draft';
 import type { AffectedServicesRecord } from '../domain/impact/resolve';
 import type { RecordChange } from '../domain/evidence/changes';
 import type { IncidentRecords } from '../domain/obligations/records';
+import type { StoredEvent } from '../domain/evidence/timeline';
 
-export type { IncidentRecords, RecordChange };
+export type { IncidentRecords, RecordChange, StoredEvent };
 
 /** The last event of an incident's chain: what the next write must follow. */
 export interface ChainHead {
@@ -68,6 +69,8 @@ export interface IncidentStorePort {
   load(issueId: string): Promise<LoadedIncident>;
   /** Many incidents at once, for pages across incidents: one answer per id, in the order asked. */
   loadMany(issueIds: readonly string[]): Promise<readonly LoadedIncident[]>;
+  /** Every event of the incident exactly as stored, oldest first (F7 V6). */
+  chain(issueId: string): Promise<readonly StoredEvent[]>;
   findApplied(idempotencyKey: string): Promise<AppliedRequest | null>;
   /** Issue ids with events at or after `since`, most recently active first, at most `limit`. */
   activeSince(since: string, limit: number): Promise<readonly string[]>;

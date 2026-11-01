@@ -1,7 +1,7 @@
 import type { OutputOf } from '@clockwork/shared';
 import type { Regime } from '@clockwork/shared/rules';
 
-type RegimeSummary = OutputOf<'v1.setup.get'>['regimes'][number];
+type RegimeSummary = OutputOf<'v2.setup.get'>['regimes'][number];
 
 /** A regime as the setup and the profile editor name it: no rule detail. */
 export function regimeSummary(regime: Regime): RegimeSummary {

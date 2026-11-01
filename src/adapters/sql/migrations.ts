@@ -93,6 +93,17 @@ export const MIGRATIONS: readonly Migration[] = [
       UNIQUE KEY uq_setting_event_idempotency (idempotency_key)
     )`,
   },
+  // Where the Confluence record stands (F7.3): the space, whether Confluence
+  // answered, and each incident's page. Bookkeeping only; the evidence log
+  // stays the record, and a lost row is found again by key and title.
+  {
+    name: 'v006_record_state',
+    statement: `CREATE TABLE IF NOT EXISTS record_state (
+      id VARCHAR(64) NOT NULL PRIMARY KEY,
+      doc_json MEDIUMTEXT NOT NULL,
+      updated_at VARCHAR(32) NOT NULL
+    )`,
+  },
 ];
 
 /** The part of `@forge/sql`'s migration runner this module uses. */

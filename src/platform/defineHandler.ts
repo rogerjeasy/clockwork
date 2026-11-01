@@ -2,7 +2,7 @@ import { failure, success, type Contract, type Envelope } from '@clockwork/share
 import type { z } from 'zod';
 import type { Authorizer, Capability, Caller } from './capabilities';
 import { AppError, PermissionError, UnauthenticatedError, ValidationError } from './errors';
-import type { Logger } from './logger';
+import { errorFields, type Logger } from './logger';
 import { parseRequestContext, type RequestContext } from './requestContext';
 
 // Larger payloads are rejected before parsing; no current contract comes close.
@@ -120,7 +120,7 @@ export function createHandlerFactory(deps: HandlerDeps) {
           outcome: 'error',
         };
         if (error instanceof AppError) {
-          deps.logger.warn('handler.failed', { ...base, errorCode: error.code });
+          deps.logger.warn('handler.failed', { ...base, ...errorFields(error) });
           return failure({
             code: error.code,
             message: error.message,

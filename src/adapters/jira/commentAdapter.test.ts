@@ -44,6 +44,31 @@ describe('CommentAdapter.addInternal', () => {
     });
   });
 
+  it('writes a link as linked text', async () => {
+    const { comments, requestJira } = adapterReturning(jsonResponse(201, { id: '1' }));
+    await comments.addInternal('10042', [
+      [{ kind: 'link', text: 'Regulatory Record', href: 'https://northwind.atlassian.net/wiki/x' }],
+    ]);
+    const [, init] = requestJira.mock.calls[0] ?? [];
+    expect(JSON.parse(init?.body ?? 'null')).toMatchObject({
+      body: {
+        content: [
+          {
+            content: [
+              {
+                type: 'text',
+                text: 'Regulatory Record',
+                marks: [
+                  { type: 'link', attrs: { href: 'https://northwind.atlassian.net/wiki/x' } },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+  });
+
   it('retries a rate limit, which Jira refuses without posting', async () => {
     const { comments, requestJira } = adapterReturning(
       jsonResponse(429, {}),

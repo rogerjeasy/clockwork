@@ -9,11 +9,11 @@ import {
 import type { DraftVersion } from '../../domain/drafts/draft';
 import { missingRequired } from '../../domain/drafts/export';
 import type { RecordChange } from '../../domain/evidence/changes';
-import type { ObligationView } from '../../domain/obligations/view';
+import { obligationTitle, type ObligationView } from '../../domain/obligations/view';
 import { NotFoundError, RuleError, type AppError } from '../../platform/errors';
 import type { CommentBody } from '../../ports/comments';
 import type { ApprovalSubject } from './approval';
-import { earlierEdition, missingMessage, onCurrentEdition, noticeTitle } from './noticeFile';
+import { earlierEdition, missingMessage, onCurrentEdition } from './noticeFile';
 
 // Asking for an approval (F6.2 R2–R5): when a notice may be put to its
 // approvers, whom to @mention, and the internal comment that does it.
@@ -153,7 +153,7 @@ export function requestComment(request: ApprovalRequest, obligation: ObligationV
     [
       {
         kind: 'text',
-        text: `📝 Approval requested: ${noticeTitle(obligation)}${recipient(obligation)}, version ${String(request.version)} of the notice, needs ${roles}. `,
+        text: `📝 Approval requested: ${obligationTitle(obligation)}${recipient(obligation)}, version ${String(request.version)} of the notice, needs ${roles}. `,
       },
       ...asked,
     ],

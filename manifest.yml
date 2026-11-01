@@ -62,6 +62,13 @@ modules:
       events:
         - avi:forge:installed:app
         - avi:forge:upgraded:app
+  # The Confluence Regulatory Record (F7.3): every change to an incident's
+  # evidence queues a sync, 30 s later, one job at a time (F7 C4).
+  consumer:
+    - key: cw-record-consumer
+      queue: regulatory-record
+      # Async events 2.x: the consumer is a plain function that receives the event.
+      function: record
   scheduledTrigger:
     - key: cw-migrate-hourly
       function: migrations
@@ -82,6 +89,10 @@ modules:
       handler: handlers/migrations.run
     - key: tick
       handler: handlers/tick.run
+      timeoutSeconds: 300
+    # Builds the record's PDF and pack and writes the Confluence page.
+    - key: record
+      handler: handlers/record.handler
       timeoutSeconds: 300
 resources:
   - key: ui-panel
@@ -113,11 +124,41 @@ permissions:
     # GET /rest/api/3/role for the Roles page's project roles (directory adapter), and, as the app,
     # GET /rest/api/3/group/member for who holds a role mapped to a group (access adapter, F1.1 P3).
     - manage:jira-configuration
+    # Confluence, as the app, for the Regulatory Record (F7.3, ADR-36). Clockwork must be
+    # connected to Confluence on the site (app.compatibility below); without it every call
+    # is refused and the record waits, while the evidence stays complete in Jira.
+    # GET /wiki/api/v2/spaces?keys= to find the Regulatory Records space (Confluence adapter).
+    - read:space:confluence
+    # POST /wiki/api/v2/spaces, or POST /wiki/rest/api/space/_private on a site without space roles.
+    - write:space:confluence
+    # GET /wiki/api/v2/space-role-mode: whether the site restricts spaces with roles.
+    - read:configuration:confluence
+    # GET /wiki/api/v2/space-roles and GET /wiki/api/v2/spaces/{id}/role-assignments.
+    - read:space.permission:confluence
+    # POST /wiki/api/v2/spaces/{id}/role-assignments: the space's readers follow the evidence roles.
+    - write:space.permission:confluence
+    # GET /wiki/api/v2/spaces/{id}/pages?title= to find an incident's page.
+    - read:page:confluence
+    # POST /wiki/api/v2/pages and PUT /wiki/api/v2/pages/{id}: the incident's page.
+    - write:page:confluence
+    # PUT /wiki/rest/api/content/{id}/child/attachment: the evidence pack and filed notices.
+    - write:attachment:confluence
+    - read:content-details:confluence
+    # GET /wiki/rest/api/user/current: the app's own account, made admin of the space it creates.
+    - read:confluence-user
   content:
     styles:
       # Atlaskit and Compiled inject <style> tags at runtime.
       - 'unsafe-inline'
 app:
+  # Jira is where Clockwork lives; Confluence holds the Regulatory Record (F7.3).
+  # Decided by the user on 1 Nov 2026, knowing it cannot be undone and that a
+  # multi-app listing must be paid (ADR-36).
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   runtime:
     name: nodejs24.x
     memoryMB: 256

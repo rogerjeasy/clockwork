@@ -9,11 +9,21 @@ export interface CommentAdapterDeps {
   readonly http: RetryOptions;
 }
 
-const node = (segment: CommentSegment) =>
-  segment.kind === 'text'
-    ? { type: 'text', text: segment.text }
-    : // An ADF mention makes Jira notify the account, by email and in the product.
-      { type: 'mention', attrs: { id: segment.accountId } };
+function node(segment: CommentSegment) {
+  switch (segment.kind) {
+    case 'text':
+      return { type: 'text', text: segment.text };
+    case 'mention':
+      // An ADF mention makes Jira notify the account, by email and in the product.
+      return { type: 'mention', attrs: { id: segment.accountId } };
+    case 'link':
+      return {
+        type: 'text',
+        text: segment.text,
+        marks: [{ type: 'link', attrs: { href: segment.href } }],
+      };
+  }
+}
 
 /**
  * Posts with the Jira platform API (POST /rest/api/3/issue/{id}/comment). The

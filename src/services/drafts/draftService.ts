@@ -12,7 +12,7 @@ import { contentHash, diffFields } from '../../domain/drafts/versions';
 import { evaluate } from '../../domain/evaluate';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import type { RecordChange } from '../../domain/evidence/changes';
-import type { ObligationView } from '../../domain/obligations/view';
+import { obligationTitle, type ObligationView } from '../../domain/obligations/view';
 import { templateReportFor } from '../../domain/rules/builtin';
 import { NotFoundError, PermissionError, RuleError, ValidationError } from '../../platform/errors';
 import type { BoardEventsPort } from '../../ports/boardEvents';
@@ -40,7 +40,7 @@ import {
   requestable,
 } from './approvalRequest';
 import { selectedView, wireValue } from './draftView';
-import { exportable, exportDocument, noticeFile, noticeTitle, type Notice } from './noticeFile';
+import { exportable, exportDocument, noticeFile, type Notice } from './noticeFile';
 import { draftSourcesFor } from './sources';
 
 export interface DraftServiceDeps extends IncidentReaderDeps {
@@ -184,7 +184,7 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
       generatedAt: snapshot.now,
       obligations: allowed.map((o) => ({
         key: o.key,
-        title: noticeTitle(o),
+        title: obligationTitle(o),
         counterpart: shortCounterpart(o),
         entityName: entities.find((e) => e.id === o.entityId)?.name ?? null,
         state: o.state,

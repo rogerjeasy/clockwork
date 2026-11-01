@@ -1,8 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { contracts, type AdminContractKey } from '@clockwork/shared';
 import api from '@forge/api';
+import { Queue } from '@forge/events';
 import Resolver from '@forge/resolver';
 import sql from '@forge/sql';
+import { createConfluenceAdapter } from '../adapters/confluence/confluenceAdapter';
+import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createJiraDirectoryAdapter } from '../adapters/jira/directoryAdapter';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
@@ -10,11 +13,13 @@ import type { JiraRequest } from '../adapters/jira/request';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
 import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
+import { createSqlRecordStateStore } from '../adapters/sql/recordStateStore';
 import { createSqlRoleMappingStore } from '../adapters/sql/roleMappingStore';
 import { BUILTIN_REGIMES } from '../domain/rules/builtin';
 import { createAuthorizer } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { createLogger } from '../platform/logger';
+import { createRecordSpace } from '../services/evidence/recordSpace';
 import { createRolesService } from '../services/settings/rolesService';
 import { createSetupService } from '../services/settings/setupService';
 
@@ -36,12 +41,25 @@ const access = createJiraAccessAdapter({
   mapping: async () => (await mapping.current())?.doc ?? null,
   http,
 });
+// The Regulatory Records space, as the app (ARCHITECTURE.md §15): the Setup page
+// shows where it stands, and a Jira admin may ask to be its admin (F7 C9).
+const recordSpace = createRecordSpace({
+  confluence: createConfluenceAdapter({
+    requestConfluence: (path, init) => api.asApp().requestConfluence(path, init),
+    http,
+    boundary: () => `clockwork-${randomUUID()}`,
+  }),
+  state: createSqlRecordStateStore({ client: sqlClient, now: nowIso }),
+  roleMapping: async () => (await mapping.current())?.doc ?? null,
+  now: nowIso,
+});
 const setup = createSetupService({
   profiles: createSqlProfileStore({ client: sqlClient, sha256 }),
   mapping,
   catalogue: createSqlCatalogueStore({ client: sqlClient, sha256 }),
   regimes: BUILTIN_REGIMES,
   now: nowIso,
+  record: () => recordSpace.siteView(),
 });
 const roles = createRolesService({
   mapping,
@@ -49,6 +67,10 @@ const roles = createRolesService({
   jira: createJiraRestAdapter({ requestJira: asUser, http }),
   sha256,
   now: nowIso,
+});
+
+const recordQueue = createRecordQueue({
+  push: (event) => new Queue({ key: 'regulatory-record' }).push(event),
 });
 
 const deny = () => Promise.resolve(false);
@@ -73,6 +95,8 @@ const defineHandler = createHandlerFactory({
     'settings.view': deny,
     'profile.edit': deny,
     'catalogue.edit': deny,
+    'evidence.view': deny,
+    'evidence.export': deny,
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),
@@ -81,29 +105,51 @@ const defineHandler = createHandlerFactory({
 const site = () => ({});
 
 const handlers = {
-  'v1.setup.get': defineHandler({
-    contract: contracts['v1.setup.get'],
+  'v2.setup.get': defineHandler({
+    contract: contracts['v2.setup.get'],
     capability: 'settings.manage',
     scope: site,
     run: () => setup.get(),
   }),
-  'v1.roles.get': defineHandler({
-    contract: contracts['v1.roles.get'],
+  'v2.roles.get': defineHandler({
+    contract: contracts['v2.roles.get'],
     capability: 'settings.manage',
     scope: site,
     run: () => roles.get(),
   }),
-  'v1.roles.save': defineHandler({
-    contract: contracts['v1.roles.save'],
+  'v2.roles.save': defineHandler({
+    contract: contracts['v2.roles.save'],
     capability: 'settings.manage',
     scope: site,
-    run: ({ input, caller }) => roles.save(caller.accountId, input),
+    run: async ({ input, caller, requestId }) => {
+      const saved = await roles.save(caller.accountId, input);
+      // The Regulatory Records space follows the evidence roles' groups (F7 C2); the
+      // mapping is saved either way, and the next record sync reads it.
+      await recordQueue.readersChanged().catch(() => {
+        logger.warn('record.schedule_failed', {
+          component: 'record',
+          requestId,
+          outcome: 'unscheduled',
+        });
+      });
+      return saved;
+    },
   }),
   'v1.roles.searchPrincipals': defineHandler({
     contract: contracts['v1.roles.searchPrincipals'],
     capability: 'settings.manage',
     scope: site,
     run: ({ input }) => roles.search(input),
+  }),
+  // Adding the same admin twice ends the same way, so a retry needs no record of the key.
+  'v1.record.grantAccess': defineHandler({
+    contract: contracts['v1.record.grantAccess'],
+    capability: 'settings.manage',
+    scope: site,
+    run: async ({ caller }) => {
+      await recordSpace.grantAccess(caller.accountId);
+      return setup.get();
+    },
   }),
 } satisfies Record<AdminContractKey, unknown>;
 

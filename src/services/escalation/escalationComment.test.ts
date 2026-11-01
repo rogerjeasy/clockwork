@@ -5,6 +5,7 @@ import { evaluate } from '../../domain/evaluate';
 import type { IncidentRecord } from '../../domain/obligations/records';
 import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
 import { escalationComment, formatRemaining, mentionFor } from './escalationComment';
+import { segmentText } from '../../testing/comments';
 
 const AWARE = '2026-11-14T01:12:00.000Z';
 const DORA = 'northwind-payments:eu-dora:initial';
@@ -48,13 +49,7 @@ function escalation(
 }
 
 const text = (body: ReturnType<typeof escalationComment>) =>
-  body
-    .map((paragraph) =>
-      paragraph
-        .map((segment) => (segment.kind === 'text' ? segment.text : `@${segment.accountId}`))
-        .join(''),
-    )
-    .join('\n');
+  body.map((paragraph) => paragraph.map(segmentText).join('')).join('\n');
 
 describe('mentionFor', () => {
   it('chases the named owner, else whoever made the decision, else the assignee', () => {

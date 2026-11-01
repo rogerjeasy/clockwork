@@ -7,7 +7,8 @@ import { draftsOf } from '../../domain/drafts/stored';
 import { affectedServicesOf } from '../../domain/impact/affected';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
 import { IntegrityError, ValidationError } from '../../platform/errors';
-import type { IncidentStorePort, LoadedIncident } from '../../ports/incidentStore';
+import type { IncidentStorePort, LoadedIncident, StoredEvent } from '../../ports/incidentStore';
+import type { IncidentFactPath } from '@clockwork/shared/rules';
 import { isIncidentFactPath } from '@clockwork/shared/rules';
 import { recordChangeSchema } from './changeSchema';
 import type { SqlClient } from './client';
@@ -76,6 +77,51 @@ function assertFits(values: Record<keyof typeof COLUMN_LIMITS, string>): void {
   }
 }
 
+// Loose on purpose: a damaged hash column must reach verification, which names
+// the event, rather than fail the read (F7 V7).
+const chainRowSchema = eventRowSchema.extend({
+  issue_key: z.string(),
+  actor: z.string(),
+  at: z.string(),
+  hash: z.string(),
+  prev_hash: z.string(),
+});
+
+/**
+ * An event exactly as stored, for the Evidence tab and verification (F7 V6).
+ * Nothing here throws on content: a damaged row must still be shown, and its
+ * hash then fails to match, which is what verification reports.
+ */
+function storedFrom(row: z.infer<typeof chainRowSchema>): StoredEvent {
+  let payload: Readonly<Record<string, unknown>>;
+  try {
+    const parsed: unknown = JSON.parse(row.payload_json);
+    payload =
+      typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : { unreadable: row.payload_json };
+  } catch {
+    payload = { unreadable: row.payload_json };
+  }
+  const known = RECORD_TYPES.has(row.type) ? recordChangeSchema.safeParse(payload) : null;
+  const data = known?.success ? known.data : null;
+  return {
+    seq: row.seq,
+    issueKey: row.issue_key,
+    type: row.type,
+    payload,
+    actor: row.actor,
+    at: row.at,
+    prevHash: row.prev_hash,
+    hash: row.hash,
+    // A retired fact path is still described, by its recorded name; the timeline never folds it.
+    change:
+      data?.kind === 'fact'
+        ? { kind: 'fact', fact: { ...data.fact, path: data.fact.path as IncidentFactPath } }
+        : data,
+  };
+}
+
 const activeRowSchema = z.object({ issue_id: z.string() });
 const issueEventRowSchema = eventRowSchema.extend({ issue_id: z.string() });
 // A bulk read asks for this many incidents per SELECT: a busy incident's events
@@ -119,6 +165,14 @@ export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStor
         issueId,
       );
       return loadedFrom(rows.map((row) => parseRow(eventRowSchema, row)));
+    },
+
+    async chain(issueId) {
+      const rows = await client.select(
+        'SELECT seq, issue_key, type, payload_json, actor, at, prev_hash, hash FROM incident_event WHERE issue_id = ? ORDER BY seq',
+        issueId,
+      );
+      return rows.map((row) => storedFrom(parseRow(chainRowSchema, row)));
     },
 
     async loadMany(issueIds) {

@@ -1252,7 +1252,8 @@
         "pauseExtend": true,
         "addManual": true,
         "useDemoProfile": false,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -2588,7 +2589,8 @@
         "pauseExtend": true,
         "addManual": true,
         "useDemoProfile": false,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -3926,7 +3928,8 @@
         "pauseExtend": true,
         "addManual": true,
         "useDemoProfile": false,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -5229,7 +5232,8 @@
         "pauseExtend": true,
         "addManual": true,
         "useDemoProfile": false,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -5267,7 +5271,8 @@
         "pauseExtend": false,
         "addManual": false,
         "useDemoProfile": true,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -6512,7 +6517,8 @@
         "pauseExtend": true,
         "addManual": true,
         "useDemoProfile": false,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -7841,7 +7847,8 @@
         "pauseExtend": true,
         "addManual": true,
         "useDemoProfile": false,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -7893,7 +7900,8 @@
         "pauseExtend": true,
         "addManual": true,
         "useDemoProfile": false,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -9256,7 +9264,8 @@
         "pauseExtend": true,
         "addManual": true,
         "useDemoProfile": false,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -10611,7 +10620,8 @@
         "pauseExtend": true,
         "addManual": true,
         "useDemoProfile": false,
-        "draft": true
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -11939,7 +11949,8 @@
         "pauseExtend": false,
         "addManual": false,
         "useDemoProfile": false,
-        "draft": false
+        "draft": false,
+        "evidence": false
       }
     }
   }

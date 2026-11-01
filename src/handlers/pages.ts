@@ -121,6 +121,8 @@ const defineHandler = createHandlerFactory({
     'draft.edit': deny,
     'draft.approve': deny,
     'settings.manage': deny,
+    'evidence.view': deny,
+    'evidence.export': deny,
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),

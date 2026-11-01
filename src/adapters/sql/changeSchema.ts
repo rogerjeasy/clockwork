@@ -200,6 +200,10 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('approval_request_unposted'), requestId: text, at: text }),
   z.object({
+    kind: z.literal('pack_exported'),
+    pack: z.object({ id: text, coversSeq: z.int().nonnegative(), by: text, at: text }),
+  }),
+  z.object({
     kind: z.literal('impact_services'),
     services: z.array(z.object({ id: text, name: text })),
     reason: text.nullable(),

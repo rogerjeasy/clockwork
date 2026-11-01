@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import api from '@forge/api';
+import { Queue } from '@forge/events';
 import sql from '@forge/sql';
+import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createCommentAdapter } from '../adapters/jira/commentAdapter';
 import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
@@ -8,9 +10,9 @@ import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { BUILTIN_REGIMES } from '../domain/rules/builtin';
-import { AppError, UpstreamUnavailable } from '../platform/errors';
-import { createLogger } from '../platform/logger';
+import { createLogger, errorFields } from '../platform/logger';
 import { createTickService } from '../services/escalation/tick';
+import { withRecordSync } from '../services/evidence/recordTrigger';
 
 // Composition root for the five-minute tick. It has no user, so Jira is read
 // and written as the app (ARCHITECTURE.md §15: scheduled tick, internal comments).
@@ -21,29 +23,23 @@ const sha256 = (input: string) => createHash('sha256').update(input).digest('hex
 const asApp: JiraRequest = (path, init) => api.asApp().requestJira(path, init);
 
 const sqlClient = createForgeSqlClient(sql);
+const recordQueue = createRecordQueue({
+  push: (event) => new Queue({ key: 'regulatory-record' }).push(event),
+});
 const tick = createTickService({
   search: createIncidentSearchAdapter({ requestJira: asApp, http }),
-  incidents: createSqlIncidentStore({ client: sqlClient, sha256 }),
+  // Escalations are evidence too: the Confluence record follows them (F7 C4).
+  incidents: withRecordSync(
+    createSqlIncidentStore({ client: sqlClient, sha256 }),
+    recordQueue,
+    logger,
+  ),
   profiles: createSqlProfileStore({ client: sqlClient, sha256 }),
   comments: createCommentAdapter({ requestJira: asApp, http }),
   regimes: BUILTIN_REGIMES,
   now: nowIso,
   sha256,
 });
-
-/** Error fields safe to log: names and HTTP status only, never messages or bodies. */
-function describe(error: unknown) {
-  const name = error instanceof Error ? error.name : 'unknown';
-  // The cause's name tells a schema mismatch (ZodError) from a refusal.
-  const cause =
-    error instanceof Error && error.cause instanceof Error ? `:${error.cause.name}` : '';
-  return {
-    errorCode: error instanceof AppError ? error.code : 'INTERNAL',
-    errorName: `${name}${cause}`,
-    ...(error instanceof UpstreamUnavailable &&
-      error.status !== undefined && { status: error.status }),
-  };
-}
 
 export async function run(): Promise<void> {
   const started = performance.now();
@@ -55,7 +51,7 @@ export async function run(): Promise<void> {
         component: 'tick',
         issueKey: failure.issueKey,
         outcome: 'error',
-        ...describe(failure.error),
+        ...errorFields(failure.error),
       });
     }
     if (report.truncated) {
@@ -75,7 +71,7 @@ export async function run(): Promise<void> {
       component: 'tick',
       durationMs: durationMs(),
       outcome: 'error',
-      ...describe(error),
+      ...errorFields(error),
     });
   }
 }

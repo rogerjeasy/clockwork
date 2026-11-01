@@ -1,0 +1,13 @@
+{
+  "results": [
+    { "id": "role-admin", "type": "SYSTEM", "name": "Admin", "description": "Manage the space" },
+    {
+      "id": "role-collaborator",
+      "type": "SYSTEM",
+      "name": "Collaborator",
+      "description": "Create and edit content"
+    },
+    { "id": "role-viewer", "type": "SYSTEM", "name": "Viewer", "description": "View content" }
+  ],
+  "_links": {}
+}
