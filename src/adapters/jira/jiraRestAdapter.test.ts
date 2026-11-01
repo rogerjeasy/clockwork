@@ -33,10 +33,22 @@ describe('JiraRestAdapter.getIssue', () => {
       projectKey: 'INC',
       createdAt: '2026-11-14T04:44:00.000Z',
       resolvedAt: null,
+      secured: false,
     });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
-      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate`.value,
+      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate,security`
+        .value,
     );
+  });
+
+  it('says when the incident has an issue security level, which narrows who may see it', async () => {
+    const { adapter } = adapterReturning(
+      jsonResponse(200, {
+        ...created,
+        fields: { ...created.fields, security: { id: '10001', name: 'Major incidents' } },
+      }),
+    );
+    await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ secured: true });
   });
 
   it('reads when the incident was resolved, in UTC, so its duration stops there', async () => {

@@ -38,7 +38,7 @@ export interface RecordService {
   syncIncident(
     issueId: string,
     options?: { readonly force?: boolean },
-  ): Promise<'synced' | 'unchanged' | 'unavailable'>;
+  ): Promise<'synced' | 'unchanged' | 'unavailable' | 'restricted'>;
   /** Gives the space to exactly the groups holding an evidence role. */
   syncReaders(): Promise<void>;
   status(issueId: string, headSeq: number | null): Promise<RecordStatus>;
@@ -180,6 +180,9 @@ export function createRecordService(deps: RecordServiceDeps): RecordService {
       const saved = await state.incident(issueId);
       const current = saved !== null && head !== undefined && saved.syncedSeq >= head.seq;
       if (!head || (current && options.force !== true)) return 'unchanged';
+      // Its readers might not be allowed to see this incident in Jira, and one
+      // space cannot narrow by issue security: such incidents stay in Jira (F7 C10).
+      if ((await deps.jira.getIssue(issueId)).secured === true) return 'restricted';
       const reach = await confluence.reach();
       const at = deps.now();
       await state.saveReach({ status: reach.status, at });

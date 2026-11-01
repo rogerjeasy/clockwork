@@ -132,6 +132,21 @@ describe('EvidenceService.get (F7.1)', () => {
     expect((await evidence(harness).service.get('INC-412', 'acc-tomasz')).record).toBeUndefined();
   });
 
+  it('says an incident under an issue security level gets no Confluence record (F7 C10)', async () => {
+    const harness = await filed();
+    const jira = harness.deps.jira;
+    const recordStatus = vi.fn();
+    const view = await evidence(harness, COMPLIANCE, {
+      recordStatus,
+      jira: {
+        ...jira,
+        getIssue: async (key: string) => ({ ...(await jira.getIssue(key)), secured: true }),
+      },
+    }).service.get('INC-412', 'acc-tomasz');
+    expect(view.record).toEqual({ status: 'restricted', url: null, syncedAt: null });
+    expect(recordStatus).not.toHaveBeenCalled();
+  });
+
   it('never carries a notice’s text, in the entries or in the recorded data', async () => {
     const harness = await filed();
     const view = await evidence(harness).service.get('INC-412', 'acc-tomasz');

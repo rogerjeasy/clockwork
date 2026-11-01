@@ -9,6 +9,11 @@ export interface JiraIssue {
   readonly createdAt: string;
   /** When the incident was resolved; null while open, absent where it was not read. */
   readonly resolvedAt?: string | null | undefined;
+  /**
+   * True when an issue security level narrows who may see the incident; absent
+   * where it was not read. Clockwork then keeps no Confluence record (F7 C10).
+   */
+  readonly secured?: boolean | undefined;
 }
 
 /** A Jira user as shown on the board. */

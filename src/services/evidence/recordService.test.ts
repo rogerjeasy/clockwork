@@ -202,6 +202,25 @@ describe('RecordService.syncIncident (F7.3)', () => {
     expect(first.confluence.pages).toHaveLength(2);
   });
 
+  it('keeps no Confluence record of an incident under an issue security level (F7 C10)', async () => {
+    const harness = await filed();
+    const jira = harness.deps.jira;
+    const secured = {
+      ...harness,
+      deps: {
+        ...harness.deps,
+        jira: {
+          ...jira,
+          getIssue: async (key: string) => ({ ...(await jira.getIssue(key)), secured: true }),
+        },
+      },
+    };
+    const { service, confluence } = record(secured);
+    await expect(service.syncIncident(ISSUE.id)).resolves.toBe('restricted');
+    expect(confluence.spaces).toEqual([]);
+    expect(confluence.pages).toEqual([]);
+  });
+
   it('degrades when Confluence is not connected: the evidence stays in Jira, the state says why', async () => {
     const harness = await filed();
     const { service, confluence, state } = record(harness, { reach: { status: 'unavailable' } });

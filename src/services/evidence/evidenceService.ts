@@ -50,6 +50,7 @@ export interface EvidenceService {
 // The tab's recorded data stays well inside the contract's limit; a larger
 // payload (a decision on a very wide basis) is in the pack in full.
 const MAX_DATA = 200_000;
+const RESTRICTED: RecordStatusView = { status: 'restricted', url: null, syncedAt: null };
 const UNSCHEDULED = 'Clockwork could not schedule the update. Try again in a moment.';
 const DATA_TOO_LARGE = '{"note":"Too large to show here; the evidence pack holds it in full."}';
 
@@ -101,7 +102,9 @@ export function createEvidenceService(deps: EvidenceServiceDeps): EvidenceServic
       const last = events.at(-1);
       const [people, record] = await Promise.all([
         namesOf(deps.jira, accountsIn(entries)),
-        deps.recordStatus?.(issue.id, last?.seq ?? null),
+        issue.secured === true
+          ? deps.recordStatus && RESTRICTED
+          : deps.recordStatus?.(issue.id, last?.seq ?? null),
       ]);
       return {
         generatedAt: deps.now(),

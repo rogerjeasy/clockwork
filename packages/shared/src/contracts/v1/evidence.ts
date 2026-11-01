@@ -47,8 +47,12 @@ export type EvidenceEntryView = z.infer<typeof evidenceEntrySchema>;
 
 /** The Confluence Regulatory Record of one incident (F7.3). */
 export const recordStatusSchema = z.object({
-  /** `not_connected`: Clockwork cannot reach Confluence on this site; `pending`: an update is on its way. */
-  status: z.enum(['not_connected', 'pending', 'ready']),
+  /**
+   * `not_connected`: Clockwork cannot reach Confluence on this site; `pending`: an
+   * update is on its way; `restricted`: the incident has an issue security level,
+   * so it gets no Confluence record (F7 C10).
+   */
+  status: z.enum(['not_connected', 'pending', 'ready', 'restricted']),
   url: z.url().max(2000).nullable(),
   syncedAt: utcInstantSchema.nullable(),
 });

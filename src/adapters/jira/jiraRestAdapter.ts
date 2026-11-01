@@ -21,6 +21,8 @@ const issueBodySchema = z.object({
     created: z.string(),
     project: z.object({ key: z.string().min(1) }),
     resolutiondate: z.string().nullable().optional(),
+    // Only whether one is set matters; its name and members are never read.
+    security: z.object({}).nullable().optional(),
   }),
 });
 
@@ -43,7 +45,7 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
       const response = await requestWithRetry(
         () =>
           deps.requestJira(
-            route`/rest/api/3/issue/${issueKey}?fields=summary,created,project,resolutiondate`,
+            route`/rest/api/3/issue/${issueKey}?fields=summary,created,project,resolutiondate,security`,
           ),
         deps.http,
       );
@@ -61,6 +63,7 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
         createdAt,
         // An unreadable resolution time is treated as still open: duration stays a lower bound.
         resolvedAt: resolved ? toUtcInstant(resolved) : null,
+        secured: body.data.fields.security !== null && body.data.fields.security !== undefined,
       };
     },
 
