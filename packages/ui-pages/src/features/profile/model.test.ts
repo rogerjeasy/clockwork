@@ -5,7 +5,6 @@ import {
   draftOf,
   entityFrom,
   hasProblems,
-  newEntityId,
   problemsOf,
   regimeNames,
   slotsFor,
@@ -64,14 +63,6 @@ describe('profile page model (F1.1 P6)', () => {
     expect(entity.parentId).toBeUndefined();
     expect(entity.annualTurnoverEur).toBe(2_500_000);
     expect(entityFrom({ ...draft, calendar: '' }, 'x').calendar).toBe('weekends');
-  });
-
-  it('derives a stable, unique id from the name', () => {
-    expect(newEntityId('Northwind Payments Ltd', [])).toBe('northwind-payments-ltd');
-    expect(newEntityId('Société Générale', [])).toBe('societe-generale');
-    expect(newEntityId('3D Secure Ltd', [])).toBe('d-secure-ltd');
-    expect(newEntityId('***', [])).toBe('entity');
-    expect(newEntityId('Acme', ['acme', 'acme-2'])).toBe('acme-3');
   });
 
   it('adds, replaces and removes an entity, and starts a first profile with its name', () => {

@@ -2045,5 +2045,2090 @@
         }
       ]
     }
+  },
+  "regimes": {
+    "list": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null,
+          "obligations": 3,
+          "here": {
+            "appliesTo": [
+              "northwind-payments"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null,
+          "obligations": 3,
+          "here": {
+            "appliesTo": [
+              "northwind-digital"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [
+              "northwind-payments",
+              "northwind-digital"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [
+              "northwind-holdings"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null,
+          "obligations": 0,
+          "here": {
+            "appliesTo": [],
+            "upcoming": [
+              {
+                "entityId": "northwind-payments",
+                "effectiveFrom": "2027-03-18"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "none": {
+      "profile": false,
+      "entities": [],
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null,
+          "obligations": 3,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null,
+          "obligations": 3,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null,
+          "obligations": 0,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        }
+      ]
+    },
+    "dora": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regime": {
+        "$schema": "../schema/regime.schema.json",
+        "id": "eu-dora",
+        "version": "2026.10",
+        "name": "DORA major ICT-related incident reporting",
+        "short_name": "DORA",
+        "jurisdiction": "EU",
+        "effective_from": "2025-01-17",
+        "effective_to": null,
+        "citations": [
+          {
+            "id": "dora-19",
+            "ref": "Regulation (EU) 2022/2554 Art. 19(4)",
+            "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
+          },
+          {
+            "id": "dora-2",
+            "ref": "Regulation (EU) 2022/2554 Art. 2(1) (scope)",
+            "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
+          },
+          {
+            "id": "rts-5-1a",
+            "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+          },
+          {
+            "id": "rts-5-1b",
+            "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+          },
+          {
+            "id": "rts-5-1c",
+            "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+          },
+          {
+            "id": "rts-5-2",
+            "ref": "CDR (EU) 2025/301 Art. 5(2)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+          },
+          {
+            "id": "rts-5-4",
+            "ref": "CDR (EU) 2025/301 Art. 5(4)-(5)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+          },
+          {
+            "id": "cls-6",
+            "ref": "CDR (EU) 2024/1772 Art. 6 (critical services affected)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+          },
+          {
+            "id": "cls-8-1",
+            "ref": "CDR (EU) 2024/1772 Art. 8(1) (major incident)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+          },
+          {
+            "id": "cls-8-2",
+            "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+          },
+          {
+            "id": "cls-9-1",
+            "ref": "CDR (EU) 2024/1772 Art. 9(1) (clients, counterparts and transactions)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+          },
+          {
+            "id": "cls-9-2",
+            "ref": "CDR (EU) 2024/1772 Art. 9(2) (reputational impact)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+          },
+          {
+            "id": "cls-9-3",
+            "ref": "CDR (EU) 2024/1772 Art. 9(3) (duration and service downtime)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+          },
+          {
+            "id": "cls-9-4",
+            "ref": "CDR (EU) 2024/1772 Art. 9(4) (geographical spread)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+          },
+          {
+            "id": "cls-9-5",
+            "ref": "CDR (EU) 2024/1772 Art. 9(5) (data losses)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+          },
+          {
+            "id": "cls-9-6",
+            "ref": "CDR (EU) 2024/1772 Art. 9(6) (economic impact)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+          },
+          {
+            "id": "dora-18-1c",
+            "ref": "Regulation (EU) 2022/2554 Art. 18(1)(c)",
+            "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
+          }
+        ],
+        "applicability": {
+          "all": [
+            {
+              "fact": "entity.sectorTags",
+              "op": "anyOf",
+              "value": [
+                "credit_institution",
+                "payment_institution",
+                "aisp",
+                "emi",
+                "investment_firm",
+                "casp",
+                "art_issuer",
+                "csd",
+                "ccp",
+                "trading_venue",
+                "trade_repository",
+                "aifm",
+                "ucits_manco",
+                "drsp",
+                "insurer",
+                "reinsurer",
+                "insurance_intermediary",
+                "iorp",
+                "cra",
+                "benchmark_administrator",
+                "crowdfunding_provider",
+                "securitisation_repository"
+              ]
+            },
+            {
+              "fact": "entity.jurisdictions",
+              "op": "anyOf",
+              "value": [
+                "EU"
+              ]
+            }
+          ]
+        },
+        "trigger": {
+          "decision_kind": "classification",
+          "outcomes": [
+            {
+              "id": "major",
+              "label": "Major ICT-related incident",
+              "notifiable": true
+            },
+            {
+              "id": "not_major",
+              "label": "Not a major ICT-related incident",
+              "notifiable": false
+            }
+          ],
+          "checklist": {
+            "tests": [
+              {
+                "id": "critical_services",
+                "label": "Critical services affected: critical or important functions, authorised or supervised services, or successful malicious access",
+                "citation": "cls-6",
+                "when": {
+                  "any": [
+                    {
+                      "fact": "incident.criticalServicesAffected",
+                      "op": "eq",
+                      "value": true
+                    },
+                    {
+                      "fact": "incident.supervisedServicesAffected",
+                      "op": "eq",
+                      "value": true
+                    },
+                    {
+                      "all": [
+                        {
+                          "fact": "incident.unauthorisedAccess",
+                          "op": "anyOf",
+                          "value": [
+                            "confirmed"
+                          ]
+                        },
+                        {
+                          "fact": "incident.maliciousIntent",
+                          "op": "anyOf",
+                          "value": [
+                            "confirmed"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "malicious_access",
+                "label": "Successful, malicious and unauthorised access that may result in data losses",
+                "citation": "cls-9-5",
+                "when": {
+                  "all": [
+                    {
+                      "fact": "incident.unauthorisedAccess",
+                      "op": "anyOf",
+                      "value": [
+                        "confirmed"
+                      ]
+                    },
+                    {
+                      "fact": "incident.maliciousIntent",
+                      "op": "anyOf",
+                      "value": [
+                        "confirmed"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "clients",
+                "label": "Clients, counterparts or transactions: more than 10 % of clients of the service, more than 100 000 clients, more than 30 % of counterparts, more than 10 % of daily transactions or their value, or relevant clients affected",
+                "citation": "cls-9-1",
+                "when": {
+                  "any": [
+                    {
+                      "fact": "incident.clientsAffectedPercent",
+                      "op": "gt",
+                      "value": 10
+                    },
+                    {
+                      "fact": "incident.clientsAffected",
+                      "op": "gt",
+                      "value": 100000
+                    },
+                    {
+                      "fact": "incident.counterpartiesAffectedPercent",
+                      "op": "gt",
+                      "value": 30
+                    },
+                    {
+                      "fact": "incident.transactionsAffectedPercent",
+                      "op": "gt",
+                      "value": 10
+                    },
+                    {
+                      "fact": "incident.transactionValueAffectedPercent",
+                      "op": "gt",
+                      "value": 10
+                    },
+                    {
+                      "fact": "incident.relevantClientsAffected",
+                      "op": "eq",
+                      "value": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "reputation",
+                "label": "Reputational impact: media, repeated complaints, regulatory requirements at risk, or likely loss of clients",
+                "citation": "cls-9-2",
+                "when": {
+                  "fact": "incident.reputationalImpact",
+                  "op": "anyOf",
+                  "value": [
+                    "media",
+                    "complaints",
+                    "regulatory_requirements",
+                    "client_loss"
+                  ]
+                }
+              },
+              {
+                "id": "duration",
+                "label": "Duration longer than 24 hours, or downtime longer than 2 hours for services supporting critical or important functions",
+                "citation": "cls-9-3",
+                "when": {
+                  "any": [
+                    {
+                      "fact": "incident.durationHours",
+                      "op": "gt",
+                      "value": 24
+                    },
+                    {
+                      "fact": "incident.downtimeHours",
+                      "op": "gt",
+                      "value": 2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "geography",
+                "label": "Impact in two or more Member States",
+                "citation": "cls-9-4",
+                "when": {
+                  "fact": "incident.memberStatesAffected",
+                  "op": "gte",
+                  "value": 2
+                }
+              },
+              {
+                "id": "data_losses",
+                "label": "Data losses with an adverse impact on business objectives or regulatory requirements",
+                "citation": "cls-9-5",
+                "when": {
+                  "all": [
+                    {
+                      "fact": "incident.dataImpact",
+                      "op": "anyOf",
+                      "value": [
+                        "availability",
+                        "authenticity",
+                        "integrity",
+                        "confidentiality"
+                      ]
+                    },
+                    {
+                      "fact": "incident.dataImpactAdverse",
+                      "op": "eq",
+                      "value": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "economic",
+                "label": "Costs and losses above EUR 100 000",
+                "citation": "cls-9-6",
+                "when": {
+                  "fact": "incident.economicImpactEur",
+                  "op": "gt",
+                  "value": 100000
+                }
+              }
+            ],
+            "rule": {
+              "all": [
+                {
+                  "test": "critical_services"
+                },
+                {
+                  "any": [
+                    {
+                      "test": "malicious_access"
+                    },
+                    {
+                      "at_least": 2,
+                      "of": [
+                        {
+                          "test": "clients"
+                        },
+                        {
+                          "test": "reputation"
+                        },
+                        {
+                          "test": "duration"
+                        },
+                        {
+                          "test": "geography"
+                        },
+                        {
+                          "test": "data_losses"
+                        },
+                        {
+                          "test": "economic"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "verdict": {
+              "met": "major",
+              "not_met": "not_major"
+            },
+            "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
+            "notes": [
+              {
+                "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
+                "citation": "cls-8-2"
+              },
+              {
+                "text": "DORA Art. 18(1)(c) speaks of more than two Member States; the operative threshold in CDR 2024/1772 Art. 9(4) is two or more, which Clockwork applies.",
+                "citation": "dora-18-1c"
+              }
+            ]
+          }
+        },
+        "obligations": [
+          {
+            "kind": "initial",
+            "label": "Initial notification",
+            "counterpart": {
+              "regulator": "dora"
+            },
+            "owner_role": "compliance",
+            "approvals": [
+              "legal"
+            ],
+            "clocks": [
+              {
+                "id": "from_classification",
+                "label": "4 h from classification",
+                "anchor": {
+                  "event": "decision"
+                },
+                "duration": {
+                  "amount": 4,
+                  "unit": "hours"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": false,
+                "citation": "rts-5-1a"
+              },
+              {
+                "id": "from_awareness",
+                "label": "24 h from awareness",
+                "anchor": {
+                  "event": "awareness"
+                },
+                "duration": {
+                  "amount": 24,
+                  "unit": "hours"
+                },
+                "backstop": true,
+                "mode": "hard",
+                "pausable": false,
+                "citation": "rts-5-2"
+              }
+            ],
+            "due": "earliest",
+            "closed_day_relief": {
+              "until": "12:00",
+              "unless": {
+                "fact": "entity.sectorTags",
+                "op": "anyOf",
+                "value": [
+                  "credit_institution",
+                  "ccp",
+                  "trading_venue",
+                  "nis2_essential",
+                  "nis2_important"
+                ]
+              },
+              "citation": "rts-5-4"
+            }
+          },
+          {
+            "kind": "intermediate",
+            "label": "Intermediate report",
+            "counterpart": {
+              "regulator": "dora"
+            },
+            "owner_role": "compliance",
+            "approvals": [
+              "legal"
+            ],
+            "clocks": [
+              {
+                "id": "from_initial",
+                "label": "72 h from the initial notification",
+                "anchor": {
+                  "event": "submission",
+                  "of": "initial"
+                },
+                "duration": {
+                  "amount": 72,
+                  "unit": "hours"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": false,
+                "citation": "rts-5-1b"
+              }
+            ],
+            "due": "earliest",
+            "closed_day_relief": {
+              "until": "12:00",
+              "unless": {
+                "fact": "entity.sectorTags",
+                "op": "anyOf",
+                "value": [
+                  "credit_institution",
+                  "ccp",
+                  "trading_venue",
+                  "nis2_essential",
+                  "nis2_important"
+                ]
+              },
+              "citation": "rts-5-4"
+            }
+          },
+          {
+            "kind": "final",
+            "label": "Final report",
+            "counterpart": {
+              "regulator": "dora"
+            },
+            "owner_role": "compliance",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "clocks": [
+              {
+                "id": "from_intermediate",
+                "label": "1 month from the intermediate report",
+                "anchor": {
+                  "event": "submission",
+                  "of": "intermediate"
+                },
+                "duration": {
+                  "amount": 1,
+                  "unit": "months"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": false,
+                "citation": "rts-5-1c"
+              }
+            ],
+            "due": "earliest",
+            "closed_day_relief": {
+              "until": "12:00",
+              "citation": "rts-5-4"
+            }
+          }
+        ],
+        "escalation_thresholds": [
+          0.5,
+          0.75,
+          0.9
+        ]
+      },
+      "here": {
+        "appliesTo": [
+          "northwind-payments"
+        ],
+        "upcoming": []
+      }
+    },
+    "gdpr": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regime": {
+        "$schema": "../schema/regime.schema.json",
+        "id": "eu-gdpr",
+        "version": "2026.10",
+        "name": "GDPR personal data breach notification",
+        "short_name": "GDPR",
+        "jurisdiction": "EU",
+        "effective_from": "2018-05-25",
+        "effective_to": null,
+        "citations": [
+          {
+            "id": "gdpr-33-1",
+            "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+            "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+          },
+          {
+            "id": "gdpr-34-1",
+            "ref": "Regulation (EU) 2016/679 Art. 34(1)",
+            "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+          },
+          {
+            "id": "gdpr-34-3",
+            "ref": "Regulation (EU) 2016/679 Art. 34(3)",
+            "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+          },
+          {
+            "id": "edpb-9-2022",
+            "ref": "EDPB Guidelines 9/2022 on personal data breach notification, v2.0, paras 102–119",
+            "url": "https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf"
+          }
+        ],
+        "applicability": {
+          "all": [
+            {
+              "fact": "entity.sectorTags",
+              "op": "anyOf",
+              "value": [
+                "gdpr_controller"
+              ]
+            },
+            {
+              "fact": "entity.jurisdictions",
+              "op": "anyOf",
+              "value": [
+                "EU"
+              ]
+            }
+          ]
+        },
+        "trigger": {
+          "decision_kind": "data_risk",
+          "outcomes": [
+            {
+              "id": "unlikely_risk",
+              "label": "Unlikely to result in a risk to individuals",
+              "notifiable": false
+            },
+            {
+              "id": "risk",
+              "label": "Risk to individuals' rights and freedoms",
+              "notifiable": true
+            },
+            {
+              "id": "high_risk",
+              "label": "High risk to individuals",
+              "notifiable": true
+            }
+          ],
+          "checklist": {
+            "tests": [
+              {
+                "id": "personal_data",
+                "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
+                "citation": "gdpr-33-1",
+                "when": {
+                  "fact": "incident.personalDataAffected",
+                  "op": "eq",
+                  "value": true
+                },
+                "suggests": "risk"
+              },
+              {
+                "id": "special_category",
+                "label": "Special category or health data: damage should be considered likely",
+                "citation": "edpb-9-2022",
+                "when": {
+                  "fact": "incident.specialCategoryData",
+                  "op": "eq",
+                  "value": true
+                },
+                "suggests": "high_risk"
+              },
+              {
+                "id": "confidentiality",
+                "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
+                "citation": "edpb-9-2022",
+                "when": {
+                  "fact": "incident.dataImpact",
+                  "op": "anyOf",
+                  "value": [
+                    "confidentiality"
+                  ]
+                }
+              },
+              {
+                "id": "readable",
+                "label": "Data readable by others: not encrypted or otherwise unintelligible",
+                "citation": "gdpr-34-3",
+                "when": {
+                  "fact": "incident.dataEncrypted",
+                  "op": "eq",
+                  "value": false
+                }
+              },
+              {
+                "id": "individuals",
+                "label": "Individuals affected: even one can be severely impacted",
+                "citation": "edpb-9-2022",
+                "when": {
+                  "fact": "incident.individualsAffected",
+                  "op": "gt",
+                  "value": 0
+                }
+              },
+              {
+                "id": "vulnerable",
+                "label": "Children or other vulnerable individuals affected",
+                "citation": "edpb-9-2022",
+                "when": {
+                  "fact": "incident.vulnerableIndividuals",
+                  "op": "eq",
+                  "value": true
+                }
+              }
+            ],
+            "notes": [
+              {
+                "text": "The EDPB sets no numeric thresholds: weigh the type of breach, the nature, sensitivity and volume of data, ease of identification, severity of consequences and the individuals and controller concerned. If in doubt, notify.",
+                "citation": "edpb-9-2022"
+              },
+              {
+                "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
+                "citation": "gdpr-34-3"
+              }
+            ]
+          }
+        },
+        "obligations": [
+          {
+            "kind": "supervisory_authority",
+            "label": "Supervisory authority notification",
+            "counterpart": {
+              "regulator": "gdpr"
+            },
+            "owner_role": "dpo",
+            "approvals": [
+              "legal"
+            ],
+            "clocks": [
+              {
+                "id": "from_awareness",
+                "label": "72 h from awareness",
+                "anchor": {
+                  "event": "awareness"
+                },
+                "duration": {
+                  "amount": 72,
+                  "unit": "hours"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": false,
+                "citation": "gdpr-33-1"
+              }
+            ],
+            "due": "earliest"
+          },
+          {
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "party": "Affected data subjects"
+            },
+            "owner_role": "dpo",
+            "approvals": [
+              "legal"
+            ],
+            "when": [
+              "high_risk"
+            ],
+            "clocks": [
+              {
+                "id": "target",
+                "label": "Target: 48 h from the high-risk decision (no statutory period)",
+                "anchor": {
+                  "event": "decision"
+                },
+                "duration": {
+                  "amount": 48,
+                  "unit": "hours"
+                },
+                "backstop": false,
+                "mode": "soft",
+                "pausable": false,
+                "citation": "gdpr-34-1"
+              }
+            ],
+            "due": "earliest"
+          }
+        ],
+        "escalation_thresholds": [
+          0.5,
+          0.75,
+          0.9
+        ]
+      },
+      "here": {
+        "appliesTo": [
+          "northwind-payments",
+          "northwind-digital"
+        ],
+        "upcoming": []
+      }
+    },
+    "sec": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regime": {
+        "$schema": "../schema/regime.schema.json",
+        "id": "us-sec-8k",
+        "version": "2026.10",
+        "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+        "short_name": "SEC",
+        "jurisdiction": "US",
+        "effective_from": "2023-12-18",
+        "effective_to": null,
+        "citations": [
+          {
+            "id": "form8k-b1",
+            "ref": "Form 8-K General Instruction B.1",
+            "url": "https://www.sec.gov/files/form8-k.pdf"
+          },
+          {
+            "id": "form8k-105",
+            "ref": "Form 8-K Item 1.05(a) and (c)",
+            "url": "https://www.sec.gov/files/form8-k.pdf"
+          },
+          {
+            "id": "sec-33-11216",
+            "ref": "SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121",
+            "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
+          },
+          {
+            "id": "form8k-105-i1",
+            "ref": "Form 8-K Item 1.05, Instruction 1",
+            "url": "https://www.sec.gov/files/form8-k.pdf"
+          }
+        ],
+        "applicability": {
+          "fact": "entity.sectorTags",
+          "op": "anyOf",
+          "value": [
+            "sec_registrant"
+          ]
+        },
+        "trigger": {
+          "decision_kind": "materiality",
+          "outcomes": [
+            {
+              "id": "material",
+              "label": "Material cybersecurity incident",
+              "notifiable": true
+            },
+            {
+              "id": "not_material",
+              "label": "Not material",
+              "notifiable": false
+            }
+          ],
+          "checklist": {
+            "tests": [
+              {
+                "id": "quantitative",
+                "label": "Quantified financial impact",
+                "citation": "sec-33-11216",
+                "when": {
+                  "fact": "incident.investorImpactUsd",
+                  "op": "gt",
+                  "value": 0
+                }
+              },
+              {
+                "id": "reputation",
+                "label": "Harm to reputation",
+                "citation": "sec-33-11216",
+                "when": {
+                  "fact": "incident.reputationHarm",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              {
+                "id": "relationships",
+                "label": "Harm to customer or vendor relationships",
+                "citation": "sec-33-11216",
+                "when": {
+                  "fact": "incident.customerVendorHarm",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              {
+                "id": "competitiveness",
+                "label": "Harm to competitiveness",
+                "citation": "sec-33-11216",
+                "when": {
+                  "fact": "incident.competitivenessHarm",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              {
+                "id": "litigation",
+                "label": "Litigation or regulatory investigations or actions reasonably likely",
+                "citation": "sec-33-11216",
+                "when": {
+                  "fact": "incident.litigationOrInvestigationLikely",
+                  "op": "eq",
+                  "value": true
+                }
+              }
+            ],
+            "notes": [
+              {
+                "text": "Material if there is a substantial likelihood that a reasonable shareholder would consider it important; weigh quantitative and qualitative factors, the immediate fallout and longer-term effects. Materiality is not a mechanical exercise.",
+                "citation": "sec-33-11216"
+              },
+              {
+                "text": "The materiality determination must be made without unreasonable delay after discovery; deferring the committee meeting beyond its normal convening time is unreasonable delay.",
+                "citation": "form8k-105-i1"
+              }
+            ]
+          }
+        },
+        "obligations": [
+          {
+            "kind": "item_1_05",
+            "label": "Form 8-K Item 1.05",
+            "counterpart": {
+              "regulator": "sec"
+            },
+            "owner_role": "compliance",
+            "approvals": [
+              "legal"
+            ],
+            "clocks": [
+              {
+                "id": "from_materiality",
+                "label": "4 business days from the materiality determination",
+                "anchor": {
+                  "event": "decision"
+                },
+                "duration": {
+                  "amount": 4,
+                  "unit": "business_days",
+                  "calendar": "us-federal"
+                },
+                "due_time_of_day": "17:30",
+                "backstop": false,
+                "mode": "hard",
+                "pausable": false,
+                "citation": "form8k-b1"
+              }
+            ],
+            "due": "earliest"
+          }
+        ],
+        "escalation_thresholds": [
+          0.5,
+          0.75,
+          0.9
+        ]
+      },
+      "here": {
+        "appliesTo": [
+          "northwind-holdings"
+        ],
+        "upcoming": []
+      }
+    },
+    "fca": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regime": {
+        "$schema": "../schema/regime.schema.json",
+        "id": "uk-fca-pra",
+        "version": "2027.03",
+        "name": "UK FCA and PRA operational incident reporting",
+        "short_name": "FCA/PRA",
+        "jurisdiction": "UK",
+        "effective_from": "2027-03-18",
+        "effective_to": null,
+        "citations": [
+          {
+            "id": "ps26-2",
+            "ref": "FCA PS26/2 and PRA PS7/26 (summary)",
+            "url": "https://www.cov.com/en/news-and-insights/insights/2026/04/uk-regulators-finalise-unified-operational-incident-and-third-party-reporting-regime"
+          }
+        ],
+        "applicability": {
+          "all": [
+            {
+              "fact": "entity.sectorTags",
+              "op": "anyOf",
+              "value": [
+                "uk_fca_regulated",
+                "uk_pra_regulated"
+              ]
+            },
+            {
+              "fact": "entity.jurisdictions",
+              "op": "anyOf",
+              "value": [
+                "UK"
+              ]
+            }
+          ]
+        },
+        "trigger": {
+          "decision_kind": "classification",
+          "outcomes": [
+            {
+              "id": "reportable",
+              "label": "Meets a reporting threshold",
+              "notifiable": true
+            },
+            {
+              "id": "not_reportable",
+              "label": "Below the reporting thresholds",
+              "notifiable": false
+            }
+          ]
+        },
+        "obligations": [],
+        "escalation_thresholds": [
+          0.5,
+          0.75,
+          0.9
+        ]
+      },
+      "here": {
+        "appliesTo": [],
+        "upcoming": [
+          {
+            "entityId": "northwind-payments",
+            "effectiveFrom": "2027-03-18"
+          }
+        ]
+      }
+    }
+  },
+  "catalogue": {
+    "demo": {
+      "catalogue": {
+        "schemaVersion": 1,
+        "services": [
+          {
+            "id": "auth-gateway",
+            "name": "auth-gateway",
+            "criticality": "critical",
+            "dataCategories": [
+              "personal",
+              "cardholder",
+              "authentication"
+            ],
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "customerIds": [
+              "liffey",
+              "burren",
+              "acme",
+              "rhein",
+              "lumiere",
+              "calanque",
+              "grachten",
+              "tulpenveld",
+              "mercado-sol",
+              "rioja",
+              "thames"
+            ],
+            "description": "Authorises card payments for merchants across the EU and UK."
+          },
+          {
+            "id": "card-vault",
+            "name": "card-vault",
+            "criticality": "critical",
+            "dataCategories": [
+              "cardholder"
+            ],
+            "entityIds": [
+              "northwind-digital"
+            ],
+            "customerIds": [
+              "acme",
+              "lumiere",
+              "grachten",
+              "mercado-sol",
+              "thames",
+              "highland",
+              "liffey"
+            ],
+            "description": "Stores and tokenises card numbers on the shared card-processing platform."
+          },
+          {
+            "id": "merchant-portal",
+            "name": "merchant-portal",
+            "criticality": "standard",
+            "dataCategories": [
+              "personal"
+            ],
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "customerIds": [
+              "liffey",
+              "burren",
+              "acme",
+              "rhein",
+              "lumiere",
+              "calanque",
+              "grachten",
+              "tulpenveld",
+              "mercado-sol",
+              "rioja",
+              "thames",
+              "highland"
+            ],
+            "description": "Where merchants manage their accounts, payouts and disputes."
+          },
+          {
+            "id": "reporting",
+            "name": "reporting",
+            "criticality": "standard",
+            "dataCategories": [
+              "financial_account"
+            ],
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "customerIds": [
+              "acme",
+              "rhein",
+              "tulpenveld",
+              "rioja"
+            ],
+            "description": "Settlement and reconciliation reports for merchants."
+          }
+        ],
+        "customers": [
+          {
+            "id": "liffey",
+            "name": "Liffey Outfitters Ltd",
+            "country": "IE",
+            "orgId": null
+          },
+          {
+            "id": "burren",
+            "name": "Burren Coffee Roasters Ltd",
+            "country": "IE",
+            "orgId": null
+          },
+          {
+            "id": "acme",
+            "name": "Acme Ltd",
+            "country": "DE",
+            "orgId": null
+          },
+          {
+            "id": "rhein",
+            "name": "Rhein Mobility GmbH",
+            "country": "DE",
+            "orgId": null
+          },
+          {
+            "id": "lumiere",
+            "name": "Boulangerie Lumière SAS",
+            "country": "FR",
+            "orgId": null
+          },
+          {
+            "id": "calanque",
+            "name": "Calanque Voyages SARL",
+            "country": "FR",
+            "orgId": null
+          },
+          {
+            "id": "grachten",
+            "name": "Grachten Fietsen BV",
+            "country": "NL",
+            "orgId": null
+          },
+          {
+            "id": "tulpenveld",
+            "name": "Tulpenveld Retail BV",
+            "country": "NL",
+            "orgId": null
+          },
+          {
+            "id": "mercado-sol",
+            "name": "Mercado Sol SL",
+            "country": "ES",
+            "orgId": null
+          },
+          {
+            "id": "rioja",
+            "name": "Bodegas Rioja Alta SA",
+            "country": "ES",
+            "orgId": null
+          },
+          {
+            "id": "thames",
+            "name": "Thames Books Ltd",
+            "country": "GB",
+            "orgId": null
+          },
+          {
+            "id": "highland",
+            "name": "Highland Cycles Ltd",
+            "country": "GB",
+            "orgId": null
+          }
+        ],
+        "contracts": [
+          {
+            "id": "acme-msa",
+            "customerId": "acme",
+            "noticeHours": 24,
+            "trigger": "Security incident affecting Customer Data or the availability of the Services",
+            "channel": "Email to security@acme.example and the account manager",
+            "reference": "MSA §12.3"
+          },
+          {
+            "id": "grachten-sla",
+            "customerId": "grachten",
+            "noticeHours": 24,
+            "trigger": "Service outage lasting more than two hours",
+            "channel": "Phone call to the merchant's operations desk, confirmed by email",
+            "reference": "SLA §4.2"
+          },
+          {
+            "id": "thames-dpa",
+            "customerId": "thames",
+            "noticeHours": 48,
+            "trigger": "Personal data breach affecting the merchant's customers",
+            "channel": "Email to dpo@thamesbooks.example",
+            "reference": "DPA §9.1"
+          }
+        ]
+      },
+      "changed": {
+        "version": 0,
+        "at": "2026-01-01T00:00:00.000Z",
+        "by": null
+      },
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "canEdit": true,
+      "people": []
+    },
+    "readOnly": {
+      "catalogue": {
+        "schemaVersion": 1,
+        "services": [
+          {
+            "id": "auth-gateway",
+            "name": "auth-gateway",
+            "criticality": "critical",
+            "dataCategories": [
+              "personal",
+              "cardholder",
+              "authentication"
+            ],
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "customerIds": [
+              "liffey",
+              "burren",
+              "acme",
+              "rhein",
+              "lumiere",
+              "calanque",
+              "grachten",
+              "tulpenveld",
+              "mercado-sol",
+              "rioja",
+              "thames"
+            ],
+            "description": "Authorises card payments for merchants across the EU and UK."
+          },
+          {
+            "id": "card-vault",
+            "name": "card-vault",
+            "criticality": "critical",
+            "dataCategories": [
+              "cardholder"
+            ],
+            "entityIds": [
+              "northwind-digital"
+            ],
+            "customerIds": [
+              "acme",
+              "lumiere",
+              "grachten",
+              "mercado-sol",
+              "thames",
+              "highland",
+              "liffey"
+            ],
+            "description": "Stores and tokenises card numbers on the shared card-processing platform."
+          },
+          {
+            "id": "merchant-portal",
+            "name": "merchant-portal",
+            "criticality": "standard",
+            "dataCategories": [
+              "personal"
+            ],
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "customerIds": [
+              "liffey",
+              "burren",
+              "acme",
+              "rhein",
+              "lumiere",
+              "calanque",
+              "grachten",
+              "tulpenveld",
+              "mercado-sol",
+              "rioja",
+              "thames",
+              "highland"
+            ],
+            "description": "Where merchants manage their accounts, payouts and disputes."
+          },
+          {
+            "id": "reporting",
+            "name": "reporting",
+            "criticality": "standard",
+            "dataCategories": [
+              "financial_account"
+            ],
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "customerIds": [
+              "acme",
+              "rhein",
+              "tulpenveld",
+              "rioja"
+            ],
+            "description": "Settlement and reconciliation reports for merchants."
+          }
+        ],
+        "customers": [
+          {
+            "id": "liffey",
+            "name": "Liffey Outfitters Ltd",
+            "country": "IE",
+            "orgId": null
+          },
+          {
+            "id": "burren",
+            "name": "Burren Coffee Roasters Ltd",
+            "country": "IE",
+            "orgId": null
+          },
+          {
+            "id": "acme",
+            "name": "Acme Ltd",
+            "country": "DE",
+            "orgId": null
+          },
+          {
+            "id": "rhein",
+            "name": "Rhein Mobility GmbH",
+            "country": "DE",
+            "orgId": null
+          },
+          {
+            "id": "lumiere",
+            "name": "Boulangerie Lumière SAS",
+            "country": "FR",
+            "orgId": null
+          },
+          {
+            "id": "calanque",
+            "name": "Calanque Voyages SARL",
+            "country": "FR",
+            "orgId": null
+          },
+          {
+            "id": "grachten",
+            "name": "Grachten Fietsen BV",
+            "country": "NL",
+            "orgId": null
+          },
+          {
+            "id": "tulpenveld",
+            "name": "Tulpenveld Retail BV",
+            "country": "NL",
+            "orgId": null
+          },
+          {
+            "id": "mercado-sol",
+            "name": "Mercado Sol SL",
+            "country": "ES",
+            "orgId": null
+          },
+          {
+            "id": "rioja",
+            "name": "Bodegas Rioja Alta SA",
+            "country": "ES",
+            "orgId": null
+          },
+          {
+            "id": "thames",
+            "name": "Thames Books Ltd",
+            "country": "GB",
+            "orgId": null
+          },
+          {
+            "id": "highland",
+            "name": "Highland Cycles Ltd",
+            "country": "GB",
+            "orgId": null
+          }
+        ],
+        "contracts": [
+          {
+            "id": "acme-msa",
+            "customerId": "acme",
+            "noticeHours": 24,
+            "trigger": "Security incident affecting Customer Data or the availability of the Services",
+            "channel": "Email to security@acme.example and the account manager",
+            "reference": "MSA §12.3"
+          },
+          {
+            "id": "grachten-sla",
+            "customerId": "grachten",
+            "noticeHours": 24,
+            "trigger": "Service outage lasting more than two hours",
+            "channel": "Phone call to the merchant's operations desk, confirmed by email",
+            "reference": "SLA §4.2"
+          },
+          {
+            "id": "thames-dpa",
+            "customerId": "thames",
+            "noticeHours": 48,
+            "trigger": "Personal data breach affecting the merchant's customers",
+            "channel": "Email to dpo@thamesbooks.example",
+            "reference": "DPA §9.1"
+          }
+        ]
+      },
+      "changed": {
+        "version": 0,
+        "at": "2026-01-01T00:00:00.000Z",
+        "by": null
+      },
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "canEdit": false,
+      "people": []
+    },
+    "none": {
+      "catalogue": null,
+      "changed": null,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "canEdit": true,
+      "people": []
+    },
+    "changed": {
+      "catalogue": {
+        "schemaVersion": 1,
+        "services": [
+          {
+            "id": "auth-gateway",
+            "name": "auth-gateway",
+            "criticality": "critical",
+            "dataCategories": [
+              "personal",
+              "cardholder",
+              "authentication"
+            ],
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "customerIds": [
+              "liffey",
+              "burren",
+              "acme",
+              "rhein",
+              "lumiere",
+              "calanque",
+              "grachten",
+              "tulpenveld",
+              "mercado-sol",
+              "rioja",
+              "thames"
+            ],
+            "description": "Authorises card payments for merchants across the EU and UK."
+          },
+          {
+            "id": "card-vault",
+            "name": "card-vault",
+            "criticality": "critical",
+            "dataCategories": [
+              "cardholder"
+            ],
+            "entityIds": [
+              "northwind-digital"
+            ],
+            "customerIds": [
+              "acme",
+              "lumiere",
+              "grachten",
+              "mercado-sol",
+              "thames",
+              "highland",
+              "liffey"
+            ],
+            "description": "Stores and tokenises card numbers on the shared card-processing platform."
+          },
+          {
+            "id": "merchant-portal",
+            "name": "merchant-portal",
+            "criticality": "standard",
+            "dataCategories": [
+              "personal"
+            ],
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "customerIds": [
+              "liffey",
+              "burren",
+              "acme",
+              "rhein",
+              "lumiere",
+              "calanque",
+              "grachten",
+              "tulpenveld",
+              "mercado-sol",
+              "rioja",
+              "thames",
+              "highland"
+            ],
+            "description": "Where merchants manage their accounts, payouts and disputes."
+          },
+          {
+            "id": "reporting",
+            "name": "reporting",
+            "criticality": "standard",
+            "dataCategories": [
+              "financial_account"
+            ],
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "customerIds": [
+              "acme",
+              "rhein",
+              "tulpenveld",
+              "rioja"
+            ],
+            "description": "Settlement and reconciliation reports for merchants."
+          }
+        ],
+        "customers": [
+          {
+            "id": "liffey",
+            "name": "Liffey Outfitters Ltd",
+            "country": "IE",
+            "orgId": null
+          },
+          {
+            "id": "burren",
+            "name": "Burren Coffee Roasters Ltd",
+            "country": "IE",
+            "orgId": null
+          },
+          {
+            "id": "acme",
+            "name": "Acme Ltd",
+            "country": "DE",
+            "orgId": null
+          },
+          {
+            "id": "rhein",
+            "name": "Rhein Mobility GmbH",
+            "country": "DE",
+            "orgId": null
+          },
+          {
+            "id": "lumiere",
+            "name": "Boulangerie Lumière SAS",
+            "country": "FR",
+            "orgId": null
+          },
+          {
+            "id": "calanque",
+            "name": "Calanque Voyages SARL",
+            "country": "FR",
+            "orgId": null
+          },
+          {
+            "id": "grachten",
+            "name": "Grachten Fietsen BV",
+            "country": "NL",
+            "orgId": null
+          },
+          {
+            "id": "tulpenveld",
+            "name": "Tulpenveld Retail BV",
+            "country": "NL",
+            "orgId": null
+          },
+          {
+            "id": "mercado-sol",
+            "name": "Mercado Sol SL",
+            "country": "ES",
+            "orgId": null
+          },
+          {
+            "id": "rioja",
+            "name": "Bodegas Rioja Alta SA",
+            "country": "ES",
+            "orgId": null
+          },
+          {
+            "id": "thames",
+            "name": "Thames Books Ltd",
+            "country": "GB",
+            "orgId": null
+          },
+          {
+            "id": "highland",
+            "name": "Highland Cycles Ltd",
+            "country": "GB",
+            "orgId": null
+          },
+          {
+            "id": "initech",
+            "name": "Initech Ireland Ltd",
+            "country": "IE",
+            "orgId": "11"
+          }
+        ],
+        "contracts": [
+          {
+            "id": "acme-msa",
+            "customerId": "acme",
+            "noticeHours": 24,
+            "trigger": "Security incident affecting Customer Data or the availability of the Services",
+            "channel": "Email to security@acme.example and the account manager",
+            "reference": "MSA §12.3"
+          },
+          {
+            "id": "grachten-sla",
+            "customerId": "grachten",
+            "noticeHours": 24,
+            "trigger": "Service outage lasting more than two hours",
+            "channel": "Phone call to the merchant's operations desk, confirmed by email",
+            "reference": "SLA §4.2"
+          },
+          {
+            "id": "thames-dpa",
+            "customerId": "thames",
+            "noticeHours": 48,
+            "trigger": "Personal data breach affecting the merchant's customers",
+            "channel": "Email to dpo@thamesbooks.example",
+            "reference": "DPA §9.1"
+          }
+        ]
+      },
+      "changed": {
+        "version": 1,
+        "at": "2026-11-14T04:50:00.000Z",
+        "by": "acc-ana"
+      },
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "canEdit": true,
+      "people": [
+        {
+          "accountId": "acc-ana",
+          "displayName": "Ana Ferreira"
+        }
+      ]
+    },
+    "history": {
+      "entries": [
+        {
+          "version": 1,
+          "at": "2026-11-14T04:50:00.000Z",
+          "by": "acc-ana",
+          "changes": [
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "initech",
+              "name": "Initech Ireland Ltd"
+            }
+          ]
+        },
+        {
+          "version": 0,
+          "at": "2026-01-01T00:00:00.000Z",
+          "by": null,
+          "changes": [
+            {
+              "kind": "added",
+              "item": "service",
+              "id": "auth-gateway",
+              "name": "auth-gateway"
+            },
+            {
+              "kind": "added",
+              "item": "service",
+              "id": "card-vault",
+              "name": "card-vault"
+            },
+            {
+              "kind": "added",
+              "item": "service",
+              "id": "merchant-portal",
+              "name": "merchant-portal"
+            },
+            {
+              "kind": "added",
+              "item": "service",
+              "id": "reporting",
+              "name": "reporting"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "liffey",
+              "name": "Liffey Outfitters Ltd"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "burren",
+              "name": "Burren Coffee Roasters Ltd"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "acme",
+              "name": "Acme Ltd"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "rhein",
+              "name": "Rhein Mobility GmbH"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "lumiere",
+              "name": "Boulangerie Lumière SAS"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "calanque",
+              "name": "Calanque Voyages SARL"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "grachten",
+              "name": "Grachten Fietsen BV"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "tulpenveld",
+              "name": "Tulpenveld Retail BV"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "mercado-sol",
+              "name": "Mercado Sol SL"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "rioja",
+              "name": "Bodegas Rioja Alta SA"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "thames",
+              "name": "Thames Books Ltd"
+            },
+            {
+              "kind": "added",
+              "item": "customer",
+              "id": "highland",
+              "name": "Highland Cycles Ltd"
+            },
+            {
+              "kind": "added",
+              "item": "contract",
+              "id": "acme-msa",
+              "name": "Acme Ltd · MSA §12.3"
+            },
+            {
+              "kind": "added",
+              "item": "contract",
+              "id": "grachten-sla",
+              "name": "Grachten Fietsen BV · SLA §4.2"
+            },
+            {
+              "kind": "added",
+              "item": "contract",
+              "id": "thames-dpa",
+              "name": "Thames Books Ltd · DPA §9.1"
+            }
+          ]
+        }
+      ],
+      "people": [
+        {
+          "accountId": "acc-ana",
+          "displayName": "Ana Ferreira"
+        }
+      ]
+    },
+    "organizations": {
+      "organizations": [
+        {
+          "id": "4",
+          "name": "Acme Ltd"
+        },
+        {
+          "id": "11",
+          "name": "Initech Ireland Ltd"
+        }
+      ]
+    }
   }
 }

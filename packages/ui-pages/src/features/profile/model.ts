@@ -70,26 +70,6 @@ export function problemsOf(draft: EntityDraft): DraftProblems {
 
 export const hasProblems = (problems: DraftProblems) => Object.keys(problems).length > 0;
 
-/**
- * A stable id from the entity's name, unique in the profile. Decisions,
- * obligations and the impact catalogue name entities by id, so it never
- * changes after the entity is first saved (P6).
- */
-export function newEntityId(name: string, taken: readonly string[]): string {
-  const base =
-    name
-      .normalize('NFKD')
-      .replace(/\p{M}/gu, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^[^a-z]+|-+$/g, '')
-      .slice(0, 48) || 'entity';
-  if (!taken.includes(base)) return base;
-  let n = 2;
-  while (taken.includes(`${base}-${String(n)}`)) n += 1;
-  return `${base}-${String(n)}`;
-}
-
 /** The entity a reviewed draft describes; only call it once `problemsOf` is empty. */
 export function entityFrom(draft: EntityDraft, id: string): Entity {
   const turnover = draft.turnover.trim();

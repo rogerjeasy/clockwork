@@ -90,6 +90,15 @@ function Setup({ view, onMapRoles }: { view: SetupView; onMapRoles: () => void }
             ? C.catalogue.missing
             : C.catalogue.ready(catalogue.services, catalogue.customers)
         }
+        action={
+          <Button
+            onClick={() => {
+              void platform.openPage(GLOBAL_PAGE, 'catalogue');
+            }}
+          >
+            {C.catalogue.open}
+          </Button>
+        }
       />
       <Card label={C.rules.title}>
         <Stack space="space.150">
@@ -99,6 +108,15 @@ function Setup({ view, onMapRoles }: { view: SetupView; onMapRoles: () => void }
           <Text as="p" size="small">
             {C.rules.intro}
           </Text>
+          <Inline>
+            <Button
+              onClick={() => {
+                void platform.openPage(GLOBAL_PAGE, 'regimes');
+              }}
+            >
+              {C.rules.open}
+            </Button>
+          </Inline>
           <DataTable
             label={C.rules.title}
             columns={RULE_COLUMNS}

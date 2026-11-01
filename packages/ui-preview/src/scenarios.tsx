@@ -70,19 +70,38 @@ const ok =
   () => ({ ok: true as const, data });
 
 /** A settings page (F1.1): the admin page, or the global page's Entity profile subpage. */
-const settings = (where: 'jira:adminPage' | 'profile', handlers: FakeHandlers): ScenarioSetup => ({
+const settings = (
+  where: 'jira:adminPage' | 'profile' | 'catalogue' | 'regimes',
+  handlers: FakeHandlers,
+): ScenarioSetup => ({
   render: () => <PagesApp />,
   platform: {
     now: Date.UTC(2026, 10, 14, 4, 50),
     context: {
-      moduleType: where === 'profile' ? 'jira:globalPage' : where,
+      moduleType: where === 'jira:adminPage' ? where : 'jira:globalPage',
       accountId: 'acc-ana',
       timezone: 'Europe/Dublin',
     },
-    ...(where === 'profile' && { route: 'profile' }),
+    ...(where !== 'jira:adminPage' && { route: where }),
     handlers,
   },
 });
+
+/** The Regime Library, answering each regime by its id. */
+const regimeLibrary = (): ScenarioSetup =>
+  settings('regimes', {
+    'v1.regimes.list': ok(SETTINGS.regimes.list),
+    'v1.regimes.get': (payload: unknown) => {
+      const { id } = payload as { id: string };
+      const details = [
+        SETTINGS.regimes.dora,
+        SETTINGS.regimes.gdpr,
+        SETTINGS.regimes.sec,
+        SETTINGS.regimes.fca,
+      ];
+      return { ok: true, data: details.find((d) => d.regime.id === id) ?? SETTINGS.regimes.dora };
+    },
+  });
 
 /** A full page: the global page's wall, or the INC project page. */
 const page = (
@@ -312,6 +331,34 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     'v1.profile.get': ok(SETTINGS.profile.saved),
     'v1.profile.history': ok(SETTINGS.history),
   }),
+  'catalogue-demo': settings('catalogue', { 'v1.catalogue.get': ok(SETTINGS.catalogue.demo) }),
+  'catalogue-read-only': settings('catalogue', {
+    'v1.catalogue.get': ok(SETTINGS.catalogue.readOnly),
+  }),
+  'catalogue-empty': settings('catalogue', { 'v1.catalogue.get': ok(SETTINGS.catalogue.none) }),
+  'catalogue-edit-service': settings('catalogue', {
+    'v1.catalogue.get': ok(SETTINGS.catalogue.demo),
+  }),
+  'catalogue-edit-cancelled': settings('catalogue', {
+    'v1.catalogue.get': ok(SETTINGS.catalogue.demo),
+  }),
+  'catalogue-add-customer': settings('catalogue', {
+    'v1.catalogue.get': ok(SETTINGS.catalogue.demo),
+    'v1.catalogue.organizations': ok(SETTINGS.catalogue.organizations),
+  }),
+  'catalogue-remove-customer': settings('catalogue', {
+    'v1.catalogue.get': ok(SETTINGS.catalogue.demo),
+    'v1.catalogue.organizations': ok(SETTINGS.catalogue.organizations),
+  }),
+  'catalogue-history': settings('catalogue', {
+    'v1.catalogue.get': ok(SETTINGS.catalogue.changed),
+    'v1.catalogue.history': ok(SETTINGS.catalogue.history),
+  }),
+  'regimes-list': regimeLibrary(),
+  'regimes-dora': regimeLibrary(),
+  'regimes-json': regimeLibrary(),
+  'regimes-upcoming': regimeLibrary(),
+  'regimes-none': settings('regimes', { 'v1.regimes.list': ok(SETTINGS.regimes.none) }),
   'wall-demo': page(WALLS.demo, 'jira:globalPage'),
   'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),
   'wall-approval': page(WALLS.demo, 'jira:globalPage'),

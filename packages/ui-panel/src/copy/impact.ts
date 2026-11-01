@@ -104,9 +104,9 @@ export const IMPACT_COPY = {
   empty: {
     catalogueTitle: 'Clockwork does not know your services and customers yet',
     catalogueAdmin:
-      'Load the Northwind demo to see what an incident touches: services, customers in six countries, contracts and regulators.',
+      'Describe them on Apps › Clockwork › Services and customers, or load the Northwind demo to see what an incident touches: services, customers in six countries, contracts and regulators.',
     catalogueOther:
-      'A Jira admin needs to describe your services and customers before Clockwork can show what this incident touches.',
+      'Your services and customers need describing on Apps › Clockwork › Services and customers before Clockwork can show what this incident touches. A Jira admin, Compliance Owner or Account Owner can do it.',
   },
   dialog: {
     title: 'Affected services',

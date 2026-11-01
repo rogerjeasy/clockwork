@@ -1,7 +1,7 @@
 // Plain data about each scenario, importable from Playwright (Node) without
 // loading React components or CSS. scenarios.tsx adds how each one renders.
 import { COPY } from '@clockwork/ui-shared/copy';
-import { PAGES_COPY, SETTINGS_COPY } from '@clockwork/ui-pages/copy';
+import { CATALOGUE_COPY, PAGES_COPY, REGIMES_COPY, SETTINGS_COPY } from '@clockwork/ui-pages/copy';
 import { CLASSIFY_COPY, DRAFTS_COPY, IMPACT_COPY, PANEL_COPY } from '@clockwork/ui-panel/copy';
 
 // Boards come from the real engine (BOARDS); each scenario freezes the fake
@@ -344,6 +344,82 @@ export const SCENARIO_META = [
     label: 'Entity profile · change history',
     click: SETTINGS_COPY.profile.history,
     readyText: SETTINGS_COPY.profile.historyList.legacy,
+  },
+  {
+    id: 'catalogue-demo',
+    label: 'Services and customers · the Northwind catalogue',
+    readyText: 'auth-gateway',
+  },
+  {
+    id: 'catalogue-read-only',
+    label: 'Services and customers · read by a responder',
+    readyText: CATALOGUE_COPY.readOnly,
+  },
+  {
+    id: 'catalogue-empty',
+    label: 'Services and customers · nothing described yet',
+    clickTab: CATALOGUE_COPY.tabs.contracts(0),
+    readyText: CATALOGUE_COPY.empties.contracts,
+  },
+  {
+    id: 'catalogue-edit-service',
+    label: 'Services and customers · editing a service',
+    click: CATALOGUE_COPY.editLabel('card-vault'),
+    readyText: CATALOGUE_COPY.form.titleEdit('card-vault'),
+  },
+  {
+    id: 'catalogue-edit-cancelled',
+    label: 'Services and customers · the list after a form closes',
+    click: [CATALOGUE_COPY.editLabel('card-vault'), CATALOGUE_COPY.form.cancel],
+    readyText: 'merchant-portal',
+  },
+  {
+    id: 'catalogue-add-customer',
+    label: 'Services and customers · adding a customer',
+    clickTab: CATALOGUE_COPY.tabs.customers(12),
+    click: CATALOGUE_COPY.add.customer,
+    readyText: CATALOGUE_COPY.form.titleAdd.customer,
+  },
+  {
+    id: 'catalogue-remove-customer',
+    label: 'Services and customers · a customer with a contract cannot go',
+    clickTab: CATALOGUE_COPY.tabs.customers(12),
+    click: [CATALOGUE_COPY.editLabel('Acme Ltd'), CATALOGUE_COPY.form.remove.customer],
+    readyText: CATALOGUE_COPY.form.customerHasContracts(1),
+  },
+  {
+    id: 'catalogue-history',
+    label: 'Services and customers · change history',
+    click: CATALOGUE_COPY.history,
+    readyText: CATALOGUE_COPY.historyList.legacy,
+  },
+  {
+    id: 'regimes-list',
+    label: 'Regime library · every regime and what it does here',
+    readyText: 'Applies to Northwind Payments Ltd',
+  },
+  {
+    id: 'regimes-none',
+    label: 'Regime library · no entity profile yet',
+    readyText: REGIMES_COPY.here.noProfile,
+  },
+  {
+    id: 'regimes-dora',
+    label: 'Regime library · DORA in plain words',
+    click: REGIMES_COPY.openLabel('DORA'),
+    readyText: REGIMES_COPY.clock.backstop,
+  },
+  {
+    id: 'regimes-json',
+    label: 'Regime library · the GDPR rule document',
+    click: [REGIMES_COPY.openLabel('GDPR'), REGIMES_COPY.showJson],
+    readyText: REGIMES_COPY.jsonHelp('2026.10'),
+  },
+  {
+    id: 'regimes-upcoming',
+    label: 'Regime library · a regime not yet in force',
+    click: REGIMES_COPY.openLabel('FCA/PRA'),
+    readyText: REGIMES_COPY.noNotices,
   },
   {
     id: 'states-gallery',

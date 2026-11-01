@@ -54,6 +54,10 @@ describe('the Setup tab (F1.1 P10, DESIGN.md S11)', () => {
     expect(screen.getByText(C.setup.catalogue.missing)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: C.setup.profile.open }));
     expect(onOpenPage).toHaveBeenCalledWith('cw-global-page', 'profile');
+    await userEvent.click(screen.getByRole('button', { name: C.setup.catalogue.open }));
+    expect(onOpenPage).toHaveBeenLastCalledWith('cw-global-page', 'catalogue');
+    await userEvent.click(screen.getByRole('button', { name: C.setup.rules.open }));
+    expect(onOpenPage).toHaveBeenLastCalledWith('cw-global-page', 'regimes');
   });
 
   it('reads the demo as ready, with the regimes it starts and the rule library', async () => {

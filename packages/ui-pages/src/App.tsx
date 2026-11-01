@@ -11,6 +11,14 @@ const WallPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import('./features/profile/ProfilePage').then((module) => ({ default: module.ProfilePage })),
 );
+const CataloguePage = lazy(() =>
+  import('./features/catalogue/CataloguePage').then((module) => ({
+    default: module.CataloguePage,
+  })),
+);
+const RegimesPage = lazy(() =>
+  import('./features/regimes/RegimesPage').then((module) => ({ default: module.RegimesPage })),
+);
 const AdminPage = lazy(() =>
   import('./features/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
 );
@@ -21,11 +29,13 @@ const loading = (
   </PageShell>
 );
 
-/** The global page's sidebar (F1.1 P1): the Obligations wall, and the Entity profile. */
+/** The global page's sidebar (F1.1 P1, F1.2 C1, F1.3 L1): the wall, the profile, the catalogue, the regimes. */
 function GlobalPage() {
   const route = useRoute();
   if (route === null) return loading;
-  return route === 'profile' ? <ProfilePage /> : <WallPage />;
+  if (route === 'profile') return <ProfilePage />;
+  if (route === 'regimes') return <RegimesPage />;
+  return route === 'catalogue' ? <CataloguePage /> : <WallPage />;
 }
 
 /**

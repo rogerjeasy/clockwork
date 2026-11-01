@@ -184,4 +184,32 @@ export const SETTINGS = {
   },
   /** The history after Ana renamed the demo profile. */
   history: output('v1.profile.history', rawSettings.history.saved),
+  regimes: {
+    /** Every regime, with what each does for the Northwind entities. */
+    list: output('v1.regimes.list', rawSettings.regimes.list),
+    /** The same before the site has an entity profile. */
+    none: output('v1.regimes.list', rawSettings.regimes.none),
+    /** DORA: a checklist, a backstop, notices that wait on each other, closed-day relief. */
+    dora: output('v1.regimes.get', rawSettings.regimes.dora),
+    /** GDPR: a judgement checklist and a notice to a party, the data subjects. */
+    gdpr: output('v1.regimes.get', rawSettings.regimes.gdpr),
+    /** SEC: business days, a time of day, the parent entity. */
+    sec: output('v1.regimes.get', rawSettings.regimes.sec),
+    /** UK FCA/PRA: not yet in force, nothing modelled. */
+    fca: output('v1.regimes.get', rawSettings.regimes.fca),
+  },
+  catalogue: {
+    /** The Northwind catalogue, from before the change history, seen by an Account Owner. */
+    demo: output('v1.catalogue.get', rawSettings.catalogue.demo),
+    /** The same, seen by a responder. */
+    readOnly: output('v1.catalogue.get', rawSettings.catalogue.readOnly),
+    /** Nothing described yet, seen by an Account Owner. */
+    none: output('v1.catalogue.get', rawSettings.catalogue.none),
+    /** Ana added Initech Ireland Ltd, linked to its JSM organisation: version 1. */
+    changed: output('v1.catalogue.get', rawSettings.catalogue.changed),
+    /** The history after Ana's change. */
+    history: output('v1.catalogue.history', rawSettings.catalogue.history),
+    /** The site's JSM organisations, to link a customer to. */
+    organizations: output('v1.catalogue.organizations', rawSettings.catalogue.organizations),
+  },
 } as const;

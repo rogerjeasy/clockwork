@@ -1,11 +1,5 @@
+import { list, plural } from './plural';
 import { ROLE_LABELS, type MappableRole } from '@clockwork/shared';
-
-const plural = (count: number, one: string, many: string) =>
-  `${String(count)} ${count === 1 ? one : many}`;
-const list = (items: readonly string[]) =>
-  items.length <= 1
-    ? (items[0] ?? '')
-    : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`;
 
 /** Copy for the site-wide settings: Setup, Roles and the Entity profile (F1.1, DESIGN.md §7). */
 export const SETTINGS_COPY = {
@@ -41,7 +35,8 @@ export const SETTINGS_COPY = {
     catalogue: {
       title: 'Services, customers and contracts',
       missing:
-        'None described yet, so Clockwork cannot say which customers and contracts an incident touches. For now, load the Northwind demo from an incident’s Impact tab.',
+        'None described yet, so Clockwork cannot say which customers and contracts an incident touches. Describe them, or load the Northwind demo from an incident’s Impact tab.',
+      open: 'Open services and customers',
       ready: (services: number, customers: number) =>
         `${plural(services, 'service', 'services')} and ${plural(customers, 'customer', 'customers')} described.`,
     },
@@ -57,6 +52,7 @@ export const SETTINGS_COPY = {
       },
       since: (date: string) => `Since ${date}`,
       until: (from: string, to: string) => `${from} to ${to}`,
+      open: 'Open the regime library',
     },
     status: { ok: 'Ready', missing: 'Needs attention' },
   },

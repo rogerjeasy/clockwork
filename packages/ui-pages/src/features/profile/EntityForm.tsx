@@ -1,11 +1,10 @@
 import Button from '@atlaskit/button/new';
 import { Checkbox } from '@atlaskit/checkbox';
-import { ErrorMessage, Fieldset, HelperMessage, Label } from '@atlaskit/form';
+import { Fieldset, HelperMessage, Label } from '@atlaskit/form';
 import Heading from '@atlaskit/heading';
 import { Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import SectionMessage from '@atlaskit/section-message';
 import Select from '@atlaskit/select';
-import Textfield from '@atlaskit/textfield';
 import type { EntityReadinessView, ProfileView } from '@clockwork/shared';
 import {
   CALENDAR_LABELS,
@@ -14,6 +13,7 @@ import {
   SECTOR_TAG_GROUPS,
   SECTOR_TAGS,
   sectorTagLabel,
+  uniqueSlug,
   type CalendarId,
   type EntityProfile,
 } from '@clockwork/shared/rules';
@@ -24,7 +24,6 @@ import {
   childrenOf,
   entityFrom,
   hasProblems,
-  newEntityId,
   problemsOf,
   regimeNames,
   slotsFor,
@@ -33,15 +32,11 @@ import {
   type EntityDraft,
   type RegulatorDraft,
 } from './model';
+import { Choice, TextInput, type Option } from '../fields';
 import { MULTI_SELECT } from '../multiSelect';
 import { RegulatorFields } from './RegulatorFields';
 
 const C = SETTINGS_COPY.profile.form;
-
-interface Option<T extends string = string> {
-  readonly value: T;
-  readonly label: string;
-}
 
 /** Every IANA zone the browser knows, so a profile never names one Clockwork cannot count in. */
 export function zoneOptions(): Option[] {
@@ -122,7 +117,8 @@ export function EntityForm(props: {
   function review() {
     setTried(true);
     if (hasProblems(problems) || (first && groupName.trim() === '')) return;
-    const id = entityId ?? newEntityId(draft.name, profile?.entities.map((e) => e.id) ?? []);
+    const id =
+      entityId ?? uniqueSlug(draft.name, profile?.entities.map((e) => e.id) ?? [], 'entity');
     props.onReview(withEntity(profile, entityFrom(draft, id), groupName.trim()));
   }
 
@@ -153,6 +149,7 @@ export function EntityForm(props: {
           error={show('name') && C.required}
         />
         <Choice
+          noMatch={C.noMatch}
           id="entity-country"
           label={C.country}
           options={countries}
@@ -163,6 +160,7 @@ export function EntityForm(props: {
           error={show('country') && C.required}
         />
         <Choice
+          noMatch={C.noMatch}
           id="entity-zone"
           label={C.zone}
           options={zones}
@@ -173,6 +171,7 @@ export function EntityForm(props: {
           error={show('zone') && C.required}
         />
         <Choice
+          noMatch={C.noMatch}
           id="entity-calendar"
           label={C.calendar}
           help={C.calendarHelp}
@@ -218,6 +217,7 @@ export function EntityForm(props: {
         </Fieldset>
         {parents.length > 1 && (
           <Choice
+            noMatch={C.noMatch}
             id="entity-parent"
             label={C.parent}
             help={C.parentHelp}
@@ -320,72 +320,5 @@ export function RenameForm(props: {
         </Inline>
       </Stack>
     </Card>
-  );
-}
-
-function TextInput(props: {
-  readonly id: string;
-  readonly label: string;
-  readonly help?: string;
-  readonly value: string;
-  readonly inputMode?: 'decimal';
-  readonly onChange: (value: string) => void;
-  readonly error?: string | false | undefined;
-}) {
-  const error = props.error === false ? undefined : props.error;
-  return (
-    <Stack space="space.050">
-      <Label htmlFor={props.id}>{props.label}</Label>
-      <Textfield
-        id={props.id}
-        value={props.value}
-        isInvalid={error !== undefined}
-        aria-describedby={`${props.id}-help`}
-        {...(props.inputMode && { inputMode: props.inputMode })}
-        onChange={(event) => {
-          props.onChange(event.currentTarget.value);
-        }}
-      />
-      <span id={`${props.id}-help`}>
-        {error !== undefined ? (
-          <ErrorMessage>{error}</ErrorMessage>
-        ) : (
-          props.help !== undefined && <HelperMessage>{props.help}</HelperMessage>
-        )}
-      </span>
-    </Stack>
-  );
-}
-
-function Choice(props: {
-  readonly id: string;
-  readonly label: string;
-  readonly help?: string;
-  readonly options: readonly Option[];
-  readonly value: string;
-  readonly onChange: (value: string) => void;
-  readonly error?: string | false | undefined;
-}) {
-  const error = props.error === false ? undefined : props.error;
-  const selected = props.options.find((option) => option.value === props.value) ?? null;
-  return (
-    <Stack space="space.050">
-      <Label htmlFor={props.id}>{props.label}</Label>
-      <Select<Option>
-        inputId={props.id}
-        options={props.options}
-        value={selected}
-        isInvalid={error !== undefined}
-        noOptionsMessage={() => C.noMatch}
-        onChange={(option) => {
-          props.onChange(option?.value ?? '');
-        }}
-      />
-      {error !== undefined ? (
-        <ErrorMessage>{error}</ErrorMessage>
-      ) : (
-        props.help !== undefined && <HelperMessage>{props.help}</HelperMessage>
-      )}
-    </Stack>
   );
 }

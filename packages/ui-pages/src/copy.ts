@@ -1,9 +1,9 @@
+import { plural } from './copy/plural';
 import { ROLE_LABELS } from '@clockwork/shared';
 
+export { CATALOGUE_COPY } from './copy/catalogue';
+export { REGIMES_COPY } from './copy/regimes';
 export { SETTINGS_COPY } from './copy/settings';
-
-const plural = (count: number, one: string, many: string) =>
-  `${String(count)} ${count === 1 ? one : many}`;
 
 /** Copy for the pages across incidents (DESIGN.md S9, S10, §7). Shared strings live in @clockwork/ui-shared. */
 export const PAGES_COPY = {
