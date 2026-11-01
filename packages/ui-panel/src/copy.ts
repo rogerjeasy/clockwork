@@ -1,8 +1,9 @@
-import { ROLE_LABELS } from '@clockwork/shared';
+import { EVIDENCE_COPY, ROLE_LABELS } from '@clockwork/shared';
 // The Classify and Impact tabs load lazily, so their copy stays out of the
 // initial bundle: named exports here, not keys of PANEL_COPY.
 export { CLASSIFY_COPY } from './copy/classify';
 export { DRAFTS_COPY } from './copy/drafts';
+export { EVIDENCE_TAB_COPY } from './copy/evidence';
 export { IMPACT_COPY } from './copy/impact';
 
 /** Issue panel copy (DESIGN.md §5 S1–S2, §7). Shared strings live in @clockwork/ui-shared. */
@@ -130,7 +131,7 @@ export const PANEL_COPY = {
       title: 'Record a submission',
       obligation: 'Obligation',
       channel: 'How it was sent',
-      channels: { portal: 'Regulator portal', email: 'Email', form: 'Form', other: 'Other' },
+      channels: EVIDENCE_COPY.channel,
       sentAt: 'Sent at',
       sentHelp:
         'When it was sent, as on the receipt. Clockwork keeps its own time of recording beside it.',
@@ -173,6 +174,7 @@ export const PANEL_COPY = {
     classify: 'Classify',
     impact: 'Impact',
     drafts: 'Drafts',
+    evidence: 'Evidence',
   },
   modal: {
     unreadable:

@@ -25,6 +25,7 @@ import { SummaryStrip } from './SummaryStrip';
 const ClassifyTab = lazy(() => import('../classify/ClassifyTab'));
 const ImpactTab = lazy(() => import('../impact/ImpactTab'));
 const DraftsTab = lazy(() => import('../drafts/DraftsTab'));
+const EvidenceTab = lazy(() => import('../evidence/EvidenceTab'));
 
 export interface BoardProps {
   readonly board: BoardData;
@@ -107,6 +108,13 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
           drafts: (
             <Suspense fallback={<LoadingSkeleton lines={4} />}>
               <DraftsTab board={board} liveVersion={liveVersion} onDialog={setDialog} />
+            </Suspense>
+          ),
+        })}
+        {...(board.access.can.evidence === true && {
+          evidence: (
+            <Suspense fallback={<LoadingSkeleton lines={4} />}>
+              <EvidenceTab liveVersion={liveVersion} />
             </Suspense>
           ),
         })}

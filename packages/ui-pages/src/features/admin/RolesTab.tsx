@@ -65,7 +65,7 @@ const choiceOf = (principal: Principal): Choice => ({
 
 /** Role mapping (F1.1 P3): who holds each Clockwork role, edited one role at a time. */
 export function RolesTab() {
-  const live = useLiveView('v1.roles.get', {}, 0);
+  const live = useLiveView('v2.roles.get', {}, 0);
   return (
     <Box xcss={styles.tab}>
       <QueryBoundary query={live.query}>
@@ -182,7 +182,9 @@ function RoleCard(props: { readonly holding: Holding; readonly onEdit: (() => vo
             ))}
           </Box>
         ) : (
-          <Text as="p">{holding.holding === 'project_admins' ? C.projectAdmins : C.nobody}</Text>
+          <Text as="p">
+            {holding.holding === 'project_admins' ? C.projectAdmins : C.nobody[holding.role]}
+          </Text>
         )}
       </Stack>
     </Card>
@@ -198,7 +200,7 @@ function RoleEditor(props: {
   const { view, holding } = props;
   const label = LABELS[holding.role];
   const client = useClient();
-  const save = useMutation('v1.roles.save');
+  const save = useMutation('v2.roles.save');
   const [chosen, setChosen] = useState<readonly Choice[]>(holding.principals.map(choiceOf));
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const inputId = `roles-${holding.role}`;

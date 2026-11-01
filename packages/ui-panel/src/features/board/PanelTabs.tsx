@@ -5,7 +5,7 @@ import { token } from '@atlaskit/tokens';
 import { useState, type ReactNode } from 'react';
 import { PANEL_COPY } from '../../copy';
 
-const TABS = ['clocks', 'classify', 'impact', 'drafts'] as const;
+const TABS = ['clocks', 'classify', 'impact', 'drafts', 'evidence'] as const;
 export type PanelTab = (typeof TABS)[number];
 // A per-viewer convenience only: storage can be missing or refused, so every
 // access is guarded and the panel works the same without it.
@@ -33,7 +33,8 @@ function remember(tab: PanelTab) {
 
 /**
  * The panel's views, in DESIGN.md §3 order. Only built tabs are shown (F4
- * design D11), and Drafts only to those who may draft (F5 D6).
+ * design D11), Drafts only to those who may draft (F5 D6), and Evidence only
+ * to the evidence roles (F7 V1).
  */
 export function PanelTabs(props: {
   readonly clocks: ReactNode;
@@ -41,14 +42,17 @@ export function PanelTabs(props: {
   readonly impact: ReactNode;
   /** Absent for a caller who may not draft. */
   readonly drafts?: ReactNode;
+  /** Absent for a caller without an evidence role. */
+  readonly evidence?: ReactNode;
 }) {
   const content: Record<PanelTab, ReactNode> = {
     clocks: props.clocks,
     classify: props.classify,
     impact: props.impact,
     drafts: props.drafts,
+    evidence: props.evidence,
   };
-  const visible = TABS.filter((tab) => tab !== 'drafts' || props.drafts !== undefined);
+  const visible = TABS.filter((tab) => content[tab] !== undefined);
   const [selected, setSelected] = useState<PanelTab>(rememberedTab);
   const index = Math.max(visible.indexOf(selected), 0);
   return (

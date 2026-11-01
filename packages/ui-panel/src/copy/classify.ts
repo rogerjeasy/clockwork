@@ -1,3 +1,5 @@
+import { EVIDENCE_COPY } from '@clockwork/shared';
+
 /** Classify tab copy (DESIGN.md S3, F2 D12). Part of PANEL_COPY, the panel's one catalogue. */
 export const CLASSIFY_COPY = {
   region: 'Classification',
@@ -14,14 +16,7 @@ export const CLASSIFY_COPY = {
   no: 'No',
   unknown: 'Unknown',
   atLeast: (value: string) => `at least ${value}`,
-  units: {
-    hours: (n: string) => `${n} h`,
-    minutes: (n: string) => `${n} min`,
-    percent: (n: string) => `${n} %`,
-    count: (n: string) => n,
-    eur: (n: string) => `EUR ${n}`,
-    usd: (n: string) => `USD ${n}`,
-  },
+  units: EVIDENCE_COPY.units,
   source: {
     impact: 'Derived from the Impact tab',
     incident: 'Counted from awareness',

@@ -2,7 +2,13 @@
 // loading React components or CSS. scenarios.tsx adds how each one renders.
 import { COPY } from '@clockwork/ui-shared/copy';
 import { CATALOGUE_COPY, PAGES_COPY, REGIMES_COPY, SETTINGS_COPY } from '@clockwork/ui-pages/copy';
-import { CLASSIFY_COPY, DRAFTS_COPY, IMPACT_COPY, PANEL_COPY } from '@clockwork/ui-panel/copy';
+import {
+  CLASSIFY_COPY,
+  DRAFTS_COPY,
+  EVIDENCE_TAB_COPY,
+  IMPACT_COPY,
+  PANEL_COPY,
+} from '@clockwork/ui-panel/copy';
 
 // Boards come from the real engine (BOARDS); each scenario freezes the fake
 // clock at the board's own evaluation time, so countdowns are stable.
@@ -215,6 +221,56 @@ export const SCENARIO_META = [
     readyText: 'Priya Varga withdrew approval of version 1',
   },
   {
+    id: 'evidence-timeline',
+    label: 'Panel · Evidence tab, INC-412 from awareness to filing',
+    readyText: 'Submitted: DORA · Initial notification, Northwind Payments Ltd',
+  },
+  {
+    id: 'evidence-expanded',
+    label: 'Panel · Evidence tab, an event expanded to its details and recorded data',
+    click: EVIDENCE_TAB_COPY.showDetails,
+    readyText: EVIDENCE_TAB_COPY.recordedData,
+  },
+  {
+    id: 'evidence-verified',
+    label: 'Panel · Evidence tab, the chain verified',
+    click: EVIDENCE_TAB_COPY.verify.button,
+    readyText: 'Chain verified: all 9 hashes recomputed and matched',
+  },
+  {
+    id: 'evidence-broken',
+    label: 'Panel · Evidence tab, a stored event altered: the chain is broken',
+    click: EVIDENCE_TAB_COPY.verify.button,
+    readyText: EVIDENCE_TAB_COPY.verify.brokenTitle,
+  },
+  {
+    id: 'evidence-pack',
+    label: 'Panel · Evidence tab, the evidence pack exported',
+    // Clicked in the browser, so the matrix also runs the real download.
+    click: EVIDENCE_TAB_COPY.pack.button,
+    readyText: 'downloaded, with 7 files',
+  },
+  {
+    id: 'evidence-record',
+    label: 'Panel · Evidence tab, the Confluence record up to date',
+    readyText: EVIDENCE_TAB_COPY.record.update,
+  },
+  {
+    id: 'evidence-record-not-connected',
+    label: 'Panel · Evidence tab, Confluence not connected',
+    readyText: EVIDENCE_TAB_COPY.record.notConnectedTitle,
+  },
+  {
+    id: 'evidence-names-unavailable',
+    label: 'Panel · Evidence tab, degraded: names unavailable',
+    readyText: EVIDENCE_TAB_COPY.degraded.peopleTitle,
+  },
+  {
+    id: 'evidence-empty',
+    label: 'Panel · Evidence tab, empty: nothing recorded yet',
+    readyText: EVIDENCE_TAB_COPY.empty.title,
+  },
+  {
     id: 'dialog-draft-withdraw',
     label: 'Dialog · withdraw your approval',
     readyText: DRAFTS_COPY.withdraw.reason,
@@ -284,6 +340,16 @@ export const SCENARIO_META = [
     id: 'admin-setup-demo',
     label: 'Admin page · setup with the demo loaded',
     readyText: SETTINGS_COPY.setup.profile.ready(3, ['DORA', 'GDPR', 'NIS2', 'SEC']),
+  },
+  {
+    id: 'admin-record-ready',
+    label: 'Admin page · the Confluence record space, no group yet, project roles flagged',
+    readyText: SETTINGS_COPY.setup.record.projectRoles,
+  },
+  {
+    id: 'admin-record-not-connected',
+    label: 'Admin page · Confluence not connected',
+    readyText: SETTINGS_COPY.setup.record.notConnected,
   },
   {
     id: 'admin-roles',

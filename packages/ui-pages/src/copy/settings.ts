@@ -1,5 +1,5 @@
 import { list, plural } from './plural';
-import { ROLE_LABELS, type MappableRole } from '@clockwork/shared';
+import { EVIDENCE_COPY, ROLE_LABELS, type MappableRole } from '@clockwork/shared';
 
 /** Copy for the site-wide settings: Setup, Roles and the Entity profile (F1.1, DESIGN.md §7). */
 export const SETTINGS_COPY = {
@@ -40,6 +40,22 @@ export const SETTINGS_COPY = {
       ready: (services: number, customers: number) =>
         `${plural(services, 'service', 'services')} and ${plural(customers, 'customer', 'customers')} described.`,
     },
+    record: {
+      title: 'Confluence record',
+      notConnected: `${EVIDENCE_COPY.record.notConnected} Until then, incidents have no Regulatory Record in Confluence; their evidence stays complete in Jira.`,
+      notCreated:
+        'Clockwork creates the restricted Regulatory Records space the first time an incident records evidence. Create it now and become its admin to look inside.',
+      ready: (key: string, groups: number) =>
+        groups === 0
+          ? `Space ${key}. No group holds an evidence role yet, so only Clockwork and the admins who gave themselves access can read it. Map groups to Compliance Owner, Legal Approver, DPO, Executive or Auditor to open it to them.`
+          : `Space ${key}, readable by the ${plural(groups, 'group', 'groups')} mapped to the evidence roles.`,
+      unmanaged: (key: string) => `Space ${key}. ${EVIDENCE_COPY.record.privateSpace}`,
+      projectRoles:
+        'Some evidence roles are mapped to project roles only. Confluence cannot grant access to project roles; map groups to give those people the space.',
+      grant: 'Give me access',
+      granted: 'You are an admin of the Regulatory Records space.',
+      open: 'Open the space',
+    },
     rules: {
       title: 'Rule library',
       intro:
@@ -70,10 +86,21 @@ export const SETTINGS_COPY = {
       dpo: 'Decides whether a personal data breach is high risk, and drafts, approves and files data protection notices.',
       account:
         'Drafts and files contractual notices to customers, and tracks contract clauses as obligations.',
+      executive:
+        'Reads each incident’s evidence record, verifies its chain and exports the evidence pack.',
+      auditor:
+        'Reads each incident’s evidence record, verifies its chain and exports the evidence pack. Nothing else in Clockwork.',
     } satisfies Record<MappableRole, string>,
     heldBy: 'Held by',
     projectAdmins: 'Project administrators, until you map this role',
-    nobody: 'Nobody yet. Contract notices wait until you map this role.',
+    nobody: {
+      compliance: 'Nobody yet.',
+      legal: 'Nobody yet.',
+      dpo: 'Nobody yet.',
+      account: 'Nobody yet. Contract notices wait until you map this role.',
+      executive: 'Nobody yet. Map this role to give executives the evidence record.',
+      auditor: 'Nobody yet. Map this role to give auditors the evidence record.',
+    } satisfies Record<MappableRole, string>,
     group: (name: string) => `Group: ${name}`,
     projectRole: (name: string) => `Project role: ${name}`,
     gone: 'No longer in Jira',

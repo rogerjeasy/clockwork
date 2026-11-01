@@ -2,8 +2,10 @@ import type {
   Board,
   ClassifyView,
   DraftsView,
+  EvidenceView,
   ImpactView,
   InputOf,
+  OutputOf,
   PanelDialog,
   WallView,
 } from '@clockwork/shared';
@@ -19,6 +21,7 @@ import {
   BOARDS,
   CLASSIFY,
   DRAFTS,
+  EVIDENCE,
   IMPACTS,
   SETTINGS,
   WALLS,
@@ -173,6 +176,31 @@ const draftsTab = (selected: DraftsView | null, board: Board = BOARDS.fresh): Sc
   }),
 });
 
+/** The panel on its Evidence tab: the record, its check and its pack (F7.1). */
+const evidenceTab = (
+  view: EvidenceView,
+  check: OutputOf<'v1.evidence.verify'> = EVIDENCE.verified,
+): ScenarioSetup => ({
+  ...panel(BOARDS.submitted, {
+    handlers: {
+      'v1.clocks.getBoard': () => ({ ok: true, data: BOARDS.submitted }),
+      'v1.evidence.get': () => ({ ok: true, data: view }),
+      'v1.evidence.verify': () => ({ ok: true, data: check }),
+      // A ZIP the browser really downloads: the empty archive's end record.
+      'v1.evidence.exportPack': () => ({
+        ok: true,
+        data: {
+          filename: 'INC-412-evidence-20261114T0610Z.zip',
+          mediaType: 'application/zip',
+          base64: btoa(`PK\u0005\u0006${'\u0000'.repeat(18)}`),
+          files: 7,
+        },
+      }),
+    },
+  }),
+  tab: 'evidence',
+});
+
 /** The panel's resource as Forge loads it into a modal, showing one dialog. */
 const dialog = (
   board: Board,
@@ -260,6 +288,25 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-submitted-unapproved': panel(BOARDS.submittedUnapproved),
   'drafts-requested': draftsTab(DRAFTS.requested, BOARDS.decided),
   'drafts-withdrawn': draftsTab(DRAFTS.withdrawn, BOARDS.decided),
+  'evidence-timeline': evidenceTab(EVIDENCE.full),
+  'evidence-expanded': evidenceTab(EVIDENCE.full),
+  'evidence-verified': evidenceTab(EVIDENCE.full),
+  'evidence-broken': evidenceTab(EVIDENCE.full, EVIDENCE.broken),
+  'evidence-pack': evidenceTab(EVIDENCE.full),
+  'evidence-record': evidenceTab({
+    ...EVIDENCE.full,
+    record: {
+      status: 'ready',
+      url: 'https://northwind.atlassian.net/wiki/spaces/CWRR/pages/131073',
+      syncedAt: '2026-11-14T06:05:00.000Z',
+    },
+  }),
+  'evidence-record-not-connected': evidenceTab({
+    ...EVIDENCE.full,
+    record: { status: 'not_connected', url: null, syncedAt: null },
+  }),
+  'evidence-names-unavailable': evidenceTab(EVIDENCE.namesUnavailable),
+  'evidence-empty': evidenceTab(EVIDENCE.empty),
   'dialog-draft-withdraw': dialog(
     BOARDS.decided,
     { kind: 'draftWithdraw', obligationKey: DORA_INITIAL, role: 'legal' },
@@ -301,19 +348,40 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
       }),
     },
   ),
-  'admin-setup-fresh': settings('jira:adminPage', { 'v1.setup.get': ok(SETTINGS.setup.fresh) }),
-  'admin-setup-demo': settings('jira:adminPage', { 'v1.setup.get': ok(SETTINGS.setup.demo) }),
+  'admin-setup-fresh': settings('jira:adminPage', { 'v2.setup.get': ok(SETTINGS.setup.fresh) }),
+  'admin-setup-demo': settings('jira:adminPage', { 'v2.setup.get': ok(SETTINGS.setup.demo) }),
+  'admin-record-ready': settings('jira:adminPage', {
+    'v2.setup.get': ok({
+      ...SETTINGS.setup.demo,
+      record: {
+        status: 'ready',
+        space: {
+          key: 'CWRR',
+          url: 'https://northwind.atlassian.net/wiki/spaces/CWRR',
+          managedAccess: true,
+          readerGroups: 0,
+        },
+        projectRolesOnly: true,
+      },
+    }),
+  }),
+  'admin-record-not-connected': settings('jira:adminPage', {
+    'v2.setup.get': ok({
+      ...SETTINGS.setup.demo,
+      record: { status: 'not_connected', space: null, projectRolesOnly: false },
+    }),
+  }),
   'admin-roles': settings('jira:adminPage', {
-    'v1.setup.get': ok(SETTINGS.setup.demo),
-    'v1.roles.get': ok(SETTINGS.roles.bootstrap),
+    'v2.setup.get': ok(SETTINGS.setup.demo),
+    'v2.roles.get': ok(SETTINGS.roles.bootstrap),
   }),
   'admin-roles-mapped': settings('jira:adminPage', {
-    'v1.setup.get': ok(SETTINGS.setup.mapped),
-    'v1.roles.get': ok(SETTINGS.roles.stale),
+    'v2.setup.get': ok(SETTINGS.setup.mapped),
+    'v2.roles.get': ok(SETTINGS.roles.stale),
   }),
   'admin-roles-edit': settings('jira:adminPage', {
-    'v1.setup.get': ok(SETTINGS.setup.mapped),
-    'v1.roles.get': ok(SETTINGS.roles.mapped),
+    'v2.setup.get': ok(SETTINGS.setup.mapped),
+    'v2.roles.get': ok(SETTINGS.roles.mapped),
     'v1.roles.searchPrincipals': ok(SETTINGS.principals),
   }),
   'profile-demo': settings('profile', { 'v1.profile.get': ok(SETTINGS.profile.demo) }),

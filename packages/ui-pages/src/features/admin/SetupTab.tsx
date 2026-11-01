@@ -9,13 +9,14 @@ import {
   DataTable,
   EmptyState,
   QueryBoundary,
-  StatusIcon,
   usePlatform,
   useQuery,
   type DataColumn,
 } from '@clockwork/ui-shared';
-import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { SETTINGS_COPY } from '../../copy';
+import { RecordCard } from './RecordCard';
+import { Item } from './SetupItem';
 
 const C = SETTINGS_COPY.setup;
 /** The global page's manifest key, whose `profile` subpage holds the editor. */
@@ -24,24 +25,35 @@ export const GLOBAL_PAGE = 'cw-global-page';
 const styles = cssMap({
   tab: { paddingBlockStart: token('space.200') },
   text: { minWidth: '0', overflowWrap: 'anywhere' },
-  grow: { flexGrow: 1, minWidth: '0' },
 });
 
 type Regime = SetupView['regimes'][number];
 
 /** The setup checklist (F1.1 P10, DESIGN.md S11): each item, its state, and where to fix it. */
 export function SetupTab(props: { readonly onMapRoles: () => void }) {
-  const query = useQuery('v1.setup.get', {});
+  const query = useQuery('v2.setup.get', {});
+  // An action on the page answers with the new view, which replaces the first load.
+  const [updated, setUpdated] = useState<SetupView | null>(null);
   return (
     <Box xcss={styles.tab}>
       <QueryBoundary query={query}>
-        {(view) => <Setup view={view} onMapRoles={props.onMapRoles} />}
+        {(view) => (
+          <Setup view={updated ?? view} onMapRoles={props.onMapRoles} onUpdated={setUpdated} />
+        )}
       </QueryBoundary>
     </Box>
   );
 }
 
-function Setup({ view, onMapRoles }: { view: SetupView; onMapRoles: () => void }) {
+function Setup({
+  view,
+  onMapRoles,
+  onUpdated,
+}: {
+  view: SetupView;
+  onMapRoles: () => void;
+  onUpdated: (view: SetupView) => void;
+}) {
   const platform = usePlatform();
   const shortName = (id: string) => view.regimes.find((r) => r.id === id)?.shortName ?? id;
   const { profile, catalogue } = view;
@@ -100,6 +112,7 @@ function Setup({ view, onMapRoles }: { view: SetupView; onMapRoles: () => void }
           </Button>
         }
       />
+      {view.record && <RecordCard record={view.record} onUpdated={onUpdated} />}
       <Card label={C.rules.title}>
         <Stack space="space.150">
           <Heading size="xsmall" as="h2">
@@ -166,30 +179,3 @@ const RULE_COLUMNS: readonly DataColumn<Regime>[] = [
         : C.rules.since(r.effectiveFrom),
   },
 ];
-
-function Item(props: {
-  readonly title: string;
-  readonly ok: boolean;
-  readonly body: string;
-  readonly action?: ReactNode;
-}) {
-  return (
-    <Card label={props.title}>
-      {/* The icon keeps its column; the text and the action stack beside it at every width. */}
-      <Inline space="space.150" alignBlock="start">
-        <StatusIcon ok={props.ok} label={props.ok ? C.status.ok : C.status.missing} />
-        <Box xcss={styles.grow}>
-          <Stack space="space.100">
-            <Heading size="xsmall" as="h2">
-              {props.title}
-            </Heading>
-            <Box xcss={styles.text}>
-              <Text as="p">{props.body}</Text>
-            </Box>
-            {props.action !== undefined && <Box>{props.action}</Box>}
-          </Stack>
-        </Box>
-      </Inline>
-    </Card>
-  );
-}

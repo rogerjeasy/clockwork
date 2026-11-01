@@ -18,6 +18,7 @@ import rawImpacts from './impacts.json';
 import rawWalls from './walls.json';
 import rawDrafts from './drafts.json';
 import rawSettings from './settings.json';
+import rawEvidence from './evidence.json';
 
 // Boards produced by the real engine (src/services/clocks/uiFixtures.test.ts),
 // validated against the contract so a fixture can never drift from it.
@@ -144,19 +145,19 @@ const output = <K extends keyof typeof contracts>(key: K, value: unknown): Outpu
 export const SETTINGS = {
   setup: {
     /** A fresh site: no profile, no role mapping, no catalogue. */
-    fresh: output('v1.setup.get', rawSettings.setup.fresh),
+    fresh: output('v2.setup.get', rawSettings.setup.fresh),
     /** The Northwind demo loaded; roles still held by project administrators. */
-    demo: output('v1.setup.get', rawSettings.setup.demo),
+    demo: output('v2.setup.get', rawSettings.setup.demo),
     /** Roles mapped, and a new entity whose NIS2 regulator is not named yet. */
-    mapped: output('v1.setup.get', rawSettings.setup.mapped),
+    mapped: output('v2.setup.get', rawSettings.setup.mapped),
   },
   roles: {
     /** Nothing mapped: project administrators act for Compliance, Legal and DPO. */
-    bootstrap: output('v1.roles.get', rawSettings.roles.bootstrap),
+    bootstrap: output('v2.roles.get', rawSettings.roles.bootstrap),
     /** Compliance and Legal mapped to groups, Account Owner to a project role, by Ana. */
-    mapped: output('v1.roles.get', rawSettings.roles.mapped),
+    mapped: output('v2.roles.get', rawSettings.roles.mapped),
     /** A mapping naming a group Jira no longer has. */
-    stale: output('v1.roles.get', rawSettings.roles.stale),
+    stale: output('v2.roles.get', rawSettings.roles.stale),
   },
   /** What the Roles page's picker offers before anything is typed. */
   principals: output('v1.roles.searchPrincipals', rawSettings.principals),
@@ -212,4 +213,20 @@ export const SETTINGS = {
     /** The site's JSM organisations, to link a customer to. */
     organizations: output('v1.catalogue.organizations', rawSettings.catalogue.organizations),
   },
+} as const;
+
+// Evidence views produced by the real service (src/services/evidence/uiFixtures.test.ts).
+export const EVIDENCE = {
+  /** INC-412 from awareness to the DORA initial notification filed at 05:40, as Tomasz sees it. */
+  full: output('v1.evidence.get', rawEvidence.full),
+  /** The same record, seen by an Auditor mapped to the role. */
+  auditor: output('v1.evidence.get', rawEvidence.auditor),
+  /** The same record for someone Jira will not show user names to. */
+  namesUnavailable: output('v1.evidence.get', rawEvidence.namesUnavailable),
+  /** An incident with nothing recorded yet. */
+  empty: output('v1.evidence.get', rawEvidence.empty),
+  /** Every hash of the full record recomputed and matched. */
+  verified: output('v1.evidence.verify', rawEvidence.verified),
+  /** The decision's stored rationale edited after it was recorded: broken at event 3. */
+  broken: output('v1.evidence.verify', rawEvidence.broken),
 } as const;

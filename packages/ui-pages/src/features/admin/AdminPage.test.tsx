@@ -17,8 +17,8 @@ const ok = <T,>(data: T) => ({ ok: true as const, data });
 
 function open(
   options: {
-    setup?: OutputOf<'v1.setup.get'>;
-    roles?: OutputOf<'v1.roles.get'>;
+    setup?: OutputOf<'v2.setup.get'>;
+    roles?: OutputOf<'v2.roles.get'>;
     handlers?: FakeHandlers;
     denied?: boolean;
   } = {},
@@ -27,14 +27,14 @@ function open(
   const platform = createFakePlatform({
     onOpenPage,
     handlers: {
-      'v1.setup.get': () =>
+      'v2.setup.get': () =>
         options.denied === true
           ? {
               ok: false as const,
               error: { code: 'PERMISSION', message: 'No', retryable: false, requestId: 'r' },
             }
           : ok(options.setup ?? SETTINGS.setup.fresh),
-      'v1.roles.get': () => ok(options.roles ?? SETTINGS.roles.bootstrap),
+      'v2.roles.get': () => ok(options.roles ?? SETTINGS.roles.bootstrap),
       'v1.roles.searchPrincipals': () => ok(SETTINGS.principals),
       ...options.handlers,
     },
@@ -89,6 +89,77 @@ describe('the Setup tab (F1.1 P10, DESIGN.md S11)', () => {
   });
 });
 
+describe('the Setup tab: the Confluence record (F7 C9)', () => {
+  const record = (overrides: Partial<NonNullable<OutputOf<'v2.setup.get'>['record']>>) => ({
+    ...SETTINGS.setup.demo,
+    record: { status: 'ready' as const, space: null, projectRolesOnly: false, ...overrides },
+  });
+  const space = {
+    key: 'CWRR',
+    url: 'https://x.atlassian.net/wiki/spaces/CWRR',
+    managedAccess: true,
+  };
+
+  it('says how to connect Confluence when Clockwork cannot reach it', async () => {
+    open({ setup: record({ status: 'not_connected' }) });
+    expect(await screen.findByText(C.setup.record.notConnected)).toBeVisible();
+    expect(screen.queryByRole('button', { name: C.setup.record.grant })).not.toBeInTheDocument();
+  });
+
+  it('creates the space on request and makes the admin its admin', async () => {
+    const asked: unknown[] = [];
+    open({
+      setup: record({ status: 'not_created' }),
+      handlers: {
+        'v1.record.grantAccess': (payload) => {
+          asked.push(payload);
+          return ok(record({ space: { ...space, readerGroups: 0 } }));
+        },
+      },
+    });
+    expect(await screen.findByText(C.setup.record.notCreated)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: C.setup.record.grant }));
+    expect(await screen.findByText(C.setup.record.granted)).toBeVisible();
+    expect(screen.getByText(C.setup.record.ready('CWRR', 0))).toBeVisible();
+    expect(asked).toEqual([{ idempotencyKey: expect.any(String) }]);
+  });
+
+  it('says who reads the space, links it, and flags roles Confluence cannot grant', async () => {
+    open({ setup: record({ space: { ...space, readerGroups: 2 }, projectRolesOnly: true }) });
+    expect(await screen.findByText(C.setup.record.ready('CWRR', 2))).toBeVisible();
+    expect(screen.getByText(C.setup.record.projectRoles)).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: new RegExp(`^${C.setup.record.open}`) }),
+    ).toHaveAttribute('href', space.url);
+  });
+
+  it('leaves a space Confluence manages alone, and says why a grant was refused', async () => {
+    open({
+      setup: record({ space: { ...space, managedAccess: false, readerGroups: 0 } }),
+      handlers: {
+        'v1.record.grantAccess': () => ({
+          ok: false,
+          error: {
+            code: 'RULE',
+            message: 'Give access in Confluence.',
+            retryable: false,
+            requestId: 'r',
+          },
+        }),
+      },
+    });
+    expect(await screen.findByText(C.setup.record.unmanaged('CWRR'))).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: C.setup.record.grant }));
+    expect(await screen.findByText('Give access in Confluence.')).toBeVisible();
+  });
+
+  it('shows no record card where the server sends none', async () => {
+    open({ setup: SETTINGS.setup.demo });
+    await screen.findByText(C.setup.catalogue.title);
+    expect(screen.queryByText(C.setup.record.title)).not.toBeInTheDocument();
+  });
+});
+
 describe('the Roles tab (F1.1 P3)', () => {
   const tab = async () => {
     await userEvent.click(await screen.findByRole('tab', { name: C.admin.tabs.roles }));
@@ -100,7 +171,7 @@ describe('the Roles tab (F1.1 P3)', () => {
     const legal = await screen.findByRole('article', { name: 'Legal Approver' });
     expect(within(legal).getByText(C.roles.projectAdmins)).toBeVisible();
     const account = screen.getByRole('article', { name: 'Account Owner' });
-    expect(within(account).getByText(C.roles.nobody)).toBeVisible();
+    expect(within(account).getByText(C.roles.nobody.account)).toBeVisible();
   });
 
   it('shows mapped groups and project roles, and flags one Jira no longer has', async () => {
@@ -123,7 +194,7 @@ describe('the Roles tab (F1.1 P3)', () => {
 
   it('maps a role to a group, keeping the others, and says when it applies', async () => {
     const save = vi.fn(() => ok(SETTINGS.roles.mapped));
-    open({ handlers: { 'v1.roles.save': save } });
+    open({ handlers: { 'v2.roles.save': save } });
     await tab();
     await userEvent.click(
       await screen.findByRole('button', { name: C.roles.editLabel('Legal Approver') }),
@@ -139,6 +210,8 @@ describe('the Roles tab (F1.1 P3)', () => {
           legal: [{ kind: 'group', groupId: 'g-legal' }],
           dpo: [],
           account: [],
+          executive: [],
+          auditor: [],
         },
         expectedVersion: 0,
       }),
@@ -149,7 +222,7 @@ describe('the Roles tab (F1.1 P3)', () => {
   it('shows why a save was refused, and keeps the editor open', async () => {
     open({
       handlers: {
-        'v1.roles.save': () => ({
+        'v2.roles.save': () => ({
           ok: false as const,
           error: {
             code: 'VALIDATION',
