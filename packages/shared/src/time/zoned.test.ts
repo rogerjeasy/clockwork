@@ -1,3 +1,4 @@
+import { Settings } from 'luxon';
 import { describe, expect, it } from 'vitest';
 import {
   addCalendarDays,
@@ -122,9 +123,43 @@ describe('atLocalTime', () => {
     expect(atLocalTime('2027-03-14', '02:30', 'America/New_York')).toBe('2027-03-14T07:30:00.000Z');
   });
 
-  it('takes the earlier instant when a fall-back time occurs twice', () => {
+  // Luxon guesses a local time's offset from the zone's offset at the current
+  // moment, so these run with its clock on each side of the change: a deadline
+  // must not depend on when it is computed (ADR-4).
+  const atNow = (iso: string, run: () => void) => {
+    const real = Settings.now;
+    Settings.now = () => Date.parse(iso);
+    try {
+      run();
+    } finally {
+      Settings.now = real;
+    }
+  };
+
+  it('takes the earlier instant when a fall-back time occurs twice, whenever it is computed', () => {
     // 01:30 happens twice in New York on 2026-11-01; the EDT one comes first.
-    expect(atLocalTime('2026-11-01', '01:30', 'America/New_York')).toBe('2026-11-01T05:30:00.000Z');
+    for (const now of ['2026-07-01T12:00:00.000Z', '2026-12-01T12:00:00.000Z']) {
+      atNow(now, () => {
+        expect(atLocalTime('2026-11-01', '01:30', 'America/New_York')).toBe(
+          '2026-11-01T05:30:00.000Z',
+        );
+      });
+    }
+  });
+
+  it('refuses a zone that does not exist rather than guess an instant', () => {
+    expect(() => atLocalTime('2026-11-01', '01:30', 'Mars/Olympus')).toThrow(RangeError);
+  });
+
+  it('moves a time in the spring-forward gap forward by the gap, whenever it is computed', () => {
+    // 02:30 does not exist in New York on 2026-03-08; it reads as 03:30 EDT.
+    for (const now of ['2026-07-01T12:00:00.000Z', '2026-12-01T12:00:00.000Z']) {
+      atNow(now, () => {
+        expect(atLocalTime('2026-03-08', '02:30', 'America/New_York')).toBe(
+          '2026-03-08T07:30:00.000Z',
+        );
+      });
+    }
   });
 });
 

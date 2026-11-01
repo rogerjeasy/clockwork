@@ -1,4 +1,4 @@
-import { DateTime, IANAZone } from 'luxon';
+import { DateTime, FixedOffsetZone, IANAZone } from 'luxon';
 
 // Zone-aware arithmetic for the rule engine (ARCHITECTURE.md §7.3). Instants in
 // and out are UTC ISO-8601 strings; plain dates are `yyyy-MM-dd`.
@@ -25,17 +25,37 @@ function date(isoDate: string): DateTime {
 /**
  * Builds a local wall-clock time in `zone`. Luxon moves a time in a spring-forward
  * gap forward by the gap, which is the "next valid instant" ARCHITECTURE.md §7.3
- * asks for. For a fall-back time that occurs twice it picks the earlier offset,
- * which is the conservative reading for a deadline.
+ * asks for. For a fall-back time that occurs twice it takes the earlier
+ * instant, the conservative reading for a deadline.
  */
 function local(isoDate: string, time: string, zone: string): DateTime {
   const [hour = 0, minute = 0, seconds = 0] = time.split(':').map(Number);
   const second = Math.floor(seconds);
   const millisecond = Math.round((seconds - second) * 1000);
   const day = date(isoDate);
-  return DateTime.fromObject(
-    { year: day.year, month: day.month, day: day.day, hour, minute, second, millisecond },
-    { zone },
+  const fields = {
+    year: day.year,
+    month: day.month,
+    day: day.day,
+    hour,
+    minute,
+    second,
+    millisecond,
+  };
+  const guess = DateTime.fromObject(fields, { zone });
+  if (!guess.isValid) return guess;
+  // Luxon guesses the offset from the zone's offset at the current moment, so a
+  // repeated hour would resolve by the date it is computed on (ADR-4). Read the
+  // time with each offset the zone has around that day and keep the earliest
+  // reading that shows this wall time; a time in a gap shows under neither.
+  const readings = [guess.minus({ days: 1 }).offset, guess.plus({ days: 1 }).offset]
+    .map((offset) =>
+      DateTime.fromObject(fields, { zone: FixedOffsetZone.instance(offset) }).setZone(zone),
+    )
+    .filter((reading) => reading.hour === hour && reading.minute === minute);
+  return readings.reduce(
+    (earliest, reading) => (reading < earliest ? reading : earliest),
+    readings[0] ?? guess,
   );
 }
 
