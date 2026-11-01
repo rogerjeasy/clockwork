@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getRoles, saveProfile, saveRoles } from './v1/settings';
+import { saveProfile } from './v1/settings';
+import { getRoles, saveRoles } from './v2/settings';
 
 const KEY = '5b6f0b1e-2a3c-4d5e-8f90-123456789abc';
 
@@ -31,11 +32,13 @@ describe('v1 settings contracts (F1.1)', () => {
     expect(input({ kind: 'project_role', roleId: 10100 })).toBe(true);
   });
 
-  it('refuses a role that grants nothing today', () => {
-    expect(
-      saveRoles.input.safeParse({ roles: { auditor: [] }, expectedVersion: 0, idempotencyKey: KEY })
-        .success,
-    ).toBe(false);
+  it('maps Executive and Auditor since they read the evidence (F7 V2), and nothing else', () => {
+    const roles = (mapping: unknown) =>
+      saveRoles.input.safeParse({ roles: mapping, expectedVersion: 0, idempotencyKey: KEY })
+        .success;
+    expect(roles({ executive: [], auditor: [] })).toBe(true);
+    expect(roles({ responder: [] })).toBe(false);
+    expect(saveRoles.key).toBe('v2.roles.save');
   });
 
   it('validates the profile to save as a stored profile, and a reason only when given', () => {
@@ -100,5 +103,29 @@ describe('v1 settings contracts (F1.1)', () => {
         },
       ]),
     ).toBe(false);
+  });
+});
+
+describe('the Confluence record on the Setup page (F7 C9)', () => {
+  it('says where the record stands, and older readers do without it', async () => {
+    const { getSetup } = await import('./v2/settings');
+    const { grantRecordAccess } = await import('./v1/record');
+    const record = {
+      status: 'ready',
+      space: {
+        key: 'CWRR',
+        url: 'https://x.atlassian.net/wiki/spaces/CWRR',
+        managedAccess: true,
+        readerGroups: 2,
+      },
+      projectRolesOnly: false,
+    };
+    expect(getSetup.output.shape.record.parse(record)).toEqual(record);
+    expect(getSetup.output.shape.record.parse(undefined)).toBeUndefined();
+    expect(getSetup.output.shape.record.safeParse({ ...record, status: 'broken' }).success).toBe(
+      false,
+    );
+    expect(grantRecordAccess.key).toBe('v1.record.grantAccess');
+    expect(grantRecordAccess.input.safeParse({}).success).toBe(false);
   });
 });

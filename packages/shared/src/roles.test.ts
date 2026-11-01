@@ -23,8 +23,10 @@ describe('parseRoleMapping (F1.1 P3)', () => {
     expect(result.success && result.data.roles.legal).toBeUndefined();
   });
 
-  it('refuses a role that grants nothing today, and more than 10 principals', () => {
-    expect(issuesOf({ schemaVersion: 1, roles: { auditor: [group('g-1')] } })).not.toEqual([]);
+  it('refuses a role Clockwork does not have, and more than 10 principals', () => {
+    expect(issuesOf({ schemaVersion: 1, roles: { responder: [group('g-1')] } })).not.toEqual([]);
+    // Executive and Auditor are mappable since they read the evidence (F7 V2).
+    expect(issuesOf({ schemaVersion: 1, roles: { auditor: [group('g-1')] } })).toEqual([]);
     const many = Array.from({ length: 11 }, (_, i) => group(`g-${String(i)}`));
     expect(issuesOf({ schemaVersion: 1, roles: { legal: many } })).not.toEqual([]);
   });

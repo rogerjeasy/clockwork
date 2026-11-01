@@ -4,3 +4,4 @@ export * from './roles';
 export * from './contracts';
 export * from './disclaimer';
 export * from './notice';
+export * from './evidence';

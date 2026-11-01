@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { MAPPABLE_ROLES, MAX_PRINCIPALS, principalSchema } from '../../roles';
 import { entityProfileSchema } from '../../rules/profile';
 import { isoDateSchema, utcInstantSchema } from '../../schemas';
 import { defineContract } from '../define';
@@ -11,11 +10,12 @@ import { idempotencyKeySchema, reasonSchema } from './mutations';
 
 const id = z.string().min(1).max(200);
 const text = z.string().min(1).max(500);
-const people = z.array(z.object({ accountId: id, displayName: text })).max(500);
-const mappableRoleSchema = z.enum(MAPPABLE_ROLES);
+/** Account ids with display names, for "changed by". */
+export const peopleSchema = z.array(z.object({ accountId: id, displayName: text })).max(500);
+const people = peopleSchema;
 
 /** Who changed a setting last and when; null before anyone saved it through Clockwork. */
-const changedSchema = z
+export const changedSchema = z
   .object({ version: z.int().nonnegative(), at: utcInstantSchema, by: id.nullable() })
   .nullable();
 
@@ -40,81 +40,6 @@ export const regimeSummarySchema = z.object({
   jurisdiction: id,
   effectiveFrom: isoDateSchema,
   effectiveTo: isoDateSchema.nullable(),
-});
-
-/** How one role is held today (P3): its mapping, project admins standing in, or nobody. */
-export const roleHoldingSchema = z.object({
-  role: mappableRoleSchema,
-  holding: z.enum(['mapped', 'project_admins', 'nobody']),
-  /** The groups and project roles mapped, with their current names; `found` is false once Jira no longer has one. */
-  principals: z
-    .array(z.intersection(principalSchema, z.object({ found: z.boolean() })))
-    .max(MAX_PRINCIPALS),
-});
-
-// —— Setup (admin page) ——
-
-export const setupViewSchema = z.object({
-  generatedAt: utcInstantSchema,
-  profile: z.object({
-    status: z.enum(['missing', 'incomplete', 'ready']),
-    entities: z.array(z.object({ id, name: text })).max(50),
-    readiness: z.array(entityReadinessSchema).max(50),
-    changed: changedSchema,
-  }),
-  roles: z.array(
-    roleHoldingSchema.omit({ principals: true }).extend({ mapped: z.int().nonnegative() }),
-  ),
-  catalogue: z
-    .object({ services: z.int().nonnegative(), customers: z.int().nonnegative() })
-    .nullable(),
-  regimes: z.array(regimeSummarySchema).max(100),
-});
-export type SetupView = z.infer<typeof setupViewSchema>;
-
-export const getSetup = defineContract({
-  version: 'v1',
-  area: 'setup',
-  action: 'get',
-  input: z.strictObject({}),
-  output: setupViewSchema,
-});
-
-// —— Roles (admin page) ——
-
-export const rolesViewSchema = z.object({
-  roles: z.array(roleHoldingSchema).max(MAPPABLE_ROLES.length),
-  changed: changedSchema,
-  people,
-});
-export type RolesView = z.infer<typeof rolesViewSchema>;
-
-export const getRoles = defineContract({
-  version: 'v1',
-  area: 'roles',
-  action: 'get',
-  input: z.strictObject({}),
-  output: rolesViewSchema,
-});
-
-/** A principal as the Roles page sends it: the server looks its name up again. */
-const principalRefSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('group'), groupId: z.string().min(1).max(128) }),
-  z.strictObject({ kind: z.literal('project_role'), roleId: z.int().positive() }),
-]);
-export type PrincipalRef = z.infer<typeof principalRefSchema>;
-
-export const saveRoles = defineContract({
-  version: 'v1',
-  area: 'roles',
-  action: 'save',
-  input: z.strictObject({
-    roles: z.partialRecord(mappableRoleSchema, z.array(principalRefSchema).max(MAX_PRINCIPALS)),
-    /** The version the page read; a save on top of someone else's is refused. */
-    expectedVersion: z.int().nonnegative(),
-    idempotencyKey: idempotencyKeySchema,
-  }),
-  output: rolesViewSchema,
 });
 
 export const searchPrincipals = defineContract({

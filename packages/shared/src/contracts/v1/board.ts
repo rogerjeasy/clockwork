@@ -274,6 +274,8 @@ export const boardSchema = z.object({
       useDemoProfile: z.boolean(),
       /** May open the Drafts tab: holds a role that drafts some notice (F5 D6). Added after v1 shipped. */
       draft: z.boolean().optional(),
+      /** May open the Evidence tab (F7 V1). Added after v1 shipped. */
+      evidence: z.boolean().optional(),
     }),
   }),
 });

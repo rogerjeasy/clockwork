@@ -21,15 +21,15 @@ import {
 } from './v1/catalogue';
 import {
   getProfile,
-  getRoles,
-  getSetup,
   profileHistory,
   reviewProfile,
   saveProfile,
-  saveRoles,
   searchPrincipals,
 } from './v1/settings';
+import { getRoles, getSetup, saveRoles } from './v2/settings';
+import { grantRecordAccess } from './v1/record';
 import { getRegime, listRegimes } from './v1/regimes';
+import { exportEvidencePack, getEvidence, syncEvidenceRecord, verifyEvidence } from './v1/evidence';
 import { getWall } from './v1/wall';
 
 /** Every callable, keyed by its versioned name. UI and backend both import this map. */
@@ -57,6 +57,7 @@ export const contracts = {
   [getSetup.key]: getSetup,
   [getRoles.key]: getRoles,
   [saveRoles.key]: saveRoles,
+  [grantRecordAccess.key]: grantRecordAccess,
   [searchPrincipals.key]: searchPrincipals,
   [getProfile.key]: getProfile,
   [reviewProfile.key]: reviewProfile,
@@ -68,6 +69,10 @@ export const contracts = {
   [catalogueHistory.key]: catalogueHistory,
   [listRegimes.key]: listRegimes,
   [getRegime.key]: getRegime,
+  [getEvidence.key]: getEvidence,
+  [verifyEvidence.key]: verifyEvidence,
+  [exportEvidencePack.key]: exportEvidencePack,
+  [syncEvidenceRecord.key]: syncEvidenceRecord,
 } as const;
 
 export type Contracts = typeof contracts;
@@ -87,7 +92,11 @@ export type PageContractKey =
   | 'v1.regimes.get';
 /** The callables the admin page's resolver serves, for Jira admins (F1.1 P1). */
 export type AdminContractKey =
-  'v1.setup.get' | 'v1.roles.get' | 'v1.roles.save' | 'v1.roles.searchPrincipals';
+  | 'v2.setup.get'
+  | 'v2.roles.get'
+  | 'v2.roles.save'
+  | 'v1.roles.searchPrincipals'
+  | 'v1.record.grantAccess';
 /** The issue panel's resolver serves the rest. */
 export type PanelContractKey = Exclude<ContractKey, PageContractKey | AdminContractKey>;
 export type InputOf<K extends ContractKey> = z.input<Contracts[K]['input']>;

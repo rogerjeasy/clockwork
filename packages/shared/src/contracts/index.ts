@@ -18,5 +18,8 @@ export * from './v1/classify';
 export * from './v1/wall';
 export * from './v1/drafts';
 export * from './v1/settings';
+export * from './v2/settings';
+export * from './v1/record';
 export * from './v1/catalogue';
 export * from './v1/regimes';
+export * from './v1/evidence';

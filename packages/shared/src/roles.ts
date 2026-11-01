@@ -5,12 +5,14 @@ import { ROLE_LABELS, type Role } from './schemas';
 // Clockwork role. Stored data, read by the backend's access check and shown on
 // the admin page's Roles page.
 
-/** The roles that grant something today (P4); Executive and Auditor join with F7. */
+/** The roles that grant something (P4); Executive and Auditor joined with F7, for the evidence. */
 export const MAPPABLE_ROLES = [
   'compliance',
   'legal',
   'dpo',
   'account',
+  'executive',
+  'auditor',
 ] as const satisfies readonly Role[];
 export type MappableRole = (typeof MAPPABLE_ROLES)[number];
 
