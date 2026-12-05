@@ -33,6 +33,7 @@ export const EVIDENCE_COPY = {
     count: (n: string) => n,
     eur: (n: string) => `EUR ${n}`,
     usd: (n: string) => `USD ${n}`,
+    gbp: (n: string) => `GBP ${n}`,
   } satisfies Record<NonNullable<IncidentFactDefinition['unit']>, (n: string) => string>,
   decisionKind: {
     classification: 'Classification',
@@ -73,6 +74,8 @@ export const EVIDENCE_COPY = {
   detail: {
     decision: 'Decision',
     entities: 'Legal entities',
+    /** When the decided event happened, as stated (ADR-42). */
+    occurredAt: 'Event time stated',
     rationale: 'Rationale',
     ruleVersion: 'Rule version',
     factsHash: 'Facts hash',

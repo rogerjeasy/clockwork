@@ -49,6 +49,8 @@ export const COPY = {
     decision: (outcome: string, by: string, at: string) =>
       `Starts at the decision “${outcome}” by ${by}, ${at}`,
     decisionPending: 'Starts when the decision is recorded',
+    statedTime: (at: string, outcome: string, by: string, recorded: string) =>
+      `Starts at ${at}, the time stated in the decision “${outcome}” by ${by}, recorded ${recorded}`,
     submission: (kind: string, at: string) => `Starts at submission of the ${kind}, ${at}`,
     submissionPending: (kind: string) => `Starts when the ${kind} is submitted`,
     hours: (n: number, at: string) => `+ ${String(n)} h → ${at}`,

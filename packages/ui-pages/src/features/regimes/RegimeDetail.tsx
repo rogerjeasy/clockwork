@@ -50,11 +50,11 @@ const styles = cssMap({
 });
 const DEPTHS = [undefined, styles.depth1, styles.depth2, styles.depth3] as const;
 
-type Detail = OutputOf<'v1.regimes.get'>;
+type Detail = OutputOf<'v2.regimes.get'>;
 
 /** One regime in plain words (F1.3 L2), with its rule document a click away (L4). */
 export function RegimeDetail(props: { readonly id: string; readonly onBack: () => void }) {
-  const query = useQuery('v1.regimes.get', { id: props.id });
+  const query = useQuery('v2.regimes.get', { id: props.id });
   return (
     <Stack space="space.200">
       <Inline>
@@ -127,6 +127,12 @@ function Rule({ detail }: { readonly detail: Detail }) {
             </Box>
           ))}
         </Box>
+        {regime.trigger.event_time && (
+          <Text as="p" size="small">
+            {C.eventTime(regime.trigger.event_time.label)}{' '}
+            <Source regime={regime} id={regime.trigger.event_time.citation} />
+          </Text>
+        )}
       </Section>
       <Section title={C.sections.tests}>
         {checklist === undefined ? (

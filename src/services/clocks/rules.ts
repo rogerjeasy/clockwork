@@ -20,6 +20,7 @@ import {
 } from '../../platform/errors';
 import type { DecisionGrounds } from '../classify/classifyService';
 import type { Context } from './clockService';
+import { statedEventTime } from './eventTime';
 
 // The rules a legal action must satisfy, checked against the incident as
 // loaded; the append then lands right after that state or is re-validated.
@@ -98,6 +99,10 @@ export function decisionChange(
   if (input.factsHash !== undefined && input.factsHash !== grounds.factsHash) {
     throw new RuleError(FACTS_CHANGED);
   }
+  const occurredAt = statedEventTime(regime, input, {
+    now: context.now,
+    awarenessAt: context.issue.createdAt,
+  });
   return {
     kind: 'decision',
     decision: {
@@ -107,6 +112,7 @@ export function decisionChange(
       kind: regime.trigger.decision_kind,
       outcome: input.outcome,
       decidedAt: context.now,
+      ...(occurredAt !== undefined && { occurredAt }),
       decidedBy: accountId,
       ...(grounds.record && {
         basis: { ...grounds.record, reviewed: input.factsHash !== undefined },

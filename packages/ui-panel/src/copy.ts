@@ -107,6 +107,10 @@ export const PANEL_COPY = {
       recordedAt: 'Recorded at',
       actingAs: (role: string) => `You, as ${role}`,
       confirm: 'Record decision',
+      eventTime: 'Clocks run from',
+      eventFuture: 'This time is in the future. Enter when it happened.',
+      eventBeforeAwareness:
+        'This time is before the incident became known. Check the date and time.',
     },
     extend: {
       title: 'Record an extension',

@@ -25,14 +25,19 @@ function anchorLine(clock: BoardClock, obligation: BoardObligation, ctx: Explain
   switch (anchor.event) {
     case 'awareness':
       return T.awareness(formatDual(anchor.at, ctx.zone));
-    case 'decision':
-      return anchor.at === null || obligation.decision === null
-        ? T.decisionPending
-        : T.decision(
-            obligation.decision.outcomeLabel,
-            ctx.nameOf(obligation.decision.decidedBy),
+    case 'decision': {
+      const { decision } = obligation;
+      if (anchor.at === null || decision === null) return T.decisionPending;
+      const by = ctx.nameOf(decision.decidedBy);
+      return decision.occurredAt === undefined
+        ? T.decision(decision.outcomeLabel, by, formatDual(anchor.at, ctx.zone))
+        : T.statedTime(
             formatDual(anchor.at, ctx.zone),
+            decision.outcomeLabel,
+            by,
+            formatDual(decision.decidedAt, ctx.zone),
           );
+    }
     case 'submission':
       return anchor.at === null
         ? T.submissionPending(humanise(anchor.of))

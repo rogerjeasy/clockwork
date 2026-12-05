@@ -16,6 +16,7 @@ import gdpr from '../../../rules/regimes/eu-gdpr.json';
 import nis2 from '../../../rules/regimes/eu-nis2.json';
 import fcaPra from '../../../rules/regimes/uk-fca-pra.json';
 import sec from '../../../rules/regimes/us-sec-8k.json';
+import { INTERNATIONAL_REGIMES, INTERNATIONAL_TEMPLATES } from './builtinInternational';
 import doraTemplate from '../../../rules/templates/eu-dora.json';
 import gdprTemplate from '../../../rules/templates/eu-gdpr.json';
 import manualTemplate from '../../../rules/templates/manual.json';
@@ -49,7 +50,14 @@ export function loadRegimes(inputs: readonly unknown[]): readonly Regime[] {
 }
 
 /** The regimes shipped with this app version (design D4). */
-export const BUILTIN_REGIMES: readonly Regime[] = loadRegimes([dora, nis2, gdpr, sec, fcaPra]);
+export const BUILTIN_REGIMES: readonly Regime[] = loadRegimes([
+  dora,
+  nis2,
+  gdpr,
+  sec,
+  fcaPra,
+  ...INTERNATIONAL_REGIMES,
+]);
 
 /** Validates notice templates, failing loudly on the first invalid one (F5 D2). */
 export function loadTemplates(inputs: readonly unknown[]): readonly Template[] {
@@ -73,6 +81,7 @@ export const BUILTIN_TEMPLATES: readonly Template[] = loadTemplates([
   nis2Template,
   gdprTemplate,
   secTemplate,
+  ...INTERNATIONAL_TEMPLATES,
   manualTemplate,
 ]);
 

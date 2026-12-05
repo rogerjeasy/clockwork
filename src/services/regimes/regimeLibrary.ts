@@ -13,7 +13,7 @@ export interface RegimeLibraryDeps {
 
 export interface RegimeLibrary {
   list(): Promise<OutputOf<'v1.regimes.list'>>;
-  get(id: string): Promise<OutputOf<'v1.regimes.get'>>;
+  get(id: string): Promise<OutputOf<'v2.regimes.get'>>;
 }
 
 /**

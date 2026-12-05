@@ -114,6 +114,95 @@ describe('RecordDecisionDialog', () => {
     expect(within(dialog).getByText('Northwind Holdings Inc.')).toBeInTheDocument();
   });
 
+  describe('for a regime that counts from a stated time (ADR-42)', () => {
+    const D = PANEL_COPY.dialog.decision;
+    const ransom = {
+      regimeId: 'au-ransomware',
+      regimeName: 'Ransomware payment report',
+      regimeShortName: 'AU Ransom',
+      decisionKind: 'classification' as const,
+      entityIds: ['northwind-payments'],
+      outcomes: [
+        { id: 'payment_made', label: 'Ransomware payment made', notifiable: true },
+        { id: 'no_payment', label: 'No ransomware payment', notifiable: false },
+      ],
+      eventTime: { label: 'When the payment was made', help: 'The 72 hours run from this moment.' },
+    };
+    const board: Board = { ...BOARDS.fresh, decidable: [ransom], decisionsNeeded: [ransom] };
+    const zoneLabel = PANEL_COPY.dialog.time('CET, Europe/Paris');
+
+    function open(record = vi.fn(() => ok(BOARDS.decided))) {
+      renderWithPlatform(
+        <RecordDecisionDialog
+          board={board}
+          regimeId="au-ransomware"
+          onClose={vi.fn()}
+          onDone={vi.fn()}
+        />,
+        createFakePlatform({
+          now: Date.parse(BOARDS.fresh.generatedAt),
+          handlers: { 'v1.decisions.record': record },
+        }),
+      );
+      return record;
+    }
+
+    it('asks when it happened only for an outcome that starts the clock', async () => {
+      open();
+      const dialog = await screen.findByRole('form');
+      await userEvent.click(within(dialog).getByLabelText('No ransomware payment'));
+      expect(within(dialog).queryByText('When the payment was made')).toBeNull();
+      await userEvent.click(within(dialog).getByLabelText('Ransomware payment made'));
+      expect(
+        within(dialog).getByRole('group', { name: 'When the payment was made' }),
+      ).toBeVisible();
+      expect(within(dialog).getByText('The 72 hours run from this moment.')).toBeVisible();
+    });
+
+    it('needs the time, refuses one before awareness or in the future, and sends the one stated', async () => {
+      // Awareness was 02:12 CET on 14 November; the dialog opens at 03:00 CET.
+      const record = open();
+      const dialog = await screen.findByRole('form');
+      await userEvent.click(within(dialog).getByLabelText('Ransomware payment made'));
+      await userEvent.type(within(dialog).getByLabelText(D.rationale), 'Paid by the board');
+      const confirm = within(dialog).getByRole('button', { name: D.confirm });
+      expect(confirm).toBeDisabled();
+      await userEvent.type(
+        within(dialog).getByLabelText(PANEL_COPY.dialog.date),
+        '14/11/2026{Enter}',
+      );
+      const time = within(dialog).getByLabelText(zoneLabel);
+      await userEvent.type(time, '02:00{Enter}');
+      expect(time).toHaveAccessibleDescription(expect.stringContaining(D.eventBeforeAwareness));
+      expect(confirm).toBeDisabled();
+      await userEvent.clear(time);
+      await userEvent.type(time, '23:00{Enter}');
+      expect(time).toHaveAccessibleDescription(expect.stringContaining(D.eventFuture));
+      expect(confirm).toBeDisabled();
+      await userEvent.clear(time);
+      await userEvent.type(time, '02:30{Enter}');
+      expect(time).not.toBeInvalid();
+      await userEvent.click(confirm);
+      expect(record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          outcome: 'payment_made',
+          occurredAt: '2026-11-14T01:30:00.000Z',
+        }),
+      );
+    });
+
+    it('sends no time with an outcome that starts no clock', async () => {
+      const record = open();
+      const dialog = await screen.findByRole('form');
+      await userEvent.click(within(dialog).getByLabelText('No ransomware payment'));
+      await userEvent.type(within(dialog).getByLabelText(D.rationale), 'Not paid');
+      await userEvent.click(within(dialog).getByRole('button', { name: D.confirm }));
+      expect(record).toHaveBeenCalledWith(
+        expect.not.objectContaining({ occurredAt: expect.anything() as unknown }),
+      );
+    });
+  });
+
   it('keeps the dialog open with the server’s message when recording fails', async () => {
     const record = vi.fn(() => ({
       ok: false as const,

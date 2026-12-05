@@ -97,6 +97,28 @@ describe('timelineEntry', () => {
     ]);
   });
 
+  it('shows the event time a decision states, which its clocks run from (ADR-42)', () => {
+    const entry = describe1({
+      kind: 'decision',
+      rationale: '',
+      decision: {
+        id: 'd1',
+        regimeId: 'au-ransomware',
+        entityIds: [],
+        kind: 'classification',
+        outcome: 'payment_made',
+        decidedAt: AT,
+        occurredAt: '2026-11-13T22:00:00.000Z',
+        decidedBy: 'acc-t',
+      },
+    });
+    expect(entry.title).toBe('AU Ransom: Ransomware payment made');
+    expect(entry.details).toEqual([
+      { kind: 'text', label: 'Decision', text: 'Classification' },
+      { kind: 'instant', label: 'Event time stated', at: '2026-11-13T22:00:00.000Z' },
+    ]);
+  });
+
   it('names a decision on a regime this version no longer has by its ids, without basis or rationale', () => {
     const entry = describe1({
       kind: 'decision',

@@ -1,0 +1,56 @@
+{
+  "regime": "au-soci",
+  "profile": "international",
+  "entity": "harbour-grid",
+  "cases": [
+    {
+      "name": "Undecided: both clocks run from awareness across the start of Sydney daylight time",
+      "awarenessAt": "2026-10-03T12:00:00.000Z",
+      "decisions": [],
+      "now": "2026-10-03T13:00:00.000Z",
+      "expect": {
+        "critical_report": { "state": "needs_decision", "dueAt": "2026-10-04T00:00:00.000Z" },
+        "other_report": { "state": "needs_decision", "dueAt": "2026-10-06T12:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Critical: one 12 h report, which also meets the 72 h of s.30BD",
+      "awarenessAt": "2026-10-03T12:00:00.000Z",
+      "decisions": [{ "outcome": "critical", "decidedAt": "2026-10-03T14:00:00.000Z" }],
+      "now": "2026-10-03T15:00:00.000Z",
+      "expect": {
+        "critical_report": { "state": "running", "dueAt": "2026-10-04T00:00:00.000Z" },
+        "other_report": { "state": "not_required" }
+      }
+    },
+    {
+      "name": "Other relevant impact: 72 h, and no 12 h report",
+      "awarenessAt": "2026-10-03T12:00:00.000Z",
+      "decisions": [{ "outcome": "other", "decidedAt": "2026-10-03T14:00:00.000Z" }],
+      "now": "2026-10-03T15:00:00.000Z",
+      "expect": {
+        "critical_report": { "state": "not_required" },
+        "other_report": { "state": "running", "dueAt": "2026-10-06T12:00:00.000Z" }
+      }
+    },
+    {
+      "name": "12 h across the end of Sydney daylight time: 21:00 AEDT to 08:00 AEST",
+      "awarenessAt": "2026-04-04T10:00:00.000Z",
+      "decisions": [{ "outcome": "critical", "decidedAt": "2026-04-04T11:00:00.000Z" }],
+      "now": "2026-04-04T12:00:00.000Z",
+      "expect": {
+        "critical_report": { "state": "running", "dueAt": "2026-04-04T22:00:00.000Z" }
+      }
+    },
+    {
+      "name": "No relevant impact: nothing to report",
+      "awarenessAt": "2026-10-03T12:00:00.000Z",
+      "decisions": [{ "outcome": "not_reportable", "decidedAt": "2026-10-03T14:00:00.000Z" }],
+      "now": "2026-10-03T15:00:00.000Z",
+      "expect": {
+        "critical_report": { "state": "not_required" },
+        "other_report": { "state": "not_required" }
+      }
+    }
+  ]
+}

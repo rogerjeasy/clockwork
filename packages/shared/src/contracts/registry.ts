@@ -28,7 +28,8 @@ import {
 } from './v1/settings';
 import { getRoles, getSetup, saveRoles } from './v2/settings';
 import { grantRecordAccess } from './v1/record';
-import { getRegime, listRegimes } from './v1/regimes';
+import { listRegimes } from './v1/regimes';
+import { getRegime } from './v2/regimes';
 import { exportEvidencePack, getEvidence, syncEvidenceRecord, verifyEvidence } from './v1/evidence';
 import { getWall } from './v1/wall';
 
@@ -89,7 +90,7 @@ export type PageContractKey =
   | 'v1.catalogue.organizations'
   | 'v1.catalogue.history'
   | 'v1.regimes.list'
-  | 'v1.regimes.get';
+  | 'v2.regimes.get';
 /** The callables the admin page's resolver serves, for Jira admins (F1.1 P1). */
 export type AdminContractKey =
   | 'v2.setup.get'

@@ -29,6 +29,16 @@ export const SCENARIO_META = [
     readyText: 'Next: DORA · Initial notification (CBI) · Overdue by 46m',
   },
   {
+    id: 'panel-international',
+    label: 'Panel · UK, Canada, Singapore, India and Australia (ADR-42)',
+    readyText: 'Next: MAS · Notification to MAS (MAS) · 30m left',
+  },
+  {
+    id: 'panel-ransom-paid',
+    label: 'Panel · ransomware payment report, from the stated payment time',
+    readyText: 'AU Ransom · Ransomware payment report',
+  },
+  {
     id: 'panel-sec',
     label: 'Panel · SEC over Thanksgiving',
     readyText: 'SEC · Form 8-K Item 1.05',
@@ -146,6 +156,11 @@ export const SCENARIO_META = [
     id: 'dialog-decision-checklist',
     label: 'Dialog · record the decision the checklist suggests',
     readyText: CLASSIFY_COPY.starts,
+  },
+  {
+    id: 'dialog-decision-event-time',
+    label: 'Dialog · a decision that states when the payment was made',
+    readyText: 'When the payment was made, or when you became aware it was made on your behalf',
   },
   {
     id: 'dialog-services',
@@ -486,6 +501,12 @@ export const SCENARIO_META = [
     label: 'Regime library · a regime not yet in force',
     click: REGIMES_COPY.openLabel('FCA/PRA'),
     readyText: REGIMES_COPY.noNotices,
+  },
+  {
+    id: 'regimes-ransomware',
+    label: 'Regime library · a clock from a time the decision states',
+    click: REGIMES_COPY.openLabel('AU Ransom'),
+    readyText: '72 hours from the time stated in the decision',
   },
   {
     id: 'states-gallery',

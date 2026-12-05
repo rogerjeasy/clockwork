@@ -11,6 +11,12 @@ export interface Decision {
   readonly kind: DecisionKind;
   readonly outcome: string;
   readonly decidedAt: string;
+  /**
+   * When the event the decision records happened, as the person states it,
+   * for a regime whose trigger asks for one (a ransomware payment, ADR-42).
+   * It is then the legal anchor instead of `decidedAt`.
+   */
+  readonly occurredAt?: string | undefined;
   readonly decidedBy: string;
   /** The facts and checklist assessment it rested on (F2 D10); absent before F2. */
   readonly basis?: DecisionBasis | undefined;
@@ -46,5 +52,5 @@ export function resolveDecision(
     if (!requiredOutcomes.includes(decision.outcome)) break;
     first = decision;
   }
-  return { status: 'required', decision: latest, anchorAt: first.decidedAt };
+  return { status: 'required', decision: latest, anchorAt: first.occurredAt ?? first.decidedAt };
 }

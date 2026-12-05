@@ -73,6 +73,8 @@ export function describePredicate(predicate: Predicate, depth = 0): PredicateLin
   }
 }
 
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
 /** A clock as one sentence: how long, from what, and when in the day. */
 export function describeClock(clock: RegimeClock, regime: Regime): string {
   const { amount, unit, calendar } = clock.duration;
@@ -85,11 +87,14 @@ export function describeClock(clock: RegimeClock, regime: Regime): string {
           ? C.clock.businessDays(amount, CALENDAR_LABELS[calendar ?? 'weekends'])
           : C.clock.months(amount);
   const { anchor } = clock;
+  const stated = regime.trigger.event_time;
   const from =
     anchor.event === 'awareness'
       ? C.clock.awareness
       : anchor.event === 'decision'
-        ? C.clock.decision
+        ? stated
+          ? C.clock.statedTime(lowerFirst(stated.label))
+          : C.clock.decision
         : C.clock.submission(
             regime.obligations.find((o) => o.kind === anchor.of)?.label.toLowerCase() ?? anchor.of,
           );

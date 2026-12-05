@@ -106,6 +106,7 @@ export function draftSourcesFor(inputs: SourceInputs): ReadonlyMap<DraftSourcePa
   const decision = decisionOf(obligation, inputs.regimes);
   set('decision.decidedAt', decision?.decidedAt);
   set('decision.outcome', decision?.outcomeLabel);
+  set('decision.occurredAt', decision?.occurredAt);
 
   // The report this one follows, such as DORA's initial for its intermediate
   // report: its clocks count from that submission, filed or not yet.

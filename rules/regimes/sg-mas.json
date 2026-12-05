@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "sg-mas",
+  "version": "2026.12",
+  "name": "MAS technology risk management incident notification",
+  "short_name": "MAS",
+  "jurisdiction": "SG",
+  "effective_from": "2024-05-10",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "n05-2",
+      "ref": "MAS Notice FSM-N05 on Technology Risk Management (banks, 10 May 2024) para. 2, and the same paragraph of its sister Notices FSM-N03 to FSM-N25 (retrieved 5 Dec 2026)",
+      "url": "https://www.mas.gov.sg/regulation/notices/notice-fsm-n05"
+    },
+    {
+      "id": "n05-7",
+      "ref": "MAS Notice FSM-N05 para. 7: \"not later than 1 hour, upon the discovery of a relevant incident\"",
+      "url": "https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/trpd/notice-fsm-n05/mas-notice-fsm-n05.pdf"
+    },
+    {
+      "id": "n05-8",
+      "ref": "MAS Notice FSM-N05 para. 8: root cause and impact analysis report within 14 days of discovery",
+      "url": "https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/trpd/notice-fsm-n05/mas-notice-fsm-n05.pdf"
+    },
+    {
+      "id": "circular",
+      "ref": "MAS Circular MAS/TCRS/2025/08 on financial institution incident reporting (16 Dec 2025) paras. 5, 6, 8 and 13",
+      "url": "https://www.mas.gov.sg/-/media/mas/regulations-and-financial-stability/regulatory-and-supervisory-framework/risk-management/trs-circulars/mas-tcrs-2025-08-circular-on-financial-institution-incident-reporting.pdf"
+    },
+    {
+      "id": "cp-2026",
+      "ref": "MAS Consultation Paper P012-2026 on proposed amendments to the Notices on Technology Risk Management (closed 31 Jul 2026; not finalised on 5 Dec 2026)",
+      "url": "https://www.mas.gov.sg/publications/consultations/2026/consultation-paper-on-proposed-amendments-to-notices-on-technology-risk-management"
+    }
+  ],
+  "applicability": {
+    "all": [
+      { "fact": "entity.sectorTags", "op": "anyOf", "value": ["sg_mas_trm"] },
+      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["SG"] }
+    ]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      { "id": "relevant", "label": "Relevant incident", "notifiable": true },
+      { "id": "not_relevant", "label": "Not a relevant incident", "notifiable": false }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "system_malfunction",
+          "label": "System malfunction: a critical system failed",
+          "citation": "n05-2",
+          "when": { "fact": "incident.criticalSystemFailure", "op": "eq", "value": true }
+        },
+        {
+          "id": "security_incident",
+          "label": "IT security incident: a security breach of a critical system or one compromising customer information",
+          "citation": "n05-2",
+          "when": { "fact": "incident.criticalSecurityBreach", "op": "eq", "value": true }
+        },
+        {
+          "id": "severe_widespread",
+          "label": "Severe and widespread impact on operations",
+          "citation": "n05-2",
+          "when": { "fact": "incident.severeWidespreadImpact", "op": "eq", "value": true }
+        },
+        {
+          "id": "customer_service",
+          "label": "Materially impacts service to customers",
+          "citation": "n05-2",
+          "when": {
+            "fact": "incident.customerServiceMateriallyImpacted",
+            "op": "eq",
+            "value": true
+          }
+        }
+      ],
+      "rule": {
+        "all": [
+          { "any": [{ "test": "system_malfunction" }, { "test": "security_incident" }] },
+          { "any": [{ "test": "severe_widespread" }, { "test": "customer_service" }] }
+        ]
+      },
+      "verdict": { "met": "relevant", "not_met": "not_relevant" },
+      "reading": "A relevant incident is a system malfunction or IT security incident that has a severe and widespread impact on operations or materially impacts service to customers. The clocks run from discovery of the relevant incident; Clockwork counts from awareness of the incident, which is never later, so the 1-hour clock may already have passed when you decide. The 24-hour Initial Incident Report comes from MAS's circular rather than the Notice; Clockwork treats it as a deadline because MAS supervises against it.",
+      "notes": [
+        {
+          "text": "Notify your MAS Review Officer during office hours (Monday to Friday, 08:30 to 18:00, excluding public holidays); otherwise, or if the Review Officer cannot be reached, call the MAS Duty Officer on 6229 9526 or 6229 9527. Reports are filed on MAS-Tx with MAS's incident reporting template.",
+          "citation": "circular"
+        },
+        {
+          "text": "MAS may allow a longer period for the root cause and impact analysis report; record it as an extension.",
+          "citation": "n05-8"
+        },
+        {
+          "text": "MAS consulted in 2026 on widening a relevant incident to any system failure and to incidents compromising the confidentiality of customer information, keeping the 1-hour and 14-day periods. It is not final on 5 Dec 2026 and would apply 12 months after the revised Notices are published.",
+          "citation": "cp-2026"
+        }
+      ]
+    }
+  },
+  "obligations": [
+    {
+      "kind": "notification",
+      "label": "Notification to MAS",
+      "counterpart": { "regulator": "mas" },
+      "owner_role": "compliance",
+      "approvals": [],
+      "clocks": [
+        {
+          "id": "from_discovery",
+          "label": "1 h from discovery",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 1, "unit": "hours" },
+          "citation": "n05-7"
+        }
+      ]
+    },
+    {
+      "kind": "initial_report",
+      "label": "Initial Incident Report",
+      "counterpart": { "regulator": "mas" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_discovery",
+          "label": "24 h from discovery",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 24, "unit": "hours" },
+          "citation": "circular"
+        }
+      ]
+    },
+    {
+      "kind": "rca_report",
+      "label": "Root cause and impact analysis report",
+      "counterpart": { "regulator": "mas" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_discovery",
+          "label": "14 days from discovery",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 14, "unit": "calendar_days" },
+          "citation": "n05-8"
+        }
+      ]
+    }
+  ]
+}

@@ -46,6 +46,7 @@ export function decisionOf(
     // Recorded decisions are validated against the regime, so the label exists.
     outcomeLabel: outcomes.find((candidate) => candidate.id === outcome)?.label ?? outcome,
     decidedAt: view.decision.decidedAt,
+    ...(view.decision.occurredAt !== undefined && { occurredAt: view.decision.occurredAt }),
     decidedBy: view.decision.decidedBy,
   };
 }
@@ -142,6 +143,12 @@ function decisionTargets(
         decisionKind: regime.trigger.decision_kind,
         entityIds,
         outcomes: [...regime.trigger.outcomes],
+        ...(regime.trigger.event_time && {
+          eventTime: {
+            label: regime.trigger.event_time.label,
+            help: regime.trigger.event_time.help ?? null,
+          },
+        }),
       },
     ];
   });

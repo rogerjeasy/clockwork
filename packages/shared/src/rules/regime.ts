@@ -78,6 +78,19 @@ const triggerSchema = z.strictObject({
     .min(2),
   /** The classification checklist (F2): the law's tests and how they combine. */
   checklist: checklistSchema.optional(),
+  /**
+   * The decision records an event the law counts from, such as a ransomware
+   * payment (ADR-42): the person states when it happened, and clocks anchored
+   * on the decision run from that time, not from the time of recording.
+   */
+  event_time: z
+    .strictObject({
+      /** The question the person answers, in the law's words. */
+      label: z.string().min(1).max(200),
+      help: z.string().min(1).max(500).optional(),
+      citation: slug,
+    })
+    .optional(),
 });
 
 /** Fractions of a clock's duration at which owners are chased by default (PRODUCT.md F4). */
@@ -176,6 +189,10 @@ function crossCheck(regime: Shape, ctx: z.RefinementCtx): void {
       issue(`Duplicate clock "${id}" in "${obligation.kind}"`);
     }
     for (const clock of obligation.clocks) checkClock(clock, kinds, citations, issue);
+  }
+  const eventTime = regime.trigger.event_time;
+  if (eventTime && !citations.has(eventTime.citation)) {
+    issue(`Unknown citation "${eventTime.citation}"`);
   }
   if (regime.trigger.checklist) {
     checkChecklist(regime.trigger.checklist, citations, outcomes, issue);

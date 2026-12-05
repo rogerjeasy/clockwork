@@ -28,6 +28,8 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       kind: decisionKindSchema,
       outcome: text,
       decidedAt: text,
+      /** The event time a decision states (ADR-42); absent on every other decision. */
+      occurredAt: text.optional(),
       decidedBy: text,
       basis: z
         .object({

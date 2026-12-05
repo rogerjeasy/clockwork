@@ -110,6 +110,13 @@ describe('the Regime Library describers (F1.3 L2)', () => {
     expect(clockNotes({ ...clock, pausable: true })).toEqual([REGIMES_COPY.clock.pausable]);
   });
 
+  it('reads a clock from a time the decision states as running from that time (ADR-42)', () => {
+    const ransomware = SETTINGS.regimes.ransomware.regime;
+    expect(describeClock(obligation(ransomware, 'payment_report').clocks[0]!, ransomware)).toBe(
+      '72 hours from the time stated in the decision: when the payment was made, or when you became aware it was made on your behalf',
+    );
+  });
+
   it('says whom a notice goes to, when it is required, who owns and approves it', () => {
     expect(counterpartText(obligation(dora, 'initial'), dora)).toBe(
       'the DORA regulator named in the entity profile',

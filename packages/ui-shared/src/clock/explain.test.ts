@@ -93,6 +93,26 @@ describe('explainObligation', () => {
     ]);
   });
 
+  it('starts at the time the decision states, naming when it was recorded (ADR-42)', () => {
+    const paid: BoardObligation = {
+      ...base,
+      decision: {
+        ...base.decision!,
+        outcomeLabel: 'Ransomware payment made',
+        occurredAt: '2026-11-13T22:00:00.000Z',
+      },
+      clocks: [
+        {
+          ...base.clocks[0]!,
+          anchor: { event: 'decision', at: '2026-11-13T22:00:00.000Z' },
+        },
+      ],
+    };
+    expect(texts(explainObligation(paid, ctx))[1]).toBe(
+      'Starts at 2026-11-13 22:00 GMT (22:00 UTC), the time stated in the decision “Ransomware payment made” by Tomasz Nowak, recorded 2026-11-14 01:44 GMT (01:44 UTC)',
+    );
+  });
+
   it('walks business days, naming every day skipped', () => {
     const sec: BoardObligation = {
       ...base,

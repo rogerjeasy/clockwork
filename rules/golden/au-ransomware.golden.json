@@ -1,0 +1,72 @@
+{
+  "regime": "au-ransomware",
+  "profile": "international",
+  "entity": "harbour-retail",
+  "cases": [
+    {
+      "name": "No payment recorded: the report awaits the decision and no clock runs",
+      "awarenessAt": "2026-11-17T01:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-18T01:00:00.000Z",
+      "expect": { "payment_report": { "state": "needs_decision", "dueAt": null } }
+    },
+    {
+      "name": "72 h from the stated payment time, not from when it was recorded",
+      "awarenessAt": "2026-11-17T01:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2026-11-20T03:00:00.000Z",
+          "occurredAt": "2026-11-18T23:00:00.000Z"
+        }
+      ],
+      "now": "2026-11-20T04:00:00.000Z",
+      "expect": {
+        "payment_report": {
+          "state": "running",
+          "dueAt": "2026-11-21T23:00:00.000Z",
+          "governing": "from_payment"
+        }
+      }
+    },
+    {
+      "name": "A payment recorded four days late is already overdue",
+      "awarenessAt": "2026-11-09T00:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2026-11-14T00:00:00.000Z",
+          "occurredAt": "2026-11-10T00:00:00.000Z"
+        }
+      ],
+      "now": "2026-11-14T00:05:00.000Z",
+      "expect": { "payment_report": { "state": "overdue", "dueAt": "2026-11-13T00:00:00.000Z" } }
+    },
+    {
+      "name": "Paid on 30 December: due on 2 January, New Year's Day counts",
+      "awarenessAt": "2026-12-28T00:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2026-12-30T12:00:00.000Z",
+          "occurredAt": "2026-12-30T10:00:00.000Z"
+        }
+      ],
+      "now": "2026-12-31T00:00:00.000Z",
+      "expect": {
+        "payment_report": {
+          "state": "running",
+          "dueAt": "2027-01-02T10:00:00.000Z",
+          "reliefUntil": null
+        }
+      }
+    },
+    {
+      "name": "No ransomware payment: nothing to report",
+      "awarenessAt": "2026-11-17T01:00:00.000Z",
+      "decisions": [{ "outcome": "no_payment", "decidedAt": "2026-11-17T05:00:00.000Z" }],
+      "now": "2026-11-17T06:00:00.000Z",
+      "expect": { "payment_report": { "state": "not_required" } }
+    }
+  ]
+}

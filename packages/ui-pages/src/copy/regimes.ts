@@ -44,6 +44,8 @@ export const REGIMES_COPY = {
   decidedAs: (kind: string) => `${kind}, decided by a person, with one of these outcomes:`,
   notifiable: 'a notice is owed',
   notNotifiable: 'no notice is owed',
+  eventTime: (event: string) =>
+    `A decision that a notice is owed also states a time, and its clocks run from it: ${event}.`,
   judgement: 'The tests are factors for the person deciding; none decides alone.',
   rule: 'The law’s tests decide: Clockwork shows which are met, and the person confirms.',
   reading: (text: string) => `Clockwork’s reading: ${text}`,
@@ -66,6 +68,7 @@ export const REGIMES_COPY = {
     months: (n: number) => plural(n, 'month', 'months'),
     awareness: 'from awareness of the incident',
     decision: 'from the decision',
+    statedTime: (event: string) => `from the time stated in the decision: ${event}`,
     submission: (notice: string) => `from filing the ${notice}`,
     at: (time: string) => `, due at ${time} in the regulator’s time zone`,
     backstop:

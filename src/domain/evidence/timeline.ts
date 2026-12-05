@@ -101,6 +101,7 @@ function decisionEntry(
       decision.entityIds.length > 0
         ? text(C.detail.entities, decision.entityIds.map(context.entityName).join(', '))
         : null,
+      optional(decision.occurredAt, (v) => instant(C.detail.occurredAt, v)),
       optional(rationale, (v) => text(C.detail.rationale, v)),
       ...(basis
         ? [

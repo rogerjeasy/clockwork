@@ -1,0 +1,122 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "uk-nis-oes",
+  "version": "2026.12",
+  "name": "UK NIS Regulations: operator of essential services incident notification",
+  "short_name": "UK NIS OES",
+  "jurisdiction": "UK",
+  "effective_from": "2018-05-10",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "reg11-1",
+      "ref": "Network and Information Systems Regulations 2018 (SI 2018/506) reg. 11(1), as revised to 30 Sep 2026 (retrieved 5 Dec 2026)",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
+    },
+    {
+      "id": "reg11-2",
+      "ref": "SI 2018/506 reg. 11(2) (significance factors)",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
+    },
+    {
+      "id": "reg11-3",
+      "ref": "SI 2018/506 reg. 11(3)(b) (72 hours after the operator is aware)",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
+    },
+    {
+      "id": "reg11-4",
+      "ref": "SI 2018/506 reg. 11(4) and 11(12)",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
+    },
+    {
+      "id": "reg1",
+      "ref": "SI 2018/506 reg. 1 (\"incident\")",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/1"
+    },
+    {
+      "id": "csr-bill",
+      "ref": "Cyber Security and Resilience (Network and Information Systems) Bill, HL Bill 62 cl. 15 (not law on 5 Dec 2026)",
+      "url": "https://bills.parliament.uk/bills/4035"
+    }
+  ],
+  "applicability": {
+    "all": [
+      { "fact": "entity.sectorTags", "op": "anyOf", "value": ["uk_nis_oes"] },
+      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["UK"] }
+    ]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      {
+        "id": "nis_incident",
+        "label": "NIS incident: significant impact on the continuity of the essential service",
+        "notifiable": true
+      },
+      {
+        "id": "not_nis_incident",
+        "label": "No significant impact on continuity",
+        "notifiable": false
+      }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "users_affected",
+          "label": "Users affected by the disruption of the essential service",
+          "citation": "reg11-2",
+          "when": { "fact": "incident.usersAffected", "op": "gt", "value": 0 }
+        },
+        {
+          "id": "duration",
+          "label": "Duration of the incident",
+          "citation": "reg11-2",
+          "when": { "fact": "incident.durationHours", "op": "gt", "value": 0 }
+        },
+        {
+          "id": "geography",
+          "label": "Geographical area affected beyond one site or locality",
+          "citation": "reg11-2",
+          "when": {
+            "fact": "incident.geographicArea",
+            "op": "anyOf",
+            "value": ["regional", "national", "cross_border"]
+          }
+        }
+      ],
+      "reading": "The Regulations set no thresholds: the operator weighs the number of users affected, the duration and the geographical area (reg. 11(2)), with regard to its competent authority's guidance, which often sets sector thresholds (reg. 11(12)). Clockwork shows the factors; the decision is yours. The 72 hours run from awareness that a NIS incident has occurred; Clockwork counts from awareness of the incident, which is never later.",
+      "notes": [
+        {
+          "text": "An incident is any event having an actual adverse effect on the security of network and information systems.",
+          "citation": "reg1"
+        },
+        {
+          "text": "The notification is limited to information that may reasonably be expected to be within the operator's knowledge, and goes in the form and manner the competent authority sets.",
+          "citation": "reg11-4"
+        },
+        {
+          "text": "The Cyber Security and Resilience Bill would replace this duty with an initial notification within 24 hours and a full notification within 72 hours, copied to the NCSC. It is not law on 5 Dec 2026 (Lords consideration of Commons reasons, 7 Dec 2026) and needs commencement regulations; Clockwork ships it as a new rule version when it is in force.",
+          "citation": "csr-bill"
+        }
+      ]
+    }
+  },
+  "obligations": [
+    {
+      "kind": "notification",
+      "label": "NIS incident notification",
+      "counterpart": { "regulator": "uk_nis" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_awareness",
+          "label": "72 h from awareness",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 72, "unit": "hours" },
+          "citation": "reg11-3"
+        }
+      ]
+    }
+  ]
+}

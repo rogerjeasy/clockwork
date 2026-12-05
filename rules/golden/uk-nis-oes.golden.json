@@ -1,0 +1,49 @@
+{
+  "regime": "uk-nis-oes",
+  "profile": "international",
+  "entity": "thames-water",
+  "cases": [
+    {
+      "name": "Before the decision, the 72 h clock already runs from awareness",
+      "awarenessAt": "2026-11-16T09:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T10:00:00.000Z",
+      "expect": {
+        "notification": { "state": "needs_decision", "dueAt": "2026-11-19T09:00:00.000Z" }
+      }
+    },
+    {
+      "name": "72 h across the start of British Summer Time is elapsed time: 12:00 GMT Friday to 13:00 BST Monday",
+      "awarenessAt": "2027-03-26T12:00:00.000Z",
+      "decisions": [{ "outcome": "nis_incident", "decidedAt": "2027-03-26T13:00:00.000Z" }],
+      "now": "2027-03-26T14:00:00.000Z",
+      "expect": {
+        "notification": {
+          "state": "running",
+          "dueAt": "2027-03-29T12:00:00.000Z",
+          "governing": "from_awareness"
+        }
+      }
+    },
+    {
+      "name": "A deadline on Boxing Day weekend stays: the Regulations give no closed-day relief",
+      "awarenessAt": "2026-12-24T18:00:00.000Z",
+      "decisions": [{ "outcome": "nis_incident", "decidedAt": "2026-12-24T20:00:00.000Z" }],
+      "now": "2026-12-25T09:00:00.000Z",
+      "expect": {
+        "notification": {
+          "state": "running",
+          "dueAt": "2026-12-27T18:00:00.000Z",
+          "reliefUntil": null
+        }
+      }
+    },
+    {
+      "name": "No significant impact on continuity: nothing to notify",
+      "awarenessAt": "2026-11-16T09:00:00.000Z",
+      "decisions": [{ "outcome": "not_nis_incident", "decidedAt": "2026-11-16T12:00:00.000Z" }],
+      "now": "2026-11-16T13:00:00.000Z",
+      "expect": { "notification": { "state": "not_required" } }
+    }
+  ]
+}
