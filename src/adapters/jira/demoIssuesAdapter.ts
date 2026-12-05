@@ -1,7 +1,8 @@
 import { route } from '@forge/api';
 import { z } from 'zod';
 import { UpstreamUnavailable, ValidationError } from '../../platform/errors';
-import type { DemoIssuesPort, ServiceProjectPort } from '../../ports/demoIssues';
+import { DEMO_PROPERTY } from '@clockwork/shared';
+import type { DemoIssuesPort, DemoStamp, ServiceProjectPort } from '../../ports/demoIssues';
 import {
   ensureOk,
   readJson,
@@ -9,7 +10,7 @@ import {
   type ResponseLike,
   type RetryOptions,
 } from '../http';
-import { jsonPost, jsonPut, type JiraRequest } from './request';
+import { jsonPost, type JiraRequest } from './request';
 
 // The demo's incidents in Jira beyond creating them, and the incident project
 // itself (F12). The seed consumer acts as the app (ARCHITECTURE.md §15); the
@@ -50,7 +51,14 @@ const changelogSchema = z.object({
   values: z.array(z.object({ author: authorSchema })),
   isLast: z.boolean().optional(),
 });
-const propertySchema = z.object({ value: z.object({ proof: z.string().min(1) }) });
+const stampSchema = z.object({
+  value: z.object({
+    seedRunId: z.string().min(1),
+    story: z.string().min(1),
+    role: z.string().min(1),
+    nonce: z.string().min(1),
+  }),
+});
 const myselfSchema = z.object({ accountId: z.string().min(1) });
 const projectSchema = z.object({
   id: z.union([z.int(), z.string()]).transform(String),
@@ -80,9 +88,6 @@ function parsed<T>(result: z.ZodSafeParseResult<T>): T {
   return result.data;
 }
 
-// The issue property that carries the demo's proof (ADR-38). People can write
-// issue properties too, so its value is a proof only Clockwork can compute.
-const PROPERTY = 'clockwork.demo';
 // A demo incident's history is a handful of entries; a longer one has had people on it.
 const HISTORY_PAGE = 100;
 
@@ -113,16 +118,16 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
     return issue.fields.status.statusCategory.key === 'done';
   }
 
-  async function markOf(issueId: string): Promise<string | null> {
+  async function stampOf(issueId: string): Promise<DemoStamp | null> {
     const response = await requestWithRetry(
-      () => deps.requestJira(route`/rest/api/3/issue/${issueId}/properties/${PROPERTY}`),
+      () => deps.requestJira(route`/rest/api/3/issue/${issueId}/properties/${DEMO_PROPERTY}`),
       deps.http,
     );
     if (response.status === 404) return null;
     ensureOk(response);
-    // A property someone else shaped is no proof, and no reason to fail.
-    const property = propertySchema.safeParse(await readJson(response));
-    return property.success ? property.data.value.proof : null;
+    // A property someone else shaped is no stamp, and no reason to fail.
+    const property = stampSchema.safeParse(await readJson(response));
+    return property.success ? property.data.value : null;
   }
 
   /** Takes one transition; a screen that asks for a resolution gets Done. */
@@ -171,19 +176,7 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
       return isDone(issueId);
     },
 
-    async mark(issueId, proof) {
-      const response = await requestWithRetry(
-        () =>
-          deps.requestJira(
-            route`/rest/api/3/issue/${issueId}/properties/${PROPERTY}`,
-            jsonPut({ proof }),
-          ),
-        deps.http,
-      );
-      ensureOk(response);
-    },
-
-    markOf,
+    stampOf,
 
     async inspect(issueId) {
       const response = await requestWithRetry(
@@ -194,7 +187,7 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
       if (refused) return refused;
       ensureOk(response);
       const { fields } = parsed(stateSchema.safeParse(await readJson(response)));
-      const mark = await markOf(issueId);
+      const stamp = await stampOf(issueId);
       const history = await get(
         route`/rest/api/3/issue/${issueId}/changelog?maxResults=${String(HISTORY_PAGE)}`,
         changelogSchema,
@@ -207,7 +200,7 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
         comments.comments.some((comment) => byPerson(comment.author));
       return {
         labels: fields.labels ?? [],
-        mark,
+        stamp,
         subtasks: fields.subtasks?.length ?? 0,
         changedByPeople,
       };

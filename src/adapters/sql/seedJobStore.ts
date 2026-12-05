@@ -37,11 +37,17 @@ const jobSchema = z.object({
   created: z.object({
     organizationIds: z.array(text),
     incidents: z.array(
-      z.object({ role: z.enum(DEMO_INCIDENT_ROLES), id: text, key: text, present: z.boolean() }),
+      z.object({
+        role: z.enum(DEMO_INCIDENT_ROLES),
+        id: text,
+        key: text,
+        present: z.boolean(),
+        nonce: text,
+      }),
     ),
     rolesVersion: z.int().nonnegative().nullable(),
   }),
-  marker: text,
+  intent: z.object({ role: z.enum(DEMO_INCIDENT_ROLES), nonce: text }).nullable(),
 }) satisfies z.ZodType<SeedJob>;
 
 const rowSchema = z.object({ doc_json: z.string(), version: z.coerce.number().int() });

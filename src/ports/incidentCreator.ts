@@ -15,12 +15,17 @@ export interface IncidentCreator {
   incidentProjects(): Promise<
     readonly { key: string; id: string; name: string; issueTypeId: string }[]
   >;
-  /** Creates an incident; `description` is plain text, paragraphs separated by a blank line. */
+  /**
+   * Creates an incident; `description` is plain text, paragraphs separated by a
+   * blank line. `properties` are issue properties set in the create call itself,
+   * so the issue never exists without them.
+   */
   create(input: {
     projectKey: string;
     issueTypeId: string;
     summary: string;
     description: string;
     labels: readonly string[];
+    properties?: readonly { key: string; value: unknown }[];
   }): Promise<{ key: string; id: string }>;
 }

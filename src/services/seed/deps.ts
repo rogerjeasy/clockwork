@@ -1,8 +1,14 @@
-import type { DemoIncidentRole, SeedNote } from '@clockwork/shared';
+import type { SeedNote } from '@clockwork/shared';
 import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import type { Hasher } from '../../domain/evidence/chain';
-import type { DemoIncidentRef, SeedJob, StepId, StepOutcome } from '../../domain/seed/job';
+import type {
+  DemoIncidentRef,
+  DemoIntent,
+  SeedJob,
+  StepId,
+  StepOutcome,
+} from '../../domain/seed/job';
 import type { StoryIncident } from '../../domain/seed/story';
 import type { BoardEventsPort } from '../../ports/boardEvents';
 import type { ConfluencePort } from '../../ports/confluence';
@@ -65,34 +71,26 @@ export class StepRefused extends Error {
   }
 }
 
-/** Saves an incident in the job the moment it exists, before the step goes on (ADR-38). */
-export type KeepIncident = (incident: DemoIncidentRef) => Promise<void>;
+/**
+ * Saves the job while a step runs (ADR-38): the intent to create an incident
+ * before Jira is asked, and the incident the moment Jira has made it.
+ */
+export interface SeedProgress {
+  intend(intent: DemoIntent): Promise<void>;
+  note(incident: DemoIncidentRef): Promise<void>;
+}
 
 /** One step of a job: what it did, and what it created for removing it later. */
 export type StepRun = (
   deps: SeedDeps,
   job: SeedJob,
-  keep: KeepIncident,
+  progress: SeedProgress,
 ) => Promise<{
   readonly outcome: StepOutcome;
   readonly created?: Partial<SeedJob['created']>;
 }>;
 
 export type StepTable = Readonly<Partial<Record<StepId, StepRun>>>;
-
-/**
- * The proof the app writes on an issue the demo creates (ADR-38). It binds the
- * job's secret marker to the role and the issue, so a label, a summary or a
- * property copied from a real demo issue never makes another issue the demo's.
- */
-export function demoProof(
-  deps: Pick<SeedDeps, 'sha256'>,
-  job: SeedJob,
-  role: DemoIncidentRole,
-  issueId: string,
-): string {
-  return deps.sha256(`clockwork-demo:${job.marker}:${role}:${issueId}`);
-}
 
 /** The job's project; every step after the first needs it. */
 export function projectOf(job: SeedJob) {

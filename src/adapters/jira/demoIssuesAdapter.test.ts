@@ -129,27 +129,21 @@ describe('DemoIssues.resolve (F12)', () => {
   });
 });
 
-describe('DemoIssues.mark and markOf (F12, ADR-38)', () => {
-  it('writes the proof as an issue property, and reads it back', async () => {
-    const { issues, calls } = returning(jsonResponse(201, null), jsonResponse(200, property));
-    await issues.mark('10051', '3f1c9e0d5b7a');
-    expect(calls()[0]).toEqual({
-      path: '/rest/api/3/issue/10051/properties/clockwork.demo',
-      method: 'PUT',
-      body: { proof: '3f1c9e0d5b7a' },
-    });
-    expect(await issues.markOf('10051')).toBe('3f1c9e0d5b7a');
-    expect(calls()[1]).toMatchObject({
+describe('DemoIssues.stampOf (F12, ADR-38)', () => {
+  it('reads the stamp the seed set when it created the issue', async () => {
+    const { issues, calls } = returning(jsonResponse(200, property));
+    expect(await issues.stampOf('10051')).toEqual(property.value);
+    expect(calls()[0]).toMatchObject({
       path: '/rest/api/3/issue/10051/properties/clockwork.demo',
       method: 'GET',
     });
   });
 
-  it('finds no proof on an issue without the property, or with one someone else shaped', async () => {
-    expect(await returning(jsonResponse(404, {})).issues.markOf('1')).toBeNull();
-    const shaped = jsonResponse(200, { key: 'clockwork.demo', value: 'anything' });
-    expect(await returning(shaped).issues.markOf('1')).toBeNull();
-    await expect(returning(jsonResponse(403, {})).issues.mark('1', 'p')).rejects.toBeInstanceOf(
+  it('finds no stamp on an issue without the property, or with one someone else shaped', async () => {
+    expect(await returning(jsonResponse(404, {})).issues.stampOf('1')).toBeNull();
+    const shaped = jsonResponse(200, { key: 'clockwork.demo', value: { nonce: 'n' } });
+    expect(await returning(shaped).issues.stampOf('1')).toBeNull();
+    await expect(returning(jsonResponse(403, {})).issues.stampOf('1')).rejects.toBeInstanceOf(
       PermissionError,
     );
   });
@@ -167,7 +161,7 @@ describe('DemoIssues.inspect (F12, ADR-38)', () => {
     );
     expect(await issues.inspect('10051')).toEqual({
       labels: ['clockwork-demo'],
-      mark: '3f1c9e0d5b7a',
+      stamp: property.value,
       subtasks: 0,
       changedByPeople: false,
     });
@@ -185,7 +179,7 @@ describe('DemoIssues.inspect (F12, ADR-38)', () => {
       returning(...responses).issues.inspect('1');
     expect(
       await read(jsonResponse(200, demoState), jsonResponse(404, {}), jsonResponse(200, edited)),
-    ).toMatchObject({ mark: null, changedByPeople: true });
+    ).toMatchObject({ stamp: null, changedByPeople: true });
     const commented = state({ comment: { comments: [{ author: person }], total: 1 } });
     expect(
       await read(commented, jsonResponse(404, {}), jsonResponse(200, changelog)),

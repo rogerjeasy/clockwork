@@ -1,18 +1,19 @@
-import { DEMO_LABEL, type DemoIncidentRole } from '@clockwork/shared';
+import { DEMO_LABEL, DEMO_PROPERTY, type DemoIncidentRole } from '@clockwork/shared';
 import { decisionBasis } from '../../domain/classify/basis';
 import { canonicalJson } from '../../domain/evidence/chain';
 import type { DemoMark, RecordChange } from '../../domain/evidence/changes';
 import { demoMarkOf } from '../../domain/evidence/demo';
 import { nextHistoryChange, pendingFacts } from '../../domain/seed/history';
-import type { DemoIncidentRef, SeedJob } from '../../domain/seed/job';
+import type { DemoIncidentRef, DemoIntent, SeedJob } from '../../domain/seed/job';
+import type { DemoStamp, LabelledIssue } from '../../ports/demoIssues';
 import { storyIncident, type StoryIncident } from '../../domain/seed/story';
 import { AppError, UpstreamUnavailable } from '../../platform/errors';
 import { allObligations } from '../evidence/record';
 import type { IncidentSnapshot } from '../incident/incidentReader';
-import { demoProof, projectOf, type KeepIncident, type SeedDeps, type StepRun } from './deps';
+import { projectOf, type SeedDeps, type SeedProgress, type StepRun } from './deps';
 
 // The demo's incidents (F12, ADR-38). Each is created in Jira with the demo
-// label and the app's proof, noted in the job at once, then its evidence is
+// label and stamp, noted in the job at once, then its evidence is
 // written one change at a time by the app, first of all the mark that says it
 // is demo data. Every change is computed from
 // the incident as it stands, so a redelivered step carries on where it stopped.
@@ -21,50 +22,80 @@ const BUSY = 'Several changes reached a demo incident at once. Try again.';
 // Far more changes than any demo incident needs: a guard against a story that never settles.
 const MAX_CHANGES = 60;
 const PARAGRAPH = '\n\n';
+// The story every demo mark and stamp names.
+const DEMO_STORY_ID = 'northwind' as const;
 
 /**
- * An issue a stopped step created and marked but had not yet noted. Only the
- * proof counts: anyone who can edit an issue can give it the label and the
- * summary (ADR-38).
+ * The issue a stopped step had Jira create for this intent but never noted:
+ * the one labelled issue whose stamp, read as the app, carries the intent's
+ * nonce. Two such issues mean someone copied the stamp: neither is taken.
  */
-async function stopped(deps: SeedDeps, job: SeedJob, story: StoryIncident) {
-  const noted = new Set(job.created.incidents.map((i) => i.id));
+async function stopped(deps: SeedDeps, job: SeedJob, intent: DemoIntent) {
   const labelled = await deps.demoIssues.findLabelled(projectOf(job).key, DEMO_LABEL);
+  const found: LabelledIssue[] = [];
   for (const issue of labelled) {
-    if (noted.has(issue.id) || issue.summary !== story.summary) continue;
-    const proof = await deps.demoIssues.markOf(issue.id);
-    if (proof === demoProof(deps, job, story.role, issue.id)) return issue;
+    // Each intent's nonce is new, so only the issue created for it can carry it, or a copy.
+    if ((await deps.demoIssues.stampOf(issue.id))?.nonce === intent.nonce) found.push(issue);
   }
-  return null;
+  return found.length === 1 ? found[0] : undefined;
 }
 
-/** Creates the role's incident and marks it as the demo's at once. */
-async function create(deps: SeedDeps, job: SeedJob, story: StoryIncident) {
+/**
+ * Creates the role's incident, stamped as the demo's in the create call itself,
+ * after saving the intent that names its stamp.
+ */
+async function create(
+  deps: SeedDeps,
+  job: SeedJob,
+  story: StoryIncident,
+  progress: SeedProgress,
+): Promise<{ readonly intent: DemoIntent; readonly issue: { id: string; key: string } }> {
   const project = projectOf(job);
+  const intent: DemoIntent = { role: story.role, nonce: deps.newId() };
+  await progress.intend(intent);
+  const stamp: DemoStamp = {
+    seedRunId: job.runId,
+    story: DEMO_STORY_ID,
+    role: intent.role,
+    nonce: intent.nonce,
+  };
   const issue = await deps.creator.create({
     projectKey: project.key,
     issueTypeId: project.issueTypeId,
     summary: story.summary,
     description: story.description.join(PARAGRAPH),
     labels: [DEMO_LABEL],
+    properties: [{ key: DEMO_PROPERTY, value: stamp }],
   });
-  // A stop before this line leaves an unmarked issue, which the demo never adopts or deletes.
-  await deps.demoIssues.mark(issue.id, demoProof(deps, job, story.role, issue.id));
-  return issue;
+  return { intent, issue };
 }
 
-/** The role's incident: the one the job noted, one a stopped step made and marked, or a new one, noted at once. */
+/**
+ * The role's incident: the one the job noted, the one a stopped step had
+ * created for its saved intent, or a new one. The intent is saved before Jira
+ * is asked and the incident is noted as soon as it exists, so the demo owns
+ * only issues it can name (ADR-38).
+ */
 async function ensureIncident(
   deps: SeedDeps,
   job: SeedJob,
   story: StoryIncident,
-  keep: KeepIncident,
+  progress: SeedProgress,
 ): Promise<DemoIncidentRef> {
   const known = job.created.incidents.find((i) => i.role === story.role && i.present);
   if (known) return known;
-  const issue = (await stopped(deps, job, story)) ?? (await create(deps, job, story));
-  const incident = { role: story.role, id: issue.id, key: issue.key, present: true };
-  await keep(incident);
+  const saved = job.intent?.role === story.role ? job.intent : null;
+  const found = saved ? await stopped(deps, job, saved) : null;
+  const { intent, issue } =
+    saved && found ? { intent: saved, issue: found } : await create(deps, job, story, progress);
+  const incident = {
+    role: story.role,
+    id: issue.id,
+    key: issue.key,
+    present: true,
+    nonce: intent.nonce,
+  };
+  await progress.note(incident);
   return incident;
 }
 
@@ -101,7 +132,7 @@ function opening(deps: SeedDeps, job: SeedJob, story: StoryIncident, actor: stri
     const at = snapshot.now;
     if (!marked) {
       const demo: DemoMark = {
-        story: 'northwind',
+        story: DEMO_STORY_ID,
         role: story.role,
         requestedBy: job.requestedBy,
         at,
@@ -145,9 +176,9 @@ async function nameCustomer(deps: SeedDeps, issue: DemoIncidentRef, story: Story
   if (orgId) await deps.serviceDesk.addToIssue(issue.key, [orgId]).catch(() => undefined);
 }
 
-const live: StepRun = async (deps, job, keep) => {
+const live: StepRun = async (deps, job, progress) => {
   const story = storyIncident(deps.demo.story, 'live');
-  const issue = await ensureIncident(deps, job, story, keep);
+  const issue = await ensureIncident(deps, job, story, progress);
   const actor = await deps.demoIssues.appAccountId();
   await play(deps, issue, actor, opening(deps, job, story, actor));
   await nameCustomer(deps, issue, story);
@@ -159,12 +190,12 @@ const live: StepRun = async (deps, job, keep) => {
 async function playPast(
   deps: SeedDeps,
   job: SeedJob,
-  keep: KeepIncident,
+  progress: SeedProgress,
   role: DemoIncidentRole,
   actor: string,
 ) {
   const story = storyIncident(deps.demo.story, role);
-  const issue = await ensureIncident(deps, job, story, keep);
+  const issue = await ensureIncident(deps, job, story, progress);
   const both = (s: IncidentSnapshot, marked: boolean) =>
     opening(deps, job, story, actor)(s, marked) ?? history(deps, story, actor)(s, marked);
   await play(deps, issue, actor, both);
@@ -174,11 +205,11 @@ async function playPast(
   return resolved;
 }
 
-const past: StepRun = async (deps, job, keep) => {
+const past: StepRun = async (deps, job, progress) => {
   const actor = await deps.demoIssues.appAccountId();
   let unresolved = 0;
   for (const role of ['history_major', 'history_minor'] as const) {
-    if (!(await playPast(deps, job, keep, role, actor))) unresolved += 1;
+    if (!(await playPast(deps, job, progress, role, actor))) unresolved += 1;
   }
   await deps.events.boardChanged(actor);
   const outcome =

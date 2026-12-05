@@ -44,6 +44,18 @@ export interface DemoIncidentRef {
   readonly key: string;
   /** False once removing the demo deleted it. */
   readonly present: boolean;
+  /** The nonce stamped on the issue when it was created: removal checks it is still there. */
+  readonly nonce: string;
+}
+
+/**
+ * An incident about to be created (ADR-38): saved before the create call, so
+ * a step stopped between Jira creating the issue and the job noting it finds
+ * the issue again by this nonce, stamped on it at creation.
+ */
+export interface DemoIntent {
+  readonly role: DemoIncidentRole;
+  readonly nonce: string;
 }
 
 /** What the demo made, kept across runs so that removing it takes only that. */
@@ -81,12 +93,8 @@ export interface SeedJob {
   readonly project: SeedProject | null;
   readonly steps: readonly StepState[];
   readonly created: SeedCreated;
-  /**
-   * The secret behind the proof the app writes on every issue the demo
-   * creates (ADR-38): the first request's key, kept across runs. It never
-   * leaves Clockwork's store, so nobody can make another issue look like the demo's.
-   */
-  readonly marker: string;
+  /** The incident being created right now, until the job notes it; kept across runs. */
+  readonly intent: DemoIntent | null;
 }
 
 export interface JobRequest {
@@ -155,7 +163,7 @@ export function beginJob(previous: SeedJob | null, request: JobRequest, now: str
       project: request.project ?? previous?.project ?? null,
       steps,
       created: previous?.created ?? EMPTY_CREATED,
-      marker: previous?.marker ?? request.runId,
+      intent: previous?.intent ?? null,
     },
   };
 }
@@ -187,6 +195,11 @@ export function stepFinished(
   return { ...next, created: { ...job.created, ...created } };
 }
 
+/** Saves the intent to create an incident, before Jira is asked to. */
+export function incidentIntended(job: SeedJob, intent: DemoIntent, now: string): SeedJob {
+  return { ...job, updatedAt: now, intent };
+}
+
 /**
  * Notes an incident the moment the demo has created it, before its evidence is
  * written, so a step that stops later still knows the issue is the demo's.
@@ -196,6 +209,7 @@ export function incidentNoted(job: SeedJob, incident: DemoIncidentRef, now: stri
   return {
     ...job,
     updatedAt: now,
+    intent: null,
     created: { ...job.created, incidents: [...others, incident] },
   };
 }

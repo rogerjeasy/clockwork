@@ -5,11 +5,19 @@ export interface LabelledIssue {
   readonly summary: string;
 }
 
+/** The `clockwork.demo` property the seed stamps on an incident when it creates it (ADR-38). */
+export interface DemoStamp {
+  readonly seedRunId: string;
+  readonly story: string;
+  readonly role: string;
+  readonly nonce: string;
+}
+
 /** A demo incident as it stands in Jira, for deciding whether removing the demo may delete it. */
 export interface DemoIssueState {
   readonly labels: readonly string[];
-  /** The proof the app wrote on it when the demo created it, or null when there is none. */
-  readonly mark: string | null;
+  /** The stamp on it, or null when it has none or one of another shape. */
+  readonly stamp: DemoStamp | null;
   readonly subtasks: number;
   /** Whether anyone but an app changed it or commented on it since it was created. */
   readonly changedByPeople: boolean;
@@ -19,17 +27,15 @@ export interface DemoIssueState {
 export type DemoIssueDeletion = 'deleted' | 'gone' | 'not_permitted' | 'refused';
 
 /**
- * The demo's incidents in Jira beyond creating them (F12, ADR-38): proving
- * they are the demo's, resolving the past ones, deleting them on removal.
+ * The demo's incidents in Jira beyond creating them (F12, ADR-38): reading
+ * their stamp, resolving the past ones, deleting them on removal.
  * Implementations act as the app.
  */
 export interface DemoIssuesPort {
   /** The project's issues with this label, newest first, at most 50. Anyone can add a label: never proof on its own. */
   findLabelled(projectKey: string, label: string): Promise<readonly LabelledIssue[]>;
-  /** Writes the demo's proof on an issue the demo just created. */
-  mark(issueId: string, proof: string): Promise<void>;
-  /** The proof on an issue, or null when it has none. */
-  markOf(issueId: string): Promise<string | null>;
+  /** The stamp on an issue, read as the app; null when it has none or one of another shape. */
+  stampOf(issueId: string): Promise<DemoStamp | null>;
   /** Moves the issue to a done status; false when its workflow offers no way there. */
   resolve(issueId: string): Promise<boolean>;
   /** The issue as removal judges it, or why it cannot be read. */

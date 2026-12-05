@@ -68,9 +68,9 @@ export function createIncidentCreator(deps: IncidentCreatorDeps): IncidentCreato
     return parsed(pageSchema.safeParse(await readJson(response)));
   }
 
-  // Not retried after a 5xx: the issue may exist; the seed finds it again by its label.
-  const post = (fields: Record<string, unknown>) =>
-    requestWithRetry(() => deps.requestJira(route`/rest/api/3/issue`, jsonPost({ fields })), {
+  // Not retried after a 5xx: the issue may exist; the seed finds it again by its stamp.
+  const post = (body: Record<string, unknown>) =>
+    requestWithRetry(() => deps.requestJira(route`/rest/api/3/issue`, jsonPost(body)), {
       ...deps.http,
       idempotent: false,
     });
@@ -120,14 +120,16 @@ export function createIncidentCreator(deps: IncidentCreatorDeps): IncidentCreato
         summary: input.summary,
       };
       const rest = { description: descriptionAdf(input.description), labels: [...input.labels] };
-      const full = await post({ ...required, ...rest });
+      // Properties are not screen fields: they go with every try, so no issue exists without them.
+      const stamped = input.properties ? { properties: [...input.properties] } : {};
+      const full = await post({ fields: { ...required, ...rest }, ...stamped });
       if (full.status !== 400) {
         ensureOk(full);
         return parsed(createdSchema.safeParse(await readJson(full)));
       }
       // Jira refuses fields its create screen lacks (a project may leave Labels
       // off it): create with what the screen must have, then set the rest.
-      const minimal = await post(required);
+      const minimal = await post({ fields: required, ...stamped });
       ensureOk(minimal);
       const created = parsed(createdSchema.safeParse(await readJson(minimal)));
       await setFields(created.id, rest);

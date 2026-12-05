@@ -13,6 +13,13 @@ const id = z.string().min(1).max(200);
 /** Jira labels every incident the demo seed creates (cross-stream convention). */
 export const DEMO_LABEL = 'clockwork-demo';
 
+/**
+ * The issue property stamped, in the create call itself, on every incident the
+ * demo seed creates (ADR-38). A label anyone can add; the seed recognises its
+ * issues by this stamp, read as the app, and by the ids it noted.
+ */
+export const DEMO_PROPERTY = 'clockwork.demo';
+
 /** What loading the demo does, in order. Each step is safe to run again. */
 export const SEED_STEPS = [
   'profile',

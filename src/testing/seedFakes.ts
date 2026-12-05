@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
-import type { RoleMapping } from '@clockwork/shared';
+import { DEMO_PROPERTY, type RoleMapping } from '@clockwork/shared';
 import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import type { SeedJob, StepId } from '../domain/seed/job';
 import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE, DEMO_STORY } from '../domain/rules/builtin';
 import { RuleError } from '../platform/errors';
-import type { DemoIssueDeletion, DemoIssuesPort } from '../ports/demoIssues';
+import type { DemoIssueDeletion, DemoIssuesPort, DemoStamp } from '../ports/demoIssues';
 import type { IncidentCreator } from '../ports/incidentCreator';
 import type { JiraIssue, JiraPort } from '../ports/jira';
 import type { SeedJobStorePort, SeedQueuePort, StoredSeedJob } from '../ports/seedJobs';
@@ -40,7 +40,7 @@ interface FakeIssue {
   summary: string;
   labels: string[];
   resolvedAt: string | null;
-  mark: string | null;
+  stamp: DemoStamp | null;
   subtasks: number;
   changedByPeople: boolean;
 }
@@ -51,7 +51,7 @@ export interface DemoJiraOptions {
   readonly unresolvable?: boolean;
 }
 
-/** Jira's issues as the demo sees them: created, marked, found by label, resolved, deleted. */
+/** Jira's issues as the demo sees them: created with a stamp, found by label, resolved, deleted. */
 export function createFakeDemoJira(options: DemoJiraOptions = {}) {
   const issues = new Map<string, FakeIssue>();
   let n = 50;
@@ -64,7 +64,8 @@ export function createFakeDemoJira(options: DemoJiraOptions = {}) {
         ...issue,
         labels: [...input.labels],
         resolvedAt: null,
-        mark: null,
+        stamp: (input.properties?.find((p) => p.key === DEMO_PROPERTY)?.value ??
+          null) as DemoStamp | null,
         subtasks: 0,
         changedByPeople: false,
       });
@@ -79,7 +80,7 @@ export function createFakeDemoJira(options: DemoJiraOptions = {}) {
       key: `INC-${String(n)}`,
       labels: [],
       resolvedAt: null,
-      mark: null,
+      stamp: null,
       subtasks: 0,
       changedByPeople: true,
       ...fields,
@@ -101,17 +102,12 @@ export function createFakeDemoJira(options: DemoJiraOptions = {}) {
       issue.resolvedAt = SEED_NOW;
       return Promise.resolve(true);
     },
-    mark(id, proof) {
-      const issue = issues.get(id);
-      if (issue) issue.mark = proof;
-      return Promise.resolve();
-    },
-    markOf: (id) => Promise.resolve(issues.get(id)?.mark ?? null),
+    stampOf: (id) => Promise.resolve(issues.get(id)?.stamp ?? null),
     inspect(id) {
       const issue = issues.get(id);
       if (!issue) return Promise.resolve('gone' as const);
-      const { labels, mark, subtasks, changedByPeople } = issue;
-      return Promise.resolve({ labels: [...labels], mark, subtasks, changedByPeople });
+      const { labels, stamp, subtasks, changedByPeople } = issue;
+      return Promise.resolve({ labels: [...labels], stamp, subtasks, changedByPeople });
     },
     delete(id): Promise<DemoIssueDeletion> {
       const issue = issues.get(id);

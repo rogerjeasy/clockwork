@@ -85,6 +85,23 @@ describe('IncidentCreator.create (F12)', () => {
     ]);
   });
 
+  it('stamps issue properties in the create call itself, on both tries', async () => {
+    const properties = [{ key: 'clockwork.demo', value: { seedRunId: 'r1', nonce: 'n1' } }];
+    const once = creatorReturning(jsonResponse(201, created));
+    await once.creator.create({ ...INPUT, properties });
+    expect(once.calls()[0]?.body).toMatchObject({ properties });
+    const twice = creatorReturning(
+      jsonResponse(400, { errors: { labels: 'Field cannot be set.' } }),
+      jsonResponse(201, created),
+      jsonResponse(204, null),
+    );
+    await twice.creator.create({ ...INPUT, properties });
+    expect(twice.calls()[1]?.body).toEqual({
+      fields: { project: { key: 'INC' }, issuetype: { id: '10004' }, summary: INPUT.summary },
+      properties,
+    });
+  });
+
   it('sets the description and labels after creating when the create screen lacks them', async () => {
     const { creator, calls } = creatorReturning(
       jsonResponse(400, { errors: { labels: 'Field cannot be set.' } }),

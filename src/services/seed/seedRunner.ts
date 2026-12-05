@@ -1,16 +1,16 @@
 import {
+  incidentIntended,
   incidentNoted,
   nextStep,
   stepFailed,
   stepFinished,
   stepStarted,
-  type DemoIncidentRef,
   type SeedJob,
   type StepId,
 } from '../../domain/seed/job';
 import { AppError } from '../../platform/errors';
 import type { StoredSeedJob } from '../../ports/seedJobs';
-import { StepRefused, type SeedDeps, type StepTable } from './deps';
+import { StepRefused, type SeedDeps, type SeedProgress, type StepTable } from './deps';
 import { INCIDENT_STEPS } from './incidentSteps';
 import { REMOVE_STEP_RUNS } from './removeSteps';
 import { SITE_STEPS } from './siteSteps';
@@ -61,14 +61,18 @@ export function createSeedRunner(deps: SeedDeps): SeedRunner {
         return 'failed';
       }
       let current = begun;
-      const keep = async (incident: DemoIncidentRef) => {
-        const kept = await save(current, incidentNoted(current.job, incident, deps.now()));
+      const keep = async (job: SeedJob) => {
+        const kept = await save(current, job);
         if (kept === null) throw new Superseded();
         current = kept;
       };
+      const progress: SeedProgress = {
+        intend: (intent) => keep(incidentIntended(current.job, intent, deps.now())),
+        note: (incident) => keep(incidentNoted(current.job, incident, deps.now())),
+      };
       let result;
       try {
-        result = await work(deps, begun.job, keep);
+        result = await work(deps, begun.job, progress);
       } catch (error) {
         if (error instanceof Superseded) return 'stale';
         if (error instanceof AppError && error.retryable) throw error;

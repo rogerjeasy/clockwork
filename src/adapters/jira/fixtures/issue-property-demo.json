@@ -1,4 +1,9 @@
 {
   "key": "clockwork.demo",
-  "value": { "proof": "3f1c9e0d5b7a" }
+  "value": {
+    "seedRunId": "8d0e6c52-4c1f-4b7e-9d0a-3f1c9e0d5b7a",
+    "story": "northwind",
+    "role": "live",
+    "nonce": "5b2f7e1a-0c94-4d3e-8a61-2e7d9c4f1b30"
+  }
 }
