@@ -4,14 +4,13 @@
   "entity": "harbour-retail",
   "cases": [
     {
-      "name": "No payment recorded: the report awaits the decision and no clock runs",
+      "name": "No payment stated: nothing is owed or asked for until one is",
       "awarenessAt": "2026-11-17T01:00:00.000Z",
       "decisions": [],
       "now": "2026-11-18T01:00:00.000Z",
       "expect": {
         "payment_report": {
-          "state": "needs_decision",
-          "dueAt": null
+          "state": "absent"
         }
       }
     },

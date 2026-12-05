@@ -16354,32 +16354,6 @@
             "notifiable": false
           }
         ]
-      },
-      {
-        "regimeId": "au-ransomware",
-        "regimeName": "Cyber Security Act ransomware payment reporting",
-        "regimeShortName": "AU Ransom",
-        "decisionKind": "classification",
-        "entityIds": [
-          "harbour-grid",
-          "harbour-retail"
-        ],
-        "outcomes": [
-          {
-            "id": "payment_made",
-            "label": "Ransomware payment made",
-            "notifiable": true
-          },
-          {
-            "id": "no_payment",
-            "label": "No ransomware payment",
-            "notifiable": false
-          }
-        ],
-        "eventTime": {
-          "label": "When the payment was made, or when you became aware it was made on your behalf",
-          "help": "The 72 hours run from this moment, not from when you record it here."
-        }
       }
     ],
     "obligations": [
@@ -17322,176 +17296,6 @@
         "actions": {
           "recordSubmission": false
         }
-      },
-      {
-        "key": "harbour-grid:au-ransomware:payment_report",
-        "entityId": "harbour-grid",
-        "regime": {
-          "id": "au-ransomware",
-          "version": "2026.12",
-          "name": "Cyber Security Act ransomware payment reporting",
-          "shortName": "AU Ransom"
-        },
-        "kind": "payment_report",
-        "label": "Ransomware payment report",
-        "counterpart": {
-          "kind": "regulator",
-          "name": "Australian Signals Directorate",
-          "shortName": "ASD",
-          "zone": "Australia/Sydney"
-        },
-        "ownerRole": "compliance",
-        "ownerAccount": null,
-        "approvals": [
-          "legal"
-        ],
-        "decisionKind": "classification",
-        "awaitingDecision": true,
-        "decision": null,
-        "missedBeforeDowngrade": null,
-        "state": "needs_decision",
-        "timing": null,
-        "startedAt": null,
-        "dueAt": null,
-        "mode": "hard",
-        "pausable": false,
-        "dependsOn": null,
-        "clocks": [
-          {
-            "id": "from_payment",
-            "label": "72 h from the payment or awareness of it",
-            "anchor": {
-              "event": "decision",
-              "at": null
-            },
-            "duration": {
-              "amount": 72,
-              "unit": "hours"
-            },
-            "backstop": false,
-            "mode": "hard",
-            "pausable": false,
-            "fromYearEnd": false,
-            "citation": {
-              "ref": "Cyber Security Act 2024 (Cth) s.27(1): \"within 72 hours of making the ransomware payment or becoming aware that the ransomware payment has been made\"",
-              "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
-            },
-            "dueAt": null,
-            "steps": [],
-            "status": "awaiting_anchor"
-          }
-        ],
-        "source": {
-          "kind": "rule"
-        },
-        "adjustments": {
-          "extension": null,
-          "pausedMs": 0,
-          "activePause": null
-        },
-        "relief": null,
-        "escalation": {
-          "thresholds": [
-            0.5,
-            0.75,
-            0.9
-          ],
-          "crossed": [],
-          "window": null
-        },
-        "submission": null,
-        "approval": {
-          "version": null,
-          "approved": []
-        },
-        "actions": {
-          "recordSubmission": false
-        }
-      },
-      {
-        "key": "harbour-retail:au-ransomware:payment_report",
-        "entityId": "harbour-retail",
-        "regime": {
-          "id": "au-ransomware",
-          "version": "2026.12",
-          "name": "Cyber Security Act ransomware payment reporting",
-          "shortName": "AU Ransom"
-        },
-        "kind": "payment_report",
-        "label": "Ransomware payment report",
-        "counterpart": {
-          "kind": "regulator",
-          "name": "Australian Signals Directorate",
-          "shortName": "ASD",
-          "zone": "Australia/Sydney"
-        },
-        "ownerRole": "compliance",
-        "ownerAccount": null,
-        "approvals": [
-          "legal"
-        ],
-        "decisionKind": "classification",
-        "awaitingDecision": true,
-        "decision": null,
-        "missedBeforeDowngrade": null,
-        "state": "needs_decision",
-        "timing": null,
-        "startedAt": null,
-        "dueAt": null,
-        "mode": "hard",
-        "pausable": false,
-        "dependsOn": null,
-        "clocks": [
-          {
-            "id": "from_payment",
-            "label": "72 h from the payment or awareness of it",
-            "anchor": {
-              "event": "decision",
-              "at": null
-            },
-            "duration": {
-              "amount": 72,
-              "unit": "hours"
-            },
-            "backstop": false,
-            "mode": "hard",
-            "pausable": false,
-            "fromYearEnd": false,
-            "citation": {
-              "ref": "Cyber Security Act 2024 (Cth) s.27(1): \"within 72 hours of making the ransomware payment or becoming aware that the ransomware payment has been made\"",
-              "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
-            },
-            "dueAt": null,
-            "steps": [],
-            "status": "awaiting_anchor"
-          }
-        ],
-        "source": {
-          "kind": "rule"
-        },
-        "adjustments": {
-          "extension": null,
-          "pausedMs": 0,
-          "activePause": null
-        },
-        "relief": null,
-        "escalation": {
-          "thresholds": [
-            0.5,
-            0.75,
-            0.9
-          ],
-          "crossed": [],
-          "window": null
-        },
-        "submission": null,
-        "approval": {
-          "version": null,
-          "approved": []
-        },
-        "actions": {
-          "recordSubmission": false
-        }
       }
     ],
     "upcoming": [],
@@ -17703,8 +17507,8 @@
         "regimeShortName": "AU Ransom",
         "decisionKind": "classification",
         "entityIds": [
-          "harbour-grid",
-          "harbour-retail"
+          "harbour-retail",
+          "harbour-grid"
         ],
         "outcomes": [
           {
@@ -17855,31 +17659,6 @@
             "notifiable": false
           }
         ]
-      },
-      {
-        "regimeId": "au-ransomware",
-        "regimeName": "Cyber Security Act ransomware payment reporting",
-        "regimeShortName": "AU Ransom",
-        "decisionKind": "classification",
-        "entityIds": [
-          "harbour-grid"
-        ],
-        "outcomes": [
-          {
-            "id": "payment_made",
-            "label": "Ransomware payment made",
-            "notifiable": true
-          },
-          {
-            "id": "no_payment",
-            "label": "No ransomware payment",
-            "notifiable": false
-          }
-        ],
-        "eventTime": {
-          "label": "When the payment was made, or when you became aware it was made on your behalf",
-          "help": "The 72 hours run from this moment, not from when you record it here."
-        }
       }
     ],
     "obligations": [
@@ -18851,91 +18630,6 @@
             "startedAt": "2026-11-17T01:00:00.000Z",
             "dueAt": "2026-11-20T01:00:00.000Z"
           }
-        },
-        "submission": null,
-        "approval": {
-          "version": null,
-          "approved": []
-        },
-        "actions": {
-          "recordSubmission": false
-        }
-      },
-      {
-        "key": "harbour-grid:au-ransomware:payment_report",
-        "entityId": "harbour-grid",
-        "regime": {
-          "id": "au-ransomware",
-          "version": "2026.12",
-          "name": "Cyber Security Act ransomware payment reporting",
-          "shortName": "AU Ransom"
-        },
-        "kind": "payment_report",
-        "label": "Ransomware payment report",
-        "counterpart": {
-          "kind": "regulator",
-          "name": "Australian Signals Directorate",
-          "shortName": "ASD",
-          "zone": "Australia/Sydney"
-        },
-        "ownerRole": "compliance",
-        "ownerAccount": null,
-        "approvals": [
-          "legal"
-        ],
-        "decisionKind": "classification",
-        "awaitingDecision": true,
-        "decision": null,
-        "missedBeforeDowngrade": null,
-        "state": "needs_decision",
-        "timing": null,
-        "startedAt": null,
-        "dueAt": null,
-        "mode": "hard",
-        "pausable": false,
-        "dependsOn": null,
-        "clocks": [
-          {
-            "id": "from_payment",
-            "label": "72 h from the payment or awareness of it",
-            "anchor": {
-              "event": "decision",
-              "at": null
-            },
-            "duration": {
-              "amount": 72,
-              "unit": "hours"
-            },
-            "backstop": false,
-            "mode": "hard",
-            "pausable": false,
-            "fromYearEnd": false,
-            "citation": {
-              "ref": "Cyber Security Act 2024 (Cth) s.27(1): \"within 72 hours of making the ransomware payment or becoming aware that the ransomware payment has been made\"",
-              "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
-            },
-            "dueAt": null,
-            "steps": [],
-            "status": "awaiting_anchor"
-          }
-        ],
-        "source": {
-          "kind": "rule"
-        },
-        "adjustments": {
-          "extension": null,
-          "pausedMs": 0,
-          "activePause": null
-        },
-        "relief": null,
-        "escalation": {
-          "thresholds": [
-            0.5,
-            0.75,
-            0.9
-          ],
-          "crossed": [],
-          "window": null
         },
         "submission": null,
         "approval": {
