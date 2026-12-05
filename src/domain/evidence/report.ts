@@ -51,6 +51,8 @@ export interface ReportInput {
   readonly zone: string;
   readonly nameOf: (accountId: string) => string;
   readonly context: TimelineContext;
+  /** True for a drill's record (F10): its title says so on every page. */
+  readonly drill?: boolean | undefined;
   /** True for an incident the demo seed created (F12): every surface says it is demo data. */
   readonly demo?: boolean;
 }
@@ -165,7 +167,7 @@ export function evidenceReport(input: ReportInput): EvidenceReport {
   const headHash = chain.status === 'valid' ? chain.headHash : null;
   const footer = headHash === null ? verification(chain) : R.footer(headHash);
   return {
-    title: R.title(input.issue.key),
+    title: input.drill === true ? `DRILL · ${R.title(input.issue.key)}` : R.title(input.issue.key),
     issueKey: input.issue.key,
     banner: input.demo === true ? R.demoBanner : null,
     generatedAt: input.generatedAt,

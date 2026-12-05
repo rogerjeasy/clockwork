@@ -52,6 +52,30 @@ function crossedAt(window: EscalationWindow, threshold: number): number {
   return start + threshold * (toEpochMs(window.dueAt) - start);
 }
 
+const iso = (ms: number) => new Date(Math.round(ms)).toISOString();
+
+/** The instant a window crosses a threshold (1 is the deadline). */
+export function thresholdCrossedAt(window: EscalationWindow, threshold: number): string {
+  return iso(crossedAt(window, threshold));
+}
+
+/**
+ * The next instant after `now` at which any obligation's clock crosses one of
+ * its thresholds or its deadline; null when none will. A drill's beat wakes
+ * then, so its escalations fire on time however fast its clock runs (ADR-39).
+ */
+export function nextCrossing(obligations: readonly ObligationView[], now: string): string | null {
+  const nowMs = toEpochMs(now);
+  const ahead = obligations.flatMap(({ escalation: { window, thresholds } }) =>
+    window === null
+      ? []
+      : [...thresholds, 1]
+          .map((threshold) => crossedAt(window, threshold))
+          .filter((t) => t > nowMs),
+  );
+  return ahead.length === 0 ? null : iso(Math.min(...ahead));
+}
+
 /**
  * The thresholds worth chasing. A clock still awaiting its decision may never
  * bind (most incidents are not notifiable), so its owner is told once, at the

@@ -5,4 +5,5 @@ export * from './contracts';
 export * from './disclaimer';
 export * from './notice';
 export * from './evidence';
+export * from './drill';
 export * from './labels';

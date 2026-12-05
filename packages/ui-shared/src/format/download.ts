@@ -1,4 +1,4 @@
-/** A file built on the server: a notice export or an evidence pack. */
+/** A file built on the server: a notice export, an evidence pack or a drill report. */
 export interface ServerFile {
   readonly base64: string;
   readonly mediaType: string;

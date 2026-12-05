@@ -37,7 +37,7 @@ const VIEWER: ProjectAccess = { ...RESPONDER, canEditIssues: false };
 let keys = 0;
 const key = () => `00000000-0000-4000-8000-${String((keys += 1)).padStart(12, '0')}`;
 
-function setup(options: { access?: ProjectAccess; profile?: boolean } = {}) {
+function setup(options: { access?: ProjectAccess; profile?: boolean; resolvedAt?: string } = {}) {
   const incidents = createMemoryIncidentStore();
   // The demo incident: auth-gateway and card-vault affected.
   incidents.applied.push({
@@ -61,7 +61,9 @@ function setup(options: { access?: ProjectAccess; profile?: boolean } = {}) {
   });
   const events = createRecordingEvents();
   const service = createClassifyService({
-    jira: fakeJira(ISSUE, [{ accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' }]),
+    jira: fakeJira({ ...ISSUE, resolvedAt: options.resolvedAt ?? null }, [
+      { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
+    ]),
     incidents,
     profiles: createMemoryProfileStore(options.profile === false ? null : DEMO_PROFILE),
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
@@ -145,6 +147,40 @@ describe('ClassifyService.get (F2)', () => {
         (f) => f.path === 'incident.memberStatesAffected' && f.entityId === 'northwind-payments',
       ),
     ).toMatchObject({ value: 5, bound: 'at_least', source: { kind: 'derived', from: 'impact' } });
+  });
+
+  it('measures a resolved drill’s duration on its virtual clock, a real one’s on real time (F10)', async () => {
+    const duration = async (drill: boolean) => {
+      // Resolved 30 real minutes after it was created.
+      const { service, incidents } = setup({ resolvedAt: '2026-11-14T01:42:00.000Z' });
+      if (drill) {
+        incidents.applied.unshift({
+          issueId: ISSUE.id,
+          issueKey: ISSUE.key,
+          expectedHead: null,
+          idempotencyKey: 'drill',
+          requestHash: 'drill',
+          change: {
+            kind: 'drill_started',
+            drill: {
+              id: 'drill-1',
+              scenario: 'dora-payments-outage',
+              compression: 60,
+              startedAt: ISSUE.createdAt,
+              stopsBy: '2026-11-14T02:42:00.000Z',
+              entityIds: null,
+              by: 'acc-tomasz',
+            },
+          },
+          actor: 'acc-tomasz',
+          at: ISSUE.createdAt,
+        });
+      }
+      const view = await service.get('INC-412', 'acc-tomasz');
+      return view.facts.find((f) => f.path === 'incident.durationHours');
+    };
+    expect(await duration(false)).toMatchObject({ value: 0.5, bound: 'exact' });
+    expect(await duration(true)).toMatchObject({ value: 30, bound: 'exact' });
   });
 
   it('says what the caller may do', async () => {

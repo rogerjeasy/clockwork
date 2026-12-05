@@ -22,6 +22,7 @@ import rawDrafts from './drafts.json';
 import rawSettings from './settings.json';
 import rawSeed from './seed.json';
 import rawEvidence from './evidence.json';
+import rawDrills from './drills.json';
 import rawPortfolio from './portfolio.json';
 
 // Boards produced by the real engine (src/services/clocks/uiFixtures.test.ts),
@@ -54,6 +55,8 @@ export const BOARDS = {
   submittedUnapproved: parse(raw.submittedUnapproved),
   /** The decided incident, seen by a responder with no Clockwork role. */
   readOnly: parse(raw.readOnly),
+  /** A DORA drill at 60× (F10), 4 real minutes in: decided major, its notice due in 2 virtual hours. */
+  drill: parse(raw.drill),
   // US regimes (ADR-41).
   /** Northwind Holdings also under NYDFS, HIPAA and CIRCIA (pending), nothing decided. */
   us: parse(raw.us),
@@ -127,6 +130,8 @@ export const WALLS = {
   noProfile: parseWall(rawWalls.noProfile),
   /** The demo wall for someone Jira will not show user names to. */
   namesUnavailable: parseWall(rawWalls.namesUnavailable),
+  /** The demo wall with INC-900, a DORA drill at 60× 20 real minutes in (F10). */
+  withDrill: parseWall(rawWalls.withDrill),
 } as const;
 
 // Drafts views produced by the real service and templates (src/services/drafts/uiFixtures.test.ts).
@@ -287,6 +292,20 @@ export const EVIDENCE = {
   verified: output('v1.evidence.verify', rawEvidence.verified),
   /** The decision's stored rationale edited after it was recorded: broken at event 3. */
   broken: output('v1.evidence.verify', rawEvidence.broken),
+} as const;
+
+// Drills pages produced by the real service (src/services/drill/uiFixtures.test.ts).
+export const DRILLS = {
+  /** A ransomware drill running at 240×, and a DORA drill ended with its report. */
+  list: output('v1.drills.list', rawDrills.list),
+  /** No drill yet, for a Compliance Owner who may start one. */
+  empty: output('v1.drills.list', rawDrills.empty),
+  /** No drill yet, for someone who may not start one. */
+  noAccess: output('v1.drills.list', rawDrills.noAccess),
+  /** A site with no entity profile. */
+  noProfile: output('v1.drills.list', rawDrills.noProfile),
+  /** What starting the ransomware drill answers. */
+  started: output('v1.drills.start', rawDrills.started),
 } as const;
 
 // Portfolios produced by the real service (src/services/portfolio/uiFixtures.test.ts).

@@ -9,7 +9,7 @@ import {
   type DraftsView,
   type ImpactView,
 } from '@clockwork/shared';
-import { COPY, usePlatform } from '@clockwork/ui-shared';
+import { COPY, DrillTime, usePlatform } from '@clockwork/ui-shared';
 import { PANEL_COPY } from '../../../copy';
 import FactDialog from '../../classify/FactDialog';
 import DraftApproveDialog from '../../drafts/DraftApproveDialog';
@@ -74,92 +74,101 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
     );
   }
   const { dialog, board, impact, classify, drafts } = context.data;
-  switch (dialog.kind) {
-    case 'decision':
-      return (
-        <RecordDecisionDialog
-          board={board}
-          regimeId={dialog.regimeId}
-          outcome={dialog.outcome}
-          factsHash={dialog.factsHash}
-          classify={classify}
-          onClose={close}
-          onDone={done}
-        />
-      );
-    case 'extend':
-      return (
-        <ExtendDialog
-          board={board}
-          obligationKey={dialog.obligationKey}
-          onClose={close}
-          onDone={done}
-        />
-      );
-    case 'pause':
-    case 'resume':
-      return (
-        <PauseDialog
-          board={board}
-          obligationKey={dialog.obligationKey}
-          resume={dialog.kind === 'resume'}
-          onClose={close}
-          onDone={done}
-        />
-      );
-    case 'submit':
-      return (
-        <SubmissionDialog
-          board={board}
-          obligationKey={dialog.obligationKey}
-          draft={dialog.draft}
-          unapproved={dialog.unapproved}
-          approvedDraft={dialog.approvedDraft}
-          onClose={close}
-          onDone={done}
-        />
-      );
-    case 'manual':
-      return <AddObligationDialog prefill={dialog.prefill} onClose={close} onDone={done} />;
-    case 'services':
-      return impact && <ServicesDialog view={impact} onClose={close} onDone={doneImpact} />;
-    case 'fact':
-      return (
-        classify && (
-          <FactDialog
-            view={classify}
-            path={dialog.path}
-            entityId={dialog.entityId}
+  // A drill's dialogs read its virtual clock, as its board does (ADR-39).
+  return (
+    <DrillTime drill={board.drill} generatedAt={board.generatedAt}>
+      {chosen()}
+    </DrillTime>
+  );
+
+  function chosen() {
+    switch (dialog.kind) {
+      case 'decision':
+        return (
+          <RecordDecisionDialog
+            board={board}
+            regimeId={dialog.regimeId}
+            outcome={dialog.outcome}
+            factsHash={dialog.factsHash}
+            classify={classify}
             onClose={close}
-            onDone={doneClassify}
+            onDone={done}
           />
-        )
-      );
-    case 'draftField':
-      return (
-        drafts && (
-          <DraftFieldDialog
-            view={drafts}
-            fieldId={dialog.fieldId}
+        );
+      case 'extend':
+        return (
+          <ExtendDialog
+            board={board}
+            obligationKey={dialog.obligationKey}
             onClose={close}
-            onDone={doneDrafts}
+            onDone={done}
           />
-        )
-      );
-    case 'draftCompare':
-      return drafts && <DraftCompareDialog view={drafts} onClose={close} />;
-    case 'draftApprove':
-      return drafts && <DraftApproveDialog view={drafts} onClose={close} onDone={doneDrafts} />;
-    case 'draftWithdraw':
-      return (
-        drafts && (
-          <DraftWithdrawDialog
-            view={drafts}
-            role={dialog.role}
+        );
+      case 'pause':
+      case 'resume':
+        return (
+          <PauseDialog
+            board={board}
+            obligationKey={dialog.obligationKey}
+            resume={dialog.kind === 'resume'}
             onClose={close}
-            onDone={doneDrafts}
+            onDone={done}
           />
-        )
-      );
+        );
+      case 'submit':
+        return (
+          <SubmissionDialog
+            board={board}
+            obligationKey={dialog.obligationKey}
+            draft={dialog.draft}
+            unapproved={dialog.unapproved}
+            approvedDraft={dialog.approvedDraft}
+            onClose={close}
+            onDone={done}
+          />
+        );
+      case 'manual':
+        return <AddObligationDialog prefill={dialog.prefill} onClose={close} onDone={done} />;
+      case 'services':
+        return impact && <ServicesDialog view={impact} onClose={close} onDone={doneImpact} />;
+      case 'fact':
+        return (
+          classify && (
+            <FactDialog
+              view={classify}
+              path={dialog.path}
+              entityId={dialog.entityId}
+              onClose={close}
+              onDone={doneClassify}
+            />
+          )
+        );
+      case 'draftField':
+        return (
+          drafts && (
+            <DraftFieldDialog
+              view={drafts}
+              fieldId={dialog.fieldId}
+              onClose={close}
+              onDone={doneDrafts}
+            />
+          )
+        );
+      case 'draftCompare':
+        return drafts && <DraftCompareDialog view={drafts} onClose={close} />;
+      case 'draftApprove':
+        return drafts && <DraftApproveDialog view={drafts} onClose={close} onDone={doneDrafts} />;
+      case 'draftWithdraw':
+        return (
+          drafts && (
+            <DraftWithdrawDialog
+              view={drafts}
+              role={dialog.role}
+              onClose={close}
+              onDone={doneDrafts}
+            />
+          )
+        );
+    }
   }
 }

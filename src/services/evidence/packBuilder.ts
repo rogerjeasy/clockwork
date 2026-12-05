@@ -107,6 +107,7 @@ export async function assemblePack(deps: PackDeps, input: PackInput) {
     zone,
     nameOf: input.nameOf,
     context,
+    drill: snapshot.records.drill !== undefined,
     demo: demoMarkOf(events) !== null,
   });
   const files: PackFile[] = [

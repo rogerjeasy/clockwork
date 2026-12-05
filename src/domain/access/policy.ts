@@ -20,6 +20,7 @@ export type Capability =
   | 'catalogue.edit'
   | 'evidence.view'
   | 'evidence.export'
+  | 'drill.run'
   | 'portfolio.view';
 
 /** What the access check knows about a caller on one project. */
@@ -130,6 +131,10 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
     case 'evidence.view':
     case 'evidence.export':
       return holdsAny(facts, EVIDENCE_READERS);
+    case 'drill.run':
+      // A drill creates an incident and runs the response process: the Compliance
+      // Owner's exercise to organise (F10), and the Jira admin's.
+      return facts.jiraAdmin || facts.roles.includes('compliance');
     case 'portfolio.view':
       // Jira admins too: they set Clockwork up and check that it works.
       return facts.jiraAdmin || holdsAny(facts, PORTFOLIO_READERS);

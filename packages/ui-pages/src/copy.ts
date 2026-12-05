@@ -2,6 +2,7 @@ import { plural } from './copy/plural';
 import { ROLE_LABELS } from '@clockwork/shared';
 
 export { CATALOGUE_COPY } from './copy/catalogue';
+export { DRILLS_COPY } from './copy/drills';
 export { REGIMES_COPY } from './copy/regimes';
 export { SETTINGS_COPY } from './copy/settings';
 export { PORTFOLIO_COPY } from './copy/portfolio';
@@ -88,6 +89,8 @@ export const PAGES_COPY = {
     project: 'Project',
     allProjects: 'All',
     mine: 'Mine',
+    // Drills are left out of every view unless asked for (F10).
+    drills: 'Drills',
   },
   refresh: 'Refresh',
   updated: 'Updated',

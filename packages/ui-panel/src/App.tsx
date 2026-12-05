@@ -1,5 +1,6 @@
 import { BOARD_CHANNEL, boardChangedSchema, type Board as BoardData } from '@clockwork/shared';
 import {
+  DrillTime,
   ErrorBoundary,
   LoadingSkeleton,
   PageShell,
@@ -95,17 +96,23 @@ function Panel() {
   return (
     <PageShell title={PANEL_COPY.title} density="compact">
       <QueryBoundary query={query} loading={<LoadingSkeleton lines={4} />}>
-        {(data) => (
-          <Board
-            board={updated?.board ?? data}
-            notice={updated?.notice ?? null}
-            liveVersion={liveVersion}
-            onUpdated={update}
-            onDismissNotice={() => {
-              setUpdated((current) => current && { ...current, notice: null });
-            }}
-          />
-        )}
+        {(data) => {
+          const board = updated?.board ?? data;
+          return (
+            // A drill's panel runs on its virtual clock (F10, ADR-39).
+            <DrillTime drill={board.drill} generatedAt={board.generatedAt}>
+              <Board
+                board={board}
+                notice={updated?.notice ?? null}
+                liveVersion={liveVersion}
+                onUpdated={update}
+                onDismissNotice={() => {
+                  setUpdated((current) => current && { ...current, notice: null });
+                }}
+              />
+            </DrillTime>
+          );
+        }}
       </QueryBoundary>
     </PageShell>
   );

@@ -1,11 +1,7 @@
-import {
-  CLOCKWORK_LABELS,
-  type WallIncident,
-  type WallObligation,
-  type WallView,
-} from '@clockwork/shared';
+import type { WallIncident, WallObligation, WallView } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { approvalProgress } from '../../domain/drafts/approvals';
+import { drillMark, incidentNow } from '../../domain/drill/drill';
 import { evaluate } from '../../domain/evaluate';
 import { stillOwed } from '../../domain/obligations/closing';
 import type { ObligationView } from '../../domain/obligations/view';
@@ -81,19 +77,20 @@ export function createWallService(deps: WallDeps): WallService {
         awarenessAt: incident.createdAt,
         ...loaded.records,
       },
-      now,
+      // A drill runs on its own virtual timeline (ADR-39).
+      now: incidentNow(loaded.records, now),
     });
     return {
       issueKey: incident.key,
       summary: incident.summary,
       project: { key: incident.projectKey, name: incident.projectName },
       awarenessAt: incident.createdAt,
-      drill: incident.labels?.includes(CLOCKWORK_LABELS.drill) ?? false,
       decisions: decisionsOf(loaded),
       obligations: evaluation.obligations
         // Finished obligations stay on the incident's own board; the wall shows what is still owed.
         .filter(stillOwed)
         .map((obligation) => toWallObligation(obligation, loaded)),
+      ...(loaded.records.drill && { drill: drillMark(loaded.records.drill) }),
     };
   }
 
@@ -182,7 +179,9 @@ export function createWallService(deps: WallDeps): WallService {
       const incidents = shown
         .flatMap((incident, index) => {
           const records = loaded[index];
-          return records ? [toWallIncident(incident, records, profile, now)] : [];
+          // Stamped as a drill but not started yet: neither real nor a drill to show (ADR-39).
+          const starting = incident.drillId !== undefined && !records?.records.drill;
+          return records && !starting ? [toWallIncident(incident, records, profile, now)] : [];
         })
         .filter((incident) => incident.obligations.length > 0);
       const names = await namesFor(incidents);

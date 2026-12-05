@@ -199,6 +199,31 @@ async function generate(): Promise<Record<string, Board>> {
         decide('eu-dora', 'not_major', ['northwind-payments'], '2026-11-14T07:00:00.000Z'),
       ],
     }),
+    // A tabletop exercise at 60× (F10): 4 real minutes in, 4 virtual hours in.
+    drill: await board({
+      awarenessAt,
+      now: '2026-11-14T01:16:00.000Z',
+      steps: [
+        {
+          at: awarenessAt,
+          by: 'acc-tomasz',
+          act: (_clocks, _key, record) =>
+            record({
+              kind: 'drill_started',
+              drill: {
+                id: 'drill-1',
+                scenario: 'dora-payments-outage',
+                compression: 60,
+                startedAt: awarenessAt,
+                stopsBy: '2026-11-14T02:42:00.000Z',
+                entityIds: ['northwind-payments'],
+                by: 'acc-tomasz',
+              },
+            }),
+        },
+        decide('eu-dora', 'major', ['northwind-payments'], '2026-11-14T01:14:00.000Z'),
+      ],
+    }),
     namesUnavailable: await board({
       awarenessAt,
       now: '2026-11-14T04:50:00.000Z',

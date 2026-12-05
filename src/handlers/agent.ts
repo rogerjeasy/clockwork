@@ -88,6 +88,7 @@ const defineAction = createActionFactory(
       'profile.edit': deny,
       'catalogue.edit': deny,
       'portfolio.view': deny,
+      'drill.run': deny,
     }),
     newRequestId: randomUUID,
     now: () => performance.now(),

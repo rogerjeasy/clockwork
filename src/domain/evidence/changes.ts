@@ -1,6 +1,7 @@
 import type { EnteredFact } from '../classify/facts';
 import type { ApprovalRequest, ApprovalWithdrawal, DraftApproval } from '../drafts/approvals';
 import type { DraftExport, DraftVersion } from '../drafts/draft';
+import type { DrillEnd, DrillRecord, DrillStart } from '../drill/drill';
 import type { Decision } from '../obligations/decisions';
 import type {
   Extension,
@@ -108,6 +109,19 @@ export type RecordChange =
     }
   | {
       /**
+       * The incident is a drill (F10, ADR-39): its first event, saying how its
+       * time runs and which legal entities it exercises.
+       */
+      readonly kind: 'drill_started';
+      readonly drill: DrillStart;
+    }
+  | {
+      /** The drill ended: its virtual time stands still from then on. */
+      readonly kind: 'drill_ended';
+      readonly end: DrillEnd;
+    }
+  | {
+      /**
        * The first event of an incident the demo seed created (F12, ADR-38): its
        * whole record is demo data, in the chain itself, so taking a Jira label
        * off can never make a fictional incident read as a real one.
@@ -152,6 +166,8 @@ export const EVENT_TYPE = {
   approval_requested: 'approval.requested',
   approval_request_unposted: 'approval.request_unposted',
   pack_exported: 'evidence.pack_exported',
+  drill_started: 'drill.started',
+  drill_ended: 'drill.ended',
   demo_marked: 'demo.marked',
 } as const satisfies Record<RecordChange['kind'], string>;
 
@@ -162,6 +178,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
   const extensions: Extension[] = [];
   const manualObligations: ManualObligation[] = [];
   const submissions: Submission[] = [];
+  let drill: DrillRecord | null = null;
   for (const change of changes) {
     switch (change.kind) {
       case 'decision':
@@ -201,7 +218,26 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'pack_exported':
       case 'demo_marked':
         break;
+      case 'drill_started':
+        // Only the first start counts: a drill's timeline never moves once recorded.
+        drill ??= { start: change.drill, end: null };
+        break;
+      case 'drill_ended':
+        // Only the first end counts, and only for the drill this incident runs.
+        if (drill?.start.id === change.end.drillId && drill.end === null) {
+          drill = { start: drill.start, end: change.end };
+        }
+        break;
     }
   }
-  return { entityIds: null, decisions, submissions, pauses, extensions, manualObligations };
+  return {
+    // A drill exercises the entities it was started for; a real incident every one (ADR-12).
+    entityIds: drill?.start.entityIds ?? null,
+    decisions,
+    submissions,
+    pauses,
+    extensions,
+    manualObligations,
+    ...(drill === null ? {} : { drill }),
+  };
 }

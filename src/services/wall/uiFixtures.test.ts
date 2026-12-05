@@ -57,6 +57,13 @@ const EXPORT = incident(
 );
 const OLD = incident('10301', 'INC-301', 'Intermittent card declines', '2026-10-20T10:00:00.000Z');
 const ALL = [EXPORT, CHECKOUT, LOGIN, OLD];
+// A tabletop exercise started 20 real minutes ago at 60×: 20 virtual hours in (F10).
+const DRILL = incident(
+  '10900',
+  'INC-900',
+  'DRILL · Card authorisation failures, EU',
+  '2026-11-14T04:30:00.000Z',
+);
 
 const KIND: Record<string, DecisionKind> = {
   'eu-dora': 'classification',
@@ -112,6 +119,7 @@ async function wall(options: {
   readonly catalogue?: boolean;
   readonly project?: IncidentProject;
   readonly users?: 'forbidden';
+  readonly drill?: boolean;
 }): Promise<WallView> {
   const store = createMemoryIncidentStore();
   const record = async (issue: TrackedIncident, changes: readonly RecordChange[]) => {
@@ -170,7 +178,21 @@ async function wall(options: {
     ),
     decision('us-sec-8k', 'not_material', ['northwind-holdings'], '2026-11-11T09:20:00.000Z'),
   ]);
-  const found = options.found ?? ALL;
+  await record(DRILL, [
+    {
+      kind: 'drill_started',
+      drill: {
+        id: 'drill-1',
+        scenario: 'dora-payments-outage',
+        compression: 60,
+        startedAt: DRILL.createdAt,
+        stopsBy: '2026-11-14T06:00:00.000Z',
+        entityIds: ['northwind-payments'],
+        by: 'acc-tomasz',
+      },
+    },
+  ]);
+  const found = options.found ?? (options.drill === true ? [DRILL, ...ALL] : ALL);
   const service = createWallService({
     search: {
       recentIncidents: () => Promise.resolve(found),
@@ -207,6 +229,7 @@ async function generate(): Promise<Record<string, WallView>> {
     empty: await wall({ found: [] }),
     noProfile: await wall({ profile: false }),
     namesUnavailable: await wall({ users: 'forbidden' }),
+    withDrill: await wall({ drill: true }),
   };
 }
 

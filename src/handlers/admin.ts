@@ -126,6 +126,7 @@ const defineHandler = createHandlerFactory({
     'catalogue.edit': deny,
     'evidence.view': deny,
     'evidence.export': deny,
+    'drill.run': deny,
     'portfolio.view': deny,
   }),
   newRequestId: randomUUID,

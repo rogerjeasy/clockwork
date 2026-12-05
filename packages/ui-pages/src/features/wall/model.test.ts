@@ -6,6 +6,7 @@ import {
   countViews,
   filterRows,
   inView,
+  incidentClock,
   incidentSummaries,
   wallRows,
   type WallRow,
@@ -119,7 +120,12 @@ describe('views (F4.4 D2)', () => {
 
 describe('filterRows', () => {
   it('keeps one regime, including decision rows that wait on it', () => {
-    const nis2 = filterRows(rows, { regimeId: 'eu-nis2', projectKey: null, mine: null });
+    const nis2 = filterRows(rows, {
+      regimeId: 'eu-nis2',
+      projectKey: null,
+      mine: null,
+      drills: false,
+    });
     expect(
       nis2.every((row) =>
         row.kind === 'decision'
@@ -131,7 +137,12 @@ describe('filterRows', () => {
   });
 
   it('keeps what I own or decided', () => {
-    const mine = filterRows(rows, { regimeId: null, projectKey: null, mine: 'acc-daniel' });
+    const mine = filterRows(rows, {
+      regimeId: null,
+      projectKey: null,
+      mine: 'acc-daniel',
+      drills: false,
+    });
     expect(mine.map(describeRow)).toEqual([
       'INC-412 GDPR Supervisory authority notification running',
       'INC-412 GDPR Supervisory authority notification running',
@@ -139,7 +150,9 @@ describe('filterRows', () => {
   });
 
   it('keeps one project', () => {
-    expect(filterRows(rows, { regimeId: null, projectKey: 'OPS', mine: null })).toEqual([]);
+    expect(
+      filterRows(rows, { regimeId: null, projectKey: 'OPS', mine: null, drills: false }),
+    ).toEqual([]);
   });
 });
 
@@ -191,5 +204,29 @@ describe('awaitingApproval (F6.2 R6)', () => {
     expect(
       awaitingApproval(obligationOf('northwind-payments:eu-gdpr:supervisory_authority')),
     ).toBeNull();
+  });
+});
+
+describe('drills on the wall (F10, ADR-39)', () => {
+  const withDrill = wallRows(WALLS.withDrill, NOW);
+  const real = { regimeId: null, projectKey: null, mine: null, drills: false };
+
+  it('keeps drills out of every view unless asked for, and shows only drills when asked', () => {
+    expect(filterRows(withDrill, real).map(describeRow)).toEqual(rows.map(describeRow));
+    const drills = filterRows(withDrill, { ...real, drills: true });
+    expect(drills.length).toBeGreaterThan(0);
+    expect(drills.every((row) => row.incident.issueKey === 'INC-900')).toBe(true);
+  });
+
+  it('reads a drill’s clocks at its virtual time', () => {
+    const drill = WALLS.withDrill.incidents.find((i) => i.issueKey === 'INC-900');
+    expect(drill && new Date(incidentClock(drill, NOW)).toISOString()).toBe(
+      '2026-11-15T00:30:00.000Z',
+    );
+    const incident = WALLS.withDrill.incidents.find((i) => i.issueKey === 'INC-412');
+    expect(incident && incidentClock(incident, NOW)).toBe(NOW);
+    // 20 virtual hours into DORA's 24 h backstop: due within the day, on the drill's clock.
+    const [row] = filterRows(withDrill, { ...real, drills: true });
+    expect(row && inView(row, 'due24h', NOW)).toBe(true);
   });
 });

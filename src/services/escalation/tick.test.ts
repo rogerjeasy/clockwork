@@ -389,4 +389,40 @@ describe('tick', () => {
     await expect(tick.run()).resolves.toMatchObject({ escalated: 0 });
     expect(posted).toHaveLength(0);
   });
+
+  it('leaves drill incidents to the drill queue, so a real run never moves their time (ADR-39)', async () => {
+    const { tick, decide, store, posted } = setup();
+    await store.append({
+      issueId: INCIDENT.id,
+      issueKey: INCIDENT.key,
+      expectedHead: null,
+      idempotencyKey: 'drill-start',
+      requestHash: 'r',
+      change: {
+        kind: 'drill_started',
+        drill: {
+          id: 'drill-1',
+          scenario: 'dora-payments-outage',
+          compression: 60,
+          startedAt: INCIDENT.createdAt,
+          stopsBy: '2026-11-14T02:42:00.000Z',
+          entityIds: null,
+          by: 'acc-maya',
+        },
+      },
+      actor: 'acc-maya',
+      at: INCIDENT.createdAt,
+    });
+    await decide();
+    await expect(tick.run()).resolves.toMatchObject({ incidents: 1, escalated: 0 });
+    expect(posted).toHaveLength(0);
+  });
+
+  it('leaves an incident stamped as a drill alone before its drill has started (ADR-39)', async () => {
+    const stamped = { ...INCIDENT, drillId: 'drill-1' };
+    const { tick, decide, posted } = setup({ incidents: [stamped] });
+    await decide();
+    await expect(tick.run()).resolves.toMatchObject({ incidents: 1, escalated: 0 });
+    expect(posted).toHaveLength(0);
+  });
 });

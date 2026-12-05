@@ -7,6 +7,7 @@ import {
 } from '@clockwork/shared';
 import {
   DegradedBanner,
+  DrillBanner,
   LoadingSkeleton,
   useNow,
   usePlatform,
@@ -48,10 +49,11 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
   const platform = usePlatform();
   // Correct a device clock that is clearly wrong. Below a minute the gap is
   // mostly network latency, and correcting it would show more time than is left.
+  // A drill's clock is corrected in real time by `DrillTime` (ADR-39).
   const skew = useMemo(() => {
     const offset = Date.parse(board.generatedAt) - platform.now();
-    return Math.abs(offset) > 60_000 ? offset : 0;
-  }, [board.generatedAt, platform]);
+    return !board.drill && Math.abs(offset) > 60_000 ? offset : 0;
+  }, [board.generatedAt, board.drill, platform]);
   const now = clientNow + skew;
 
   if (board.profile.status === 'missing') return <SetupState board={board} onUpdated={onUpdated} />;
@@ -74,6 +76,7 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
 
   return (
     <Stack space="space.200">
+      {board.drill && <DrillBanner drill={board.drill} zone={zone} />}
       {board.degraded.includes('people') && (
         <DegradedBanner
           title={PANEL_COPY.degraded.peopleTitle}

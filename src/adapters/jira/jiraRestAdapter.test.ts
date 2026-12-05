@@ -37,9 +37,20 @@ describe('JiraRestAdapter.getIssue', () => {
       labels: [],
     });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
-      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate,security,status,labels`
+      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate,security,status,labels&properties=clockwork.drill`
         .value,
     );
+  });
+
+  it('reads the drill stamped on a drill’s incident, and ignores a malformed one', async () => {
+    const stamped = adapterReturning(
+      jsonResponse(200, { ...created, properties: { 'clockwork.drill': { drillId: 'drill-1' } } }),
+    );
+    await expect(stamped.adapter.getIssue('INC-7')).resolves.toMatchObject({ drillId: 'drill-1' });
+    const malformed = adapterReturning(
+      jsonResponse(200, { ...created, properties: { 'clockwork.drill': 'yes' } }),
+    );
+    expect(await malformed.adapter.getIssue('INC-7')).not.toHaveProperty('drillId');
   });
 
   it('reads the labels, which mark an incident Drill Mode created', async () => {

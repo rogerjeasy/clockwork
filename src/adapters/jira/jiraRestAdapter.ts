@@ -4,6 +4,7 @@ import { route, type Route } from '@forge/api';
 import { z } from 'zod';
 import { UpstreamUnavailable } from '../../platform/errors';
 import type { JiraPort, JiraUser } from '../../ports/jira';
+import { DRILL_PROPERTY, drillStampOf, issuePropertiesSchema } from './drillStamp';
 import {
   ensureOk,
   readJson,
@@ -28,6 +29,7 @@ const issueBodySchema = z.object({
     // `clockwork-drill` marks a Drill Mode incident (F10); Jira omits an empty list.
     labels: z.array(z.string()).optional(),
   }),
+  properties: issuePropertiesSchema,
 });
 
 // GET /rest/api/3/user/bulk returns a page of users. Jira does not document a
@@ -49,7 +51,7 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
       const response = await requestWithRetry(
         () =>
           deps.requestJira(
-            route`/rest/api/3/issue/${issueKey}?fields=summary,created,project,resolutiondate,security,status,labels`,
+            route`/rest/api/3/issue/${issueKey}?fields=summary,created,project,resolutiondate,security,status,labels&properties=${DRILL_PROPERTY}`,
           ),
         deps.http,
       );
@@ -68,6 +70,7 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
         // An unreadable resolution time is treated as still open: duration stays a lower bound.
         resolvedAt: resolved ? toUtcInstant(resolved) : null,
         secured: body.data.fields.security !== null && body.data.fields.security !== undefined,
+        ...drillStampOf(body.data.properties),
         ...(body.data.fields.status && {
           done: body.data.fields.status.statusCategory.key === 'done',
         }),

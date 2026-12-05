@@ -1,0 +1,338 @@
+{
+  "list": {
+    "generatedAt": "2026-11-14T01:50:00.000Z",
+    "profile": "ready",
+    "canRun": true,
+    "scenarios": [
+      {
+        "id": "dora-payments-outage",
+        "title": "DORA payments outage",
+        "brief": "Card authorisation fails across the EU; DORA, NIS2 and contract clocks start."
+      },
+      {
+        "id": "ransomware-hospital",
+        "title": "Ransomware at a hospital group (US and EU)",
+        "brief": "Clinical systems encrypted and patient data taken; HIPAA, GDPR and extortion clocks."
+      },
+      {
+        "id": "sec-materiality",
+        "title": "SEC materiality at a US-listed company",
+        "brief": "Customer data exfiltrated; no clock until the materiality determination."
+      }
+    ],
+    "compressions": [
+      15,
+      60,
+      240,
+      720
+    ],
+    "defaultCompression": 60,
+    "entities": [
+      {
+        "id": "northwind-payments",
+        "name": "Northwind Payments Ltd"
+      },
+      {
+        "id": "northwind-digital",
+        "name": "Northwind Digital Services Ltd"
+      },
+      {
+        "id": "northwind-holdings",
+        "name": "Northwind Holdings Inc."
+      }
+    ],
+    "projects": [
+      {
+        "key": "INC",
+        "name": "Incidents"
+      },
+      {
+        "key": "OPS",
+        "name": "Operations"
+      }
+    ],
+    "drills": [
+      {
+        "id": "drill-2",
+        "scenario": {
+          "id": "ransomware-hospital",
+          "title": "Ransomware at a hospital group (US and EU)"
+        },
+        "issueKey": "INC-901",
+        "summary": "DRILL · Ransomware encrypts clinical systems, US and EU clinics",
+        "projectKey": "INC",
+        "entityIds": null,
+        "startedBy": "acc-maya",
+        "mark": {
+          "id": "drill-2",
+          "scenarioTitle": "Ransomware at a hospital group (US and EU)",
+          "startedAt": "2026-11-14T01:45:00.000Z",
+          "compression": 240,
+          "stopsAt": "2026-11-14T03:15:00.000Z",
+          "ended": false
+        },
+        "status": "running",
+        "endReason": null,
+        "endedAt": null,
+        "report": null
+      },
+      {
+        "id": "drill-1",
+        "scenario": {
+          "id": "dora-payments-outage",
+          "title": "DORA payments outage"
+        },
+        "issueKey": "INC-900",
+        "summary": "DRILL · Card authorisation failures, EU",
+        "projectKey": "INC",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "startedBy": "acc-maya",
+        "mark": {
+          "id": "drill-1",
+          "scenarioTitle": "DORA payments outage",
+          "startedAt": "2026-11-14T01:00:00.000Z",
+          "compression": 60,
+          "stopsAt": "2026-11-14T01:40:00.000Z",
+          "ended": true
+        },
+        "status": "ended",
+        "endReason": "ended",
+        "endedAt": "2026-11-14T01:40:00.000Z",
+        "report": {
+          "endedAt": "2026-11-15T17:00:00.000Z",
+          "obligations": [
+            {
+              "key": "northwind-payments:eu-dora:initial",
+              "title": "DORA · Initial notification",
+              "counterpart": "Central Bank of Ireland",
+              "dueAt": "2026-11-14T07:00:00.000Z",
+              "submittedAt": "2026-11-14T06:00:00.000Z",
+              "result": "met"
+            },
+            {
+              "key": "northwind-payments:eu-dora:intermediate",
+              "title": "DORA · Intermediate report",
+              "counterpart": "Central Bank of Ireland",
+              "dueAt": "2026-11-17T06:00:00.000Z",
+              "submittedAt": null,
+              "result": "open"
+            },
+            {
+              "key": "northwind-payments:eu-dora:final",
+              "title": "DORA · Final report",
+              "counterpart": "Central Bank of Ireland",
+              "dueAt": null,
+              "submittedAt": null,
+              "result": "open"
+            },
+            {
+              "key": "northwind-payments:eu-gdpr:supervisory_authority",
+              "title": "GDPR · Supervisory authority notification",
+              "counterpart": "Data Protection Commission",
+              "dueAt": "2026-11-17T01:00:00.000Z",
+              "submittedAt": null,
+              "result": "open"
+            },
+            {
+              "key": "northwind-payments:eu-gdpr:data_subjects",
+              "title": "GDPR · Communication to data subjects",
+              "counterpart": "Affected data subjects",
+              "dueAt": null,
+              "submittedAt": null,
+              "result": "open"
+            }
+          ],
+          "timeToClassifyMs": 7200000,
+          "timeToFirstNoticeMs": 18000000,
+          "approvals": {
+            "count": 0,
+            "averageMs": null,
+            "longestMs": null
+          },
+          "escalations": [
+            {
+              "title": "GDPR · Supervisory authority notification",
+              "threshold": 0.5,
+              "at": "2026-11-15T13:00:00.000Z"
+            }
+          ]
+        }
+      }
+    ],
+    "people": [
+      {
+        "accountId": "acc-maya",
+        "displayName": "Maya Chen"
+      }
+    ]
+  },
+  "empty": {
+    "generatedAt": "2026-11-14T01:00:00.000Z",
+    "profile": "ready",
+    "canRun": true,
+    "scenarios": [
+      {
+        "id": "dora-payments-outage",
+        "title": "DORA payments outage",
+        "brief": "Card authorisation fails across the EU; DORA, NIS2 and contract clocks start."
+      },
+      {
+        "id": "ransomware-hospital",
+        "title": "Ransomware at a hospital group (US and EU)",
+        "brief": "Clinical systems encrypted and patient data taken; HIPAA, GDPR and extortion clocks."
+      },
+      {
+        "id": "sec-materiality",
+        "title": "SEC materiality at a US-listed company",
+        "brief": "Customer data exfiltrated; no clock until the materiality determination."
+      }
+    ],
+    "compressions": [
+      15,
+      60,
+      240,
+      720
+    ],
+    "defaultCompression": 60,
+    "entities": [
+      {
+        "id": "northwind-payments",
+        "name": "Northwind Payments Ltd"
+      },
+      {
+        "id": "northwind-digital",
+        "name": "Northwind Digital Services Ltd"
+      },
+      {
+        "id": "northwind-holdings",
+        "name": "Northwind Holdings Inc."
+      }
+    ],
+    "projects": [
+      {
+        "key": "INC",
+        "name": "Incidents"
+      },
+      {
+        "key": "OPS",
+        "name": "Operations"
+      }
+    ],
+    "drills": [],
+    "people": []
+  },
+  "noAccess": {
+    "generatedAt": "2026-11-14T01:00:00.000Z",
+    "profile": "ready",
+    "canRun": false,
+    "scenarios": [
+      {
+        "id": "dora-payments-outage",
+        "title": "DORA payments outage",
+        "brief": "Card authorisation fails across the EU; DORA, NIS2 and contract clocks start."
+      },
+      {
+        "id": "ransomware-hospital",
+        "title": "Ransomware at a hospital group (US and EU)",
+        "brief": "Clinical systems encrypted and patient data taken; HIPAA, GDPR and extortion clocks."
+      },
+      {
+        "id": "sec-materiality",
+        "title": "SEC materiality at a US-listed company",
+        "brief": "Customer data exfiltrated; no clock until the materiality determination."
+      }
+    ],
+    "compressions": [
+      15,
+      60,
+      240,
+      720
+    ],
+    "defaultCompression": 60,
+    "entities": [
+      {
+        "id": "northwind-payments",
+        "name": "Northwind Payments Ltd"
+      },
+      {
+        "id": "northwind-digital",
+        "name": "Northwind Digital Services Ltd"
+      },
+      {
+        "id": "northwind-holdings",
+        "name": "Northwind Holdings Inc."
+      }
+    ],
+    "projects": [],
+    "drills": [],
+    "people": []
+  },
+  "noProfile": {
+    "generatedAt": "2026-11-14T01:00:00.000Z",
+    "profile": "missing",
+    "canRun": true,
+    "scenarios": [
+      {
+        "id": "dora-payments-outage",
+        "title": "DORA payments outage",
+        "brief": "Card authorisation fails across the EU; DORA, NIS2 and contract clocks start."
+      },
+      {
+        "id": "ransomware-hospital",
+        "title": "Ransomware at a hospital group (US and EU)",
+        "brief": "Clinical systems encrypted and patient data taken; HIPAA, GDPR and extortion clocks."
+      },
+      {
+        "id": "sec-materiality",
+        "title": "SEC materiality at a US-listed company",
+        "brief": "Customer data exfiltrated; no clock until the materiality determination."
+      }
+    ],
+    "compressions": [
+      15,
+      60,
+      240,
+      720
+    ],
+    "defaultCompression": 60,
+    "entities": [],
+    "projects": [
+      {
+        "key": "INC",
+        "name": "Incidents"
+      },
+      {
+        "key": "OPS",
+        "name": "Operations"
+      }
+    ],
+    "drills": [],
+    "people": []
+  },
+  "started": {
+    "id": "drill-2",
+    "scenario": {
+      "id": "ransomware-hospital",
+      "title": "Ransomware at a hospital group (US and EU)"
+    },
+    "issueKey": "INC-901",
+    "summary": "DRILL · Ransomware encrypts clinical systems, US and EU clinics",
+    "projectKey": "INC",
+    "entityIds": null,
+    "startedBy": "acc-maya",
+    "mark": {
+      "id": "drill-2",
+      "scenarioTitle": "Ransomware at a hospital group (US and EU)",
+      "startedAt": "2026-11-14T01:45:00.000Z",
+      "compression": 240,
+      "stopsAt": "2026-11-14T03:15:00.000Z",
+      "ended": false
+    },
+    "status": "running",
+    "endReason": null,
+    "endedAt": null,
+    "report": null
+  }
+}

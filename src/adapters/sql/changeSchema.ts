@@ -222,6 +222,27 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
     pack: z.object({ id: text, coversSeq: z.int().nonnegative(), by: text, at: text }),
   }),
   z.object({
+    kind: z.literal('drill_started'),
+    drill: z.object({
+      id: text,
+      scenario: text,
+      compression: z.number().positive(),
+      startedAt: text,
+      stopsBy: text,
+      entityIds: z.array(text).nullable(),
+      by: text,
+    }),
+  }),
+  z.object({
+    kind: z.literal('drill_ended'),
+    end: z.object({
+      drillId: text,
+      reason: z.enum(['ended', 'completed', 'time_limit']),
+      endedAt: text,
+      by: text,
+    }),
+  }),
+  z.object({
     kind: z.literal('demo_marked'),
     demo: z.object({
       story: z.literal('northwind'),

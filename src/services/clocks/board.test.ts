@@ -200,3 +200,52 @@ describe('getBoard with the demo profile', () => {
     expect(board.decisionsNeeded.map((d) => d.regimeId)).not.toContain('eu-dora');
   });
 });
+
+describe('getBoard for a drill (F10, ADR-39)', () => {
+  const start = {
+    kind: 'drill_started' as const,
+    drill: {
+      id: 'drill-1',
+      scenario: 'dora-payments-outage',
+      compression: 60,
+      startedAt: ISSUE.createdAt,
+      stopsBy: '2026-11-14T02:42:00.000Z',
+      entityIds: ['northwind-payments'],
+      by: 'acc-tomasz',
+    },
+  };
+
+  it('leaves a real incident on real time, with no drill mark', async () => {
+    const board = await service().clocks.getBoard('INC-412', 'acc-tomasz');
+    expect(board.generatedAt).toBe(NOW);
+    expect(board.drill).toBeUndefined();
+  });
+
+  it('runs a drill’s clocks on its virtual time and marks it, for the exercised entity only', async () => {
+    const { clocks, incidents } = service();
+    await incidents.append({
+      issueId: ISSUE.id,
+      issueKey: ISSUE.key,
+      expectedHead: null,
+      idempotencyKey: 'drill',
+      requestHash: 'r',
+      change: start,
+      actor: 'acc-tomasz',
+      at: ISSUE.createdAt,
+    });
+    const board = await clocks.getBoard('INC-412', 'acc-tomasz');
+    // 48 real minutes at 60× is 48 virtual hours.
+    expect(board.generatedAt).toBe('2026-11-16T01:12:00.000Z');
+    expect(board.drill).toEqual({
+      id: 'drill-1',
+      scenarioTitle: 'DORA payments outage',
+      startedAt: ISSUE.createdAt,
+      compression: 60,
+      stopsAt: '2026-11-14T02:42:00.000Z',
+      ended: false,
+    });
+    expect(new Set(board.obligations.map((o) => o.entityId))).toEqual(
+      new Set(['northwind-payments']),
+    );
+  });
+});

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { issueKeySchema, roleSchema, utcInstantSchema } from '../../schemas';
 import { TIMINGS } from '../../clock/timing';
 import { decisionKindSchema } from '../../rules/regime';
+import { drillMarkSchema } from './drills';
 
 // The Clock Board: what the issue panel, the summary strip and (later) the Rovo
 // agent read. Objects are tolerant (unknown keys dropped) and enums are closed,
@@ -315,6 +316,8 @@ export const boardSchema = z.object({
       evidence: z.boolean().optional(),
     }),
   }),
+  /** Present when the incident is a drill (F10, ADR-39): its clocks run on this timeline. */
+  drill: drillMarkSchema.optional(),
   /**
    * Present when the incident sits in a Done status while obligations that
    * keep it from closing are still open (F11 soft guard): closing it in Jira

@@ -38,6 +38,9 @@ modules:
           route: catalogue
         - title: Regime library
           route: regimes
+        # Drill Mode (F10): tabletop exercises on a virtual clock.
+        - title: Drills
+          route: drills
         # F11: figures across incidents for Compliance, Executives and Auditors (ADR-40).
         - title: Portfolio
           route: portfolio
@@ -83,6 +86,11 @@ modules:
       queue: regulatory-record
       # Async events 2.x: the consumer is a plain function that receives the event.
       function: record
+    # Drill Mode (F10, ADR-39): each beat evaluates a running drill on its virtual
+    # clock and schedules the next, 15 s later, until the drill ends.
+    - key: cw-drill-consumer
+      queue: drill
+      function: drill
     # The Northwind demo (F12, ADR-38): one step of the job per event, one at a time.
     - key: cw-seed-consumer
       queue: seed
@@ -168,6 +176,10 @@ modules:
     - key: record
       handler: handlers/record.handler
       timeoutSeconds: 300
+    # One drill beat: escalations at virtual time, and the drill's end and report.
+    - key: drill
+      handler: handlers/drill.handler
+      timeoutSeconds: 120
     # Loads or removes the Northwind demo, one step per event (F12).
     - key: seed
       handler: handlers/seed.handler
@@ -318,13 +330,14 @@ permissions:
     # and as the user for the pages across incidents; GET /rest/api/3/project/{key} for a
     # project page's name and issue types (incident search adapter);
     # GET /rest/api/3/project/search?typeKey=service_desk&expand=issueTypes for the incident
-    # projects, and GET /rest/api/3/issue/{id}/transitions (incident creator, demo issues adapter, F12).
+    # projects, and GET /rest/api/3/issue/{id}/transitions (incident creator, demo issues adapter, F12;
+    # the projects a drill can be created in, F10).
     - read:jira-work
     # POST /rest/api/3/issue/{id}/comment for internal escalation comments (comment adapter);
     # PUT /rest/api/3/issue/{key} to name the demo customer in the Organizations field (organizations adapter);
-    # POST /rest/api/3/issue to create the demo's incidents (incident creator), and POST
-    # /rest/api/3/issue/{id}/transitions and DELETE /rest/api/3/issue/{id} to resolve and remove
-    # them (demo issues adapter, F12).
+    # POST /rest/api/3/issue to create the demo's incidents and, as the user, a drill's incident
+    # (incident creator, F12, F10), and POST /rest/api/3/issue/{id}/transitions and
+    # DELETE /rest/api/3/issue/{id} to resolve and remove the demo's (demo issues adapter, F12).
     - write:jira-work
     # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter);
     # GET /rest/api/3/myself, as the app, for the account the demo records as (demo issues adapter).

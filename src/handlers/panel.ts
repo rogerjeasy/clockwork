@@ -8,12 +8,12 @@ import { createZipArchive } from '../adapters/zip/zipArchive';
 import { createCoreServices } from '../composition/coreServices';
 import { allows, type Capability } from '../domain/access/policy';
 import { createAuthorizer, type Policy } from '../platform/capabilities';
+import { PRODUCER } from '../composition/product';
 import { createHandlerFactory } from '../platform/defineHandler';
 import type { RequestContext } from '../platform/requestContext';
 
 // Composition root for the issue panel: the incident services come from the
 // shared composition (also the Rovo actions'), with the panel's exporters.
-const PRODUCER = 'Clockwork for Jira Service Management';
 const { logger, access, classification, clocks, impact, drafts, evidence } = createCoreServices({
   notice: createNoticePdf({ producer: PRODUCER }),
   record: createEvidencePdf({ producer: PRODUCER }),
@@ -53,6 +53,8 @@ const defineHandler = createHandlerFactory({
     'catalogue.edit': () => Promise.resolve(false),
     'evidence.view': byRole('evidence.view'),
     'evidence.export': byRole('evidence.export'),
+    // Drills start from the global page's Drills route (F10).
+    'drill.run': () => Promise.resolve(false),
     // Across incidents, on the global page (F11).
     'portfolio.view': () => Promise.resolve(false),
   }),

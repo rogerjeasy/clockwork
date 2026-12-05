@@ -102,7 +102,16 @@ describe('listObligations across incidents', () => {
     const answer = await lists({
       ...shown,
       incidents: [
-        copy(incident, 0, { drill: true }),
+        copy(incident, 0, {
+          drill: {
+            id: 'drill-1',
+            scenarioTitle: 'DORA payments outage',
+            startedAt: '2026-11-14T01:00:00.000Z',
+            compression: 60,
+            stopsAt: '2026-11-14T02:30:00.000Z',
+            ended: false,
+          },
+        }),
         copy(incident, 1, { obligations: closed }),
         copy(incident, 2),
       ],

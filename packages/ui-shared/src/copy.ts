@@ -92,6 +92,14 @@ export const COPY = {
     not_required: 'Not required',
     upcoming: 'Upcoming',
   },
+  drill: {
+    banner: (scenario: string) => `DRILL · ${scenario}`,
+    running: (compression: number) =>
+      `A Clockwork tabletop exercise. Its clocks run at ${String(compression)}× real time; nothing here is owed to anyone.`,
+    ended:
+      'This drill has ended: its clocks stand still. The report is on the Clockwork global page, under Drills.',
+    stopsAt: 'Stops at the latest',
+  },
   regime: {
     /** A regime awaiting its rule-making, such as CIRCIA (ADR-41). */
     pending: 'Awaiting its final rule; starts no clocks yet',

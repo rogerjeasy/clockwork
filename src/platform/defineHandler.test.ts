@@ -233,6 +233,7 @@ describe('createAuthorizer', () => {
       'catalogue.edit': deny,
       'evidence.view': deny,
       'evidence.export': deny,
+      'drill.run': deny,
       'portfolio.view': deny,
     });
     await expect(

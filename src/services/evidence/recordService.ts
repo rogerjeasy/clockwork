@@ -38,7 +38,7 @@ export interface RecordService {
   syncIncident(
     issueId: string,
     options?: { readonly force?: boolean },
-  ): Promise<'synced' | 'unchanged' | 'unavailable' | 'restricted'>;
+  ): Promise<'synced' | 'unchanged' | 'unavailable' | 'restricted' | 'drill'>;
   /** Gives the space to exactly the groups holding an evidence role. */
   syncReaders(): Promise<void>;
   status(issueId: string, headSeq: number | null): Promise<RecordStatus>;
@@ -176,12 +176,17 @@ export function createRecordService(deps: RecordServiceDeps): RecordService {
   return {
     async syncIncident(issueId, options = {}) {
       const events = await deps.incidents.chain(issueId);
+      // A drill's evidence never joins the Regulatory Record of real incidents (F10).
+      if (events.some((event) => event.change?.kind === 'drill_started')) return 'drill';
+      const issue = await deps.jira.getIssue(issueId);
+      // Stamped as a drill when Jira created it, before its start reached the chain (ADR-39).
+      if (issue.drillId !== undefined) return 'drill';
       const head = events.at(-1);
       const saved = await state.incident(issueId);
       // Its readers might not be allowed to see this incident in Jira, and one
       // space cannot narrow by issue security: such incidents stay in Jira, and a
       // page written before the level was set is withdrawn, current or not (F7 C10).
-      if ((await deps.jira.getIssue(issueId)).secured === true) {
+      if (issue.secured === true) {
         if (saved) {
           await confluence.removePage(saved.pageId);
           await state.clearIncident(issueId);

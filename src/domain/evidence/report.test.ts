@@ -140,6 +140,10 @@ describe('evidenceReport', () => {
     expect(report.footer).toBe(`Evidence chain hash as of this record: ${'3'.repeat(64)}`);
   });
 
+  it('marks a drill’s record as a drill (F10)', () => {
+    expect(evidenceReport(input({ drill: true })).title).toBe('DRILL · Evidence record · INC-412');
+  });
+
   it('names the incident by its key alone when Jira gave no summary', () => {
     const report = evidenceReport(input({ issue: { key: 'INC-412', createdAt: AWARE } }));
     expect(report.meta[0]).toEqual(['Incident', 'INC-412']);

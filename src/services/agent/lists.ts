@@ -65,7 +65,7 @@ const PRESSING: Readonly<Partial<Record<ObligationState, number>>> = { overdue: 
 function byUrgency(a: Ranked, b: Ranked): number {
   const pressing = (r: Ranked) => PRESSING[r.obligation.state] ?? 2;
   return (
-    Number(a.incident.drill === true) - Number(b.incident.drill === true) ||
+    Number(a.incident.drill !== undefined) - Number(b.incident.drill !== undefined) ||
     pressing(a) - pressing(b) ||
     boardOrder(a.obligation, b.obligation)
   );
@@ -118,7 +118,7 @@ export function listObligations(
         incident: p.incident({
           key: incident.issueKey,
           summary: incident.summary,
-          drill: incident.drill,
+          drill: incident.drill !== undefined,
         }),
         decisionsNeeded: [
           ...new Set(open.filter((o) => o.awaitingDecision).map((o) => o.regime.shortName)),

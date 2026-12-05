@@ -10,7 +10,12 @@ import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import { demoMarkOf } from '../../domain/evidence/demo';
 import { recordedData } from '../../domain/evidence/recordedData';
 import { timelineEntry } from '../../domain/evidence/timeline';
-import { IntegrityError, PermissionError, UpstreamUnavailable } from '../../platform/errors';
+import {
+  IntegrityError,
+  PermissionError,
+  UpstreamUnavailable,
+  ValidationError,
+} from '../../platform/errors';
 import type { RecordQueuePort } from '../../ports/recordQueue';
 import type { BoardEventsPort } from '../../ports/boardEvents';
 import { appendOnce, withoutKey } from '../incident/appendOnce';
@@ -55,6 +60,7 @@ export interface EvidenceService {
 // payload (a decision on a very wide basis) is in the pack in full.
 const MAX_DATA = 200_000;
 const RESTRICTED: RecordStatusView = { status: 'restricted', url: null, syncedAt: null };
+const DRILL_NO_RECORD = 'A drill keeps no Confluence record; its evidence stays in Jira.';
 const UNSCHEDULED = 'Clockwork could not schedule the update. Try again in a moment.';
 const DATA_TOO_LARGE = '{"note":"Too large to show here; the evidence pack holds it in full."}';
 
@@ -109,7 +115,10 @@ export function createEvidenceService(deps: EvidenceServiceDeps): EvidenceServic
         namesOf(deps.jira, accountsIn(entries)),
         issue.secured === true
           ? deps.recordStatus && RESTRICTED
-          : deps.recordStatus?.(issue.id, last?.seq ?? null),
+          : // A drill keeps no Confluence record, so the tab says nothing of one (F10).
+            snapshot?.records.drill
+            ? undefined
+            : deps.recordStatus?.(issue.id, last?.seq ?? null),
       ]);
       return {
         generatedAt: deps.now(),
@@ -145,6 +154,7 @@ export function createEvidenceService(deps: EvidenceServiceDeps): EvidenceServic
     async syncRecord(issueKey, accountId) {
       const snapshot = await reader.read(issueKey, accountId);
       assertEvidenceAccess(snapshot);
+      if (snapshot.records.drill) throw new ValidationError(DRILL_NO_RECORD);
       try {
         await deps.recordQueue.incidentNow(snapshot.issue.id);
       } catch (cause) {

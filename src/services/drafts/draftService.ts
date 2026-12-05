@@ -427,7 +427,10 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
       }
       try {
         const notice = noticeOf(final, input.obligationKey);
-        await deps.comments.addInternal(final.issue.id, requestComment(ours, notice.obligation));
+        await deps.comments.addInternal(
+          final.issue.id,
+          requestComment(ours, notice.obligation, { drill: final.records.drill !== undefined }),
+        );
         return { drafts, notified: true };
       } catch {
         // Nobody was asked: the record says so, so the tab and the cooldown tell the truth.

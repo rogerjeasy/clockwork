@@ -130,6 +130,9 @@ function recipient(obligation: ObligationView): string {
   return counterpart.kind === 'party' ? ` to ${counterpart.name}` : '';
 }
 
+const DRILL_NOTE =
+  'DRILL: this incident is a Clockwork tabletop exercise. Nothing is owed to anyone.';
+
 /** Why nobody is asked, before anything is recorded (R5). */
 export function nobodyToAsk(roles: readonly Role[]): RuleError {
   const names = roles.map((role) => ROLE_LABELS[role]).join(' or ');
@@ -143,13 +146,19 @@ export function nobodyToAsk(roles: readonly Role[]): RuleError {
  * whom it asks. It never carries draft text, which responders without a draft
  * role would read (ADR-7).
  */
-export function requestComment(request: ApprovalRequest, obligation: ObligationView): CommentBody {
+export function requestComment(
+  request: ApprovalRequest,
+  obligation: ObligationView,
+  options: { readonly drill?: boolean } = {},
+): CommentBody {
   const roles = request.roles.map((role) => ROLE_LABELS[role]).join(' and ');
   const asked = request.mentioned.flatMap((accountId, i) => [
     ...(i === 0 ? [] : [{ kind: 'text' as const, text: ' ' }]),
     { kind: 'mention' as const, accountId },
   ]);
   return [
+    // A drill's comments say so first, so nobody mistakes them for a real notice (F10).
+    ...(options.drill === true ? [[{ kind: 'text' as const, text: DRILL_NOTE }]] : []),
     [
       {
         kind: 'text',

@@ -232,3 +232,31 @@ export const approving = (
   idempotencyKey: key(),
   ...overrides,
 });
+
+/**
+ * Marks the incident as a drill (ADR-39) at 1× real time, so every time the
+ * tests know stays as it is and only the DRILL markers change.
+ */
+export async function asDrill(incidents: ReturnType<typeof createMemoryIncidentStore>) {
+  await incidents.append({
+    issueId: ISSUE.id,
+    issueKey: ISSUE.key,
+    expectedHead: (await incidents.load(ISSUE.id)).head,
+    idempotencyKey: 'drill-start',
+    requestHash: 'r',
+    change: {
+      kind: 'drill_started',
+      drill: {
+        id: 'drill-1',
+        scenario: 'dora-payments-outage',
+        compression: 1,
+        startedAt: ISSUE.createdAt,
+        stopsBy: '2026-12-31T00:00:00.000Z',
+        entityIds: null,
+        by: 'acc-tomasz',
+      },
+    },
+    actor: 'acc-tomasz',
+    at: ISSUE.createdAt,
+  });
+}

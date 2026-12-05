@@ -24,6 +24,8 @@ export interface Notice {
 interface ExportSnapshot {
   readonly issue: { readonly key: string };
   readonly now: string;
+  /** A drill's notices are marked as such (F10). */
+  readonly records?: { readonly drill?: unknown };
   readonly drafts: readonly DraftVersion[];
   readonly approvals: readonly DraftApproval[];
   readonly demo?: boolean;
@@ -108,6 +110,7 @@ export function savedDocument(
       },
       zone: obligation.counterpart.kind === 'regulator' ? obligation.counterpart.zone : 'UTC',
       exportedAt: snapshot.now,
+      ...(snapshot.records?.drill !== undefined && { drill: true }),
       demo: snapshot.demo === true,
     },
   });

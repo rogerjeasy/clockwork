@@ -85,12 +85,26 @@ const dora = (view: Awaited<ReturnType<ReturnType<typeof setup>['service']['get'
   view.incidents[0]?.obligations.find((o) => o.key === 'northwind-payments:eu-dora:initial');
 
 describe('WallService.get (F4.4)', () => {
-  it('marks an incident Drill Mode created, by its Jira label', async () => {
-    const drill = { ...incident(10050, 'INC-50'), labels: ['clockwork-drill'] };
-    const { service } = setup({ found: [drill, incident(10042, 'INC-412')] });
+  it('marks a drill by the start on its chain; a label anyone can add marks nothing (ADR-39)', async () => {
+    const drill = incident(10050, 'INC-50');
+    const labelled = { ...incident(10051, 'INC-51'), labels: ['clockwork-drill'] };
+    const { service, record } = setup({ found: [drill, labelled, incident(10042, 'INC-412')] });
+    await record(drill, {
+      kind: 'drill_started',
+      drill: {
+        id: 'drill-1',
+        scenario: 'dora-payments-outage',
+        compression: 60,
+        startedAt: drill.createdAt,
+        stopsBy: '2026-11-14T06:00:00.000Z',
+        entityIds: null,
+        by: 'acc-tomasz',
+      },
+    });
     const view = await service.get(null);
-    expect(view.incidents.map((i) => [i.issueKey, i.drill])).toEqual([
+    expect(view.incidents.map((i) => [i.issueKey, i.drill !== undefined])).toEqual([
       ['INC-50', true],
+      ['INC-51', false],
       ['INC-412', false],
     ]);
   });
@@ -363,5 +377,44 @@ describe('WallService.get (F4.4)', () => {
     const view = await service.get(null);
     expect(view).toMatchObject({ people: [], degraded: ['people'] });
     expect(dora(view)).toBeDefined();
+  });
+});
+
+describe('WallService.get for drills (F10, ADR-39)', () => {
+  it('marks a drill and runs its clocks on its own virtual time, leaving real incidents on real time', async () => {
+    const drillIssue = { ...incident(20001, 'INC-900'), createdAt: '2026-11-14T04:30:00.000Z' };
+    const real = incident(10042, 'INC-412');
+    const { service, record } = setup({ found: [drillIssue, real] });
+    await record(drillIssue, {
+      kind: 'drill_started',
+      drill: {
+        id: 'drill-1',
+        scenario: 'dora-payments-outage',
+        compression: 60,
+        startedAt: drillIssue.createdAt,
+        stopsBy: '2026-11-14T06:00:00.000Z',
+        entityIds: ['northwind-payments'],
+        by: 'acc-tomasz',
+      },
+    });
+    const view = await service.get(null);
+    const drill = view.incidents.find((i) => i.issueKey === 'INC-900');
+    const other = view.incidents.find((i) => i.issueKey === 'INC-412');
+    expect(drill?.drill).toMatchObject({ id: 'drill-1', compression: 60, ended: false });
+    expect(other?.drill).toBeUndefined();
+    // 20 real minutes at 60× is 20 virtual hours: DORA's 24 h backstop is due 4 hours on.
+    const backstop = drill?.obligations.find((o) => o.key === 'northwind-payments:eu-dora:initial');
+    expect(backstop?.dueAt).toBe('2026-11-15T04:30:00.000Z');
+    expect(new Set(drill?.obligations.map((o) => o.entityId))).toEqual(
+      new Set(['northwind-payments']),
+    );
+  });
+
+  it('shows no incident stamped as a drill until its drill has started', async () => {
+    const stamped = { ...incident(20001, 'INC-900'), drillId: 'drill-1' };
+    const real = incident(10042, 'INC-412');
+    const { service } = setup({ found: [stamped, real] });
+    const view = await service.get(null);
+    expect(view.incidents.map((i) => i.issueKey)).toEqual(['INC-412']);
   });
 });

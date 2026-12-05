@@ -195,6 +195,42 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.records.manualObligations).toEqual([manual.manual]);
   });
 
+  it('reads back a drill, its entities and its end (ADR-39)', async () => {
+    const started = {
+      kind: 'drill_started',
+      drill: {
+        id: 'drill-1',
+        scenario: 'dora-payments-outage',
+        compression: 60,
+        startedAt: '2026-11-14T01:00:00.000Z',
+        stopsBy: '2026-11-14T02:30:00.000Z',
+        entityIds: ['northwind-payments'],
+        by: 'acc-maya',
+      },
+    } as const;
+    const ended = {
+      kind: 'drill_ended',
+      end: {
+        drillId: 'drill-1',
+        reason: 'completed',
+        endedAt: '2026-11-14T01:30:00.000Z',
+        by: 'system',
+      },
+    } as const;
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'drill.started',
+        payload_json: canonicalJson(started),
+        hash: 'a'.repeat(64),
+      },
+      { seq: '2', type: 'drill.ended', payload_json: canonicalJson(ended), hash: 'b'.repeat(64) },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.records.drill).toEqual({ start: started.drill, end: ended.end });
+    expect(loaded.records.entityIds).toEqual(['northwind-payments']);
+  });
+
   it('reads back the facts people entered for the checklist', async () => {
     const fact = {
       kind: 'fact',
@@ -632,16 +668,17 @@ describe('SqlIncidentStore.loadReports (F11)', () => {
 });
 
 describe('SqlIncidentStore.activeSince', () => {
-  it('lists incidents with events since an instant, most recently active first', async () => {
+  it('lists real incidents with events since an instant, most recently active first', async () => {
     const { client, calls } = scripted([{ issue_id: '10043' }, { issue_id: '10042' }]);
     await expect(store(client).activeSince('2026-05-18T04:50:00.000Z', 500)).resolves.toEqual([
       '10043',
       '10042',
     ]);
+    // A drill's events carry its virtual time, hours ahead: left out, they would take the top slots.
     expect(calls[0]).toEqual({
       query:
-        'SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? GROUP BY issue_id ORDER BY last_at DESC LIMIT 500',
-      params: ['2026-05-18T04:50:00.000Z'],
+        'SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? AND issue_id NOT IN (SELECT issue_id FROM incident_event WHERE type = ?) GROUP BY issue_id ORDER BY last_at DESC LIMIT 500',
+      params: ['2026-05-18T04:50:00.000Z', 'drill.started'],
     });
   });
 

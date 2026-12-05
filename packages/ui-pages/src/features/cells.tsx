@@ -1,19 +1,20 @@
 import { cssMap } from '@atlaskit/css';
 import Link from '@atlaskit/link';
-import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
+import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { ROLE_LABELS, type WallView } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import {
   COPY,
   counterpartName,
   countdownText,
+  DrillLozenge,
   obligationTitle,
   usePlatform,
   usePlatformContext,
 } from '@clockwork/ui-shared';
 import type { MouseEvent } from 'react';
 import { PAGES_COPY } from '../copy';
-import { awaitingApproval, type WallRow } from './wall/model';
+import { awaitingApproval, incidentClock, type WallRow } from './wall/model';
 
 const C = PAGES_COPY.row;
 
@@ -44,18 +45,21 @@ export function IssueLink({ issueKey }: { issueKey: string }) {
   );
 }
 
-/** The incident's key as a link to it, with its summary. */
+/** The incident's key as a link to it, with its summary; a drill marked DRILL. */
 export function IncidentCell({
   incident,
 }: {
-  incident: Pick<WallRow['incident'], 'issueKey' | 'summary'>;
+  incident: Pick<WallRow['incident'], 'issueKey' | 'summary' | 'drill'>;
 }) {
   return (
     <Box xcss={styles.text}>
       <Stack space="space.025">
-        <Text as="span" weight="medium">
-          <IssueLink issueKey={incident.issueKey} />
-        </Text>
+        <Inline space="space.075" alignBlock="center" shouldWrap>
+          <Text as="span" weight="medium">
+            <IssueLink issueKey={incident.issueKey} />
+          </Text>
+          {incident.drill && <DrillLozenge />}
+        </Inline>
         <Text as="span" size="small" color="color.text.subtle">
           {incident.summary}
         </Text>
@@ -107,7 +111,7 @@ export function ObligationCell({ row, view }: { row: WallRow; view: WallView }) 
   );
 }
 
-/** The countdown, from the one shared timer. */
+/** The countdown, from the one shared timer; a drill's on its own virtual clock. */
 export function TimeLeftCell({ row, now }: { row: WallRow; now: number }) {
   if (row.dueAt === null || row.timing === null) {
     return (
@@ -119,7 +123,11 @@ export function TimeLeftCell({ row, now }: { row: WallRow; now: number }) {
   return (
     <Box xcss={styles.countdown}>
       <Text as="span" weight="medium">
-        {countdownText({ dueAt: row.dueAt, timing: row.timing, now })}
+        {countdownText({
+          dueAt: row.dueAt,
+          timing: row.timing,
+          now: incidentClock(row.incident, now),
+        })}
       </Text>
     </Box>
   );

@@ -25,6 +25,9 @@ const CataloguePage = lazy(() =>
 const RegimesPage = lazy(() =>
   import('./features/regimes/RegimesPage').then((module) => ({ default: module.RegimesPage })),
 );
+const DrillsPage = lazy(() =>
+  import('./features/drills/DrillsPage').then((module) => ({ default: module.DrillsPage })),
+);
 const PortfolioPage = lazy(() =>
   import('./features/portfolio/PortfolioPage').then((module) => ({
     default: module.PortfolioPage,
@@ -43,14 +46,15 @@ const loading = (
 );
 
 /**
- * The global page's sidebar (F1.1 P1, F1.2 C1, F1.3 L1, F11): the wall, the
- * profile, the catalogue, the regimes and the portfolio.
+ * The global page's sidebar (F1.1 P1, F1.2 C1, F1.3 L1, F10, F11): the wall, the
+ * profile, the catalogue, the regimes, the drills and the portfolio.
  */
 function GlobalPage() {
   const route = useRoute();
   if (route === null) return loading;
   if (route === 'profile') return <ProfilePage />;
   if (route === 'regimes') return <RegimesPage />;
+  if (route === 'drills') return <DrillsPage />;
   if (route === 'portfolio') return <PortfolioPage />;
   return route === 'catalogue' ? <CataloguePage /> : <WallPage />;
 }

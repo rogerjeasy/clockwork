@@ -50,8 +50,28 @@ describe('AgentService.listObligations', () => {
   });
 
   it('lists the open obligations across every incident the caller can see, real ones first', async () => {
-    const { agent } = await agentSetup(undefined, {
-      found: [{ ...TRACKED, id: '10099', key: 'INC-499', labels: ['clockwork-drill'] }, TRACKED],
+    const drill = { ...TRACKED, id: '10099', key: 'INC-499' };
+    const { agent, deps } = await agentSetup(undefined, { found: [drill, TRACKED] });
+    await deps.incidents.append({
+      issueId: drill.id,
+      issueKey: drill.key,
+      expectedHead: null,
+      idempotencyKey: 'drill-start',
+      requestHash: 'r',
+      change: {
+        kind: 'drill_started',
+        drill: {
+          id: 'drill-1',
+          scenario: 'dora-payments-outage',
+          compression: 60,
+          startedAt: drill.createdAt,
+          stopsBy: '2026-11-14T06:00:00.000Z',
+          entityIds: null,
+          by: 'acc-tomasz',
+        },
+      },
+      actor: 'acc-tomasz',
+      at: drill.createdAt,
     });
     const answer = valid('v1.agent.listObligations', await agent.listObligations(TOMASZ, null));
     expect(answer.scope).toBe('all_incidents');
