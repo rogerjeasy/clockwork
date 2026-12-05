@@ -19,6 +19,17 @@ const projectSchema = z.object({
   issueTypes: z.array(z.object({ name: z.string() })),
 });
 
+// GET /rest/api/3/project/search?expand=issueTypes: the projects the caller can browse.
+const projectPageSchema = z.object({
+  values: z.array(
+    z.object({ key: z.string().min(1), issueTypes: z.array(z.object({ name: z.string() })) }),
+  ),
+  isLast: z.boolean(),
+});
+// 50 a page: a site with more projects than these pages hold is far past any
+// JSM plan's practical size; the portfolio then checks the first thousand.
+const MAX_PROJECT_PAGES = 20;
+
 // GET /rest/api/3/issuetype: every issue type the caller can see.
 const issueTypesSchema = z.array(z.object({ id: z.string().regex(/^\d+$/), name: z.string() }));
 
@@ -49,6 +60,12 @@ function inProject(projectKey: string | undefined): string {
   return `project = "${checkedKey(projectKey)}" AND `;
 }
 
+/** A JQL clause limiting a search to some projects. Only project keys get in. */
+function inProjects(projectKeys: readonly string[] | undefined): string {
+  if (projectKeys === undefined) return '';
+  return `project in (${projectKeys.map((key) => `"${checkedKey(key)}"`).join(', ')}) AND `;
+}
+
 function checkedKey(projectKey: string): string {
   if (!PROJECT_KEY.test(projectKey)) throw new IntegrityError();
   return projectKey;
@@ -75,8 +92,15 @@ export function createIncidentSearchAdapter(
     return body.data;
   }
 
-  /** Every issue a JQL query finds, following pages, up to `limit`. */
-  async function searchAll(jql: string, limit: number): Promise<TrackedIncident[]> {
+  /**
+   * Every issue a JQL query finds that `keep` accepts, following pages, up to
+   * `limit`: an issue `keep` refuses takes no slot.
+   */
+  async function searchAll(
+    jql: string,
+    limit: number,
+    keep: (incident: TrackedIncident) => boolean = () => true,
+  ): Promise<TrackedIncident[]> {
     const found: TrackedIncident[] = [];
     let nextPageToken: string | null | undefined;
     do {
@@ -93,7 +117,7 @@ export function createIncidentSearchAdapter(
       for (const issue of page.issues) {
         const createdAt = toUtcInstant(issue.fields.created);
         if (createdAt === null) throw new UpstreamUnavailable(undefined, { retryable: false });
-        found.push({
+        const incident: TrackedIncident = {
           id: issue.id,
           key: issue.key,
           summary: issue.fields.summary,
@@ -102,7 +126,8 @@ export function createIncidentSearchAdapter(
           createdAt,
           assignee: issue.fields.assignee?.accountId ?? null,
           ...(issue.fields.labels && { labels: issue.fields.labels }),
-        });
+        };
+        if (keep(incident)) found.push(incident);
       }
       nextPageToken = page.nextPageToken;
     } while (typeof nextPageToken === 'string' && found.length < limit);
@@ -131,25 +156,48 @@ export function createIncidentSearchAdapter(
       );
     },
 
-    async createdBetween(start, end, limit) {
+    async createdBetween(start, end, limit, projectKeys) {
+      if (projectKeys?.length === 0) return { incidents: [], capped: false };
+      const scope = inProjects(projectKeys);
       const ids = await incidentTypeIds();
       if (ids.length === 0) return { incidents: [], capped: false };
       // JQL reads dates in the caller's own Jira zone, so search a day wider on
-      // each side and keep the exact instants here.
+      // each side and keep the exact instants here; one more than the limit
+      // says whether the period holds more.
       const from = addDaysToDate(start.slice(0, 10), -1);
       const to = addDaysToDate(end.slice(0, 10), 2);
       const found = await searchAll(
-        `issuetype in (${ids.join(', ')}) AND created >= "${from}" AND created < "${to}" ORDER BY created DESC`,
-        limit,
+        `${scope}issuetype in (${ids.join(', ')}) AND created >= "${from}" AND created < "${to}" ORDER BY created DESC`,
+        limit + 1,
+        (incident) =>
+          toEpochMs(incident.createdAt) >= toEpochMs(start) &&
+          toEpochMs(incident.createdAt) < toEpochMs(end),
       );
-      return {
-        incidents: found.filter(
-          (incident) =>
-            toEpochMs(incident.createdAt) >= toEpochMs(start) &&
-            toEpochMs(incident.createdAt) < toEpochMs(end),
-        ),
-        capped: found.length >= limit,
-      };
+      return { incidents: found.slice(0, limit), capped: found.length > limit };
+    },
+
+    async incidentProjects() {
+      const keys: string[] = [];
+      let offset = 0;
+      for (let page = 0; page < MAX_PROJECT_PAGES; page += 1) {
+        // The next page starts after what this one returned, however many Jira chose to send.
+        const startAt = String(offset);
+        const found = await read(
+          () =>
+            deps.requestJira(
+              route`/rest/api/3/project/search?expand=issueTypes&maxResults=50&startAt=${startAt}`,
+            ),
+          projectPageSchema,
+        );
+        for (const project of found.values) {
+          if (project.issueTypes.some((type) => INCIDENT_TYPES.has(type.name))) {
+            keys.push(project.key);
+          }
+        }
+        offset += found.values.length;
+        if (found.isLast || found.values.length === 0) break;
+      }
+      return keys;
     },
 
     async project(projectKey) {

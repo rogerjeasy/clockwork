@@ -75,12 +75,16 @@ export interface IncidentSearchPort {
 export interface IncidentHistoryPort {
   /**
    * Incidents created in [start, end), newest first, at most `limit`, with
-   * their labels; `capped` when the limit cut the search short. Read as the
-   * user: Jira leaves out what the caller cannot browse.
+   * their labels; `capped` when the period holds more. Only in `projectKeys`
+   * when given (none for an empty list). Read as the user: Jira leaves out
+   * what the caller cannot browse.
    */
   createdBetween(
     start: string,
     end: string,
     limit: number,
+    projectKeys?: readonly string[],
   ): Promise<{ readonly incidents: readonly TrackedIncident[]; readonly capped: boolean }>;
+  /** The keys of the projects the caller can browse that use an incident issue type. */
+  incidentProjects(): Promise<readonly string[]>;
 }

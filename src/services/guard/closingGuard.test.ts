@@ -123,19 +123,18 @@ describe('the workflow guard (F11)', () => {
       ...NOTHING_OWED.slice(1),
     ]);
     const result = await g.check(check);
-    expect(result).toMatchObject({ allowed: false, open: 3 });
+    // The intermediate and final reports wait on the initial one: not owed now (ADR-40).
+    expect(result).toMatchObject({ allowed: false, open: 1 });
     if (result.allowed) throw new Error('expected a refusal');
     expect(result.message).toBe(
-      'Clockwork: INC-412 still has 3 open regulatory obligations: ' +
-        'DORA · Initial notification to Central Bank of Ireland (overdue); ' +
-        'DORA · Intermediate report to Central Bank of Ireland (waiting on an earlier report); ' +
-        'DORA · Final report to Central Bank of Ireland (waiting on an earlier report). ' +
+      'Clockwork: INC-412 still has 1 open regulatory obligation: ' +
+        'DORA · Initial notification to Central Bank of Ireland (overdue). ' +
         'Record the decision or the submission for each in the Clockwork panel on this incident, then try again.',
     );
   });
 
   it('names at most five, and says how many more', async () => {
-    const { guard: g } = await guard(NOTHING_OWED.slice(0, 1));
+    const { guard: g } = await guard([]);
     const result = await g.check(check);
     if (result.allowed) throw new Error('expected a refusal');
     expect(result.open).toBeGreaterThan(5);
@@ -147,9 +146,16 @@ describe('the workflow guard (F11)', () => {
     await expect(g.check(check)).resolves.toEqual({ allowed: true, reason: 'nothing_open' });
   });
 
-  it('passes an incident with no Clockwork data', async () => {
+  it('holds an incident nobody has decided yet, exactly as its board shows it', async () => {
+    // No event is written when an incident is created, yet its provisional
+    // clocks run from awareness (ADR-17): the guard evaluates as the board does.
     const { guard: g } = await guard([]);
-    await expect(g.check(check)).resolves.toEqual({ allowed: true, reason: 'no_data' });
+    const result = await g.check(check);
+    expect(result).toMatchObject({ allowed: false });
+    if (result.allowed) throw new Error('expected a refusal');
+    expect(result.message).toContain(
+      'DORA · Initial notification to Central Bank of Ireland (decision needed)',
+    );
   });
 
   it('passes a drill: a rehearsal never holds up a workflow', async () => {

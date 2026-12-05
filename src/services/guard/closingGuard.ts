@@ -26,7 +26,7 @@ export interface ClosingGuardDeps {
 export type GuardResult =
   | {
       readonly allowed: true;
-      readonly reason: 'not_done' | 'drill' | 'no_data' | 'no_profile' | 'nothing_open';
+      readonly reason: 'not_done' | 'drill' | 'no_profile' | 'nothing_open';
     }
   /** Clockwork could not read its data: the transition goes through (ADR-40). */
   | { readonly allowed: true; readonly reason: 'unavailable'; readonly error: unknown }
@@ -72,9 +72,10 @@ function refusal(key: string, open: readonly ObligationView[]): string {
 
 /**
  * The workflow guard (PRODUCT.md F2, F11): an incident may not move to a Done
- * status while Clockwork obligations are still open. It never locks a team
- * out: a drill, an incident without Clockwork data, a site without a profile,
- * or any failure to read lets the transition through (ADR-40).
+ * status while it owes a hard deadline now (`blocksClosing`). It evaluates the
+ * incident exactly as its board does, events or none, so the guard and the
+ * panel never disagree. It never locks a team out: a drill, a site without a
+ * profile, or any failure to read lets the transition through (ADR-40).
  */
 export function createClosingGuard(deps: ClosingGuardDeps): ClosingGuard {
   async function decide(issueId: string, toStatusId: string): Promise<GuardResult> {
@@ -87,7 +88,6 @@ export function createClosingGuard(deps: ClosingGuardDeps): ClosingGuard {
       deps.profiles.get(),
     ]);
     if (issue.labels.includes(CLOCKWORK_LABELS.drill)) return { allowed: true, reason: 'drill' };
-    if (loaded.head === null) return { allowed: true, reason: 'no_data' };
     if (!profile) return { allowed: true, reason: 'no_profile' };
     const { obligations } = evaluate({
       profile,

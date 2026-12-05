@@ -1,5 +1,5 @@
 import Button from '@atlaskit/button/new';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, cx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
@@ -17,7 +17,9 @@ const styles = cssMap({
     display: 'grid',
     gap: token('space.200'),
     gridTemplateColumns: 'minmax(0, 1fr)',
-    // ADS `media.above.xs` and `media.above.md`, written out: lint allows no computed keys.
+    // ADS `media.above.xs` (30rem) and `media.above.md` (64rem), written out: the
+    // styling lint refuses `[media.above.xs]` keys, and Compiled cannot evaluate
+    // `media` imported from `@atlaskit/primitives/responsive` (the build fails).
     '@media (min-width: 30rem)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
     '@media (min-width: 64rem)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
   },
@@ -36,11 +38,6 @@ const styles = cssMap({
   meter: { flexGrow: 1, minWidth: '0' },
   // The regimes lay out as the tiles do; the list keeps its semantics.
   list: {
-    display: 'grid',
-    gap: token('space.150'),
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    '@media (min-width: 30rem)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-    '@media (min-width: 64rem)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
     paddingInlineStart: token('space.0'),
     marginBlock: token('space.0'),
     listStyle: 'none',
@@ -218,7 +215,7 @@ export function Regimes({ view, drill }: { view: PortfolioView; drill: DrillProp
           {C.regimes.none}
         </Text>
       ) : (
-        <Box as="ul" xcss={styles.list}>
+        <Box as="ul" xcss={cx(styles.tiles, styles.list)}>
           {view.figures.regimes.map((regime) => (
             <Box as="li" key={regime.id} xcss={styles.tile}>
               <Stack space="space.075">

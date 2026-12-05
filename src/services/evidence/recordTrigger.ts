@@ -15,6 +15,7 @@ export function withRecordSync(
   return {
     load: (issueId) => store.load(issueId),
     loadMany: (issueIds) => store.loadMany(issueIds),
+    loadReports: (issueIds) => store.loadReports(issueIds),
     chain: (issueId) => store.chain(issueId),
     findApplied: (key) => store.findApplied(key),
     activeSince: (since, limit) => store.activeSince(since, limit),

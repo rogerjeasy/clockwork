@@ -2,6 +2,7 @@ import type { WallIncident, WallObligation, WallView } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { approvalProgress } from '../../domain/drafts/approvals';
 import { evaluate } from '../../domain/evaluate';
+import { stillOwed } from '../../domain/obligations/closing';
 import type { ObligationView } from '../../domain/obligations/view';
 import { NotFoundError } from '../../platform/errors';
 import type { ImpactCataloguePort } from '../../ports/impactCatalogue';
@@ -32,8 +33,6 @@ export interface WallService {
 // Jira drops the ones the caller cannot see, or that are in another project.
 const LIMIT = 200;
 const ACTIVE_IDS = 1_000;
-// Finished obligations stay on the incident's own board; the wall shows what is still open.
-const CLOSED: ReadonlySet<string> = new Set(['submitted', 'amended', 'not_required']);
 
 /**
  * The Clock Board across incidents (F4.4): the incidents the caller can open,
@@ -86,10 +85,8 @@ export function createWallService(deps: WallDeps): WallService {
       awarenessAt: incident.createdAt,
       decisions: decisionsOf(loaded),
       obligations: evaluation.obligations
-        .filter(
-          (obligation) =>
-            !CLOSED.has(obligation.state) && obligation.missedBeforeDowngrade === null,
-        )
+        // Finished obligations stay on the incident's own board; the wall shows what is still owed.
+        .filter(stillOwed)
         .map((obligation) => toWallObligation(obligation, loaded)),
     };
   }

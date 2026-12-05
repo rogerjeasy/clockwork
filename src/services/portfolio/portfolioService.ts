@@ -12,14 +12,15 @@ import { portfolioFigures } from '../../domain/portfolio/figures';
 import { incidentMetrics } from '../../domain/portfolio/incidentMetrics';
 import { PermissionError } from '../../platform/errors';
 import type { AccessPort } from '../../ports/access';
-import type { IncidentStorePort, LoadedIncident } from '../../ports/incidentStore';
+import type { IncidentStorePort, ReportedIncident } from '../../ports/incidentStore';
 import type { IncidentHistoryPort, TrackedIncident } from '../../ports/jira';
 import type { ProfileStorePort } from '../../ports/profileStore';
 
 export interface PortfolioDeps {
   /** Acts as the user: Jira returns only the incidents the caller may open. */
   readonly history: IncidentHistoryPort;
-  readonly incidents: Pick<IncidentStorePort, 'loadMany'>;
+  /** Read without saved notice text, so a chunk stays far below the 4 MiB limit. */
+  readonly incidents: Pick<IncidentStorePort, 'loadReports'>;
   readonly profiles: Pick<ProfileStorePort, 'get'>;
   readonly access: Pick<AccessPort, 'forSite' | 'forProject'>;
   readonly regimes: readonly Regime[];
@@ -54,31 +55,30 @@ const hasLabel = (incident: TrackedIncident, label: string) =>
  */
 export function createPortfolioService(deps: PortfolioDeps): PortfolioService {
   /**
-   * Who may read which incidents: everything for a Jira admin or a role held
-   * through a group; otherwise only projects where a project role grants one.
+   * Where the caller may read: everywhere for a Jira admin or a role held
+   * through a group; otherwise the projects where a project role grants one,
+   * found before searching so the limit counts only incidents they may read.
+   * Someone who holds such a role nowhere is refused.
    */
-  async function readable(accountId: string, found: readonly TrackedIncident[]) {
+  async function readable(
+    accountId: string,
+  ): Promise<{ scope: 'site' } | { scope: 'projects'; projectKeys: readonly string[] }> {
     const site = await deps.access.forSite({ accountId });
-    if (allows('portfolio.view', { ...site, canEditIssues: false })) {
-      return { scope: 'site' as const, incidents: found };
-    }
-    const projects = [...new Set(found.map((incident) => incident.projectKey))];
-    const granted = new Set<string>();
-    for (const projectKey of projects) {
-      const access = await deps.access.forProject({ accountId, projectKey });
-      if (allows('portfolio.view', access)) granted.add(projectKey);
-    }
-    // Nothing found reveals nothing; something found that none of it may be read is a refusal.
-    if (projects.length > 0 && granted.size === 0) throw new PermissionError(NO_ROLE);
-    return {
-      scope: 'projects' as const,
-      incidents: found.filter((incident) => granted.has(incident.projectKey)),
-    };
+    if (allows('portfolio.view', { ...site, canEditIssues: false })) return { scope: 'site' };
+    const projects = await deps.history.incidentProjects();
+    const granted = await Promise.all(
+      projects.map(async (projectKey) =>
+        allows('portfolio.view', await deps.access.forProject({ accountId, projectKey })),
+      ),
+    );
+    const projectKeys = projects.filter((_, index) => granted[index] === true);
+    if (projectKeys.length === 0) throw new PermissionError(NO_ROLE);
+    return { scope: 'projects', projectKeys };
   }
 
   function row(
     incident: TrackedIncident,
-    loaded: LoadedIncident,
+    loaded: ReportedIncident,
     profile: EntityProfile,
     now: string,
   ): PortfolioIncident {
@@ -109,14 +109,22 @@ export function createPortfolioService(deps: PortfolioDeps): PortfolioService {
     async get(accountId, request) {
       const now = deps.now();
       const period = periodOf(request.period, now, request.zone ?? 'UTC');
-      const profile = await deps.profiles.get();
+      const [profile, where] = await Promise.all([deps.profiles.get(), readable(accountId)]);
       const search = profile
-        ? await deps.history.createdBetween(period.start, period.end, LIMIT)
+        ? await deps.history.createdBetween(
+            period.start,
+            period.end,
+            LIMIT,
+            ...(where.scope === 'projects' ? [where.projectKeys] : []),
+          )
         : { incidents: [], capped: false };
-      const { scope, incidents: visible } = await readable(accountId, search.incidents);
-      const drills = visible.filter((incident) => hasLabel(incident, CLOCKWORK_LABELS.drill));
-      const counted = visible.filter((incident) => !drills.includes(incident));
-      const loaded = await deps.incidents.loadMany(counted.map((incident) => incident.id));
+      const drills = search.incidents.filter((incident) =>
+        hasLabel(incident, CLOCKWORK_LABELS.drill),
+      );
+      const counted = search.incidents.filter((incident) => !drills.includes(incident));
+      // Every incident is evaluated, events or none, exactly as its board is:
+      // provisional clocks run from awareness before anyone decides (ADR-17).
+      const loaded = await deps.incidents.loadReports(counted.map((incident) => incident.id));
       const rows = profile
         ? counted.flatMap((incident, index) => {
             const records = loaded[index];
@@ -127,7 +135,7 @@ export function createPortfolioService(deps: PortfolioDeps): PortfolioService {
         generatedAt: now,
         period,
         profile: profile ? 'ready' : 'missing',
-        scope,
+        scope: where.scope,
         limit: LIMIT,
         truncated: search.capped,
         excluded: { drill: drills.length },

@@ -49,18 +49,28 @@ describe('which obligations are still owed (F11)', () => {
   });
 });
 
-describe('which obligations keep an incident from closing (F11 workflow guard)', () => {
-  it('blocks on what is still owed and not paused', () => {
-    expect(blocksClosing(view('overdue'))).toBe(true);
-    expect(blocksClosing(view('needs_decision'))).toBe(true);
+describe('which obligations keep an incident from closing (F11 workflow guard, ADR-40)', () => {
+  it.each<ObligationState>(['needs_decision', 'running', 'due_soon', 'overdue'])(
+    'blocks on a hard deadline that is owed now: %s',
+    (state) => {
+      expect(blocksClosing(view(state))).toBe(true);
+    },
+  );
+
+  it.each<ObligationState>(['not_started', 'paused', 'submitted', 'not_required'])(
+    'lets %s through: nothing is owed by a deadline now',
+    (state) => {
+      expect(blocksClosing(view(state))).toBe(false);
+    },
+  );
+
+  it('lets a soft target through, running or passed', () => {
+    expect(blocksClosing({ ...view('target'), mode: 'soft' })).toBe(false);
+    expect(blocksClosing({ ...view('target_passed'), mode: 'soft' })).toBe(false);
+    expect(blocksClosing({ ...view('needs_decision'), mode: 'soft' })).toBe(false);
   });
 
-  it('lets a paused obligation through: the pause is a recorded legal hold', () => {
-    expect(blocksClosing(view('paused'))).toBe(false);
-  });
-
-  it('lets a filed or not-required obligation through', () => {
-    expect(blocksClosing(view('submitted'))).toBe(false);
+  it('lets a deadline missed before a downgrade through: nobody can act on it any more', () => {
     expect(blocksClosing(view('overdue', '2026-11-14T05:44:00.000Z'))).toBe(false);
   });
 });

@@ -67,7 +67,7 @@ export const SETTINGS_COPY = {
         'Add a validator and choose “Clockwork – no open regulatory obligations”. Save, then publish the workflow.',
       ],
       behaviour:
-        'The transition is refused while any obligation needs a decision or a submission, and the message names them and points to the Clockwork panel. Paused, filed and not-required obligations do not block, nor do drill incidents or incidents Clockwork has no record of. If Clockwork cannot read its data, the transition goes through and the error is logged, so an outage never stops a team closing incidents.',
+        'The transition is refused while the incident owes a statutory deadline now: a decision needed, or a notice running, due soon or overdue. The message names them and points to the Clockwork panel. Reports waiting on an earlier one, soft targets, paused, filed and not-required obligations do not block, nor do drill incidents. If Clockwork cannot read its data, the transition goes through and the error is logged, so an outage never stops a team closing incidents.',
       stepsLabel: 'How to add the workflow guard',
     },
     rules: {

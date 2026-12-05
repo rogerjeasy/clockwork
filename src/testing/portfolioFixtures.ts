@@ -209,24 +209,31 @@ export async function portfolioStore(): Promise<MemoryIncidentStore> {
   return store;
 }
 
-/** Jira's search as the user: the incidents created in the period, newest first. */
+/**
+ * Jira's search as the user: the incidents created in the period, newest
+ * first, in the projects named; and the projects that hold incidents.
+ */
 export function fakeHistory(
   incidents: readonly TrackedIncident[] = PORTFOLIO_INCIDENTS,
   capped = false,
-): IncidentHistoryPort & { readonly asked: string[][] } {
-  const asked: string[][] = [];
+): IncidentHistoryPort & { readonly asked: (readonly string[])[] } {
+  const asked: (readonly string[])[] = [];
   return {
     asked,
-    createdBetween(start, end) {
-      asked.push([start, end]);
+    createdBetween(start, end, _limit, projectKeys) {
+      asked.push([start, end, ...(projectKeys ?? [])]);
       const found = incidents
         .filter(
           (incident) =>
             toEpochMs(incident.createdAt) >= toEpochMs(start) &&
-            toEpochMs(incident.createdAt) < toEpochMs(end),
+            toEpochMs(incident.createdAt) < toEpochMs(end) &&
+            (projectKeys === undefined || projectKeys.includes(incident.projectKey)),
         )
         .toSorted((a, b) => toEpochMs(b.createdAt) - toEpochMs(a.createdAt));
       return Promise.resolve({ incidents: found, capped });
+    },
+    incidentProjects() {
+      return Promise.resolve([...new Set(incidents.map((incident) => incident.projectKey))]);
     },
   };
 }

@@ -75,7 +75,10 @@ describe('getBoard without an entity profile', () => {
 describe('getBoard for an incident in a Done status (F11 soft guard)', () => {
   it('says how many obligations are still open, since closing it stopped no clock', async () => {
     const board = await service({ done: true }).clocks.getBoard('INC-412', 'acc-tomasz');
-    expect(board.closedWithOpen).toEqual({ open: 11 });
+    // Nothing decided: the nine hard deadlines block; the two soft targets do not (ADR-40).
+    expect(board.closedWithOpen).toEqual({ open: 9 });
+    const soft = board.obligations.filter((o) => o.mode === 'soft');
+    expect(soft).toHaveLength(2);
   });
 
   it('says nothing while the incident is open', async () => {
