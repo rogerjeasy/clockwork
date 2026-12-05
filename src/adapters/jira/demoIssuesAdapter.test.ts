@@ -9,6 +9,7 @@ import demoState from './fixtures/issue-demo-state.json';
 import property from './fixtures/issue-property-demo.json';
 import myself from './fixtures/myself-app.json';
 import projectCreated from './fixtures/project-created.json';
+import templateMissing from './fixtures/project-template-missing.json';
 import labelled from './fixtures/search-created-by-app.json';
 import transitions from './fixtures/issue-transitions.json';
 
@@ -256,21 +257,71 @@ describe('DemoIssues.appAccountId (F12)', () => {
 describe('ServiceProject.createItsmProject (F12)', () => {
   const input = { key: 'INC', name: 'Incidents', leadAccountId: 'acc-admin' };
 
+  const templates = (calls: { body: unknown }[]) =>
+    calls.map((call) => (call.body as { projectTemplateKey: string }).projectTemplateKey);
+
   it('creates a service project from the IT service management template, led by the caller', async () => {
     const { projects, calls } = returning(jsonResponse(201, projectCreated));
     await expect(projects.createItsmProject(input)).resolves.toEqual({ id: '10040', key: 'INC' });
-    expect(calls()[0]).toEqual({
-      path: '/rest/api/3/project',
-      method: 'POST',
-      body: {
-        key: 'INC',
-        name: 'Incidents',
-        projectTypeKey: 'service_desk',
-        projectTemplateKey: 'com.atlassian.servicedesk:simplified-it-service-management',
-        leadAccountId: 'acc-admin',
-        assigneeType: 'UNASSIGNED',
+    expect(calls()).toEqual([
+      {
+        path: '/rest/api/3/project',
+        method: 'POST',
+        body: {
+          key: 'INC',
+          name: 'Incidents',
+          projectTypeKey: 'service_desk',
+          projectTemplateKey:
+            'com.atlassian.servicedesk:simplified-it-service-management-operations',
+          leadAccountId: 'acc-admin',
+          assigneeType: 'UNASSIGNED',
+        },
       },
-    });
+    ]);
+  });
+
+  it('tries the next IT service management template only when Jira says the template does not exist', async () => {
+    const { projects, calls } = returning(
+      jsonResponse(400, templateMissing),
+      jsonResponse(201, projectCreated),
+    );
+    await expect(projects.createItsmProject(input)).resolves.toEqual({ id: '10040', key: 'INC' });
+    expect(templates(calls())).toEqual([
+      'com.atlassian.servicedesk:simplified-it-service-management-operations',
+      'com.atlassian.servicedesk:simplified-it-service-management',
+    ]);
+  });
+
+  it('says it could not create the project once no template exists on the site', async () => {
+    const { projects, calls } = returning(
+      jsonResponse(400, templateMissing),
+      jsonResponse(400, templateMissing),
+      jsonResponse(400, templateMissing),
+    );
+    await expect(projects.createItsmProject(input)).rejects.toThrow(
+      'Jira did not create the project',
+    );
+    expect(templates(calls())).toEqual([
+      'com.atlassian.servicedesk:simplified-it-service-management-operations',
+      'com.atlassian.servicedesk:simplified-it-service-management',
+      'com.atlassian.servicedesk:simplified-it-service-management-basic',
+    ]);
+  });
+
+  it('never tries another template after a key or name error, or any other failure', async () => {
+    const keyTaken = returning(
+      jsonResponse(400, { ...templateMissing, errors: { projectKey: 'taken' } }),
+    );
+    await expect(keyTaken.projects.createItsmProject(input)).rejects.toThrow(
+      'already uses the key',
+    );
+    expect(keyTaken.calls()).toHaveLength(1);
+    const other = returning(jsonResponse(400, { errorMessages: ['Something else.'], errors: {} }));
+    await expect(other.projects.createItsmProject(input)).rejects.toBeInstanceOf(ValidationError);
+    expect(other.calls()).toHaveLength(1);
+    const down = returning(jsonResponse(503, null));
+    await expect(down.projects.createItsmProject(input)).rejects.toBeInstanceOf(Error);
+    expect(down.calls()).toHaveLength(1);
   });
 
   it('says in its own words when the key or the name is taken', async () => {
