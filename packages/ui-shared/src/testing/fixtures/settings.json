@@ -86,6 +86,69 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null
         }
       ]
     },
@@ -267,6 +330,69 @@
           "version": "2027.03",
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
           "effectiveTo": null
         }
       ]
@@ -472,6 +598,69 @@
           "version": "2027.03",
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
           "effectiveTo": null
         }
       ]
@@ -726,6 +915,69 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null
         }
       ],
       "canEdit": true,
@@ -779,6 +1031,69 @@
           "version": "2027.03",
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
           "effectiveTo": null
         }
       ],
@@ -1002,6 +1317,69 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null
         }
       ],
       "canEdit": true,
@@ -1224,6 +1602,69 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null
         }
       ],
       "canEdit": false,
@@ -1445,6 +1886,69 @@
           "version": "2027.03",
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
           "effectiveTo": null
         }
       ],
@@ -1708,6 +2212,69 @@
           "version": "2027.03",
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
           "effectiveTo": null
         }
       ],
@@ -2207,6 +2774,104 @@
               }
             ]
           }
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null,
+          "obligations": 3,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
         }
       ]
     },
@@ -2283,6 +2948,104 @@
             "appliesTo": [],
             "upcoming": []
           }
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null,
+          "obligations": 3,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
         }
       ]
     },
@@ -2302,536 +3065,7 @@
           "name": "Northwind Holdings Inc."
         }
       ],
-      "regime": {
-        "$schema": "../schema/regime.schema.json",
-        "id": "eu-dora",
-        "version": "2026.10",
-        "name": "DORA major ICT-related incident reporting",
-        "short_name": "DORA",
-        "jurisdiction": "EU",
-        "effective_from": "2025-01-17",
-        "effective_to": null,
-        "citations": [
-          {
-            "id": "dora-19",
-            "ref": "Regulation (EU) 2022/2554 Art. 19(4)",
-            "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
-          },
-          {
-            "id": "dora-2",
-            "ref": "Regulation (EU) 2022/2554 Art. 2(1) (scope)",
-            "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
-          },
-          {
-            "id": "rts-5-1a",
-            "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
-          },
-          {
-            "id": "rts-5-1b",
-            "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
-          },
-          {
-            "id": "rts-5-1c",
-            "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
-          },
-          {
-            "id": "rts-5-2",
-            "ref": "CDR (EU) 2025/301 Art. 5(2)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
-          },
-          {
-            "id": "rts-5-4",
-            "ref": "CDR (EU) 2025/301 Art. 5(4)-(5)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
-          },
-          {
-            "id": "cls-6",
-            "ref": "CDR (EU) 2024/1772 Art. 6 (critical services affected)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
-          },
-          {
-            "id": "cls-8-1",
-            "ref": "CDR (EU) 2024/1772 Art. 8(1) (major incident)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
-          },
-          {
-            "id": "cls-8-2",
-            "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
-          },
-          {
-            "id": "cls-9-1",
-            "ref": "CDR (EU) 2024/1772 Art. 9(1) (clients, counterparts and transactions)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
-          },
-          {
-            "id": "cls-9-2",
-            "ref": "CDR (EU) 2024/1772 Art. 9(2) (reputational impact)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
-          },
-          {
-            "id": "cls-9-3",
-            "ref": "CDR (EU) 2024/1772 Art. 9(3) (duration and service downtime)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
-          },
-          {
-            "id": "cls-9-4",
-            "ref": "CDR (EU) 2024/1772 Art. 9(4) (geographical spread)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
-          },
-          {
-            "id": "cls-9-5",
-            "ref": "CDR (EU) 2024/1772 Art. 9(5) (data losses)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
-          },
-          {
-            "id": "cls-9-6",
-            "ref": "CDR (EU) 2024/1772 Art. 9(6) (economic impact)",
-            "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
-          },
-          {
-            "id": "dora-18-1c",
-            "ref": "Regulation (EU) 2022/2554 Art. 18(1)(c)",
-            "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
-          }
-        ],
-        "applicability": {
-          "all": [
-            {
-              "fact": "entity.sectorTags",
-              "op": "anyOf",
-              "value": [
-                "credit_institution",
-                "payment_institution",
-                "aisp",
-                "emi",
-                "investment_firm",
-                "casp",
-                "art_issuer",
-                "csd",
-                "ccp",
-                "trading_venue",
-                "trade_repository",
-                "aifm",
-                "ucits_manco",
-                "drsp",
-                "insurer",
-                "reinsurer",
-                "insurance_intermediary",
-                "iorp",
-                "cra",
-                "benchmark_administrator",
-                "crowdfunding_provider",
-                "securitisation_repository"
-              ]
-            },
-            {
-              "fact": "entity.jurisdictions",
-              "op": "anyOf",
-              "value": [
-                "EU"
-              ]
-            }
-          ]
-        },
-        "trigger": {
-          "decision_kind": "classification",
-          "outcomes": [
-            {
-              "id": "major",
-              "label": "Major ICT-related incident",
-              "notifiable": true
-            },
-            {
-              "id": "not_major",
-              "label": "Not a major ICT-related incident",
-              "notifiable": false
-            }
-          ],
-          "checklist": {
-            "tests": [
-              {
-                "id": "critical_services",
-                "label": "Critical services affected: critical or important functions, authorised or supervised services, or successful malicious access",
-                "citation": "cls-6",
-                "when": {
-                  "any": [
-                    {
-                      "fact": "incident.criticalServicesAffected",
-                      "op": "eq",
-                      "value": true
-                    },
-                    {
-                      "fact": "incident.supervisedServicesAffected",
-                      "op": "eq",
-                      "value": true
-                    },
-                    {
-                      "all": [
-                        {
-                          "fact": "incident.unauthorisedAccess",
-                          "op": "anyOf",
-                          "value": [
-                            "confirmed"
-                          ]
-                        },
-                        {
-                          "fact": "incident.maliciousIntent",
-                          "op": "anyOf",
-                          "value": [
-                            "confirmed"
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "malicious_access",
-                "label": "Successful, malicious and unauthorised access that may result in data losses",
-                "citation": "cls-9-5",
-                "when": {
-                  "all": [
-                    {
-                      "fact": "incident.unauthorisedAccess",
-                      "op": "anyOf",
-                      "value": [
-                        "confirmed"
-                      ]
-                    },
-                    {
-                      "fact": "incident.maliciousIntent",
-                      "op": "anyOf",
-                      "value": [
-                        "confirmed"
-                      ]
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "clients",
-                "label": "Clients, counterparts or transactions: more than 10 % of clients of the service, more than 100 000 clients, more than 30 % of counterparts, more than 10 % of daily transactions or their value, or relevant clients affected",
-                "citation": "cls-9-1",
-                "when": {
-                  "any": [
-                    {
-                      "fact": "incident.clientsAffectedPercent",
-                      "op": "gt",
-                      "value": 10
-                    },
-                    {
-                      "fact": "incident.clientsAffected",
-                      "op": "gt",
-                      "value": 100000
-                    },
-                    {
-                      "fact": "incident.counterpartiesAffectedPercent",
-                      "op": "gt",
-                      "value": 30
-                    },
-                    {
-                      "fact": "incident.transactionsAffectedPercent",
-                      "op": "gt",
-                      "value": 10
-                    },
-                    {
-                      "fact": "incident.transactionValueAffectedPercent",
-                      "op": "gt",
-                      "value": 10
-                    },
-                    {
-                      "fact": "incident.relevantClientsAffected",
-                      "op": "eq",
-                      "value": true
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "reputation",
-                "label": "Reputational impact: media, repeated complaints, regulatory requirements at risk, or likely loss of clients",
-                "citation": "cls-9-2",
-                "when": {
-                  "fact": "incident.reputationalImpact",
-                  "op": "anyOf",
-                  "value": [
-                    "media",
-                    "complaints",
-                    "regulatory_requirements",
-                    "client_loss"
-                  ]
-                }
-              },
-              {
-                "id": "duration",
-                "label": "Duration longer than 24 hours, or downtime longer than 2 hours for services supporting critical or important functions",
-                "citation": "cls-9-3",
-                "when": {
-                  "any": [
-                    {
-                      "fact": "incident.durationHours",
-                      "op": "gt",
-                      "value": 24
-                    },
-                    {
-                      "fact": "incident.downtimeHours",
-                      "op": "gt",
-                      "value": 2
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "geography",
-                "label": "Impact in two or more Member States",
-                "citation": "cls-9-4",
-                "when": {
-                  "fact": "incident.memberStatesAffected",
-                  "op": "gte",
-                  "value": 2
-                }
-              },
-              {
-                "id": "data_losses",
-                "label": "Data losses with an adverse impact on business objectives or regulatory requirements",
-                "citation": "cls-9-5",
-                "when": {
-                  "all": [
-                    {
-                      "fact": "incident.dataImpact",
-                      "op": "anyOf",
-                      "value": [
-                        "availability",
-                        "authenticity",
-                        "integrity",
-                        "confidentiality"
-                      ]
-                    },
-                    {
-                      "fact": "incident.dataImpactAdverse",
-                      "op": "eq",
-                      "value": true
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "economic",
-                "label": "Costs and losses above EUR 100 000",
-                "citation": "cls-9-6",
-                "when": {
-                  "fact": "incident.economicImpactEur",
-                  "op": "gt",
-                  "value": 100000
-                }
-              }
-            ],
-            "rule": {
-              "all": [
-                {
-                  "test": "critical_services"
-                },
-                {
-                  "any": [
-                    {
-                      "test": "malicious_access"
-                    },
-                    {
-                      "at_least": 2,
-                      "of": [
-                        {
-                          "test": "clients"
-                        },
-                        {
-                          "test": "reputation"
-                        },
-                        {
-                          "test": "duration"
-                        },
-                        {
-                          "test": "geography"
-                        },
-                        {
-                          "test": "data_losses"
-                        },
-                        {
-                          "test": "economic"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            "verdict": {
-              "met": "major",
-              "not_met": "not_major"
-            },
-            "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
-            "notes": [
-              {
-                "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
-                "citation": "cls-8-2"
-              },
-              {
-                "text": "DORA Art. 18(1)(c) speaks of more than two Member States; the operative threshold in CDR 2024/1772 Art. 9(4) is two or more, which Clockwork applies.",
-                "citation": "dora-18-1c"
-              }
-            ]
-          }
-        },
-        "obligations": [
-          {
-            "kind": "initial",
-            "label": "Initial notification",
-            "counterpart": {
-              "regulator": "dora"
-            },
-            "owner_role": "compliance",
-            "approvals": [
-              "legal"
-            ],
-            "clocks": [
-              {
-                "id": "from_classification",
-                "label": "4 h from classification",
-                "anchor": {
-                  "event": "decision"
-                },
-                "duration": {
-                  "amount": 4,
-                  "unit": "hours"
-                },
-                "backstop": false,
-                "mode": "hard",
-                "pausable": false,
-                "citation": "rts-5-1a"
-              },
-              {
-                "id": "from_awareness",
-                "label": "24 h from awareness",
-                "anchor": {
-                  "event": "awareness"
-                },
-                "duration": {
-                  "amount": 24,
-                  "unit": "hours"
-                },
-                "backstop": true,
-                "mode": "hard",
-                "pausable": false,
-                "citation": "rts-5-2"
-              }
-            ],
-            "due": "earliest",
-            "closed_day_relief": {
-              "until": "12:00",
-              "unless": {
-                "fact": "entity.sectorTags",
-                "op": "anyOf",
-                "value": [
-                  "credit_institution",
-                  "ccp",
-                  "trading_venue",
-                  "nis2_essential",
-                  "nis2_important"
-                ]
-              },
-              "citation": "rts-5-4"
-            }
-          },
-          {
-            "kind": "intermediate",
-            "label": "Intermediate report",
-            "counterpart": {
-              "regulator": "dora"
-            },
-            "owner_role": "compliance",
-            "approvals": [
-              "legal"
-            ],
-            "clocks": [
-              {
-                "id": "from_initial",
-                "label": "72 h from the initial notification",
-                "anchor": {
-                  "event": "submission",
-                  "of": "initial"
-                },
-                "duration": {
-                  "amount": 72,
-                  "unit": "hours"
-                },
-                "backstop": false,
-                "mode": "hard",
-                "pausable": false,
-                "citation": "rts-5-1b"
-              }
-            ],
-            "due": "earliest",
-            "closed_day_relief": {
-              "until": "12:00",
-              "unless": {
-                "fact": "entity.sectorTags",
-                "op": "anyOf",
-                "value": [
-                  "credit_institution",
-                  "ccp",
-                  "trading_venue",
-                  "nis2_essential",
-                  "nis2_important"
-                ]
-              },
-              "citation": "rts-5-4"
-            }
-          },
-          {
-            "kind": "final",
-            "label": "Final report",
-            "counterpart": {
-              "regulator": "dora"
-            },
-            "owner_role": "compliance",
-            "approvals": [
-              "legal",
-              "compliance"
-            ],
-            "clocks": [
-              {
-                "id": "from_intermediate",
-                "label": "1 month from the intermediate report",
-                "anchor": {
-                  "event": "submission",
-                  "of": "intermediate"
-                },
-                "duration": {
-                  "amount": 1,
-                  "unit": "months"
-                },
-                "backstop": false,
-                "mode": "hard",
-                "pausable": false,
-                "citation": "rts-5-1c"
-              }
-            ],
-            "due": "earliest",
-            "closed_day_relief": {
-              "until": "12:00",
-              "citation": "rts-5-4"
-            }
-          }
-        ],
-        "escalation_thresholds": [
-          0.5,
-          0.75,
-          0.9
-        ]
-      },
+      "document": "{\"$schema\":\"../schema/regime.schema.json\",\"id\":\"eu-dora\",\"version\":\"2026.10\",\"name\":\"DORA major ICT-related incident reporting\",\"short_name\":\"DORA\",\"jurisdiction\":\"EU\",\"effective_from\":\"2025-01-17\",\"effective_to\":null,\"citations\":[{\"id\":\"dora-19\",\"ref\":\"Regulation (EU) 2022/2554 Art. 19(4)\",\"url\":\"https://eur-lex.europa.eu/eli/reg/2022/2554/oj\"},{\"id\":\"dora-2\",\"ref\":\"Regulation (EU) 2022/2554 Art. 2(1) (scope)\",\"url\":\"https://eur-lex.europa.eu/eli/reg/2022/2554/oj\"},{\"id\":\"rts-5-1a\",\"ref\":\"CDR (EU) 2025/301 Art. 5(1)(a)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2025/301/oj\"},{\"id\":\"rts-5-1b\",\"ref\":\"CDR (EU) 2025/301 Art. 5(1)(b)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2025/301/oj\"},{\"id\":\"rts-5-1c\",\"ref\":\"CDR (EU) 2025/301 Art. 5(1)(c)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2025/301/oj\"},{\"id\":\"rts-5-2\",\"ref\":\"CDR (EU) 2025/301 Art. 5(2)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2025/301/oj\"},{\"id\":\"rts-5-4\",\"ref\":\"CDR (EU) 2025/301 Art. 5(4)-(5)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2025/301/oj\"},{\"id\":\"cls-6\",\"ref\":\"CDR (EU) 2024/1772 Art. 6 (critical services affected)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj\"},{\"id\":\"cls-8-1\",\"ref\":\"CDR (EU) 2024/1772 Art. 8(1) (major incident)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj\"},{\"id\":\"cls-8-2\",\"ref\":\"CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj\"},{\"id\":\"cls-9-1\",\"ref\":\"CDR (EU) 2024/1772 Art. 9(1) (clients, counterparts and transactions)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj\"},{\"id\":\"cls-9-2\",\"ref\":\"CDR (EU) 2024/1772 Art. 9(2) (reputational impact)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj\"},{\"id\":\"cls-9-3\",\"ref\":\"CDR (EU) 2024/1772 Art. 9(3) (duration and service downtime)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj\"},{\"id\":\"cls-9-4\",\"ref\":\"CDR (EU) 2024/1772 Art. 9(4) (geographical spread)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj\"},{\"id\":\"cls-9-5\",\"ref\":\"CDR (EU) 2024/1772 Art. 9(5) (data losses)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj\"},{\"id\":\"cls-9-6\",\"ref\":\"CDR (EU) 2024/1772 Art. 9(6) (economic impact)\",\"url\":\"https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj\"},{\"id\":\"dora-18-1c\",\"ref\":\"Regulation (EU) 2022/2554 Art. 18(1)(c)\",\"url\":\"https://eur-lex.europa.eu/eli/reg/2022/2554/oj\"}],\"applicability\":{\"all\":[{\"fact\":\"entity.sectorTags\",\"op\":\"anyOf\",\"value\":[\"credit_institution\",\"payment_institution\",\"aisp\",\"emi\",\"investment_firm\",\"casp\",\"art_issuer\",\"csd\",\"ccp\",\"trading_venue\",\"trade_repository\",\"aifm\",\"ucits_manco\",\"drsp\",\"insurer\",\"reinsurer\",\"insurance_intermediary\",\"iorp\",\"cra\",\"benchmark_administrator\",\"crowdfunding_provider\",\"securitisation_repository\"]},{\"fact\":\"entity.jurisdictions\",\"op\":\"anyOf\",\"value\":[\"EU\"]}]},\"trigger\":{\"decision_kind\":\"classification\",\"outcomes\":[{\"id\":\"major\",\"label\":\"Major ICT-related incident\",\"notifiable\":true},{\"id\":\"not_major\",\"label\":\"Not a major ICT-related incident\",\"notifiable\":false}],\"checklist\":{\"tests\":[{\"id\":\"critical_services\",\"label\":\"Critical services affected: critical or important functions, authorised or supervised services, or successful malicious access\",\"citation\":\"cls-6\",\"when\":{\"any\":[{\"fact\":\"incident.criticalServicesAffected\",\"op\":\"eq\",\"value\":true},{\"fact\":\"incident.supervisedServicesAffected\",\"op\":\"eq\",\"value\":true},{\"all\":[{\"fact\":\"incident.unauthorisedAccess\",\"op\":\"anyOf\",\"value\":[\"confirmed\"]},{\"fact\":\"incident.maliciousIntent\",\"op\":\"anyOf\",\"value\":[\"confirmed\"]}]}]}},{\"id\":\"malicious_access\",\"label\":\"Successful, malicious and unauthorised access that may result in data losses\",\"citation\":\"cls-9-5\",\"when\":{\"all\":[{\"fact\":\"incident.unauthorisedAccess\",\"op\":\"anyOf\",\"value\":[\"confirmed\"]},{\"fact\":\"incident.maliciousIntent\",\"op\":\"anyOf\",\"value\":[\"confirmed\"]}]}},{\"id\":\"clients\",\"label\":\"Clients, counterparts or transactions: more than 10 % of clients of the service, more than 100 000 clients, more than 30 % of counterparts, more than 10 % of daily transactions or their value, or relevant clients affected\",\"citation\":\"cls-9-1\",\"when\":{\"any\":[{\"fact\":\"incident.clientsAffectedPercent\",\"op\":\"gt\",\"value\":10},{\"fact\":\"incident.clientsAffected\",\"op\":\"gt\",\"value\":100000},{\"fact\":\"incident.counterpartiesAffectedPercent\",\"op\":\"gt\",\"value\":30},{\"fact\":\"incident.transactionsAffectedPercent\",\"op\":\"gt\",\"value\":10},{\"fact\":\"incident.transactionValueAffectedPercent\",\"op\":\"gt\",\"value\":10},{\"fact\":\"incident.relevantClientsAffected\",\"op\":\"eq\",\"value\":true}]}},{\"id\":\"reputation\",\"label\":\"Reputational impact: media, repeated complaints, regulatory requirements at risk, or likely loss of clients\",\"citation\":\"cls-9-2\",\"when\":{\"fact\":\"incident.reputationalImpact\",\"op\":\"anyOf\",\"value\":[\"media\",\"complaints\",\"regulatory_requirements\",\"client_loss\"]}},{\"id\":\"duration\",\"label\":\"Duration longer than 24 hours, or downtime longer than 2 hours for services supporting critical or important functions\",\"citation\":\"cls-9-3\",\"when\":{\"any\":[{\"fact\":\"incident.durationHours\",\"op\":\"gt\",\"value\":24},{\"fact\":\"incident.downtimeHours\",\"op\":\"gt\",\"value\":2}]}},{\"id\":\"geography\",\"label\":\"Impact in two or more Member States\",\"citation\":\"cls-9-4\",\"when\":{\"fact\":\"incident.memberStatesAffected\",\"op\":\"gte\",\"value\":2}},{\"id\":\"data_losses\",\"label\":\"Data losses with an adverse impact on business objectives or regulatory requirements\",\"citation\":\"cls-9-5\",\"when\":{\"all\":[{\"fact\":\"incident.dataImpact\",\"op\":\"anyOf\",\"value\":[\"availability\",\"authenticity\",\"integrity\",\"confidentiality\"]},{\"fact\":\"incident.dataImpactAdverse\",\"op\":\"eq\",\"value\":true}]}},{\"id\":\"economic\",\"label\":\"Costs and losses above EUR 100 000\",\"citation\":\"cls-9-6\",\"when\":{\"fact\":\"incident.economicImpactEur\",\"op\":\"gt\",\"value\":100000}}],\"rule\":{\"all\":[{\"test\":\"critical_services\"},{\"any\":[{\"test\":\"malicious_access\"},{\"at_least\":2,\"of\":[{\"test\":\"clients\"},{\"test\":\"reputation\"},{\"test\":\"duration\"},{\"test\":\"geography\"},{\"test\":\"data_losses\"},{\"test\":\"economic\"}]}]}]},\"verdict\":{\"met\":\"major\",\"not_met\":\"not_major\"},\"reading\":\"Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.\",\"notes\":[{\"text\":\"Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.\",\"citation\":\"cls-8-2\"},{\"text\":\"DORA Art. 18(1)(c) speaks of more than two Member States; the operative threshold in CDR 2024/1772 Art. 9(4) is two or more, which Clockwork applies.\",\"citation\":\"dora-18-1c\"}]}},\"obligations\":[{\"kind\":\"initial\",\"label\":\"Initial notification\",\"counterpart\":{\"regulator\":\"dora\"},\"owner_role\":\"compliance\",\"approvals\":[\"legal\"],\"clocks\":[{\"id\":\"from_classification\",\"label\":\"4 h from classification\",\"anchor\":{\"event\":\"decision\"},\"duration\":{\"amount\":4,\"unit\":\"hours\"},\"backstop\":false,\"mode\":\"hard\",\"pausable\":false,\"citation\":\"rts-5-1a\"},{\"id\":\"from_awareness\",\"label\":\"24 h from awareness\",\"anchor\":{\"event\":\"awareness\"},\"duration\":{\"amount\":24,\"unit\":\"hours\"},\"backstop\":true,\"mode\":\"hard\",\"pausable\":false,\"citation\":\"rts-5-2\"}],\"due\":\"earliest\",\"closed_day_relief\":{\"until\":\"12:00\",\"unless\":{\"fact\":\"entity.sectorTags\",\"op\":\"anyOf\",\"value\":[\"credit_institution\",\"ccp\",\"trading_venue\",\"nis2_essential\",\"nis2_important\"]},\"citation\":\"rts-5-4\"}},{\"kind\":\"intermediate\",\"label\":\"Intermediate report\",\"counterpart\":{\"regulator\":\"dora\"},\"owner_role\":\"compliance\",\"approvals\":[\"legal\"],\"clocks\":[{\"id\":\"from_initial\",\"label\":\"72 h from the initial notification\",\"anchor\":{\"event\":\"submission\",\"of\":\"initial\"},\"duration\":{\"amount\":72,\"unit\":\"hours\"},\"backstop\":false,\"mode\":\"hard\",\"pausable\":false,\"citation\":\"rts-5-1b\"}],\"due\":\"earliest\",\"closed_day_relief\":{\"until\":\"12:00\",\"unless\":{\"fact\":\"entity.sectorTags\",\"op\":\"anyOf\",\"value\":[\"credit_institution\",\"ccp\",\"trading_venue\",\"nis2_essential\",\"nis2_important\"]},\"citation\":\"rts-5-4\"}},{\"kind\":\"final\",\"label\":\"Final report\",\"counterpart\":{\"regulator\":\"dora\"},\"owner_role\":\"compliance\",\"approvals\":[\"legal\",\"compliance\"],\"clocks\":[{\"id\":\"from_intermediate\",\"label\":\"1 month from the intermediate report\",\"anchor\":{\"event\":\"submission\",\"of\":\"intermediate\"},\"duration\":{\"amount\":1,\"unit\":\"months\"},\"backstop\":false,\"mode\":\"hard\",\"pausable\":false,\"citation\":\"rts-5-1c\"}],\"due\":\"earliest\",\"closed_day_relief\":{\"until\":\"12:00\",\"citation\":\"rts-5-4\"}}],\"escalation_thresholds\":[0.5,0.75,0.9]}",
       "here": {
         "appliesTo": [
           "northwind-payments"
@@ -2855,222 +3089,7 @@
           "name": "Northwind Holdings Inc."
         }
       ],
-      "regime": {
-        "$schema": "../schema/regime.schema.json",
-        "id": "eu-gdpr",
-        "version": "2026.10",
-        "name": "GDPR personal data breach notification",
-        "short_name": "GDPR",
-        "jurisdiction": "EU",
-        "effective_from": "2018-05-25",
-        "effective_to": null,
-        "citations": [
-          {
-            "id": "gdpr-33-1",
-            "ref": "Regulation (EU) 2016/679 Art. 33(1)",
-            "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
-          },
-          {
-            "id": "gdpr-34-1",
-            "ref": "Regulation (EU) 2016/679 Art. 34(1)",
-            "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
-          },
-          {
-            "id": "gdpr-34-3",
-            "ref": "Regulation (EU) 2016/679 Art. 34(3)",
-            "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
-          },
-          {
-            "id": "edpb-9-2022",
-            "ref": "EDPB Guidelines 9/2022 on personal data breach notification, v2.0, paras 102–119",
-            "url": "https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf"
-          }
-        ],
-        "applicability": {
-          "all": [
-            {
-              "fact": "entity.sectorTags",
-              "op": "anyOf",
-              "value": [
-                "gdpr_controller"
-              ]
-            },
-            {
-              "fact": "entity.jurisdictions",
-              "op": "anyOf",
-              "value": [
-                "EU"
-              ]
-            }
-          ]
-        },
-        "trigger": {
-          "decision_kind": "data_risk",
-          "outcomes": [
-            {
-              "id": "unlikely_risk",
-              "label": "Unlikely to result in a risk to individuals",
-              "notifiable": false
-            },
-            {
-              "id": "risk",
-              "label": "Risk to individuals' rights and freedoms",
-              "notifiable": true
-            },
-            {
-              "id": "high_risk",
-              "label": "High risk to individuals",
-              "notifiable": true
-            }
-          ],
-          "checklist": {
-            "tests": [
-              {
-                "id": "personal_data",
-                "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
-                "citation": "gdpr-33-1",
-                "when": {
-                  "fact": "incident.personalDataAffected",
-                  "op": "eq",
-                  "value": true
-                },
-                "suggests": "risk"
-              },
-              {
-                "id": "special_category",
-                "label": "Special category or health data: damage should be considered likely",
-                "citation": "edpb-9-2022",
-                "when": {
-                  "fact": "incident.specialCategoryData",
-                  "op": "eq",
-                  "value": true
-                },
-                "suggests": "high_risk"
-              },
-              {
-                "id": "confidentiality",
-                "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
-                "citation": "edpb-9-2022",
-                "when": {
-                  "fact": "incident.dataImpact",
-                  "op": "anyOf",
-                  "value": [
-                    "confidentiality"
-                  ]
-                }
-              },
-              {
-                "id": "readable",
-                "label": "Data readable by others: not encrypted or otherwise unintelligible",
-                "citation": "gdpr-34-3",
-                "when": {
-                  "fact": "incident.dataEncrypted",
-                  "op": "eq",
-                  "value": false
-                }
-              },
-              {
-                "id": "individuals",
-                "label": "Individuals affected: even one can be severely impacted",
-                "citation": "edpb-9-2022",
-                "when": {
-                  "fact": "incident.individualsAffected",
-                  "op": "gt",
-                  "value": 0
-                }
-              },
-              {
-                "id": "vulnerable",
-                "label": "Children or other vulnerable individuals affected",
-                "citation": "edpb-9-2022",
-                "when": {
-                  "fact": "incident.vulnerableIndividuals",
-                  "op": "eq",
-                  "value": true
-                }
-              }
-            ],
-            "notes": [
-              {
-                "text": "The EDPB sets no numeric thresholds: weigh the type of breach, the nature, sensitivity and volume of data, ease of identification, severity of consequences and the individuals and controller concerned. If in doubt, notify.",
-                "citation": "edpb-9-2022"
-              },
-              {
-                "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
-                "citation": "gdpr-34-3"
-              }
-            ]
-          }
-        },
-        "obligations": [
-          {
-            "kind": "supervisory_authority",
-            "label": "Supervisory authority notification",
-            "counterpart": {
-              "regulator": "gdpr"
-            },
-            "owner_role": "dpo",
-            "approvals": [
-              "legal"
-            ],
-            "clocks": [
-              {
-                "id": "from_awareness",
-                "label": "72 h from awareness",
-                "anchor": {
-                  "event": "awareness"
-                },
-                "duration": {
-                  "amount": 72,
-                  "unit": "hours"
-                },
-                "backstop": false,
-                "mode": "hard",
-                "pausable": false,
-                "citation": "gdpr-33-1"
-              }
-            ],
-            "due": "earliest"
-          },
-          {
-            "kind": "data_subjects",
-            "label": "Communication to data subjects",
-            "counterpart": {
-              "party": "Affected data subjects"
-            },
-            "owner_role": "dpo",
-            "approvals": [
-              "legal"
-            ],
-            "when": [
-              "high_risk"
-            ],
-            "clocks": [
-              {
-                "id": "target",
-                "label": "Target: 48 h from the high-risk decision (no statutory period)",
-                "anchor": {
-                  "event": "decision"
-                },
-                "duration": {
-                  "amount": 48,
-                  "unit": "hours"
-                },
-                "backstop": false,
-                "mode": "soft",
-                "pausable": false,
-                "citation": "gdpr-34-1"
-              }
-            ],
-            "due": "earliest"
-          }
-        ],
-        "escalation_thresholds": [
-          0.5,
-          0.75,
-          0.9
-        ]
-      },
+      "document": "{\"$schema\":\"../schema/regime.schema.json\",\"id\":\"eu-gdpr\",\"version\":\"2026.10\",\"name\":\"GDPR personal data breach notification\",\"short_name\":\"GDPR\",\"jurisdiction\":\"EU\",\"effective_from\":\"2018-05-25\",\"effective_to\":null,\"citations\":[{\"id\":\"gdpr-33-1\",\"ref\":\"Regulation (EU) 2016/679 Art. 33(1)\",\"url\":\"https://eur-lex.europa.eu/eli/reg/2016/679/oj\"},{\"id\":\"gdpr-34-1\",\"ref\":\"Regulation (EU) 2016/679 Art. 34(1)\",\"url\":\"https://eur-lex.europa.eu/eli/reg/2016/679/oj\"},{\"id\":\"gdpr-34-3\",\"ref\":\"Regulation (EU) 2016/679 Art. 34(3)\",\"url\":\"https://eur-lex.europa.eu/eli/reg/2016/679/oj\"},{\"id\":\"edpb-9-2022\",\"ref\":\"EDPB Guidelines 9/2022 on personal data breach notification, v2.0, paras 102–119\",\"url\":\"https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf\"}],\"applicability\":{\"all\":[{\"fact\":\"entity.sectorTags\",\"op\":\"anyOf\",\"value\":[\"gdpr_controller\"]},{\"fact\":\"entity.jurisdictions\",\"op\":\"anyOf\",\"value\":[\"EU\"]}]},\"trigger\":{\"decision_kind\":\"data_risk\",\"outcomes\":[{\"id\":\"unlikely_risk\",\"label\":\"Unlikely to result in a risk to individuals\",\"notifiable\":false},{\"id\":\"risk\",\"label\":\"Risk to individuals' rights and freedoms\",\"notifiable\":true},{\"id\":\"high_risk\",\"label\":\"High risk to individuals\",\"notifiable\":true}],\"checklist\":{\"tests\":[{\"id\":\"personal_data\",\"label\":\"A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk\",\"citation\":\"gdpr-33-1\",\"when\":{\"fact\":\"incident.personalDataAffected\",\"op\":\"eq\",\"value\":true},\"suggests\":\"risk\"},{\"id\":\"special_category\",\"label\":\"Special category or health data: damage should be considered likely\",\"citation\":\"edpb-9-2022\",\"when\":{\"fact\":\"incident.specialCategoryData\",\"op\":\"eq\",\"value\":true},\"suggests\":\"high_risk\"},{\"id\":\"confidentiality\",\"label\":\"Confidentiality breach: data disclosed to or accessed by someone not authorised\",\"citation\":\"edpb-9-2022\",\"when\":{\"fact\":\"incident.dataImpact\",\"op\":\"anyOf\",\"value\":[\"confidentiality\"]}},{\"id\":\"readable\",\"label\":\"Data readable by others: not encrypted or otherwise unintelligible\",\"citation\":\"gdpr-34-3\",\"when\":{\"fact\":\"incident.dataEncrypted\",\"op\":\"eq\",\"value\":false}},{\"id\":\"individuals\",\"label\":\"Individuals affected: even one can be severely impacted\",\"citation\":\"edpb-9-2022\",\"when\":{\"fact\":\"incident.individualsAffected\",\"op\":\"gt\",\"value\":0}},{\"id\":\"vulnerable\",\"label\":\"Children or other vulnerable individuals affected\",\"citation\":\"edpb-9-2022\",\"when\":{\"fact\":\"incident.vulnerableIndividuals\",\"op\":\"eq\",\"value\":true}}],\"notes\":[{\"text\":\"The EDPB sets no numeric thresholds: weigh the type of breach, the nature, sensitivity and volume of data, ease of identification, severity of consequences and the individuals and controller concerned. If in doubt, notify.\",\"citation\":\"edpb-9-2022\"},{\"text\":\"Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).\",\"citation\":\"gdpr-34-3\"}]}},\"obligations\":[{\"kind\":\"supervisory_authority\",\"label\":\"Supervisory authority notification\",\"counterpart\":{\"regulator\":\"gdpr\"},\"owner_role\":\"dpo\",\"approvals\":[\"legal\"],\"clocks\":[{\"id\":\"from_awareness\",\"label\":\"72 h from awareness\",\"anchor\":{\"event\":\"awareness\"},\"duration\":{\"amount\":72,\"unit\":\"hours\"},\"backstop\":false,\"mode\":\"hard\",\"pausable\":false,\"citation\":\"gdpr-33-1\"}],\"due\":\"earliest\"},{\"kind\":\"data_subjects\",\"label\":\"Communication to data subjects\",\"counterpart\":{\"party\":\"Affected data subjects\"},\"owner_role\":\"dpo\",\"approvals\":[\"legal\"],\"when\":[\"high_risk\"],\"clocks\":[{\"id\":\"target\",\"label\":\"Target: 48 h from the high-risk decision (no statutory period)\",\"anchor\":{\"event\":\"decision\"},\"duration\":{\"amount\":48,\"unit\":\"hours\"},\"backstop\":false,\"mode\":\"soft\",\"pausable\":false,\"citation\":\"gdpr-34-1\"}],\"due\":\"earliest\"}],\"escalation_thresholds\":[0.5,0.75,0.9]}",
       "here": {
         "appliesTo": [
           "northwind-payments",
@@ -3095,162 +3114,7 @@
           "name": "Northwind Holdings Inc."
         }
       ],
-      "regime": {
-        "$schema": "../schema/regime.schema.json",
-        "id": "us-sec-8k",
-        "version": "2026.10",
-        "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
-        "short_name": "SEC",
-        "jurisdiction": "US",
-        "effective_from": "2023-12-18",
-        "effective_to": null,
-        "citations": [
-          {
-            "id": "form8k-b1",
-            "ref": "Form 8-K General Instruction B.1",
-            "url": "https://www.sec.gov/files/form8-k.pdf"
-          },
-          {
-            "id": "form8k-105",
-            "ref": "Form 8-K Item 1.05(a) and (c)",
-            "url": "https://www.sec.gov/files/form8-k.pdf"
-          },
-          {
-            "id": "sec-33-11216",
-            "ref": "SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121",
-            "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
-          },
-          {
-            "id": "form8k-105-i1",
-            "ref": "Form 8-K Item 1.05, Instruction 1",
-            "url": "https://www.sec.gov/files/form8-k.pdf"
-          }
-        ],
-        "applicability": {
-          "fact": "entity.sectorTags",
-          "op": "anyOf",
-          "value": [
-            "sec_registrant"
-          ]
-        },
-        "trigger": {
-          "decision_kind": "materiality",
-          "outcomes": [
-            {
-              "id": "material",
-              "label": "Material cybersecurity incident",
-              "notifiable": true
-            },
-            {
-              "id": "not_material",
-              "label": "Not material",
-              "notifiable": false
-            }
-          ],
-          "checklist": {
-            "tests": [
-              {
-                "id": "quantitative",
-                "label": "Quantified financial impact",
-                "citation": "sec-33-11216",
-                "when": {
-                  "fact": "incident.investorImpactUsd",
-                  "op": "gt",
-                  "value": 0
-                }
-              },
-              {
-                "id": "reputation",
-                "label": "Harm to reputation",
-                "citation": "sec-33-11216",
-                "when": {
-                  "fact": "incident.reputationHarm",
-                  "op": "eq",
-                  "value": true
-                }
-              },
-              {
-                "id": "relationships",
-                "label": "Harm to customer or vendor relationships",
-                "citation": "sec-33-11216",
-                "when": {
-                  "fact": "incident.customerVendorHarm",
-                  "op": "eq",
-                  "value": true
-                }
-              },
-              {
-                "id": "competitiveness",
-                "label": "Harm to competitiveness",
-                "citation": "sec-33-11216",
-                "when": {
-                  "fact": "incident.competitivenessHarm",
-                  "op": "eq",
-                  "value": true
-                }
-              },
-              {
-                "id": "litigation",
-                "label": "Litigation or regulatory investigations or actions reasonably likely",
-                "citation": "sec-33-11216",
-                "when": {
-                  "fact": "incident.litigationOrInvestigationLikely",
-                  "op": "eq",
-                  "value": true
-                }
-              }
-            ],
-            "notes": [
-              {
-                "text": "Material if there is a substantial likelihood that a reasonable shareholder would consider it important; weigh quantitative and qualitative factors, the immediate fallout and longer-term effects. Materiality is not a mechanical exercise.",
-                "citation": "sec-33-11216"
-              },
-              {
-                "text": "The materiality determination must be made without unreasonable delay after discovery; deferring the committee meeting beyond its normal convening time is unreasonable delay.",
-                "citation": "form8k-105-i1"
-              }
-            ]
-          }
-        },
-        "obligations": [
-          {
-            "kind": "item_1_05",
-            "label": "Form 8-K Item 1.05",
-            "counterpart": {
-              "regulator": "sec"
-            },
-            "owner_role": "compliance",
-            "approvals": [
-              "legal"
-            ],
-            "clocks": [
-              {
-                "id": "from_materiality",
-                "label": "4 business days from the materiality determination",
-                "anchor": {
-                  "event": "decision"
-                },
-                "duration": {
-                  "amount": 4,
-                  "unit": "business_days",
-                  "calendar": "us-federal"
-                },
-                "due_time_of_day": "17:30",
-                "backstop": false,
-                "mode": "hard",
-                "pausable": false,
-                "citation": "form8k-b1"
-              }
-            ],
-            "due": "earliest"
-          }
-        ],
-        "escalation_thresholds": [
-          0.5,
-          0.75,
-          0.9
-        ]
-      },
+      "document": "{\"$schema\":\"../schema/regime.schema.json\",\"id\":\"us-sec-8k\",\"version\":\"2026.10\",\"name\":\"SEC Form 8-K Item 1.05 material cybersecurity incident\",\"short_name\":\"SEC\",\"jurisdiction\":\"US\",\"effective_from\":\"2023-12-18\",\"effective_to\":null,\"citations\":[{\"id\":\"form8k-b1\",\"ref\":\"Form 8-K General Instruction B.1\",\"url\":\"https://www.sec.gov/files/form8-k.pdf\"},{\"id\":\"form8k-105\",\"ref\":\"Form 8-K Item 1.05(a) and (c)\",\"url\":\"https://www.sec.gov/files/form8-k.pdf\"},{\"id\":\"sec-33-11216\",\"ref\":\"SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121\",\"url\":\"https://www.sec.gov/files/rules/final/2023/33-11216.pdf\"},{\"id\":\"form8k-105-i1\",\"ref\":\"Form 8-K Item 1.05, Instruction 1\",\"url\":\"https://www.sec.gov/files/form8-k.pdf\"}],\"applicability\":{\"fact\":\"entity.sectorTags\",\"op\":\"anyOf\",\"value\":[\"sec_registrant\"]},\"trigger\":{\"decision_kind\":\"materiality\",\"outcomes\":[{\"id\":\"material\",\"label\":\"Material cybersecurity incident\",\"notifiable\":true},{\"id\":\"not_material\",\"label\":\"Not material\",\"notifiable\":false}],\"checklist\":{\"tests\":[{\"id\":\"quantitative\",\"label\":\"Quantified financial impact\",\"citation\":\"sec-33-11216\",\"when\":{\"fact\":\"incident.investorImpactUsd\",\"op\":\"gt\",\"value\":0}},{\"id\":\"reputation\",\"label\":\"Harm to reputation\",\"citation\":\"sec-33-11216\",\"when\":{\"fact\":\"incident.reputationHarm\",\"op\":\"eq\",\"value\":true}},{\"id\":\"relationships\",\"label\":\"Harm to customer or vendor relationships\",\"citation\":\"sec-33-11216\",\"when\":{\"fact\":\"incident.customerVendorHarm\",\"op\":\"eq\",\"value\":true}},{\"id\":\"competitiveness\",\"label\":\"Harm to competitiveness\",\"citation\":\"sec-33-11216\",\"when\":{\"fact\":\"incident.competitivenessHarm\",\"op\":\"eq\",\"value\":true}},{\"id\":\"litigation\",\"label\":\"Litigation or regulatory investigations or actions reasonably likely\",\"citation\":\"sec-33-11216\",\"when\":{\"fact\":\"incident.litigationOrInvestigationLikely\",\"op\":\"eq\",\"value\":true}}],\"notes\":[{\"text\":\"Material if there is a substantial likelihood that a reasonable shareholder would consider it important; weigh quantitative and qualitative factors, the immediate fallout and longer-term effects. Materiality is not a mechanical exercise.\",\"citation\":\"sec-33-11216\"},{\"text\":\"The materiality determination must be made without unreasonable delay after discovery; deferring the committee meeting beyond its normal convening time is unreasonable delay.\",\"citation\":\"form8k-105-i1\"}]}},\"obligations\":[{\"kind\":\"item_1_05\",\"label\":\"Form 8-K Item 1.05\",\"counterpart\":{\"regulator\":\"sec\"},\"owner_role\":\"compliance\",\"approvals\":[\"legal\"],\"clocks\":[{\"id\":\"from_materiality\",\"label\":\"4 business days from the materiality determination\",\"anchor\":{\"event\":\"decision\"},\"duration\":{\"amount\":4,\"unit\":\"business_days\",\"calendar\":\"us-federal\"},\"due_time_of_day\":\"17:30\",\"backstop\":false,\"mode\":\"hard\",\"pausable\":false,\"citation\":\"form8k-b1\"}],\"due\":\"earliest\"}],\"escalation_thresholds\":[0.5,0.75,0.9]}",
       "here": {
         "appliesTo": [
           "northwind-holdings"
@@ -3274,63 +3138,7 @@
           "name": "Northwind Holdings Inc."
         }
       ],
-      "regime": {
-        "$schema": "../schema/regime.schema.json",
-        "id": "uk-fca-pra",
-        "version": "2027.03",
-        "name": "UK FCA and PRA operational incident reporting",
-        "short_name": "FCA/PRA",
-        "jurisdiction": "UK",
-        "effective_from": "2027-03-18",
-        "effective_to": null,
-        "citations": [
-          {
-            "id": "ps26-2",
-            "ref": "FCA PS26/2 and PRA PS7/26 (summary)",
-            "url": "https://www.cov.com/en/news-and-insights/insights/2026/04/uk-regulators-finalise-unified-operational-incident-and-third-party-reporting-regime"
-          }
-        ],
-        "applicability": {
-          "all": [
-            {
-              "fact": "entity.sectorTags",
-              "op": "anyOf",
-              "value": [
-                "uk_fca_regulated",
-                "uk_pra_regulated"
-              ]
-            },
-            {
-              "fact": "entity.jurisdictions",
-              "op": "anyOf",
-              "value": [
-                "UK"
-              ]
-            }
-          ]
-        },
-        "trigger": {
-          "decision_kind": "classification",
-          "outcomes": [
-            {
-              "id": "reportable",
-              "label": "Meets a reporting threshold",
-              "notifiable": true
-            },
-            {
-              "id": "not_reportable",
-              "label": "Below the reporting thresholds",
-              "notifiable": false
-            }
-          ]
-        },
-        "obligations": [],
-        "escalation_thresholds": [
-          0.5,
-          0.75,
-          0.9
-        ]
-      },
+      "document": "{\"$schema\":\"../schema/regime.schema.json\",\"id\":\"uk-fca-pra\",\"version\":\"2027.03\",\"name\":\"UK FCA and PRA operational incident reporting\",\"short_name\":\"FCA/PRA\",\"jurisdiction\":\"UK\",\"effective_from\":\"2027-03-18\",\"effective_to\":null,\"citations\":[{\"id\":\"ps26-2\",\"ref\":\"FCA PS26/2 and PRA PS7/26 (summary)\",\"url\":\"https://www.cov.com/en/news-and-insights/insights/2026/04/uk-regulators-finalise-unified-operational-incident-and-third-party-reporting-regime\"}],\"applicability\":{\"all\":[{\"fact\":\"entity.sectorTags\",\"op\":\"anyOf\",\"value\":[\"uk_fca_regulated\",\"uk_pra_regulated\"]},{\"fact\":\"entity.jurisdictions\",\"op\":\"anyOf\",\"value\":[\"UK\"]}]},\"trigger\":{\"decision_kind\":\"classification\",\"outcomes\":[{\"id\":\"reportable\",\"label\":\"Meets a reporting threshold\",\"notifiable\":true},{\"id\":\"not_reportable\",\"label\":\"Below the reporting thresholds\",\"notifiable\":false}]},\"obligations\":[],\"escalation_thresholds\":[0.5,0.75,0.9]}",
       "here": {
         "appliesTo": [],
         "upcoming": [
@@ -3339,6 +3147,50 @@
             "effectiveFrom": "2027-03-18"
           }
         ]
+      }
+    },
+    "soci": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "document": "{\"$schema\":\"../schema/regime.schema.json\",\"id\":\"au-soci\",\"version\":\"2026.12\",\"name\":\"SOCI Act cyber security incident reporting\",\"short_name\":\"SOCI\",\"jurisdiction\":\"AU\",\"effective_from\":\"2022-07-08\",\"effective_to\":null,\"citations\":[{\"id\":\"s30bc\",\"ref\":\"Security of Critical Infrastructure Act 2018 (Cth) s.30BC(1): critical cyber security incidents, 12 hours (Compilation No. 9, retrieved 5 Dec 2026)\",\"url\":\"https://www.legislation.gov.au/C2018A00029/latest/text\"},{\"id\":\"s30bc-3\",\"ref\":\"SOCI Act 2018 s.30BC(2)–(4) and s.30BD(2)–(4): oral reports and written records\",\"url\":\"https://www.legislation.gov.au/C2018A00029/latest/text\"},{\"id\":\"s30bd\",\"ref\":\"SOCI Act 2018 s.30BD(1): other cyber security incidents, 72 hours\",\"url\":\"https://www.legislation.gov.au/C2018A00029/latest/text\"},{\"id\":\"s30bea\",\"ref\":\"SOCI Act 2018 s.30BEA (significant impact on availability)\",\"url\":\"https://www.legislation.gov.au/C2018A00029/latest/text\"},{\"id\":\"s8g\",\"ref\":\"SOCI Act 2018 s.8G(2) (relevant impact)\",\"url\":\"https://www.legislation.gov.au/C2018A00029/latest/text\"},{\"id\":\"s30bf\",\"ref\":\"SOCI Act 2018 s.30BF (relevant Commonwealth body: ASD, no other body being specified by rules)\",\"url\":\"https://www.legislation.gov.au/C2018A00029/latest/text\"},{\"id\":\"app-rules\",\"ref\":\"Security of Critical Infrastructure (Application) Rules (LIN 22/026) 2022 s.5 (assets Part 2B applies to; 3-month start)\",\"url\":\"https://www.legislation.gov.au/F2022L00562/latest/text\"}],\"applicability\":{\"all\":[{\"fact\":\"entity.sectorTags\",\"op\":\"anyOf\",\"value\":[\"au_soci_part2b\"]},{\"fact\":\"entity.jurisdictions\",\"op\":\"anyOf\",\"value\":[\"AU\"]}]},\"trigger\":{\"decision_kind\":\"classification\",\"outcomes\":[{\"id\":\"critical\",\"label\":\"Critical: significant impact on the availability of the asset\",\"notifiable\":true},{\"id\":\"other\",\"label\":\"Other: a relevant impact on the asset, actual or likely\",\"notifiable\":true},{\"id\":\"not_reportable\",\"label\":\"No relevant impact on a critical infrastructure asset\",\"notifiable\":false}],\"checklist\":{\"tests\":[{\"id\":\"significant_availability\",\"label\":\"The asset provides essential goods or services and the incident materially disrupted their availability\",\"citation\":\"s30bea\",\"when\":{\"fact\":\"incident.essentialServicesMateriallyDisrupted\",\"op\":\"eq\",\"value\":true},\"suggests\":\"critical\"},{\"id\":\"relevant_impact\",\"label\":\"The incident has had, is having or is likely to have an impact on the availability, integrity, reliability or confidentiality of the asset\",\"citation\":\"s8g\",\"when\":{\"fact\":\"incident.assetRelevantImpact\",\"op\":\"anyOf\",\"value\":[\"availability\",\"integrity\",\"reliability\",\"confidentiality\"]},\"suggests\":\"other\"}],\"reading\":\"A significant impact on availability makes the incident critical (12 hours, s.30BC); any other relevant impact, actual or likely, makes it reportable within 72 hours (s.30BD). A critical incident is also a relevant one, but a report under s.30BC within 12 hours also reports it within the 72 hours, so Clockwork asks for one report. Both periods run from awareness of the incident and of its impact; Clockwork counts from awareness of the incident, which is never later.\",\"notes\":[{\"text\":\"Report to the Australian Signals Directorate (cyber.gov.au/report). A report may be oral, for example on 1300 CYBER1; an oral report must be followed by a written record in the approved form within 84 hours (critical) or 48 hours (other). Add that record as an obligation by hand when you report orally.\",\"citation\":\"s30bc-3\"},{\"text\":\"Part 2B applies to the assets the Application Rules specify, such as critical electricity, gas, water, hospital, banking, data storage and telecommunications assets, from 3 months after an asset becomes a critical infrastructure asset.\",\"citation\":\"app-rules\"}]}},\"obligations\":[{\"kind\":\"critical_report\",\"label\":\"Critical cyber security incident report\",\"counterpart\":{\"regulator\":\"asd\"},\"owner_role\":\"compliance\",\"approvals\":[\"legal\"],\"when\":[\"critical\"],\"clocks\":[{\"id\":\"from_awareness\",\"label\":\"12 h from awareness\",\"anchor\":{\"event\":\"awareness\"},\"duration\":{\"amount\":12,\"unit\":\"hours\"},\"backstop\":false,\"mode\":\"hard\",\"pausable\":false,\"citation\":\"s30bc\"}],\"due\":\"earliest\"},{\"kind\":\"other_report\",\"label\":\"Cyber security incident report\",\"counterpart\":{\"regulator\":\"asd\"},\"owner_role\":\"compliance\",\"approvals\":[\"legal\"],\"when\":[\"other\"],\"clocks\":[{\"id\":\"from_awareness\",\"label\":\"72 h from awareness\",\"anchor\":{\"event\":\"awareness\"},\"duration\":{\"amount\":72,\"unit\":\"hours\"},\"backstop\":false,\"mode\":\"hard\",\"pausable\":false,\"citation\":\"s30bd\"}],\"due\":\"earliest\"}],\"escalation_thresholds\":[0.5,0.75,0.9]}",
+      "here": {
+        "appliesTo": [],
+        "upcoming": []
+      }
+    },
+    "ransomware": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "document": "{\"$schema\":\"../schema/regime.schema.json\",\"id\":\"au-ransomware\",\"version\":\"2026.12\",\"name\":\"Cyber Security Act ransomware payment reporting\",\"short_name\":\"AU Ransom\",\"jurisdiction\":\"AU\",\"effective_from\":\"2025-05-29\",\"effective_to\":null,\"citations\":[{\"id\":\"s26\",\"ref\":\"Cyber Security Act 2024 (Cth) s.26 (when Part 3 applies; reporting business entity) (retrieved 5 Dec 2026)\",\"url\":\"https://www.legislation.gov.au/C2024A00098/latest/text\"},{\"id\":\"s27\",\"ref\":\"Cyber Security Act 2024 (Cth) s.27(1): \\\"within 72 hours of making the ransomware payment or becoming aware that the ransomware payment has been made\\\"\",\"url\":\"https://www.legislation.gov.au/C2024A00098/latest/text\"},{\"id\":\"s2\",\"ref\":\"Cyber Security Act 2024 (Cth) s.2: Part 3 commenced 29 May 2025 (the Department of Home Affairs gives 30 May 2025)\",\"url\":\"https://www.legislation.gov.au/C2024A00098/latest/text\"},{\"id\":\"rules\",\"ref\":\"Cyber Security (Ransomware Payment Reporting) Rules 2025 ss.6–7 (AUD 3 million turnover threshold; required information)\",\"url\":\"https://www.legislation.gov.au/F2025L00278/latest/text\"},{\"id\":\"factsheet\",\"ref\":\"Department of Home Affairs, Ransomware payment reporting factsheet (reporting to ASD; compliance phase from 1 Jan 2026)\",\"url\":\"https://www.homeaffairs.gov.au/cyber-security-subsite/files/factsheet-ransomware-payment-reporting.pdf\"}],\"applicability\":{\"all\":[{\"fact\":\"entity.sectorTags\",\"op\":\"anyOf\",\"value\":[\"au_ransomware_reporting\",\"au_soci_part2b\"]},{\"fact\":\"entity.jurisdictions\",\"op\":\"anyOf\",\"value\":[\"AU\"]}]},\"trigger\":{\"decision_kind\":\"classification\",\"outcomes\":[{\"id\":\"payment_made\",\"label\":\"Ransomware payment made\",\"notifiable\":true},{\"id\":\"no_payment\",\"label\":\"No ransomware payment\",\"notifiable\":false}],\"checklist\":{\"tests\":[{\"id\":\"payment\",\"label\":\"This entity, or another entity on its behalf, made a payment or gave a benefit in response to an extortion demand related to a cyber security incident\",\"citation\":\"s26\",\"when\":{\"fact\":\"incident.ransomwarePayment\",\"op\":\"anyOf\",\"value\":[\"paid\",\"paid_on_behalf\"]}}],\"rule\":{\"test\":\"payment\"},\"verdict\":{\"met\":\"payment_made\",\"not_met\":\"no_payment\"},\"reading\":\"A reporting business entity carries on business in Australia with last financial year's turnover above AUD 3 million, or is the responsible entity for a critical infrastructure asset under Part 2B of the SOCI Act; Commonwealth and State bodies are not. Clockwork's clock starts only when you record a payment, and runs from the time you state it was made or became known, never from the time of recording. Each payment is reported; record a further payment as an obligation by hand.\",\"notes\":[{\"text\":\"Report to the Australian Signals Directorate with its ransomware payment form at cyber.gov.au/report. Include what you know or can find out within the 72 hours about the payer, the incident and its impact, the demand, the payment and the communications with the extorting entity.\",\"citation\":\"rules\"},{\"text\":\"The education-first phase ended on 31 Dec 2025; the Department of Home Affairs now takes a compliance approach.\",\"citation\":\"factsheet\"}]},\"event_time\":{\"label\":\"When the payment was made, or when you became aware it was made on your behalf\",\"help\":\"The 72 hours run from this moment, not from when you record it here.\",\"citation\":\"s27\"}},\"obligations\":[{\"kind\":\"payment_report\",\"label\":\"Ransomware payment report\",\"counterpart\":{\"regulator\":\"asd\"},\"owner_role\":\"compliance\",\"approvals\":[\"legal\"],\"clocks\":[{\"id\":\"from_payment\",\"label\":\"72 h from the payment or awareness of it\",\"anchor\":{\"event\":\"decision\"},\"duration\":{\"amount\":72,\"unit\":\"hours\"},\"backstop\":false,\"mode\":\"hard\",\"pausable\":false,\"citation\":\"s27\"}],\"due\":\"earliest\"}],\"escalation_thresholds\":[0.5,0.75,0.9]}",
+      "here": {
+        "appliesTo": [],
+        "upcoming": []
       }
     }
   },

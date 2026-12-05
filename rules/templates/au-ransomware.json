@@ -1,0 +1,169 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "au-ransomware",
+  "version": "2026.12",
+  "name": "Ransomware payment report",
+  "citations": [
+    {
+      "id": "s27",
+      "ref": "Cyber Security Act 2024 (Cth) s.27(2): information the entity knows or can find out by reasonable search or enquiry when it reports",
+      "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
+    },
+    {
+      "id": "rules",
+      "ref": "Cyber Security (Ransomware Payment Reporting) Rules 2025 s.7",
+      "url": "https://www.legislation.gov.au/F2025L00278/latest/text"
+    }
+  ],
+  "fields": [
+    {
+      "id": "payer",
+      "label": "Who made the payment",
+      "description": "Whether the reporting business entity made the payment, or another entity made it on its behalf.",
+      "citation": "s27",
+      "type": "choice",
+      "choices": [
+        { "code": "entity", "label": "The reporting business entity" },
+        { "code": "other", "label": "Another entity on its behalf" }
+      ],
+      "fill": {
+        "kind": "mapped",
+        "source": "fact.incident.ransomwarePayment",
+        "map": { "paid": "entity", "paid_on_behalf": "other" }
+      }
+    },
+    {
+      "id": "entity_details",
+      "label": "Reporting entity's contact and business details",
+      "description": "The reporting business entity's contact and business details, including its ABN (if any) and address.",
+      "citation": "rules",
+      "type": "long_text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": ["entity.name"] }
+    },
+    {
+      "id": "payer_details",
+      "label": "Payer's contact and business details",
+      "description": "If another entity made the payment: that entity's contact and business details, including its ABN (if any) and address.",
+      "citation": "rules",
+      "type": "long_text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": ["fact.incident.ransomwarePayment"] }
+    },
+    {
+      "id": "occurred_at",
+      "label": "When the incident occurred",
+      "description": "When the incident occurred or is estimated to have occurred.",
+      "citation": "rules",
+      "type": "datetime",
+      "fill": { "kind": "person", "look_at": ["incident.awarenessAt"] }
+    },
+    {
+      "id": "aware_at",
+      "label": "When the entity became aware of the incident",
+      "description": "When the reporting business entity became aware of the incident.",
+      "citation": "rules",
+      "type": "datetime",
+      "fill": { "kind": "source", "source": "incident.awarenessAt" }
+    },
+    {
+      "id": "impact_infrastructure",
+      "label": "Impact on infrastructure",
+      "description": "The impact of the incident on the reporting business entity's infrastructure.",
+      "citation": "rules",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["impact.services", "impact.criticalServices"] }
+    },
+    {
+      "id": "impact_customers",
+      "label": "Impact on customers",
+      "description": "The impact of the incident on the reporting business entity's customers.",
+      "citation": "rules",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["impact.customers", "impact.countries"] }
+    },
+    {
+      "id": "variants",
+      "label": "Ransomware or other malware used",
+      "description": "What variants (if any) of ransomware or other malware were used.",
+      "citation": "rules",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "vulnerabilities",
+      "label": "Vulnerabilities exploited",
+      "description": "What vulnerabilities (if any) in the reporting business entity's system were exploited.",
+      "citation": "rules",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "assist",
+      "label": "Information that could assist the response",
+      "description": "Information that could assist the response to, mitigation or resolution of the incident by a Commonwealth or State body.",
+      "citation": "rules",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "demand",
+      "label": "The demand",
+      "description": "The amount or quantum of the payment demanded (or a description, if non-monetary) and the method of provision demanded.",
+      "citation": "rules",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "payment",
+      "label": "The payment",
+      "description": "The amount or quantum of the ransomware payment (or a description, if non-monetary) and the method of provision.",
+      "citation": "rules",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "paid_at",
+      "label": "When the payment was made or became known",
+      "description": "When the payment was made, or when the entity became aware another entity made it on its behalf: the start of the 72 hours.",
+      "citation": "s27",
+      "type": "datetime",
+      "fill": { "kind": "source", "source": "decision.occurredAt" }
+    },
+    {
+      "id": "communications",
+      "label": "Communications with the extorting entity",
+      "description": "The nature and timing of any communications with the extorting entity, a brief description of them, and of any pre-payment negotiations about the demand or the payment.",
+      "citation": "rules",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    }
+  ],
+  "reports": [
+    {
+      "id": "payment_report",
+      "label": "Ransomware payment report",
+      "obligation_kinds": ["payment_report"],
+      "fields": [
+        { "field": "payer", "required": "mandatory" },
+        { "field": "entity_details", "required": "mandatory" },
+        {
+          "field": "payer_details",
+          "required": "conditional",
+          "condition": "if another entity made the payment"
+        },
+        { "field": "occurred_at", "required": "mandatory" },
+        { "field": "aware_at", "required": "mandatory" },
+        { "field": "impact_infrastructure", "required": "mandatory" },
+        { "field": "impact_customers", "required": "mandatory" },
+        { "field": "variants", "required": "conditional", "condition": "if any" },
+        { "field": "vulnerabilities", "required": "conditional", "condition": "if any" },
+        { "field": "assist", "required": "optional" },
+        { "field": "demand", "required": "mandatory" },
+        { "field": "payment", "required": "mandatory" },
+        { "field": "paid_at", "required": "mandatory" },
+        { "field": "communications", "required": "mandatory" }
+      ]
+    }
+  ]
+}

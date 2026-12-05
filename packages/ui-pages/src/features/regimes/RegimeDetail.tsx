@@ -5,7 +5,13 @@ import { Anchor, Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled'
 import { token } from '@atlaskit/tokens';
 import type { OutputOf } from '@clockwork/shared';
 import type { Regime, RegimeObligation } from '@clockwork/shared/rules';
-import { Card, LoadingSkeleton, QueryBoundary, useQuery } from '@clockwork/ui-shared';
+import {
+  Card,
+  DegradedBanner,
+  LoadingSkeleton,
+  QueryBoundary,
+  useQuery,
+} from '@clockwork/ui-shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { REGIMES_COPY } from '../../copy';
 import {
@@ -17,6 +23,7 @@ import {
   requiredWhen,
   roleNames,
   thresholds,
+  ruleOf,
 } from './describe';
 import { hereText } from './RegimesPage';
 
@@ -50,11 +57,11 @@ const styles = cssMap({
 });
 const DEPTHS = [undefined, styles.depth1, styles.depth2, styles.depth3] as const;
 
-type Detail = OutputOf<'v1.regimes.get'>;
+type Detail = OutputOf<'v2.regimes.get'>;
 
 /** One regime in plain words (F1.3 L2), with its rule document a click away (L4). */
 export function RegimeDetail(props: { readonly id: string; readonly onBack: () => void }) {
-  const query = useQuery('v1.regimes.get', { id: props.id });
+  const query = useQuery('v2.regimes.get', { id: props.id });
   return (
     <Stack space="space.200">
       <Inline>
@@ -63,14 +70,20 @@ export function RegimeDetail(props: { readonly id: string; readonly onBack: () =
         </Button>
       </Inline>
       <QueryBoundary query={query} loading={<LoadingSkeleton lines={4} />}>
-        {(detail) => <Rule detail={detail} />}
+        {(detail) => {
+          const regime = ruleOf(detail.document);
+          return regime ? (
+            <Rule detail={detail} regime={regime} />
+          ) : (
+            <DegradedBanner title={C.unreadable.title} body={C.unreadable.body} />
+          );
+        }}
       </QueryBoundary>
     </Stack>
   );
 }
 
-function Rule({ detail }: { readonly detail: Detail }) {
-  const { regime } = detail;
+function Rule({ detail, regime }: { readonly detail: Detail; readonly regime: Regime }) {
   const [json, setJson] = useState(false);
   // Opening a regime moves focus to its name, as the list that held the button is gone.
   const title = useRef<HTMLDivElement>(null);
@@ -127,6 +140,12 @@ function Rule({ detail }: { readonly detail: Detail }) {
             </Box>
           ))}
         </Box>
+        {regime.trigger.event_time && (
+          <Text as="p" size="small">
+            {C.eventTime(regime.trigger.event_time.label)}{' '}
+            <Source regime={regime} id={regime.trigger.event_time.citation} />
+          </Text>
+        )}
       </Section>
       <Section title={C.sections.tests}>
         {checklist === undefined ? (

@@ -1,0 +1,112 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "uk-nis-oes",
+  "version": "2026.12",
+  "name": "UK NIS incident notification (operator of essential services)",
+  "citations": [
+    {
+      "id": "law",
+      "ref": "Network and Information Systems Regulations 2018 (SI 2018/506) reg. 11(3)(a) and (4)",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
+    }
+  ],
+  "fields": [
+    {
+      "id": "operator_name",
+      "label": "Operator's name",
+      "description": "The operator's name.",
+      "citation": "law",
+      "type": "text",
+      "fill": { "kind": "source", "source": "entity.name" }
+    },
+    {
+      "id": "essential_services",
+      "label": "Essential services it provides",
+      "description": "The essential services the operator provides.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.services", "impact.criticalServices"],
+        "guidance": "Name the essential services, and say which this incident affects."
+      }
+    },
+    {
+      "id": "occurred_at",
+      "label": "Time the NIS incident occurred",
+      "description": "The time the NIS incident occurred.",
+      "citation": "law",
+      "type": "datetime",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.awarenessAt"],
+        "guidance": "When the incident occurred, which can be earlier than when you became aware of it; give your best estimate."
+      }
+    },
+    {
+      "id": "duration",
+      "label": "Duration of the NIS incident",
+      "description": "The duration of the NIS incident.",
+      "citation": "law",
+      "type": "text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.durationHours", "incident.resolvedAt"],
+        "guidance": "How long it lasted, or that it is ongoing and for how long so far."
+      }
+    },
+    {
+      "id": "nature_and_impact",
+      "label": "Nature and impact of the NIS incident",
+      "description": "Information concerning the nature and impact of the NIS incident.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [
+          "incident.summary",
+          "fact.incident.usersAffected",
+          "fact.incident.geographicArea",
+          "impact.services"
+        ],
+        "guidance": "What happened and its impact on the continuity of the essential service: users affected, duration and area."
+      }
+    },
+    {
+      "id": "cross_border_impact",
+      "label": "Cross-border impact",
+      "description": "Information concerning any, or any likely, cross-border impact of the NIS incident.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.countries", "fact.incident.geographicArea"],
+        "guidance": "Any actual or likely impact outside the UK, or that there is none."
+      }
+    },
+    {
+      "id": "other_information",
+      "label": "Other helpful information",
+      "description": "Any other information that may be helpful to the competent authority.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    }
+  ],
+  "reports": [
+    {
+      "id": "notification",
+      "label": "NIS incident notification",
+      "obligation_kinds": ["notification"],
+      "fields": [
+        { "field": "operator_name", "required": "mandatory" },
+        { "field": "essential_services", "required": "mandatory" },
+        { "field": "occurred_at", "required": "mandatory" },
+        { "field": "duration", "required": "mandatory" },
+        { "field": "nature_and_impact", "required": "mandatory" },
+        { "field": "cross_border_impact", "required": "mandatory" },
+        { "field": "other_information", "required": "optional" }
+      ]
+    }
+  ]
+}

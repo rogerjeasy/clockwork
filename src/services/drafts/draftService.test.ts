@@ -2,7 +2,8 @@ import type { InputOf } from '@clockwork/shared';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
 import type { RecordChange } from '../../domain/evidence/changes';
-import { BUILTIN_TEMPLATES, DEMO_PROFILE } from '../../domain/rules/builtin';
+import international from '../../../rules/golden/international.profile.json';
+import { BUILTIN_TEMPLATES, DEMO_PROFILE, loadProfile } from '../../domain/rules/builtin';
 import { NotFoundError, PermissionError, RuleError, ValidationError } from '../../platform/errors';
 import type { ProjectAccess } from '../../ports/access';
 import {
@@ -335,6 +336,37 @@ describe('DraftService for other notices', () => {
     const view = await service.save('INC-412', 'acc-tomasz', save());
     expect(view.people).toEqual([]);
     expect(view.selected?.version?.savedBy).toBe('acc-tomasz');
+  });
+});
+
+describe('DraftService for a stated event time (ADR-42)', () => {
+  it('fills the payment time with the time the clock runs from, not a later statement', async () => {
+    const { service, record } = await setup(COMPLIANCE, { profile: loadProfile(international) });
+    const paid = (id: string, decidedAt: string, occurredAt: string): RecordChange => ({
+      kind: 'decision',
+      rationale: 'Paid',
+      decision: {
+        id,
+        regimeId: 'au-ransomware',
+        entityIds: ['harbour-retail'],
+        kind: 'classification',
+        outcome: 'payment_made',
+        decidedAt,
+        occurredAt,
+        decidedBy: 'acc-tomasz',
+      },
+    });
+    await record(paid('p1', '2026-11-14T02:00:00.000Z', '2026-11-14T01:30:00.000Z'));
+    await record(paid('p2', '2026-11-14T03:00:00.000Z', '2026-11-14T02:30:00.000Z'));
+    const view = await service.get(
+      'INC-412',
+      'acc-tomasz',
+      'harbour-retail:au-ransomware:payment_report',
+    );
+    expect(view.selected?.fields.find((f) => f.id === 'paid_at')).toMatchObject({
+      value: '2026-11-14T01:30:00.000Z',
+      origin: 'filled',
+    });
   });
 });
 

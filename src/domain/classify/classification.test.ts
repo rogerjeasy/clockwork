@@ -3,7 +3,8 @@ import type { Regime } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
 import type { IncidentRecord } from '../evaluate';
 import { resolveImpact } from '../impact/resolve';
-import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../rules/builtin';
+import international from '../../../rules/golden/international.profile.json';
+import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE, loadProfile } from '../rules/builtin';
 import { classify, previewDecision } from './classification';
 
 const AWARENESS = '2026-11-14T01:12:00.000Z';
@@ -181,6 +182,46 @@ describe('previewDecision (F2 D11)', () => {
         dueAt: '2026-11-14T05:44:00.000Z',
       },
     ]);
+  });
+
+  describe('for a regime that counts from a stated time (ADR-42)', () => {
+    const profile = loadProfile(international);
+    const ransomware = BUILTIN_REGIMES.find((regime) => regime.id === 'au-ransomware')!;
+    const preview = (regimes: readonly Regime[]) =>
+      previewDecision(
+        { profile, regimes, incident, now: NOW },
+        {
+          regimeId: 'au-ransomware',
+          outcome: 'payment_made',
+          entityIds: ['harbour-retail'],
+          decidedAt: NOW,
+        },
+      );
+
+    it('says the clock runs from the time stated, with its length in hours', () => {
+      expect(preview(BUILTIN_REGIMES)).toEqual([
+        expect.objectContaining({
+          obligationKey: 'harbour-retail:au-ransomware:payment_report',
+          // The latest the deadline can be: a payment is never after now.
+          dueAt: '2026-11-17T01:44:00.000Z',
+          stated: { hours: 72 },
+        }),
+      ]);
+    });
+
+    it('gives no length in hours for a clock counted in days', () => {
+      const inDays: Regime = {
+        ...ransomware,
+        obligations: ransomware.obligations.map((obligation) => ({
+          ...obligation,
+          clocks: obligation.clocks.map((clock) => ({
+            ...clock,
+            duration: { amount: 3, unit: 'calendar_days' as const },
+          })),
+        })),
+      };
+      expect(preview([inDays])[0]?.stated).toEqual({ hours: null });
+    });
   });
 
   it('starts nothing for an outcome that is not notifiable', () => {

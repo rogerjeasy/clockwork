@@ -4,7 +4,13 @@ import { fileURLToPath } from 'node:url';
 import type { Board } from '@clockwork/shared';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
+import international from '../../../rules/golden/international.profile.json';
+import {
+  BUILTIN_REGIMES,
+  DEMO_CATALOGUE,
+  DEMO_PROFILE,
+  loadProfile,
+} from '../../domain/rules/builtin';
 import { createMemoryCatalogueStore } from '../../testing/impactFakes';
 import type { RecordChange } from '../../domain/evidence/changes';
 import type { ProjectAccess } from '../../ports/access';
@@ -116,6 +122,7 @@ const decide = (
   entityIds: string[],
   at: string,
   by = 'acc-tomasz',
+  occurredAt?: string,
 ): Step => ({
   at,
   by,
@@ -125,6 +132,7 @@ const decide = (
       outcome,
       entityIds,
       rationale: 'Assessed on the incident bridge.',
+      ...(occurredAt !== undefined && { occurredAt }),
       idempotencyKey: key,
     }),
 });
@@ -220,9 +228,31 @@ async function generate(): Promise<Record<string, Board>> {
       steps: NORTHWIND_DECISIONS,
       access: VIEWER,
     }),
+    // International regimes (ADR-42), on the golden-test profile: not Northwind's.
+    international: await board({
+      awarenessAt: '2026-11-17T01:00:00.000Z',
+      now: '2026-11-17T01:30:00.000Z',
+      profile: INTERNATIONAL,
+    }),
+    ransomPaid: await board({
+      awarenessAt: '2026-11-17T01:00:00.000Z',
+      now: '2026-11-20T04:00:00.000Z',
+      profile: INTERNATIONAL,
+      steps: [
+        decide(
+          'au-ransomware',
+          'payment_made',
+          ['harbour-retail'],
+          '2026-11-20T03:00:00.000Z',
+          'acc-tomasz',
+          '2026-11-18T23:00:00.000Z',
+        ),
+      ],
+    }),
   };
 }
 
+const INTERNATIONAL = loadProfile(international);
 const DORA_INITIAL = 'northwind-payments:eu-dora:initial';
 const NOTICE_HASH = 'c'.repeat(64);
 

@@ -44,11 +44,17 @@ export const REGIMES_COPY = {
   decidedAs: (kind: string) => `${kind}, decided by a person, with one of these outcomes:`,
   notifiable: 'a notice is owed',
   notNotifiable: 'no notice is owed',
+  eventTime: (event: string) =>
+    `A decision that a notice is owed also states a time, and its clocks run from it: ${event}.`,
   judgement: 'The tests are factors for the person deciding; none decides alone.',
   rule: 'The law’s tests decide: Clockwork shows which are met, and the person confirms.',
   reading: (text: string) => `Clockwork’s reading: ${text}`,
   noTests: 'The person deciding records the outcome; the rule names no tests.',
   noNotices: 'No notice is modelled yet. Clockwork lists the regime so it is never silent.',
+  unreadable: {
+    title: 'This rule cannot be shown',
+    body: 'This page cannot read the rule document Clockwork sent. Reload the page; the clocks still use the rule.',
+  },
   notice: {
     to: (counterpart: string) => `To ${counterpart}`,
     regulator: (regime: string) => `the ${regime} regulator named in the entity profile`,
@@ -66,6 +72,7 @@ export const REGIMES_COPY = {
     months: (n: number) => plural(n, 'month', 'months'),
     awareness: 'from awareness of the incident',
     decision: 'from the decision',
+    statedTime: (event: string) => `from the time stated in the decision: ${event}`,
     submission: (notice: string) => `from filing the ${notice}`,
     at: (time: string) => `, due at ${time} in the regulator’s time zone`,
     backstop:

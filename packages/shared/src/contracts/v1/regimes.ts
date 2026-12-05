@@ -1,12 +1,11 @@
 import { z } from 'zod';
-import { slugSchema } from '../../rules/common';
-import { regimeSchema } from '../../rules/regime';
 import { isoDateSchema } from '../../schemas';
 import { defineContract } from '../define';
 import { regimeSummarySchema } from './settings';
 
 // The Regime Library (F1.3): every regime this version of Clockwork ships, in
 // plain words, and what each does for the site's legal entities. Read-only.
+// One regime's document is `v2.regimes.get` (ADR-42).
 
 const id = z.string().min(1).max(200);
 
@@ -31,19 +30,5 @@ export const listRegimes = defineContract({
         regimeSummarySchema.extend({ obligations: z.int().nonnegative(), here: regimeHereSchema }),
       )
       .max(100),
-  }),
-});
-
-export const getRegime = defineContract({
-  version: 'v1',
-  area: 'regimes',
-  action: 'get',
-  input: z.strictObject({ id: slugSchema.max(64) }),
-  output: z.object({
-    /** The rule document as Clockwork validated and evaluates it (L2, L4). */
-    regime: regimeSchema,
-    here: regimeHereSchema,
-    profile: z.boolean(),
-    entities: z.array(z.object({ id, name: z.string().min(1).max(500) })).max(50),
   }),
 });

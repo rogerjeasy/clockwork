@@ -5616,5 +5616,1265 @@
         "data_risk"
       ]
     }
+  },
+  "international": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T01:44:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "factsHash": "a108e310b6e966fcef14c5cb46d3ef3089acefec211273b555bbc17698cfaad8",
+    "entities": [
+      {
+        "id": "thames-water",
+        "name": "Thames Water Services Ltd"
+      },
+      {
+        "id": "thames-cloud",
+        "name": "Thames Cloud Ltd"
+      },
+      {
+        "id": "maple-bank",
+        "name": "Maple Bank of Canada"
+      },
+      {
+        "id": "lion-bank",
+        "name": "Lion Bank Singapore Ltd"
+      },
+      {
+        "id": "indus-cloud",
+        "name": "Indus Cloud Services Pvt Ltd"
+      },
+      {
+        "id": "harbour-grid",
+        "name": "Harbour Grid Pty Ltd"
+      },
+      {
+        "id": "harbour-retail",
+        "name": "Harbour Retail Pty Ltd"
+      }
+    ],
+    "facts": [
+      {
+        "path": "incident.usersAffected",
+        "entityId": "thames-water",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.durationHours",
+        "entityId": null,
+        "value": 0.5333333333333333,
+        "bound": "at_least",
+        "source": {
+          "kind": "derived",
+          "from": "incident"
+        }
+      },
+      {
+        "path": "incident.geographicArea",
+        "entityId": "thames-water",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.ukUserHoursLost",
+        "entityId": "thames-cloud",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.ukUsersDataCompromised",
+        "entityId": "thames-cloud",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.publicSafetyRisk",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.largestUserDamageGbp",
+        "entityId": "thames-cloud",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.osfiCharacteristics",
+        "entityId": "maple-bank",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.criticalSystemFailure",
+        "entityId": "lion-bank",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.criticalSecurityBreach",
+        "entityId": "lion-bank",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.severeWidespreadImpact",
+        "entityId": "lion-bank",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.customerServiceMateriallyImpacted",
+        "entityId": "lion-bank",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.certInIncidentTypes",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.essentialServicesMateriallyDisrupted",
+        "entityId": "harbour-grid",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.assetRelevantImpact",
+        "entityId": "harbour-grid",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.ransomwarePayment",
+        "entityId": "harbour-grid",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.ransomwarePayment",
+        "entityId": "harbour-retail",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      }
+    ],
+    "regimes": [
+      {
+        "regimeId": "uk-nis-oes",
+        "version": "2026.12",
+        "name": "UK NIS Regulations: operator of essential services incident notification",
+        "shortName": "UK NIS OES",
+        "decisionKind": "classification",
+        "reading": "The Regulations set no thresholds: the operator weighs the number of users affected, the duration and the geographical area (reg. 11(2)), with regard to its competent authority's guidance, which often sets sector thresholds (reg. 11(12)). Clockwork shows the factors; the decision is yours. The 72 hours run from awareness that a NIS incident has occurred; Clockwork counts from awareness of the incident, which is never later.",
+        "notes": [
+          {
+            "text": "An incident is any event having an actual adverse effect on the security of network and information systems.",
+            "citation": {
+              "ref": "SI 2018/506 reg. 1 (\"incident\")",
+              "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/1"
+            }
+          },
+          {
+            "text": "The notification is limited to information that may reasonably be expected to be within the operator's knowledge, and goes in the form and manner the competent authority sets.",
+            "citation": {
+              "ref": "SI 2018/506 reg. 11(4) and 11(12)",
+              "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
+            }
+          },
+          {
+            "text": "The Cyber Security and Resilience Bill would replace this duty with an initial notification within 24 hours and a full notification within 72 hours, copied to the NCSC. It is not law on 5 Dec 2026 (Lords consideration of Commons reasons, 7 Dec 2026) and needs commencement regulations; Clockwork ships it as a new rule version when it is in force.",
+            "citation": {
+              "ref": "Cyber Security and Resilience (Network and Information Systems) Bill, HL Bill 62 cl. 15 (not law on 5 Dec 2026)",
+              "url": "https://bills.parliament.uk/bills/4035"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "users_affected",
+            "label": "Users affected by the disruption of the essential service",
+            "citation": {
+              "ref": "SI 2018/506 reg. 11(2) (significance factors)",
+              "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
+            }
+          },
+          {
+            "id": "duration",
+            "label": "Duration of the incident",
+            "citation": {
+              "ref": "SI 2018/506 reg. 11(2) (significance factors)",
+              "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
+            }
+          },
+          {
+            "id": "geography",
+            "label": "Geographical area affected beyond one site or locality",
+            "citation": {
+              "ref": "SI 2018/506 reg. 11(2) (significance factors)",
+              "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "thames-water",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.usersAffected",
+                "entityId": "thames-water"
+              },
+              {
+                "path": "incident.geographicArea",
+                "entityId": "thames-water"
+              }
+            ],
+            "tests": [
+              {
+                "id": "users_affected",
+                "status": "unknown",
+                "facts": [
+                  "incident.usersAffected"
+                ]
+              },
+              {
+                "id": "duration",
+                "status": "met",
+                "facts": [
+                  "incident.durationHours"
+                ]
+              },
+              {
+                "id": "geography",
+                "status": "unknown",
+                "facts": [
+                  "incident.geographicArea"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "nis_incident",
+            "label": "NIS incident: significant impact on the continuity of the essential service",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "thames-water:uk-nis-oes:notification",
+                "entityId": "thames-water",
+                "label": "NIS incident notification",
+                "counterpart": "Department for Environment, Food and Rural Affairs",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "not_nis_incident",
+            "label": "No significant impact on continuity",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      },
+      {
+        "regimeId": "uk-nis-rdsp",
+        "version": "2026.12",
+        "name": "UK NIS Regulations: relevant digital service provider incident notification",
+        "shortName": "UK NIS RDSP",
+        "decisionKind": "classification",
+        "reading": "The Regulations name parameters, not thresholds (reg. 12(7)(a)): users affected, in particular those relying on the service for their own services; duration; geographical area; the extent of the disruption; and the impact on economic and societal activities. The tests here are the Information Commission's published thresholds, which providers must have regard to (reg. 12(7)(b)). Clockwork suggests \"no substantial impact\" only when none is met; weigh the parameters before you confirm it. The 72 hours run from when the provider is first aware that an incident has occurred.",
+        "notes": [
+          {
+            "text": "The duty applies only if the provider has access to information that lets it assess whether the impact is substantial.",
+            "citation": {
+              "ref": "Network and Information Systems Regulations 2018 (SI 2018/506) reg. 12(3) and (4), as revised to 30 Sep 2026 (retrieved 5 Dec 2026)",
+              "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/12"
+            }
+          },
+          {
+            "text": "The EU thresholds of Regulation 2018/151 (5 million user-hours, 100 000 users, EUR 1 million) no longer apply in the UK.",
+            "citation": {
+              "ref": "Retained Regulation (EU) 2018/151 Art. 4, omitted 12 Jan 2022 by SI 2021/1461",
+              "url": "https://www.legislation.gov.uk/eur/2018/151/article/4"
+            }
+          },
+          {
+            "text": "The Information Commission's guidance is under review after the Data (Use and Access) Act 2025; Clockwork follows the thresholds published on 5 Dec 2026.",
+            "citation": {
+              "ref": "ICO, The guide to NIS: incident reporting, substantial-impact thresholds (retrieved 5 Dec 2026)",
+              "url": "https://ico.org.uk/for-organisations/the-guide-to-nis/incident-reporting/"
+            }
+          },
+          {
+            "text": "The Cyber Security and Resilience Bill would require an initial notification within 24 hours and a full notification within 72 hours, copied to the NCSC. It is not law on 5 Dec 2026; Clockwork ships it as a new rule version when it is in force.",
+            "citation": {
+              "ref": "Cyber Security and Resilience (Network and Information Systems) Bill, HL Bill 62 cl. 15 (not law on 5 Dec 2026)",
+              "url": "https://bills.parliament.uk/bills/4035"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "user_hours",
+            "label": "Service unavailable for more than 750 000 user-hours in the UK",
+            "citation": {
+              "ref": "ICO, The guide to NIS: incident reporting, substantial-impact thresholds (retrieved 5 Dec 2026)",
+              "url": "https://ico.org.uk/for-organisations/the-guide-to-nis/incident-reporting/"
+            }
+          },
+          {
+            "id": "data_users",
+            "label": "Loss of integrity, authenticity or confidentiality affecting more than 15 000 UK users",
+            "citation": {
+              "ref": "ICO, The guide to NIS: incident reporting, substantial-impact thresholds (retrieved 5 Dec 2026)",
+              "url": "https://ico.org.uk/for-organisations/the-guide-to-nis/incident-reporting/"
+            }
+          },
+          {
+            "id": "public_risk",
+            "label": "Risk to public safety, public security or of loss of life",
+            "citation": {
+              "ref": "ICO, The guide to NIS: incident reporting, substantial-impact thresholds (retrieved 5 Dec 2026)",
+              "url": "https://ico.org.uk/for-organisations/the-guide-to-nis/incident-reporting/"
+            }
+          },
+          {
+            "id": "material_damage",
+            "label": "Material damage above GBP 850 000 to at least one UK user",
+            "citation": {
+              "ref": "ICO, The guide to NIS: incident reporting, substantial-impact thresholds (retrieved 5 Dec 2026)",
+              "url": "https://ico.org.uk/for-organisations/the-guide-to-nis/incident-reporting/"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "thames-cloud",
+            "verdict": "unknown",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.ukUserHoursLost",
+                "entityId": "thames-cloud"
+              },
+              {
+                "path": "incident.ukUsersDataCompromised",
+                "entityId": "thames-cloud"
+              },
+              {
+                "path": "incident.publicSafetyRisk",
+                "entityId": null
+              },
+              {
+                "path": "incident.largestUserDamageGbp",
+                "entityId": "thames-cloud"
+              }
+            ],
+            "tests": [
+              {
+                "id": "user_hours",
+                "status": "unknown",
+                "facts": [
+                  "incident.ukUserHoursLost"
+                ]
+              },
+              {
+                "id": "data_users",
+                "status": "unknown",
+                "facts": [
+                  "incident.ukUsersDataCompromised"
+                ]
+              },
+              {
+                "id": "public_risk",
+                "status": "unknown",
+                "facts": [
+                  "incident.publicSafetyRisk"
+                ]
+              },
+              {
+                "id": "material_damage",
+                "status": "unknown",
+                "facts": [
+                  "incident.largestUserDamageGbp"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "substantial",
+            "label": "Substantial impact on the provision of the digital service",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "thames-cloud:uk-nis-rdsp:notification",
+                "entityId": "thames-cloud",
+                "label": "NIS incident notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "not_substantial",
+            "label": "No substantial impact",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      },
+      {
+        "regimeId": "ca-osfi",
+        "version": "2026.12",
+        "name": "OSFI technology and cyber security incident reporting",
+        "shortName": "OSFI",
+        "decisionKind": "classification",
+        "reading": "A reportable incident has any one or more of OSFI's characteristics. OSFI encourages reporting as a precaution when an incident matches none of them or the institution is unsure, and asks institutions in doubt to consult their Lead Supervisor. The Advisory sets 24 hours without naming the moment they start; Clockwork counts from awareness of the incident, the earliest reading and the one OSFI states for pension plans (\"within 24 hours of discovering an incident\").",
+        "notes": [
+          {
+            "text": "Report in writing, electronically, to OSFI's Technology Risk Division (TRD-DRT@osfi-bsif.gc.ca) and to your Lead Supervisor, using OSFI's incident report form; by telephone followed by a paper report only if electronic means are unavailable.",
+            "citation": {
+              "ref": "OSFI Advisory, Reporting Requirements: \"within 24 hours, or sooner if possible\"",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "text": "Where details are not yet available, the initial report says \"information not yet available\" and gives best estimates and when more will follow.",
+            "citation": {
+              "ref": "OSFI Advisory, Reporting Requirements: \"within 24 hours, or sooner if possible\"",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "text": "OSFI expects regular updates, for example daily, until every detail has been provided, and a report on the post-incident review and lessons learned after closure. Clockwork tracks the first update; add later ones as obligations by hand if your Lead Supervisor sets a schedule.",
+            "citation": {
+              "ref": "OSFI Advisory, Subsequent Reporting Requirements",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "systemic",
+            "label": "Potential consequences to other FRFIs or the Canadian financial system",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "payments",
+            "label": "Impact to settlement, confirmations or payments, or to payment services",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "operations_data",
+            "label": "Impact to operations, infrastructure, data or systems, including the confidentiality, integrity or availability of customer information",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "disruption",
+            "label": "Disruption to business systems or operations, including utility or data centre outages or lost or degraded connectivity",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "critical_systems",
+            "label": "Operational impact to key or critical systems, infrastructure or data",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "dr_activated",
+            "label": "Disaster recovery teams or plans activated, or a disaster declared by a third-party vendor that impacts the FRFI",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "internal_users",
+            "label": "Operational impact to internal users that poses an impact to external customers or business operations",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "customers_growing",
+            "label": "Number of external customers impacted is growing, or negative reputational impact is imminent",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "third_party",
+            "label": "Impact to a third party affecting the FRFI",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "incident_team",
+            "label": "The FRFI's technology or cyber incident management team or protocols activated",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "board_reported",
+            "label": "Reported to the Board of Directors or senior or executive management",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "reported_elsewhere",
+            "label": "Reported to the Privacy Commissioner, another federal department, another supervisor or regulator, or law enforcement, or internal or external counsel invoked",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "insurance_claim",
+            "label": "A cyber insurance claim initiated",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "high_severity",
+            "label": "Assessed high or critical severity, or priority, severity or tier 1 or 2, internally",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          },
+          {
+            "id": "risk_appetite",
+            "label": "Breaches internal risk appetite or thresholds",
+            "citation": {
+              "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+              "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "maple-bank",
+            "verdict": "unknown",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.osfiCharacteristics",
+                "entityId": "maple-bank"
+              }
+            ],
+            "tests": [
+              {
+                "id": "systemic",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "payments",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "operations_data",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "disruption",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "critical_systems",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "dr_activated",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "internal_users",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "customers_growing",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "third_party",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "incident_team",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "board_reported",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "reported_elsewhere",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "insurance_claim",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "high_severity",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              },
+              {
+                "id": "risk_appetite",
+                "status": "unknown",
+                "facts": [
+                  "incident.osfiCharacteristics"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "reportable",
+            "label": "Reportable technology or cyber security incident",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "maple-bank:ca-osfi:initial",
+                "entityId": "maple-bank",
+                "label": "Incident report",
+                "counterpart": "Office of the Superintendent of Financial Institutions",
+                "dueAt": "2026-11-15T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "not_reportable",
+            "label": "Not reportable to OSFI",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      },
+      {
+        "regimeId": "sg-mas",
+        "version": "2026.12",
+        "name": "MAS technology risk management incident notification",
+        "shortName": "MAS",
+        "decisionKind": "classification",
+        "reading": "A relevant incident is a system malfunction or IT security incident that has a severe and widespread impact on operations or materially impacts service to customers. The clocks run from discovery of the relevant incident; Clockwork counts from awareness of the incident, which is never later, so the 1-hour clock may already have passed when you decide. The 24-hour Initial Incident Report comes from MAS's circular rather than the Notice; Clockwork treats it as a deadline because MAS supervises against it.",
+        "notes": [
+          {
+            "text": "Notify your MAS Review Officer during office hours (Monday to Friday, 08:30 to 18:00, excluding public holidays); otherwise, or if the Review Officer cannot be reached, call the MAS Duty Officer on 6229 9526 or 6229 9527. Reports are filed on MAS-Tx with MAS's incident reporting template.",
+            "citation": {
+              "ref": "MAS Circular MAS/TCRS/2025/08 on financial institution incident reporting (16 Dec 2025) paras. 5, 6, 8 and 13",
+              "url": "https://www.mas.gov.sg/-/media/mas/regulations-and-financial-stability/regulatory-and-supervisory-framework/risk-management/trs-circulars/mas-tcrs-2025-08-circular-on-financial-institution-incident-reporting.pdf"
+            }
+          },
+          {
+            "text": "MAS may allow a longer period for the root cause and impact analysis report; record it as an extension.",
+            "citation": {
+              "ref": "MAS Notice FSM-N05 para. 8: root cause and impact analysis report within 14 days of discovery",
+              "url": "https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/trpd/notice-fsm-n05/mas-notice-fsm-n05.pdf"
+            }
+          },
+          {
+            "text": "MAS consulted in 2026 on widening a relevant incident to any system failure and to incidents compromising the confidentiality of customer information, keeping the 1-hour and 14-day periods. It is not final on 5 Dec 2026 and would apply 12 months after the revised Notices are published.",
+            "citation": {
+              "ref": "MAS Consultation Paper P012-2026 on proposed amendments to the Notices on Technology Risk Management (closed 31 Jul 2026; not finalised on 5 Dec 2026)",
+              "url": "https://www.mas.gov.sg/publications/consultations/2026/consultation-paper-on-proposed-amendments-to-notices-on-technology-risk-management"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "system_malfunction",
+            "label": "System malfunction: a critical system failed",
+            "citation": {
+              "ref": "MAS Notice FSM-N05 on Technology Risk Management (banks, 10 May 2024) para. 2, and the same paragraph of its sister Notices FSM-N03 to FSM-N25 (retrieved 5 Dec 2026)",
+              "url": "https://www.mas.gov.sg/regulation/notices/notice-fsm-n05"
+            }
+          },
+          {
+            "id": "security_incident",
+            "label": "IT security incident: a security breach of a critical system or one compromising customer information",
+            "citation": {
+              "ref": "MAS Notice FSM-N05 on Technology Risk Management (banks, 10 May 2024) para. 2, and the same paragraph of its sister Notices FSM-N03 to FSM-N25 (retrieved 5 Dec 2026)",
+              "url": "https://www.mas.gov.sg/regulation/notices/notice-fsm-n05"
+            }
+          },
+          {
+            "id": "severe_widespread",
+            "label": "Severe and widespread impact on operations",
+            "citation": {
+              "ref": "MAS Notice FSM-N05 on Technology Risk Management (banks, 10 May 2024) para. 2, and the same paragraph of its sister Notices FSM-N03 to FSM-N25 (retrieved 5 Dec 2026)",
+              "url": "https://www.mas.gov.sg/regulation/notices/notice-fsm-n05"
+            }
+          },
+          {
+            "id": "customer_service",
+            "label": "Materially impacts service to customers",
+            "citation": {
+              "ref": "MAS Notice FSM-N05 on Technology Risk Management (banks, 10 May 2024) para. 2, and the same paragraph of its sister Notices FSM-N03 to FSM-N25 (retrieved 5 Dec 2026)",
+              "url": "https://www.mas.gov.sg/regulation/notices/notice-fsm-n05"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "lion-bank",
+            "verdict": "unknown",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.criticalSystemFailure",
+                "entityId": "lion-bank"
+              },
+              {
+                "path": "incident.criticalSecurityBreach",
+                "entityId": "lion-bank"
+              },
+              {
+                "path": "incident.severeWidespreadImpact",
+                "entityId": "lion-bank"
+              },
+              {
+                "path": "incident.customerServiceMateriallyImpacted",
+                "entityId": "lion-bank"
+              }
+            ],
+            "tests": [
+              {
+                "id": "system_malfunction",
+                "status": "unknown",
+                "facts": [
+                  "incident.criticalSystemFailure"
+                ]
+              },
+              {
+                "id": "security_incident",
+                "status": "unknown",
+                "facts": [
+                  "incident.criticalSecurityBreach"
+                ]
+              },
+              {
+                "id": "severe_widespread",
+                "status": "unknown",
+                "facts": [
+                  "incident.severeWidespreadImpact"
+                ]
+              },
+              {
+                "id": "customer_service",
+                "status": "unknown",
+                "facts": [
+                  "incident.customerServiceMateriallyImpacted"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "relevant",
+            "label": "Relevant incident",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "lion-bank:sg-mas:notification",
+                "entityId": "lion-bank",
+                "label": "Notification to MAS",
+                "counterpart": "Monetary Authority of Singapore",
+                "dueAt": "2026-11-14T02:12:00.000Z"
+              },
+              {
+                "obligationKey": "lion-bank:sg-mas:initial_report",
+                "entityId": "lion-bank",
+                "label": "Initial Incident Report",
+                "counterpart": "Monetary Authority of Singapore",
+                "dueAt": "2026-11-15T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "lion-bank:sg-mas:rca_report",
+                "entityId": "lion-bank",
+                "label": "Root cause and impact analysis report",
+                "counterpart": "Monetary Authority of Singapore",
+                "dueAt": "2026-11-28T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "not_relevant",
+            "label": "Not a relevant incident",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      },
+      {
+        "regimeId": "in-cert-in",
+        "version": "2026.12",
+        "name": "CERT-In cyber incident reporting",
+        "shortName": "CERT-In",
+        "decisionKind": "classification",
+        "reading": "The Directions require every Annexure I incident to be reported within 6 hours of noticing it or being brought to notice of it. CERT-In's FAQ (Q30) lists criteria for the 6-hour expectation, such as severe incidents on public information infrastructure, data breaches and leaks, and incidents affecting human safety, but says it is not a legal document; Clockwork applies the 6 hours to every listed type. The Directions apply to any entity whatsoever, including those outside India serving users there (FAQ Q26).",
+        "notes": [
+          {
+            "text": "Report to CERT-In by email (incident@cert-in.org.in), phone (1800-11-4949) or fax (1800-11-6969). The CERT-In form is optional; the information can go in the message itself.",
+            "citation": {
+              "ref": "CERT-In Directions No. 20(3)/2022-CERT-In of 28 Apr 2022 under s.70B(6) of the IT Act 2000, direction (ii): \"within 6 hours of noticing such incidents or being brought to notice about such incidents\" (retrieved 5 Dec 2026)",
+              "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+            }
+          },
+          {
+            "text": "Give the information available at the time; the rest may follow within reasonable time. Every entity that notices the incident must report it: the duty cannot be transferred and overrides confidentiality clauses.",
+            "citation": {
+              "ref": "CERT-In, FAQs on the Cyber Security Directions of 28 Apr 2022 (May 2022), Q13, Q24, Q26 and Q30",
+              "url": "https://www.cert-in.org.in/PDF/FAQs_on_CyberSecurityDirections_May2022.pdf"
+            }
+          },
+          {
+            "text": "Logs of all ICT systems are kept for a rolling 180 days and provided to CERT-In with the report or when it directs.",
+            "citation": {
+              "ref": "CERT-In Directions of 28 Apr 2022, direction (iv) (logs for 180 days)",
+              "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "listed_type",
+            "label": "The incident is one of the types listed in Annexure I",
+            "citation": {
+              "ref": "CERT-In Directions of 28 Apr 2022, Annexure I (types of cyber security incidents mandatorily to be reported)",
+              "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "indus-cloud",
+            "verdict": "unknown",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.certInIncidentTypes",
+                "entityId": null
+              }
+            ],
+            "tests": [
+              {
+                "id": "listed_type",
+                "status": "unknown",
+                "facts": [
+                  "incident.certInIncidentTypes"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "reportable",
+            "label": "Reportable cyber incident (Annexure I)",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "indus-cloud:in-cert-in:report",
+                "entityId": "indus-cloud",
+                "label": "Cyber incident report",
+                "counterpart": "Indian Computer Emergency Response Team",
+                "dueAt": "2026-11-14T07:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "not_reportable",
+            "label": "Not an Annexure I incident",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      },
+      {
+        "regimeId": "au-soci",
+        "version": "2026.12",
+        "name": "SOCI Act cyber security incident reporting",
+        "shortName": "SOCI",
+        "decisionKind": "classification",
+        "reading": "A significant impact on availability makes the incident critical (12 hours, s.30BC); any other relevant impact, actual or likely, makes it reportable within 72 hours (s.30BD). A critical incident is also a relevant one, but a report under s.30BC within 12 hours also reports it within the 72 hours, so Clockwork asks for one report. Both periods run from awareness of the incident and of its impact; Clockwork counts from awareness of the incident, which is never later.",
+        "notes": [
+          {
+            "text": "Report to the Australian Signals Directorate (cyber.gov.au/report). A report may be oral, for example on 1300 CYBER1; an oral report must be followed by a written record in the approved form within 84 hours (critical) or 48 hours (other). Add that record as an obligation by hand when you report orally.",
+            "citation": {
+              "ref": "SOCI Act 2018 s.30BC(2)–(4) and s.30BD(2)–(4): oral reports and written records",
+              "url": "https://www.legislation.gov.au/C2018A00029/latest/text"
+            }
+          },
+          {
+            "text": "Part 2B applies to the assets the Application Rules specify, such as critical electricity, gas, water, hospital, banking, data storage and telecommunications assets, from 3 months after an asset becomes a critical infrastructure asset.",
+            "citation": {
+              "ref": "Security of Critical Infrastructure (Application) Rules (LIN 22/026) 2022 s.5 (assets Part 2B applies to; 3-month start)",
+              "url": "https://www.legislation.gov.au/F2022L00562/latest/text"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "significant_availability",
+            "label": "The asset provides essential goods or services and the incident materially disrupted their availability",
+            "citation": {
+              "ref": "SOCI Act 2018 s.30BEA (significant impact on availability)",
+              "url": "https://www.legislation.gov.au/C2018A00029/latest/text"
+            }
+          },
+          {
+            "id": "relevant_impact",
+            "label": "The incident has had, is having or is likely to have an impact on the availability, integrity, reliability or confidentiality of the asset",
+            "citation": {
+              "ref": "SOCI Act 2018 s.8G(2) (relevant impact)",
+              "url": "https://www.legislation.gov.au/C2018A00029/latest/text"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "harbour-grid",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.essentialServicesMateriallyDisrupted",
+                "entityId": "harbour-grid"
+              },
+              {
+                "path": "incident.assetRelevantImpact",
+                "entityId": "harbour-grid"
+              }
+            ],
+            "tests": [
+              {
+                "id": "significant_availability",
+                "status": "unknown",
+                "facts": [
+                  "incident.essentialServicesMateriallyDisrupted"
+                ]
+              },
+              {
+                "id": "relevant_impact",
+                "status": "unknown",
+                "facts": [
+                  "incident.assetRelevantImpact"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "critical",
+            "label": "Critical: significant impact on the availability of the asset",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "harbour-grid:au-soci:critical_report",
+                "entityId": "harbour-grid",
+                "label": "Critical cyber security incident report",
+                "counterpart": "Australian Signals Directorate",
+                "dueAt": "2026-11-14T13:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "label": "Other: a relevant impact on the asset, actual or likely",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "harbour-grid:au-soci:other_report",
+                "entityId": "harbour-grid",
+                "label": "Cyber security incident report",
+                "counterpart": "Australian Signals Directorate",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "not_reportable",
+            "label": "No relevant impact on a critical infrastructure asset",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      },
+      {
+        "regimeId": "au-ransomware",
+        "version": "2026.12",
+        "name": "Cyber Security Act ransomware payment reporting",
+        "shortName": "AU Ransom",
+        "decisionKind": "classification",
+        "reading": "A reporting business entity carries on business in Australia with last financial year's turnover above AUD 3 million, or is the responsible entity for a critical infrastructure asset under Part 2B of the SOCI Act; Commonwealth and State bodies are not. Clockwork's clock starts only when you record a payment, and runs from the time you state it was made or became known, never from the time of recording. Each payment is reported; record a further payment as an obligation by hand.",
+        "notes": [
+          {
+            "text": "Report to the Australian Signals Directorate with its ransomware payment form at cyber.gov.au/report. Include what you know or can find out within the 72 hours about the payer, the incident and its impact, the demand, the payment and the communications with the extorting entity.",
+            "citation": {
+              "ref": "Cyber Security (Ransomware Payment Reporting) Rules 2025 ss.6–7 (AUD 3 million turnover threshold; required information)",
+              "url": "https://www.legislation.gov.au/F2025L00278/latest/text"
+            }
+          },
+          {
+            "text": "The education-first phase ended on 31 Dec 2025; the Department of Home Affairs now takes a compliance approach.",
+            "citation": {
+              "ref": "Department of Home Affairs, Ransomware payment reporting factsheet (reporting to ASD; compliance phase from 1 Jan 2026)",
+              "url": "https://www.homeaffairs.gov.au/cyber-security-subsite/files/factsheet-ransomware-payment-reporting.pdf"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "payment",
+            "label": "This entity, or another entity on its behalf, made a payment or gave a benefit in response to an extortion demand related to a cyber security incident",
+            "citation": {
+              "ref": "Cyber Security Act 2024 (Cth) s.26 (when Part 3 applies; reporting business entity) (retrieved 5 Dec 2026)",
+              "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "harbour-grid",
+            "verdict": "unknown",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.ransomwarePayment",
+                "entityId": "harbour-grid"
+              }
+            ],
+            "tests": [
+              {
+                "id": "payment",
+                "status": "unknown",
+                "facts": [
+                  "incident.ransomwarePayment"
+                ]
+              }
+            ]
+          },
+          {
+            "entityId": "harbour-retail",
+            "verdict": "unknown",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.ransomwarePayment",
+                "entityId": "harbour-retail"
+              }
+            ],
+            "tests": [
+              {
+                "id": "payment",
+                "status": "unknown",
+                "facts": [
+                  "incident.ransomwarePayment"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "payment_made",
+            "label": "Ransomware payment made",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "harbour-grid:au-ransomware:payment_report",
+                "entityId": "harbour-grid",
+                "label": "Ransomware payment report",
+                "counterpart": "Australian Signals Directorate",
+                "dueAt": "2026-11-17T01:44:00.000Z",
+                "stated": {
+                  "hours": 72
+                }
+              },
+              {
+                "obligationKey": "harbour-retail:au-ransomware:payment_report",
+                "entityId": "harbour-retail",
+                "label": "Ransomware payment report",
+                "counterpart": "Australian Signals Directorate",
+                "dueAt": "2026-11-17T01:44:00.000Z",
+                "stated": {
+                  "hours": 72
+                }
+              }
+            ]
+          },
+          {
+            "id": "no_payment",
+            "label": "No ransomware payment",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      }
+    ],
+    "people": [],
+    "access": {
+      "canEnterFacts": true,
+      "decisionKinds": [
+        "classification",
+        "materiality",
+        "data_risk"
+      ]
+    }
   }
 }

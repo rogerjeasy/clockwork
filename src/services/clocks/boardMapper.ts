@@ -36,9 +36,12 @@ export interface BoardSource {
 export function decisionOf(
   view: ObligationView,
   regimes: readonly Regime[],
+  statedAt: string | undefined = view.statedAt,
 ): BoardObligation['decision'] {
   if (!view.decision) return null;
-  const { outcome } = view.decision;
+  const { outcome, occurredAt: stated } = view.decision;
+  // The clocks run from the earliest stated time; the latest decision may state a later one.
+  const occurredAt = statedAt ?? stated;
   const outcomes = regimes.find((regime) => regime.id === view.regime.id)?.trigger.outcomes ?? [];
   return {
     id: view.decision.id,
@@ -46,6 +49,8 @@ export function decisionOf(
     // Recorded decisions are validated against the regime, so the label exists.
     outcomeLabel: outcomes.find((candidate) => candidate.id === outcome)?.label ?? outcome,
     decidedAt: view.decision.decidedAt,
+    ...(occurredAt !== undefined && { occurredAt }),
+    ...(stated !== undefined && stated !== occurredAt && { restatedAt: stated }),
     decidedBy: view.decision.decidedBy,
   };
 }
@@ -66,8 +71,10 @@ function toObligation(
     source.records.submissions
       .filter((candidate) => candidate.obligationKey === view.key)
       .toSorted((a, b) => toEpochMs(a.submittedAt) - toEpochMs(b.submittedAt))[0] ?? null;
+  // The board carries the stated time on the decision, where people read it.
+  const { statedAt, ...rest } = view;
   return {
-    ...view,
+    ...rest,
     submission: submission && {
       submittedAt: submission.submittedAt,
       recordedAt: submission.recordedAt,
@@ -94,7 +101,7 @@ function toObligation(
       crossed: [...view.escalation.crossed],
       window: view.escalation.window,
     },
-    decision: decisionOf(view, source.regimes),
+    decision: decisionOf(rest, source.regimes, statedAt),
     clocks: view.clocks.map((clock) => ({
       ...clock,
       anchor:
@@ -142,6 +149,12 @@ function decisionTargets(
         decisionKind: regime.trigger.decision_kind,
         entityIds,
         outcomes: [...regime.trigger.outcomes],
+        ...(regime.trigger.event_time && {
+          eventTime: {
+            label: regime.trigger.event_time.label,
+            help: regime.trigger.event_time.help ?? null,
+          },
+        }),
       },
     ];
   });

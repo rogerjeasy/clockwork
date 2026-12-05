@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "uk-nis-rdsp",
+  "version": "2026.12",
+  "name": "UK NIS incident notification (relevant digital service provider)",
+  "citations": [
+    {
+      "id": "law",
+      "ref": "Network and Information Systems Regulations 2018 (SI 2018/506) reg. 12(5) and (6)(b)",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/12"
+    },
+    {
+      "id": "ico-form",
+      "ref": "Information Commission (ICO), NIS incident reporting form",
+      "url": "https://ico.org.uk/media2/report-a-concern/forms/2618561/ico-nis-reporting-form.docx"
+    }
+  ],
+  "fields": [
+    {
+      "id": "provider_name",
+      "label": "Provider's name",
+      "description": "The provider's name.",
+      "citation": "law",
+      "type": "text",
+      "fill": { "kind": "source", "source": "entity.name" }
+    },
+    {
+      "id": "digital_services",
+      "label": "Digital services it provides",
+      "description": "The digital services the provider provides: online marketplace, online search engine or cloud computing service.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.services"],
+        "guidance": "Name the digital services, and say which this incident affects."
+      }
+    },
+    {
+      "id": "occurred_at",
+      "label": "Time the incident occurred",
+      "description": "The time the incident occurred.",
+      "citation": "law",
+      "type": "datetime",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.awarenessAt"],
+        "guidance": "When the incident occurred, which can be earlier than when you became aware of it; give your best estimate."
+      }
+    },
+    {
+      "id": "duration",
+      "label": "Duration of the incident",
+      "description": "The duration of the incident.",
+      "citation": "law",
+      "type": "text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.durationHours", "incident.resolvedAt"],
+        "guidance": "How long it lasted, or that it is ongoing and for how long so far."
+      }
+    },
+    {
+      "id": "nature_and_impact",
+      "label": "Nature and impact of the incident",
+      "description": "Information concerning the nature and impact of the incident.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [
+          "incident.summary",
+          "fact.incident.ukUserHoursLost",
+          "fact.incident.ukUsersDataCompromised",
+          "fact.incident.largestUserDamageGbp",
+          "fact.incident.publicSafetyRisk"
+        ],
+        "guidance": "What happened, the users affected, the disruption to the service and the impact on economic and societal activities."
+      }
+    },
+    {
+      "id": "cross_border_impact",
+      "label": "Cross-border impact",
+      "description": "Information concerning any, or any likely, cross-border impact of the incident, sufficient to enable the Information Commission to determine the significance of any cross-border impact.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.countries", "fact.incident.geographicArea"],
+        "guidance": "Any actual or likely impact outside the UK, with enough detail to judge its significance, or that there is none."
+      }
+    },
+    {
+      "id": "other_information",
+      "label": "Other helpful information",
+      "description": "Any other information that may be helpful to the Information Commission.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "contact",
+      "label": "Contact for this notification",
+      "description": "Who the Information Commission should contact about this notification.",
+      "citation": "ico-form",
+      "type": "text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": [] }
+    }
+  ],
+  "reports": [
+    {
+      "id": "notification",
+      "label": "NIS incident notification",
+      "obligation_kinds": ["notification"],
+      "fields": [
+        { "field": "provider_name", "required": "mandatory" },
+        { "field": "digital_services", "required": "mandatory" },
+        { "field": "occurred_at", "required": "mandatory" },
+        { "field": "duration", "required": "mandatory" },
+        { "field": "nature_and_impact", "required": "mandatory" },
+        { "field": "cross_border_impact", "required": "mandatory" },
+        { "field": "other_information", "required": "optional" },
+        { "field": "contact", "required": "mandatory" }
+      ]
+    }
+  ]
+}

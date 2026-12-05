@@ -265,6 +265,8 @@ async function generate() {
         gdpr: await demo.get('eu-gdpr'),
         sec: await demo.get('us-sec-8k'),
         fca: await demo.get('uk-fca-pra'),
+        soci: await demo.get('au-soci'),
+        ransomware: await demo.get('au-ransomware'),
       };
     })(),
     catalogue: await (async () => {

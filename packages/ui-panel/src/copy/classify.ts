@@ -79,6 +79,11 @@ export const CLASSIFY_COPY = {
   startsNothing: 'This outcome starts no clock.',
   startLine: (label: string, counterpart: string, due: string) =>
     `${label} to ${counterpart}, due ${due}`,
+  /** A clock that runs from the time the decision states (ADR-42), before a time is entered. */
+  startStated: (label: string, counterpart: string, hours: number | null, latest: string) =>
+    `${label} to ${counterpart}: ${hours === null ? '' : `${String(hours)} h `}from the time you state, so due by ${latest} at the latest`,
+  startPassed: (label: string, counterpart: string, due: string) =>
+    `${label} to ${counterpart}, due ${due}: already passed`,
   checklist: 'Checklist assessment',
   forEntity: (entity: string, text: string) => `${entity}: ${text}`,
 } as const;

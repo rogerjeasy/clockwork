@@ -1,0 +1,39 @@
+{
+  "regime": "uk-nis-rdsp",
+  "profile": "international",
+  "entity": "thames-cloud",
+  "cases": [
+    {
+      "name": "72 h across the end of February in a common year lands on 1 March",
+      "awarenessAt": "2026-02-26T20:00:00.000Z",
+      "decisions": [{ "outcome": "substantial", "decidedAt": "2026-02-27T08:00:00.000Z" }],
+      "now": "2026-02-27T09:00:00.000Z",
+      "expect": {
+        "notification": { "state": "running", "dueAt": "2026-03-01T20:00:00.000Z" }
+      }
+    },
+    {
+      "name": "72 h across the end of British Summer Time is elapsed time",
+      "awarenessAt": "2026-10-23T23:30:00.000Z",
+      "decisions": [],
+      "now": "2026-10-24T08:00:00.000Z",
+      "expect": {
+        "notification": { "state": "needs_decision", "dueAt": "2026-10-26T23:30:00.000Z" }
+      }
+    },
+    {
+      "name": "Missed while undecided: the clock does not wait for the decision",
+      "awarenessAt": "2026-10-23T23:30:00.000Z",
+      "decisions": [],
+      "now": "2026-10-27T08:00:00.000Z",
+      "expect": { "notification": { "state": "overdue" } }
+    },
+    {
+      "name": "No substantial impact: nothing to notify",
+      "awarenessAt": "2026-02-26T20:00:00.000Z",
+      "decisions": [{ "outcome": "not_substantial", "decidedAt": "2026-02-27T08:00:00.000Z" }],
+      "now": "2026-02-27T09:00:00.000Z",
+      "expect": { "notification": { "state": "not_required" } }
+    }
+  ]
+}

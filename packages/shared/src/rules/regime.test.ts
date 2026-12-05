@@ -91,6 +91,21 @@ describe('parseRegime', () => {
     expect(issuesOf(regime)).toContain('Unknown citation "art5-4"');
   });
 
+  it('accepts a trigger that asks when the decided event happened (ADR-42)', () => {
+    const regime = dora();
+    regime.trigger.event_time = {
+      label: 'When the payment was made, or when you became aware it was made',
+      citation: 'art19',
+    };
+    expect(issuesOf(regime)).toEqual([]);
+  });
+
+  it('rejects an event time that cites an unknown citation', () => {
+    const regime = dora();
+    regime.trigger.event_time = { label: 'When it happened', citation: 's27' };
+    expect(issuesOf(regime)).toContain('Unknown citation "s27"');
+  });
+
   it('rejects a dependency on an obligation kind the regime does not define', () => {
     const regime = dora();
     const clock = regime.obligations[1]?.clocks[0];

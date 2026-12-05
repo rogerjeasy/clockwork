@@ -195,6 +195,30 @@
             "tests"
           ],
           "additionalProperties": false
+        },
+        "event_time": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "help": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "citation": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            }
+          },
+          "required": [
+            "label",
+            "citation"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -529,7 +553,22 @@
                     "incident.reputationHarm",
                     "incident.customerVendorHarm",
                     "incident.competitivenessHarm",
-                    "incident.litigationOrInvestigationLikely"
+                    "incident.litigationOrInvestigationLikely",
+                    "incident.usersAffected",
+                    "incident.geographicArea",
+                    "incident.ukUserHoursLost",
+                    "incident.ukUsersDataCompromised",
+                    "incident.publicSafetyRisk",
+                    "incident.largestUserDamageGbp",
+                    "incident.osfiCharacteristics",
+                    "incident.criticalSystemFailure",
+                    "incident.criticalSecurityBreach",
+                    "incident.severeWidespreadImpact",
+                    "incident.customerServiceMateriallyImpacted",
+                    "incident.certInIncidentTypes",
+                    "incident.essentialServicesMateriallyDisrupted",
+                    "incident.assetRelevantImpact",
+                    "incident.ransomwarePayment"
                   ]
                 },
                 "op": {
@@ -606,7 +645,22 @@
                     "incident.reputationHarm",
                     "incident.customerVendorHarm",
                     "incident.competitivenessHarm",
-                    "incident.litigationOrInvestigationLikely"
+                    "incident.litigationOrInvestigationLikely",
+                    "incident.usersAffected",
+                    "incident.geographicArea",
+                    "incident.ukUserHoursLost",
+                    "incident.ukUsersDataCompromised",
+                    "incident.publicSafetyRisk",
+                    "incident.largestUserDamageGbp",
+                    "incident.osfiCharacteristics",
+                    "incident.criticalSystemFailure",
+                    "incident.criticalSecurityBreach",
+                    "incident.severeWidespreadImpact",
+                    "incident.customerServiceMateriallyImpacted",
+                    "incident.certInIncidentTypes",
+                    "incident.essentialServicesMateriallyDisrupted",
+                    "incident.assetRelevantImpact",
+                    "incident.ransomwarePayment"
                   ]
                 },
                 "op": {
@@ -678,7 +732,22 @@
                     "incident.reputationHarm",
                     "incident.customerVendorHarm",
                     "incident.competitivenessHarm",
-                    "incident.litigationOrInvestigationLikely"
+                    "incident.litigationOrInvestigationLikely",
+                    "incident.usersAffected",
+                    "incident.geographicArea",
+                    "incident.ukUserHoursLost",
+                    "incident.ukUsersDataCompromised",
+                    "incident.publicSafetyRisk",
+                    "incident.largestUserDamageGbp",
+                    "incident.osfiCharacteristics",
+                    "incident.criticalSystemFailure",
+                    "incident.criticalSecurityBreach",
+                    "incident.severeWidespreadImpact",
+                    "incident.customerServiceMateriallyImpacted",
+                    "incident.certInIncidentTypes",
+                    "incident.essentialServicesMateriallyDisrupted",
+                    "incident.assetRelevantImpact",
+                    "incident.ransomwarePayment"
                   ]
                 },
                 "op": {

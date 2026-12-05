@@ -11,6 +11,11 @@ export const SECTOR_TAG_GROUPS = {
   data: 'Personal data (GDPR)',
   securities: 'US securities (SEC)',
   uk: 'UK financial services',
+  // International regimes (ADR-42).
+  uk_nis: 'UK network and information systems (NIS Regulations 2018)',
+  canada: 'Canadian financial institutions (OSFI)',
+  singapore: 'Singapore financial institutions (MAS)',
+  australia: 'Australian critical infrastructure and businesses',
 } as const;
 export type SectorTagGroup = keyof typeof SECTOR_TAG_GROUPS;
 
@@ -65,6 +70,33 @@ export const SECTOR_TAGS: readonly SectorTag[] = [
   { id: 'sec_registrant', label: 'SEC registrant (files Form 8-K)', group: 'securities' },
   { id: 'uk_fca_regulated', label: 'FCA-regulated firm', group: 'uk' },
   { id: 'uk_pra_regulated', label: 'PRA-regulated firm', group: 'uk' },
+  // International regimes (ADR-42).
+  { id: 'uk_nis_oes', label: 'Operator of essential services', group: 'uk_nis' },
+  {
+    id: 'uk_nis_rdsp',
+    label: 'Relevant digital service provider (marketplace, search engine or cloud)',
+    group: 'uk_nis',
+  },
+  {
+    id: 'ca_frfi',
+    label: 'Federally regulated financial institution',
+    group: 'canada',
+  },
+  {
+    id: 'sg_mas_trm',
+    label: 'Financial institution under a MAS Technology Risk Management Notice',
+    group: 'singapore',
+  },
+  {
+    id: 'au_soci_part2b',
+    label: 'Responsible entity for a critical infrastructure asset (SOCI Act Part 2B)',
+    group: 'australia',
+  },
+  {
+    id: 'au_ransomware_reporting',
+    label: 'Business in Australia above the ransomware-reporting turnover threshold',
+    group: 'australia',
+  },
 ];
 
 /** A sector tag as people read it; a tag the vocabulary lacks reads as stored. */
@@ -77,6 +109,11 @@ export const JURISDICTIONS = [
   { id: 'EU', label: 'European Union' },
   { id: 'UK', label: 'United Kingdom' },
   { id: 'US', label: 'United States' },
+  // International regimes (ADR-42).
+  { id: 'AU', label: 'Australia' },
+  { id: 'CA', label: 'Canada' },
+  { id: 'IN', label: 'India (operates or serves users there)' },
+  { id: 'SG', label: 'Singapore' },
 ] as const;
 
 /** How each business-day calendar is named in the editor. */

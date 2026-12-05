@@ -80,6 +80,29 @@ describe('SqlIncidentStore.load', () => {
     });
   });
 
+  it('keeps the event time a decision states, the anchor of its clocks (ADR-42)', async () => {
+    const paid: RecordChange = {
+      kind: 'decision',
+      rationale: 'Paid',
+      decision: {
+        ...record,
+        regimeId: 'au-ransomware',
+        outcome: 'payment_made',
+        occurredAt: '2026-11-13T22:00:00.000Z',
+      },
+    };
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'decision.recorded',
+        payload_json: canonicalJson(paid),
+        hash: 'a'.repeat(64),
+      },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.records.decisions[0]?.occurredAt).toBe('2026-11-13T22:00:00.000Z');
+  });
+
   it('reports the escalations already recorded, so the tick never chases twice', async () => {
     const escalation = {
       kind: 'escalation',
@@ -394,6 +417,18 @@ describe('SqlIncidentStore.load', () => {
       },
     ],
     ['a row without the stored shape', { seq: 1 }],
+    [
+      'a stated event time that is not an instant',
+      {
+        seq: '1',
+        type: 'decision.recorded',
+        payload_json: canonicalJson({
+          ...decision,
+          decision: { ...record, occurredAt: 'yesterday evening' },
+        }),
+        hash: 'a'.repeat(64),
+      },
+    ],
   ])('refuses to show records from %s', async (_label, row) => {
     await expect(store(scripted([row]).client).load('10042')).rejects.toBeInstanceOf(
       IntegrityError,

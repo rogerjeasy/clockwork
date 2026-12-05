@@ -50,6 +50,10 @@ export const BOARDS = {
   submittedUnapproved: parse(raw.submittedUnapproved),
   /** The decided incident, seen by a responder with no Clockwork role. */
   readOnly: parse(raw.readOnly),
+  /** Seven entities under the UK, Canadian, Singaporean, Indian and Australian regimes, 30 minutes after awareness (ADR-42). */
+  international: parse(raw.international),
+  /** A ransomware payment stated at 23:00 UTC on 18 Nov and recorded on the 20th: its 72 hours run from the payment. */
+  ransomPaid: parse(raw.ransomPaid),
 } as const;
 
 // Impact views produced by the real resolver (src/services/impact/uiFixtures.test.ts).
@@ -88,6 +92,8 @@ export const CLASSIFY = {
   readOnly: parseClassify(rawClassify.readOnly),
   /** A site with no entity profile. */
   noProfile: parseClassify(rawClassify.noProfile),
+  /** The international profile (ADR-42): a ransomware payment report counts from the time stated. */
+  international: parseClassify(rawClassify.international),
 } as const;
 
 // Walls produced by the real service (src/services/wall/uiFixtures.test.ts).
@@ -191,13 +197,17 @@ export const SETTINGS = {
     /** The same before the site has an entity profile. */
     none: output('v1.regimes.list', rawSettings.regimes.none),
     /** DORA: a checklist, a backstop, notices that wait on each other, closed-day relief. */
-    dora: output('v1.regimes.get', rawSettings.regimes.dora),
+    dora: output('v2.regimes.get', rawSettings.regimes.dora),
     /** GDPR: a judgement checklist and a notice to a party, the data subjects. */
-    gdpr: output('v1.regimes.get', rawSettings.regimes.gdpr),
+    gdpr: output('v2.regimes.get', rawSettings.regimes.gdpr),
     /** SEC: business days, a time of day, the parent entity. */
-    sec: output('v1.regimes.get', rawSettings.regimes.sec),
+    sec: output('v2.regimes.get', rawSettings.regimes.sec),
     /** UK FCA/PRA: not yet in force, nothing modelled. */
-    fca: output('v1.regimes.get', rawSettings.regimes.fca),
+    fca: output('v2.regimes.get', rawSettings.regimes.fca),
+    /** Australia SOCI (ADR-42): three outcomes, a judgement checklist that suggests one. */
+    soci: output('v2.regimes.get', rawSettings.regimes.soci),
+    /** Australian ransomware payment report (ADR-42): clocks from a time the decision states. */
+    ransomware: output('v2.regimes.get', rawSettings.regimes.ransomware),
   },
   catalogue: {
     /** The Northwind catalogue, from before the change history, seen by an Account Owner. */
