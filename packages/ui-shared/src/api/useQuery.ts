@@ -1,4 +1,4 @@
-import type { ContractKey, ErrorBody, InputOf, OutputOf } from '@clockwork/shared';
+import type { UiContractKey, ErrorBody, InputOf, OutputOf } from '@clockwork/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useClient } from '../platform/PlatformProvider';
 
@@ -14,7 +14,7 @@ export type Query<T> = QueryState<T> & { readonly retry: () => void };
  * against the request it answers, so a changed input or a retry reads as
  * loading without a synchronous reset inside the effect.
  */
-export function useQuery<K extends ContractKey>(key: K, input: InputOf<K>): Query<OutputOf<K>> {
+export function useQuery<K extends UiContractKey>(key: K, input: InputOf<K>): Query<OutputOf<K>> {
   const client = useClient();
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<{

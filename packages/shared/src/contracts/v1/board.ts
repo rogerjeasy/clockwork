@@ -89,6 +89,13 @@ const clockSchema = z.object({
   status: z.enum(['governing', 'superseded', 'awaiting_anchor', 'lapsed']),
   backstop: z.boolean(),
   mode: z.enum(['hard', 'soft']),
+  /** Counted from the end of the anchor's calendar year (45 CFR 164.408(c)). Added after v1 shipped. */
+  fromYearEnd: z.boolean().optional(),
+  /**
+   * How long a pause on an oral law-enforcement statement lasts at most
+   * (45 CFR 164.412(b)); present only where the rule sets it. Added after v1 shipped.
+   */
+  oralPauseLimitDays: z.int().positive().max(365).optional(),
   citation: citationSchema,
 });
 export type BoardClock = z.infer<typeof clockSchema>;
@@ -140,6 +147,17 @@ export const boardObligationSchema = z.object({
       outcome: id,
       outcomeLabel: shortText,
       decidedAt: utcInstantSchema,
+      /**
+       * The stated time the clocks run from, for a regime that asks when the
+       * event happened (ADR-42): the earliest any decision on the incident
+       * states, which can be an earlier decision's.
+       */
+      occurredAt: utcInstantSchema.optional(),
+      /**
+       * A later time this decision stated, which did not move the clocks: a
+       * later statement never makes a deadline later (ADR-42).
+       */
+      restatedAt: utcInstantSchema.optional(),
       decidedBy: id,
     })
     .nullable(),
@@ -172,7 +190,16 @@ export const boardObligationSchema = z.object({
       })
       .nullable(),
     pausedMs: z.number().nonnegative(),
-    activePause: z.object({ pausedAt: utcInstantSchema, reason: shortText }).nullable(),
+    activePause: z
+      .object({
+        pausedAt: utcInstantSchema,
+        reason: shortText,
+        /** The law-enforcement statement it rests on (ADR-41). Added after v1 shipped. */
+        statement: z.enum(['oral', 'written']).optional(),
+        /** When it ends by itself; null when only a resume ends it. Added after v1 shipped. */
+        endsAt: utcInstantSchema.nullable().optional(),
+      })
+      .nullable(),
   }),
   relief: z
     .object({
@@ -225,6 +252,11 @@ const decisionTargetSchema = z.object({
   decisionKind: decisionKindSchema,
   entityIds: z.array(id).min(1),
   outcomes: z.array(z.object({ id, label: shortText, notifiable: z.boolean() })).min(2),
+  /**
+   * The regime counts from an event the decision records (ADR-42): a notifiable
+   * outcome then needs the time it happened, which `v1.decisions.record` takes.
+   */
+  eventTime: z.object({ label: shortText, help: z.string().min(1).max(500).nullable() }).optional(),
 });
 export type DecisionTarget = z.infer<typeof decisionTargetSchema>;
 
@@ -257,6 +289,11 @@ export const boardSchema = z.object({
         effectiveFrom: shortText,
         entityIds: z.array(id),
         reason: z.enum(['not_in_force', 'not_modelled']),
+        /**
+         * Awaiting its rule-making (ADR-41): no start date is set yet and
+         * `effectiveFrom` is the enactment. Added after v1 shipped.
+         */
+        pending: z.boolean().optional(),
       }),
     )
     .max(50),
@@ -278,5 +315,11 @@ export const boardSchema = z.object({
       evidence: z.boolean().optional(),
     }),
   }),
+  /**
+   * Present when the incident sits in a Done status while obligations that
+   * keep it from closing are still open (F11 soft guard): closing it in Jira
+   * stops no clock. Added after v1 shipped.
+   */
+  closedWithOpen: z.object({ open: z.int().positive() }).optional(),
 });
 export type Board = z.infer<typeof boardSchema>;

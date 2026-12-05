@@ -45,6 +45,8 @@ export default defineConfig({
         '**/main.tsx',
         '**/testing/**',
         'src/handlers/**',
+        // Wiring only, like the handlers: it builds adapters and services and decides nothing.
+        'src/composition/**',
       ],
       reporter: ['text-summary', 'html'],
       thresholds: {

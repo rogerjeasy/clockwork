@@ -563,6 +563,106 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null
         }
       ],
       "site": {
@@ -655,6 +755,106 @@
           "version": "2027.03",
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
           "effectiveTo": null
         }
       ],
@@ -755,6 +955,106 @@
           "version": "2027.03",
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
           "effectiveTo": null
         }
       ],

@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "au-ransomware",
+  "version": "2026.12",
+  "name": "Cyber Security Act ransomware payment reporting",
+  "short_name": "AU Ransom",
+  "jurisdiction": "AU",
+  "effective_from": "2025-05-29",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "s26",
+      "ref": "Cyber Security Act 2024 (Cth) s.26 (when Part 3 applies; reporting business entity) (retrieved 5 Dec 2026)",
+      "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
+    },
+    {
+      "id": "s27",
+      "ref": "Cyber Security Act 2024 (Cth) s.27(1): \"within 72 hours of making the ransomware payment or becoming aware that the ransomware payment has been made\"",
+      "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
+    },
+    {
+      "id": "s2",
+      "ref": "Cyber Security Act 2024 (Cth) s.2: Part 3 commenced 29 May 2025 (the Department of Home Affairs gives 30 May 2025)",
+      "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
+    },
+    {
+      "id": "rules",
+      "ref": "Cyber Security (Ransomware Payment Reporting) Rules 2025 ss.6–7 (AUD 3 million turnover threshold; required information)",
+      "url": "https://www.legislation.gov.au/F2025L00278/latest/text"
+    },
+    {
+      "id": "factsheet",
+      "ref": "Department of Home Affairs, Ransomware payment reporting factsheet (reporting to ASD; compliance phase from 1 Jan 2026)",
+      "url": "https://www.homeaffairs.gov.au/cyber-security-subsite/files/factsheet-ransomware-payment-reporting.pdf"
+    }
+  ],
+  "applicability": {
+    "all": [
+      {
+        "fact": "entity.sectorTags",
+        "op": "anyOf",
+        "value": ["au_ransomware_reporting", "au_soci_part2b"]
+      },
+      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["AU"] }
+    ]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      { "id": "payment_made", "label": "Ransomware payment made", "notifiable": true },
+      { "id": "no_payment", "label": "No ransomware payment", "notifiable": false }
+    ],
+    "event_time": {
+      "label": "When the payment was made, or when you became aware it was made on your behalf",
+      "help": "The 72 hours run from this moment, not from when you record it here.",
+      "citation": "s27"
+    },
+    "checklist": {
+      "tests": [
+        {
+          "id": "payment",
+          "label": "This entity, or another entity on its behalf, made a payment or gave a benefit in response to an extortion demand related to a cyber security incident",
+          "citation": "s26",
+          "when": {
+            "fact": "incident.ransomwarePayment",
+            "op": "anyOf",
+            "value": ["paid", "paid_on_behalf"]
+          }
+        }
+      ],
+      "rule": { "test": "payment" },
+      "verdict": { "met": "payment_made", "not_met": "no_payment" },
+      "reading": "A reporting business entity carries on business in Australia with last financial year's turnover above AUD 3 million, or is the responsible entity for a critical infrastructure asset under Part 2B of the SOCI Act; Commonwealth and State bodies are not. Clockwork's clock starts only when you record a payment, and runs from the time you state it was made or became known, never from the time of recording. Each payment is reported; record a further payment as an obligation by hand.",
+      "notes": [
+        {
+          "text": "Report to the Australian Signals Directorate with its ransomware payment form at cyber.gov.au/report. Include what you know or can find out within the 72 hours about the payer, the incident and its impact, the demand, the payment and the communications with the extorting entity.",
+          "citation": "rules"
+        },
+        {
+          "text": "The education-first phase ended on 31 Dec 2025; the Department of Home Affairs now takes a compliance approach.",
+          "citation": "factsheet"
+        }
+      ]
+    }
+  },
+  "obligations": [
+    {
+      "kind": "payment_report",
+      "label": "Ransomware payment report",
+      "counterpart": { "regulator": "asd" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_payment",
+          "label": "72 h from the payment or awareness of it",
+          "anchor": { "event": "decision" },
+          "duration": { "amount": 72, "unit": "hours" },
+          "citation": "s27"
+        }
+      ]
+    }
+  ]
+}

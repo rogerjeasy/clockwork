@@ -1,4 +1,4 @@
-import { DEMO_LABEL } from '@clockwork/shared';
+import { CLOCKWORK_LABELS } from '@clockwork/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { beginJob, unnotedIntents, type SeedJob, type SeedOperation } from '../../domain/seed/job';
 import { DEMO_CATALOGUE, DEMO_STORY } from '../../domain/rules/builtin';
@@ -225,7 +225,7 @@ describe('A step interrupted part-way (F12)', () => {
     let copied = '';
     const done = await interruptedAtNote(world, () => {
       const stamp = world.jira.issues.get('10051')?.stamp ?? null;
-      copied = world.jira.planted({ summary, labels: [DEMO_LABEL], stamp }).id;
+      copied = world.jira.planted({ summary, labels: [CLOCKWORK_LABELS.demo], stamp }).id;
     });
     const ids = done?.created.incidents.map((i) => i.id);
     expect(ids).not.toContain(copied);
@@ -236,7 +236,11 @@ describe('A step interrupted part-way (F12)', () => {
   it('never takes over or deletes an issue someone labelled to look like the demo’s', async () => {
     const world = createSeedWorld();
     const summary = DEMO_STORY.find((i) => i.role === 'live')?.summary ?? '';
-    const lookalike = world.jira.planted({ summary, labels: [DEMO_LABEL], changedByPeople: false });
+    const lookalike = world.jira.planted({
+      summary,
+      labels: [CLOCKWORK_LABELS.demo],
+      changedByPeople: false,
+    });
     const loaded = await run(world, job('seed'));
     expect(loaded?.created.incidents.map((i) => i.id)).not.toContain(lookalike.id);
     expect(world.jira.issues.size).toBe(4);
@@ -262,7 +266,7 @@ describe('A step interrupted part-way (F12)', () => {
       ).job;
     const removed = await run(world, removing(loaded));
     const summary = DEMO_STORY.find((i) => i.role === 'live')?.summary ?? '';
-    const lookalike = world.jira.planted({ summary, labels: [DEMO_LABEL], stamp });
+    const lookalike = world.jira.planted({ summary, labels: [CLOCKWORK_LABELS.demo], stamp });
     const again = beginJob(
       removed ?? null,
       { runId: 'run-again', operation: 'seed', by: ADMIN, project: INCIDENTS },

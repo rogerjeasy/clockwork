@@ -34,11 +34,19 @@ describe('JiraRestAdapter.getIssue', () => {
       createdAt: '2026-11-14T04:44:00.000Z',
       resolvedAt: null,
       secured: false,
+      labels: [],
     });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
-      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate,security`
+      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate,security,status,labels`
         .value,
     );
+  });
+
+  it('reads the labels, which mark an incident Drill Mode created', async () => {
+    const { adapter } = adapterReturning(
+      jsonResponse(200, { ...created, fields: { ...created.fields, labels: ['clockwork-drill'] } }),
+    );
+    await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ labels: ['clockwork-drill'] });
   });
 
   it('says when the incident has an issue security level, which narrows who may see it', async () => {
@@ -49,6 +57,16 @@ describe('JiraRestAdapter.getIssue', () => {
       }),
     );
     await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ secured: true });
+  });
+
+  it('says whether the incident sits in a Done status (F11 soft guard)', async () => {
+    const status = (key: string) => ({ name: 'Any', statusCategory: { id: 3, key } });
+    const { adapter } = adapterReturning(
+      jsonResponse(200, { ...created, fields: { ...created.fields, status: status('done') } }),
+      jsonResponse(200, { ...created, fields: { ...created.fields, status: status('new') } }),
+    );
+    await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ done: true });
+    await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ done: false });
   });
 
   it('reads when the incident was resolved, in UTC, so its duration stops there', async () => {

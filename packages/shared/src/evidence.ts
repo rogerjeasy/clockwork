@@ -33,12 +33,15 @@ export const EVIDENCE_COPY = {
     count: (n: string) => n,
     eur: (n: string) => `EUR ${n}`,
     usd: (n: string) => `USD ${n}`,
+    gbp: (n: string) => `GBP ${n}`,
   } satisfies Record<NonNullable<IncidentFactDefinition['unit']>, (n: string) => string>,
   decisionKind: {
     classification: 'Classification',
     materiality: 'Materiality',
     data_risk: 'Data risk',
   },
+  /** The law-enforcement statement a pause rests on (45 CFR 164.412). */
+  statement: { oral: 'Oral', written: 'Written' },
   channel: { portal: 'Regulator portal', email: 'Email', form: 'Form', other: 'Other' },
   format: { pdf: 'PDF', json: 'JSON' },
   system: 'Clockwork',
@@ -74,6 +77,8 @@ export const EVIDENCE_COPY = {
   detail: {
     decision: 'Decision',
     entities: 'Legal entities',
+    /** When the decided event happened, as stated (ADR-42). */
+    occurredAt: 'Event time stated',
     rationale: 'Rationale',
     ruleVersion: 'Rule version',
     factsHash: 'Facts hash',
@@ -83,6 +88,11 @@ export const EVIDENCE_COPY = {
     reason: 'Reason',
     pausedAt: 'Paused at',
     resumedAt: 'Resumed at',
+    /** A law-enforcement delay (45 CFR 164.412, ADR-41). */
+    statement: 'Law-enforcement statement',
+    until: 'Until',
+    alsoPaused: 'Also paused',
+    alsoResumed: 'Also resumed',
     newDue: 'New deadline',
     due: 'Due',
     counterpart: 'Recipient',

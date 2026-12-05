@@ -46,6 +46,9 @@ for (const scenario of SCENARIOS) {
         for (const name of [scenario.click].flat()) {
           await page.getByRole('button', { name }).first().click();
         }
+        // Hover is transient; ADS's selected-and-hovered button pair measures 3.9:1,
+        // so the pointer leaves before the settled screen is measured.
+        await page.mouse.move(0, 0);
       }
       // Tables also render as cards below 480 px, one of the two hidden: wait for a visible copy.
       await expect(

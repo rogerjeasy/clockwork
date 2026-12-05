@@ -14,6 +14,10 @@ export interface JiraIssue {
    * where it was not read. Clockwork then keeps no Confluence record (F7 C10).
    */
   readonly secured?: boolean | undefined;
+  /** True when the incident sits in a status of Jira's Done category; absent where it was not read. */
+  readonly done?: boolean | undefined;
+  /** The issue's Jira labels; absent where they were not read. */
+  readonly labels?: readonly string[] | undefined;
 }
 
 /** A Jira user as shown on the board. */
@@ -35,6 +39,11 @@ export interface TrackedIncident extends JiraIssue {
   readonly projectName: string;
   /** Mentioned when an obligation has no named owner; null when unassigned. */
   readonly assignee: string | null;
+  /**
+   * The issue's labels, where they were read: `clockwork-drill` marks a drill
+   * incident and `clockwork-demo` one the demo seed created.
+   */
+  readonly labels?: readonly string[] | undefined;
 }
 
 export interface IncidentProject {
@@ -62,4 +71,22 @@ export interface IncidentSearchPort {
   ): Promise<readonly TrackedIncident[]>;
   /** A project's name and whether it uses an incident issue type; null if the caller cannot see it. */
   project(projectKey: string): Promise<IncidentProject | null>;
+}
+
+/** Finds incidents by when they were created, for reports over a period (F11). */
+export interface IncidentHistoryPort {
+  /**
+   * Incidents created in [start, end), newest first, at most `limit`, with
+   * their labels; `capped` when the period holds more. Only in `projectKeys`
+   * when given (none for an empty list). Read as the user: Jira leaves out
+   * what the caller cannot browse.
+   */
+  createdBetween(
+    start: string,
+    end: string,
+    limit: number,
+    projectKeys?: readonly string[],
+  ): Promise<{ readonly incidents: readonly TrackedIncident[]; readonly capped: boolean }>;
+  /** The keys of the projects the caller can browse that use an incident issue type. */
+  incidentProjects(): Promise<readonly string[]>;
 }

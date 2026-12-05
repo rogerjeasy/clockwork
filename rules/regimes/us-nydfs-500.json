@@ -1,0 +1,153 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "us-nydfs-500",
+  "version": "2026.12",
+  "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+  "short_name": "NYDFS",
+  "jurisdiction": "US",
+  "effective_from": "2023-12-01",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "nycrr-500-17-a",
+      "ref": "23 NYCRR 500.17(a), as amended 1 Nov 2023 (text fetched 5 Dec 2026)",
+      "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+    },
+    {
+      "id": "nycrr-500-1-g",
+      "ref": "23 NYCRR 500.1(f) and (g): cybersecurity event and cybersecurity incident (fetched 5 Dec 2026)",
+      "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.1"
+    },
+    {
+      "id": "nycrr-500-1-e",
+      "ref": "23 NYCRR 500.1(e): covered entity (fetched 5 Dec 2026)",
+      "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.1"
+    },
+    {
+      "id": "dfs-portal",
+      "ref": "NYDFS, Instructions for Reporting a Cybersecurity Incident pursuant to 23 NYCRR 500.17(a), updated 21 Jul 2026 (fetched 5 Dec 2026)",
+      "url": "https://www.dfs.ny.gov/system/files/documents/2026/07/Reporting-a-Cybersecurity-Incident_2.pdf"
+    },
+    {
+      "id": "amendment-2023",
+      "ref": "Second Amendment to 23 NYCRR 500: the 500.17 notices apply from 1 Dec 2023 (summary, fetched 5 Dec 2026)",
+      "url": "https://www.bakerlaw.com/insights/nydfs-significantly-amends-cybersecurity-regulation/"
+    }
+  ],
+  "applicability": {
+    "fact": "entity.sectorTags",
+    "op": "anyOf",
+    "value": ["nydfs_covered_entity"]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      {
+        "id": "cybersecurity_incident",
+        "label": "Cybersecurity incident (23 NYCRR 500.1(g))",
+        "notifiable": true
+      },
+      {
+        "id": "not_cybersecurity_incident",
+        "label": "Not a cybersecurity incident",
+        "notifiable": false
+      }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "other_body_notice",
+          "label": "Impacts the entity and requires it to notify a government body, self-regulatory agency or other supervisory body",
+          "citation": "nycrr-500-1-g",
+          "when": {
+            "fact": "incident.otherBodyNoticeRequired",
+            "op": "eq",
+            "value": true
+          }
+        },
+        {
+          "id": "material_harm",
+          "label": "Reasonable likelihood of materially harming a material part of normal operations",
+          "citation": "nycrr-500-1-g",
+          "when": {
+            "fact": "incident.materialOperationalHarmLikely",
+            "op": "eq",
+            "value": true
+          }
+        },
+        {
+          "id": "ransomware",
+          "label": "Ransomware deployed within a material part of the information systems",
+          "citation": "nycrr-500-1-g",
+          "when": {
+            "fact": "incident.ransomwareDeployed",
+            "op": "eq",
+            "value": true
+          }
+        }
+      ],
+      "rule": {
+        "any": [
+          {
+            "test": "other_body_notice"
+          },
+          {
+            "test": "material_harm"
+          },
+          {
+            "test": "ransomware"
+          }
+        ]
+      },
+      "verdict": {
+        "met": "cybersecurity_incident",
+        "not_met": "not_cybersecurity_incident"
+      },
+      "reading": "A cybersecurity event at the entity, an affiliate or a third-party service provider is a cybersecurity incident when any one test holds. The 72 hours run from the determination, not from awareness or from when it is recorded, so the decision states when it was made. If a later decision restores the incident after a \"not an incident\", the clocks keep the earliest determination stated, which is never later than the law's. Clockwork reads \"requires the covered entity to notify\" as including a notice another regime in this incident already requires, such as DORA, GDPR or SEC Item 1.05.",
+      "notes": [
+        {
+          "text": "Notify as promptly as possible, and in no event later than 72 hours after the determination. Afterwards, promptly give the superintendent any information requested and update it with material changes or new information.",
+          "citation": "nycrr-500-17-a"
+        },
+        {
+          "text": "An extortion payment owes its own notices within 24 hours and 30 days of the payment, whether or not this event is a cybersecurity incident: record it under NYDFS 500.17(c).",
+          "citation": "nycrr-500-17-a"
+        },
+        {
+          "text": "File in the DFS Portal under Cybersecurity, Report a Cybersecurity Incident, and record the emailed receipt number as the reference: it is the only confirmation DFS sends.",
+          "citation": "dfs-portal"
+        }
+      ]
+    },
+    "event_time": {
+      "label": "When you determined that a cybersecurity incident had occurred",
+      "help": "The 72 hours run from the determination (500.17(a)(1)), not from when you record it here. If it was made earlier, enter that time.",
+      "citation": "nycrr-500-17-a"
+    }
+  },
+  "obligations": [
+    {
+      "kind": "incident_notice",
+      "label": "Notice of cybersecurity incident",
+      "counterpart": {
+        "regulator": "nydfs"
+      },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_determination",
+          "label": "72 h from determining a cybersecurity incident occurred",
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 72,
+            "unit": "hours"
+          },
+          "citation": "nycrr-500-17-a"
+        }
+      ]
+    }
+  ]
+}

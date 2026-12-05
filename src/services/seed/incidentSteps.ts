@@ -1,4 +1,4 @@
-import { DEMO_LABEL, DEMO_PROPERTY, type DemoIncidentRole } from '@clockwork/shared';
+import { CLOCKWORK_LABELS, DEMO_PROPERTY, type DemoIncidentRole } from '@clockwork/shared';
 import { decisionBasis } from '../../domain/classify/basis';
 import { canonicalJson } from '../../domain/evidence/chain';
 import type { DemoMark, RecordChange } from '../../domain/evidence/changes';
@@ -66,7 +66,7 @@ async function create(
       issueTypeId: project.issueTypeId,
       summary: story.summary,
       description: story.description.join(PARAGRAPH),
-      labels: [DEMO_LABEL],
+      labels: [CLOCKWORK_LABELS.demo],
       properties: [{ key: DEMO_PROPERTY, value: stamp }],
     })
     .catch((error: unknown) => {

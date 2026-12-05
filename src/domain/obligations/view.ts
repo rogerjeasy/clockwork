@@ -4,6 +4,7 @@ import { fromEpochMs, toEpochMs } from '@clockwork/shared/time';
 import type { Relief } from '../time/due';
 import type { ClockView } from './clocks';
 import type { Decision } from './decisions';
+import { pauseWindows, type ActivePause } from './pauses';
 import type { Extension, Pause } from './records';
 import { crossedThresholds, timingOf, type Timing } from './timing';
 
@@ -41,7 +42,7 @@ export interface Adjustments {
   readonly extension: Extension | null;
   /** Total length of finished pauses, added to the due time. */
   readonly pausedMs: number;
-  readonly activePause: Pause | null;
+  readonly activePause: ActivePause | null;
 }
 
 /** Everything the board, the agent and the evidence record need about one obligation. */
@@ -59,6 +60,12 @@ export interface ObligationView {
   /** True while the decision is pending; clocks with known anchors still run (design D2). */
   readonly awaitingDecision: boolean;
   readonly decision: Decision | null;
+  /**
+   * The stated event time the clocks run from (ADR-42): the earliest any
+   * decision states, which the latest decision may not repeat. Absent where
+   * the decisions state none.
+   */
+  readonly statedAt?: string;
   /**
    * The deadline that had already passed, unmet, when a later decision made the
    * obligation not required. A downgrade can end an obligation; it can never
@@ -125,6 +132,10 @@ export interface AdjustInput {
   readonly pausable: boolean;
   readonly pauses: readonly Pause[];
   readonly extensions: readonly Extension[];
+  readonly now: string;
+  /** The regulator's zone and the rule's limit on an oral statement's pause (164.412(b)). */
+  readonly zone: string;
+  readonly oralLimitDays: number | null;
 }
 
 /**
@@ -148,14 +159,9 @@ export function adjustDue(
       )
       .toSorted((a, b) => toEpochMs(a.grantedAt) - toEpochMs(b.grantedAt))
       .at(-1) ?? null;
-  let pausedMs = 0;
-  for (const pause of pauses) {
-    if (pause.resumedAt !== null)
-      pausedMs += toEpochMs(pause.resumedAt) - toEpochMs(pause.pausedAt);
-  }
+  const { pausedMs, active } = pauseWindows(pauses, input);
   const dueMs = toEpochMs(extension?.dueAt ?? baseDueAt) + pausedMs;
-  const activePause =
-    pauses.find((pause) => pause.resumedAt === null && toEpochMs(pause.pausedAt) < dueMs) ?? null;
+  const activePause = active !== null && toEpochMs(active.pausedAt) < dueMs ? active : null;
   return { dueAt: fromEpochMs(dueMs), adjustments: { extension, pausedMs, activePause } };
 }
 
@@ -165,7 +171,7 @@ export interface StateInput {
   /** Not required now, but its deadline passed unmet before the downgrade. */
   readonly missedBeforeDowngrade: boolean;
   readonly awaitingDecision: boolean;
-  readonly activePause: Pause | null;
+  readonly activePause: ActivePause | null;
   /** The governing window, or null when no clock can run yet. */
   readonly window: { readonly startedAt: string; readonly dueAt: string } | null;
   readonly mode: 'hard' | 'soft';

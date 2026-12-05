@@ -3,6 +3,7 @@ import { cssMap } from '@atlaskit/css';
 import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
 import type { OutputOf, RegimeHere } from '@clockwork/shared';
 import {
+  COPY,
   DataTable,
   EmptyState,
   LoadingSkeleton,
@@ -31,15 +32,18 @@ export function hereText(
 ): string[] {
   if (!view.profile) return [C.here.noProfile];
   const name = (id: string) => view.entities.find((e) => e.id === id)?.name ?? id;
-  const dates = [...new Set(here.upcoming.map((u) => u.effectiveFrom))];
+  const dated = here.upcoming.filter((u) => u.pending !== true);
+  const pending = here.upcoming.filter((u) => u.pending === true).map((u) => name(u.entityId));
+  const dates = [...new Set(dated.map((u) => u.effectiveFrom))];
   const lines = [
     ...(here.appliesTo.length > 0 ? [C.here.applies(here.appliesTo.map(name))] : []),
     ...dates.map((date) =>
       C.here.upcoming(
-        here.upcoming.filter((u) => u.effectiveFrom === date).map((u) => name(u.entityId)),
+        dated.filter((u) => u.effectiveFrom === date).map((u) => name(u.entityId)),
         date,
       ),
     ),
+    ...(pending.length > 0 ? [C.here.pending(pending)] : []),
   ];
   return lines.length > 0 ? lines : [C.here.none];
 }
@@ -130,9 +134,11 @@ function Regimes({
       width: 14,
       label: C.columns.inForce,
       render: (r) =>
-        r.effectiveTo === null
-          ? C.since(r.effectiveFrom)
-          : C.between(r.effectiveFrom, r.effectiveTo),
+        r.pending
+          ? COPY.regime.pending
+          : r.effectiveTo === null
+            ? C.since(r.effectiveFrom)
+            : C.between(r.effectiveFrom, r.effectiveTo),
     },
     {
       key: 'here',

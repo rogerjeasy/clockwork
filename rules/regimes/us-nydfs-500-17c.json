@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "us-nydfs-500-17c",
+  "version": "2026.12",
+  "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+  "short_name": "NYDFS ransom",
+  "jurisdiction": "US",
+  "effective_from": "2023-12-01",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "nycrr-500-17-c",
+      "ref": "23 NYCRR 500.17(c), as amended 1 Nov 2023 (text fetched 5 Dec 2026)",
+      "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+    },
+    {
+      "id": "nycrr-500-1-f",
+      "ref": "23 NYCRR 500.1(f): cybersecurity event (fetched 5 Dec 2026)",
+      "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.1"
+    },
+    {
+      "id": "dfs-portal-payment",
+      "ref": "NYDFS, Instructions for Reporting an Extortion Payment, updated 21 Jul 2026 (fetched 5 Dec 2026)",
+      "url": "https://www.dfs.ny.gov/system/files/documents/2026/07/Reporting-an-Extortion-Payment_1.pdf"
+    },
+    {
+      "id": "amendment-2023",
+      "ref": "Second Amendment to 23 NYCRR 500: the 500.17 notices apply from 1 Dec 2023 (summary, fetched 5 Dec 2026)",
+      "url": "https://www.bakerlaw.com/insights/nydfs-significantly-amends-cybersecurity-regulation/"
+    }
+  ],
+  "applicability": {
+    "fact": "entity.sectorTags",
+    "op": "anyOf",
+    "value": ["nydfs_covered_entity"]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      {
+        "id": "payment_made",
+        "label": "Extortion payment made",
+        "notifiable": true
+      },
+      {
+        "id": "recorded_in_error",
+        "label": "No extortion payment was made (recorded in error)",
+        "notifiable": false
+      }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "payment",
+          "label": "An extortion payment was made in connection with a cybersecurity event involving the entity",
+          "citation": "nycrr-500-17-c",
+          "when": {
+            "fact": "incident.extortionPaymentMade",
+            "op": "eq",
+            "value": true
+          },
+          "suggests": "payment_made"
+        }
+      ],
+      "reading": "Both clocks run from the payment itself, so record the time it was made, not the time you learned of it; Clockwork refuses a time in the future and accepts one before the incident was opened; if the time is stated again, the clocks keep the earliest. The notices are owed whatever the event's impact, even if it is not a cybersecurity incident under 500.17(a). Clockwork counts the 30 days as calendar days ending at the time of day of the payment, the earlier reading.",
+      "notes": [
+        {
+          "text": "A cybersecurity event is any act or attempt, successful or not, to gain unauthorised access to, disrupt or misuse an information system or the information on it.",
+          "citation": "nycrr-500-1-f"
+        },
+        {
+          "text": "Within 24 hours of the payment, notice of it; within 30 days, a written description of why it was necessary, the alternatives considered, the diligence to find alternatives and the diligence to comply with applicable rules, including OFAC's.",
+          "citation": "nycrr-500-17-c"
+        },
+        {
+          "text": "File in the DFS Portal under Cybersecurity, Report a Cybersecurity Incident, Begin Extortion Payment Report, giving the date of the payment and any earlier incident notice's receipt number.",
+          "citation": "dfs-portal-payment"
+        }
+      ]
+    },
+    "event_time": {
+      "label": "When the extortion payment was made",
+      "help": "In your own time zone. Both notices count from the payment, not from when you record it here.",
+      "citation": "nycrr-500-17-c",
+      "owes_nothing_until_stated": true
+    }
+  },
+  "obligations": [
+    {
+      "kind": "payment_notice",
+      "label": "Notice of extortion payment",
+      "counterpart": {
+        "regulator": "nydfs"
+      },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_payment",
+          "label": "24 h from the extortion payment",
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 24,
+            "unit": "hours"
+          },
+          "citation": "nycrr-500-17-c"
+        }
+      ]
+    },
+    {
+      "kind": "payment_explanation",
+      "label": "Written explanation of extortion payment",
+      "counterpart": {
+        "regulator": "nydfs"
+      },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_payment",
+          "label": "30 days from the extortion payment",
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 30,
+            "unit": "calendar_days"
+          },
+          "citation": "nycrr-500-17-c"
+        }
+      ]
+    }
+  ]
+}

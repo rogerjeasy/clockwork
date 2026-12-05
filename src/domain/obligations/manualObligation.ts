@@ -19,6 +19,9 @@ export function manualObligation(manual: ManualObligation, input: EvaluateInput)
     clockId: null,
     pausable: false,
     ...incident,
+    now,
+    zone: 'UTC',
+    oralLimitDays: null,
   });
   const window = { clockId: 'manual', startedAt: manual.createdAt, dueAt };
   const derived = deriveState({

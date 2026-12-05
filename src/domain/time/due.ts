@@ -48,6 +48,14 @@ export interface DueInput {
   readonly zone: string;
   /** Local `HH:mm` the deadline falls at, for day-based durations. */
   readonly dueTimeOfDay?: string | undefined;
+  /** Count from the end of the anchor's calendar year (45 CFR 164.408(c)). */
+  readonly fromYearEnd?: boolean | undefined;
+  /**
+   * The entity's zone. Where its year and the regulator's differ at the
+   * anchor (New Year's Eve in Los Angeles, New Year's Day in New York), the
+   * earlier year counts, so a breach is never logged a year late.
+   */
+  readonly entityZone?: string | undefined;
   readonly closures: readonly Closure[];
 }
 
@@ -125,6 +133,26 @@ function calendarStep(
  * the same instant (ADR-4).
  */
 export function computeDue(input: DueInput): DueResult {
+  if (input.fromYearEnd) {
+    // The last second of the anchor's year, in the regulator's zone, written
+    // as a time-of-day step so every surface can explain it.
+    const year = Math.min(
+      ...[input.zone, input.entityZone ?? input.zone].map((zone) =>
+        Number(localDateOf(input.anchorAt, zone).slice(0, 4)),
+      ),
+    );
+    const date = `${String(year)}-12-31`;
+    const at = atLocalTime(date, END_OF_DAY, input.zone);
+    const yearEnd: DerivationStep = {
+      kind: 'set_time_of_day',
+      date,
+      time: END_OF_DAY,
+      zone: input.zone,
+      at,
+    };
+    const rest = computeDue({ ...input, anchorAt: at, fromYearEnd: false });
+    return { dueAt: rest.dueAt, steps: [yearEnd, ...rest.steps] };
+  }
   const { anchorAt, duration, zone } = input;
   if (duration.unit === 'business_days')
     return businessDays(input, duration.calendar ?? 'weekends');

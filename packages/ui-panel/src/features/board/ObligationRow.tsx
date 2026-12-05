@@ -62,8 +62,11 @@ function statusNote({ row, board, zone }: ObligationRowProps): string | null {
   if (state === 'not_required' && obligation.decision)
     return R.notRequired(obligation.decision.outcomeLabel);
   if (obligation.missedBeforeDowngrade !== null) return R.missed;
-  if (state === 'paused' && obligation.adjustments.activePause) {
-    return R.paused(formatDual(obligation.adjustments.activePause.pausedAt, zone));
+  const pause = obligation.adjustments.activePause;
+  if (state === 'paused' && pause) {
+    const since = formatDual(pause.pausedAt, zone);
+    // A law-enforcement delay ends by itself (164.412, ADR-41): say when.
+    return pause.endsAt ? R.pausedUntil(since, formatDual(pause.endsAt, zone)) : R.paused(since);
   }
   if (obligation.dependsOn !== null) return R.startsWhen(obligation.dependsOn.replaceAll('_', ' '));
   if (obligation.dueAt === null && obligation.awaitingDecision) return R.awaitingAnchor;
@@ -220,6 +223,13 @@ export function ObligationRow(props: ObligationRowProps) {
               {PANEL_COPY.actions.pause}
             </Button>
           )}
+          {can.pauseExtend &&
+            state === 'paused' &&
+            obligation.adjustments.activePause?.statement === 'oral' && (
+              <Button appearance="subtle" spacing="compact" onClick={props.onPause}>
+                {PANEL_COPY.actions.writtenStatement}
+              </Button>
+            )}
           {can.pauseExtend && state === 'paused' && (
             <Button appearance="subtle" spacing="compact" onClick={props.onResume}>
               {PANEL_COPY.actions.resume}

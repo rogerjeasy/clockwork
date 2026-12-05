@@ -7,6 +7,7 @@ import type {
   InputOf,
   OutputOf,
   PanelDialog,
+  PortfolioView,
   WallView,
 } from '@clockwork/shared';
 import {
@@ -25,6 +26,7 @@ import {
   IMPACTS,
   SEED,
   SETTINGS,
+  PORTFOLIO,
   WALLS,
   type FakeHandlers,
   type FakePlatformOptions,
@@ -114,18 +116,25 @@ const removeDemo = (job: OutputOf<'v1.seed.get'>): ScenarioSetup => ({
 });
 
 /** The Regime Library, answering each regime by its id. */
-const regimeLibrary = (): ScenarioSetup =>
+const regimeLibrary = (list = SETTINGS.regimes.list): ScenarioSetup =>
   settings('regimes', {
-    'v1.regimes.list': ok(SETTINGS.regimes.list),
-    'v1.regimes.get': (payload: unknown) => {
+    'v1.regimes.list': ok(list),
+    'v2.regimes.get': (payload: unknown) => {
       const { id } = payload as { id: string };
-      const details = [
-        SETTINGS.regimes.dora,
-        SETTINGS.regimes.gdpr,
-        SETTINGS.regimes.sec,
-        SETTINGS.regimes.fca,
-      ];
-      return { ok: true, data: details.find((d) => d.regime.id === id) ?? SETTINGS.regimes.dora };
+      const details: Record<string, typeof SETTINGS.regimes.dora> = {
+        'eu-dora': SETTINGS.regimes.dora,
+        'eu-gdpr': SETTINGS.regimes.gdpr,
+        'us-sec-8k': SETTINGS.regimes.sec,
+        'uk-fca-pra': SETTINGS.regimes.fca,
+        'au-soci': SETTINGS.regimes.soci,
+        'au-ransomware': SETTINGS.regimes.ransomware,
+        // US regimes (ADR-41).
+        'us-nydfs-500': SETTINGS.regimes.nydfs,
+        'us-nydfs-500-17c': SETTINGS.regimes.nydfsPayment,
+        'us-hipaa': SETTINGS.regimes.hipaa,
+        'us-circia': SETTINGS.regimes.circia,
+      };
+      return { ok: true, data: details[id] ?? SETTINGS.regimes.dora };
     },
   });
 
@@ -143,6 +152,30 @@ const page = (
       ...(view.project && { projectKey: view.project.key }),
     },
     handlers: { 'v1.wall.get': () => ({ ok: true, data: view }) },
+  },
+});
+
+/** The Portfolio page (F11) for an Executive in Dublin, answering with a view or an error. */
+const portfolio = (answer: PortfolioView | 'PERMISSION'): ScenarioSetup => ({
+  render: () => <PagesApp />,
+  platform: {
+    now: Date.UTC(2026, 10, 14, 10, 0),
+    context: { moduleType: 'jira:globalPage', accountId: 'acc-ana', timezone: 'Europe/Dublin' },
+    route: 'portfolio',
+    handlers: {
+      'v1.portfolio.get': () =>
+        answer === 'PERMISSION'
+          ? {
+              ok: false,
+              error: {
+                code: 'PERMISSION',
+                message: 'You do not have access to this.',
+                retryable: false,
+                requestId: '6f1c2a9e-3b7d-4f0a-9c55-0b8e2d71a4c3',
+              },
+            }
+          : { ok: true, data: answer },
+    },
   },
 });
 
@@ -251,7 +284,10 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-submitted': panel(BOARDS.submitted),
   'panel-missed-downgraded': panel(BOARDS.missedThenDowngraded),
   'panel-names-unavailable': panel(BOARDS.namesUnavailable),
+  'panel-resolved-open': panel(BOARDS.resolvedOpen),
   'panel-no-regimes': panel(BOARDS.noRegimes),
+  'panel-international': panel(BOARDS.international),
+  'panel-ransom-paid': panel(BOARDS.ransomPaid),
   'panel-setup': panel(BOARDS.missingProfile),
   'panel-loading': panel(BOARDS.fresh, { delayMs: Infinity }),
   'impact-demo': impact(IMPACTS.demo),
@@ -280,6 +316,11 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     },
     { classify: CLASSIFY.major },
   ),
+  'dialog-decision-event-time': dialog(BOARDS.international, {
+    kind: 'decision',
+    regimeId: 'au-ransomware',
+    outcome: 'payment_made',
+  }),
   'drafts-list': draftsTab(null),
   'drafts-fresh': draftsTab(DRAFTS.fresh),
   'drafts-saved': draftsTab(DRAFTS.saved),
@@ -462,7 +503,30 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'regimes-dora': regimeLibrary(),
   'regimes-json': regimeLibrary(),
   'regimes-upcoming': regimeLibrary(),
+  'regimes-ransomware': regimeLibrary(),
   'regimes-none': settings('regimes', { 'v1.regimes.list': ok(SETTINGS.regimes.none) }),
+  'portfolio-demo': portfolio(PORTFOLIO.demo),
+  'portfolio-drill-down': portfolio(PORTFOLIO.demo),
+  'portfolio-projects': portfolio({ ...PORTFOLIO.projects, truncated: true }),
+  'portfolio-quiet': portfolio(PORTFOLIO.quiet),
+  'portfolio-empty': portfolio(PORTFOLIO.empty),
+  'portfolio-not-configured': portfolio(PORTFOLIO.noProfile),
+  'portfolio-no-access': portfolio('PERMISSION'),
+  // US regimes (ADR-41).
+  'regimes-us': regimeLibrary(SETTINGS.regimes.us),
+  'regimes-hipaa': regimeLibrary(SETTINGS.regimes.us),
+  'regimes-payment': regimeLibrary(SETTINGS.regimes.us),
+  'regimes-pending': regimeLibrary(SETTINGS.regimes.us),
+  'panel-us': panel(BOARDS.usPayment, { context: { timezone: 'America/New_York' } }),
+  'dialog-decision-payment': dialog(BOARDS.us, {
+    kind: 'decision',
+    regimeId: 'us-nydfs-500-17c',
+    outcome: 'payment_made',
+  }),
+  'dialog-pause-hipaa': dialog(BOARDS.usPayment, {
+    kind: 'pause',
+    obligationKey: 'northwind-holdings:us-hipaa:individuals',
+  }),
   'wall-demo': page(WALLS.demo, 'jira:globalPage'),
   'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),
   'wall-approval': page(WALLS.demo, 'jira:globalPage'),

@@ -1,0 +1,261 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "ca-osfi",
+  "version": "2026.12",
+  "name": "OSFI technology and cyber security incident reporting",
+  "short_name": "OSFI",
+  "jurisdiction": "CA",
+  "effective_from": "2021-08-13",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "advisory",
+      "ref": "OSFI, Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021), Reporting Criteria (retrieved 5 Dec 2026)",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+    },
+    {
+      "id": "timing",
+      "ref": "OSFI Advisory, Reporting Requirements: \"within 24 hours, or sooner if possible\"",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+    },
+    {
+      "id": "updates",
+      "ref": "OSFI Advisory, Subsequent Reporting Requirements",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+    },
+    {
+      "id": "instructions",
+      "ref": "OSFI Technology and Cyber Incident Report: detailed instructions (15 Jan 2025)",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-technology-cyber-incident-report-detailed-instructions"
+    }
+  ],
+  "applicability": {
+    "all": [
+      { "fact": "entity.sectorTags", "op": "anyOf", "value": ["ca_frfi"] },
+      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["CA"] }
+    ]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      {
+        "id": "reportable",
+        "label": "Reportable technology or cyber security incident",
+        "notifiable": true
+      },
+      { "id": "not_reportable", "label": "Not reportable to OSFI", "notifiable": false }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "systemic",
+          "label": "Potential consequences to other FRFIs or the Canadian financial system",
+          "citation": "advisory",
+          "when": { "fact": "incident.osfiCharacteristics", "op": "anyOf", "value": ["systemic"] }
+        },
+        {
+          "id": "payments",
+          "label": "Impact to settlement, confirmations or payments, or to payment services",
+          "citation": "advisory",
+          "when": { "fact": "incident.osfiCharacteristics", "op": "anyOf", "value": ["payments"] }
+        },
+        {
+          "id": "operations_data",
+          "label": "Impact to operations, infrastructure, data or systems, including the confidentiality, integrity or availability of customer information",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["operations_data"]
+          }
+        },
+        {
+          "id": "disruption",
+          "label": "Disruption to business systems or operations, including utility or data centre outages or lost or degraded connectivity",
+          "citation": "advisory",
+          "when": { "fact": "incident.osfiCharacteristics", "op": "anyOf", "value": ["disruption"] }
+        },
+        {
+          "id": "critical_systems",
+          "label": "Operational impact to key or critical systems, infrastructure or data",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["critical_systems"]
+          }
+        },
+        {
+          "id": "dr_activated",
+          "label": "Disaster recovery teams or plans activated, or a disaster declared by a third-party vendor that impacts the FRFI",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["dr_activated"]
+          }
+        },
+        {
+          "id": "internal_users",
+          "label": "Operational impact to internal users that poses an impact to external customers or business operations",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["internal_users"]
+          }
+        },
+        {
+          "id": "customers_growing",
+          "label": "Number of external customers impacted is growing, or negative reputational impact is imminent",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["customers_growing"]
+          }
+        },
+        {
+          "id": "third_party",
+          "label": "Impact to a third party affecting the FRFI",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["third_party"]
+          }
+        },
+        {
+          "id": "incident_team",
+          "label": "The FRFI's technology or cyber incident management team or protocols activated",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["incident_team"]
+          }
+        },
+        {
+          "id": "board_reported",
+          "label": "Reported to the Board of Directors or senior or executive management",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["board_reported"]
+          }
+        },
+        {
+          "id": "reported_elsewhere",
+          "label": "Reported to the Privacy Commissioner, another federal department, another supervisor or regulator, or law enforcement, or internal or external counsel invoked",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["reported_elsewhere"]
+          }
+        },
+        {
+          "id": "insurance_claim",
+          "label": "A cyber insurance claim initiated",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["insurance_claim"]
+          }
+        },
+        {
+          "id": "high_severity",
+          "label": "Assessed high or critical severity, or priority, severity or tier 1 or 2, internally",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["high_severity"]
+          }
+        },
+        {
+          "id": "risk_appetite",
+          "label": "Breaches internal risk appetite or thresholds",
+          "citation": "advisory",
+          "when": {
+            "fact": "incident.osfiCharacteristics",
+            "op": "anyOf",
+            "value": ["risk_appetite"]
+          }
+        }
+      ],
+      "rule": {
+        "any": [
+          { "test": "systemic" },
+          { "test": "payments" },
+          { "test": "operations_data" },
+          { "test": "disruption" },
+          { "test": "critical_systems" },
+          { "test": "dr_activated" },
+          { "test": "internal_users" },
+          { "test": "customers_growing" },
+          { "test": "third_party" },
+          { "test": "incident_team" },
+          { "test": "board_reported" },
+          { "test": "reported_elsewhere" },
+          { "test": "insurance_claim" },
+          { "test": "high_severity" },
+          { "test": "risk_appetite" }
+        ]
+      },
+      "verdict": { "met": "reportable", "not_met": "not_reportable" },
+      "reading": "A reportable incident has any one or more of OSFI's characteristics. OSFI encourages reporting as a precaution when an incident matches none of them or the institution is unsure, and asks institutions in doubt to consult their Lead Supervisor. The Advisory sets 24 hours without naming the moment they start; Clockwork counts from awareness of the incident, the earliest reading and the one OSFI states for pension plans (\"within 24 hours of discovering an incident\").",
+      "notes": [
+        {
+          "text": "Report in writing, electronically, to OSFI's Technology Risk Division (TRD-DRT@osfi-bsif.gc.ca) and to your Lead Supervisor, using OSFI's incident report form; by telephone followed by a paper report only if electronic means are unavailable.",
+          "citation": "timing"
+        },
+        {
+          "text": "Where details are not yet available, the initial report says \"information not yet available\" and gives best estimates and when more will follow.",
+          "citation": "timing"
+        },
+        {
+          "text": "OSFI expects regular updates, for example daily, until every detail has been provided, and a report on the post-incident review and lessons learned after closure. Clockwork tracks the first update; add later ones as obligations by hand if your Lead Supervisor sets a schedule.",
+          "citation": "updates"
+        }
+      ]
+    }
+  },
+  "obligations": [
+    {
+      "kind": "initial",
+      "label": "Incident report",
+      "counterpart": { "regulator": "osfi" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_awareness",
+          "label": "24 h from awareness",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 24, "unit": "hours" },
+          "citation": "timing"
+        }
+      ]
+    },
+    {
+      "kind": "update",
+      "label": "First situation update",
+      "counterpart": { "regulator": "osfi" },
+      "owner_role": "compliance",
+      "approvals": [],
+      "clocks": [
+        {
+          "id": "from_initial",
+          "label": "About a day after the incident report",
+          "anchor": { "event": "submission", "of": "initial" },
+          "duration": { "amount": 24, "unit": "hours" },
+          "mode": "soft",
+          "citation": "updates"
+        }
+      ]
+    }
+  ]
+}

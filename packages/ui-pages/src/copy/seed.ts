@@ -1,4 +1,4 @@
-import { DEMO_LABEL, type SeedNote, type SeedView } from '@clockwork/shared';
+import { CLOCKWORK_LABELS, type SeedNote, type SeedView } from '@clockwork/shared';
 import { list, plural } from './plural';
 
 type StepId = SeedView['steps'][number]['id'];
@@ -22,12 +22,12 @@ export const SEED_COPY = {
   },
   rovo: {
     title: 'Rovo',
-    // Forge offers no way to tell whether Rovo is on, so this informs rather than checks.
-    body: 'Clockwork’s Rovo agent and actions work wherever Rovo is on for this site. Clockwork cannot tell from inside Jira whether it is; everything else works without it.',
+    // The agent ships with the app; Forge offers no way to tell whether Rovo is on, so this informs.
+    body: 'Clockwork comes with a Rovo agent, “Clockwork”, and its actions: ask it what an incident owes, by when, what is missing and where the evidence stands. It works wherever Rovo is on for this site. Clockwork cannot tell from inside Jira whether it is; everything else works without it.',
   },
   demo: {
     title: 'Northwind demo',
-    intro: `Loads Northwind, a fictional payments group, so you can try Clockwork end to end: its entity profile, services and customers as JSM organisations, roles for a one-person site, a live DORA incident and two past incidents with a resolved history. Every incident it creates is labelled ${DEMO_LABEL}, and its evidence and every notice exported from it say it is demo data.`,
+    intro: `Loads Northwind, a fictional payments group, so you can try Clockwork end to end: its entity profile, services and customers as JSM organisations, roles for a one-person site, a live DORA incident and two past incidents with a resolved history. Every incident it creates is labelled ${CLOCKWORK_LABELS.demo}, and its evidence and every notice exported from it say it is demo data.`,
     project: 'Load into',
     needsProject: 'Create an incident project first.',
     start: 'Load the demo',

@@ -1,0 +1,205 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "sg-mas",
+  "version": "2026.12",
+  "name": "MAS incident notification and reports",
+  "citations": [
+    {
+      "id": "circular",
+      "ref": "MAS Circular MAS/TCRS/2025/08 (16 Dec 2025) para. 6 (information to provide when notifying MAS)",
+      "url": "https://www.mas.gov.sg/-/media/mas/regulations-and-financial-stability/regulatory-and-supervisory-framework/risk-management/trs-circulars/mas-tcrs-2025-08-circular-on-financial-institution-incident-reporting.pdf"
+    },
+    {
+      "id": "n05-8",
+      "ref": "MAS Notice FSM-N05 para. 8 (contents of the root cause and impact analysis report)",
+      "url": "https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/trpd/notice-fsm-n05/mas-notice-fsm-n05.pdf"
+    }
+  ],
+  "fields": [
+    {
+      "id": "fi_name",
+      "label": "Name of the FI reporting the incident",
+      "description": "Name of the FI reporting the incident.",
+      "citation": "circular",
+      "type": "text",
+      "fill": { "kind": "source", "source": "entity.name" }
+    },
+    {
+      "id": "staff_name",
+      "label": "Name of the reporting staff",
+      "description": "Name of the FI's reporting staff.",
+      "citation": "circular",
+      "type": "text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "staff_role",
+      "label": "Designation and department of the reporting staff",
+      "description": "Designation and department of the reporting staff.",
+      "citation": "circular",
+      "type": "text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "staff_numbers",
+      "label": "Mobile and office number of the reporting staff",
+      "description": "Mobile and office number of the reporting staff.",
+      "citation": "circular",
+      "type": "text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "what_happened",
+      "label": "What happened",
+      "description": "What happened.",
+      "citation": "circular",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [
+          "incident.summary",
+          "fact.incident.criticalSystemFailure",
+          "fact.incident.criticalSecurityBreach"
+        ]
+      }
+    },
+    {
+      "id": "when_happened",
+      "label": "When did it happen",
+      "description": "When the incident happened.",
+      "citation": "circular",
+      "type": "datetime",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.awarenessAt"],
+        "guidance": "When it happened, which can be earlier than when it was discovered; give your best estimate."
+      }
+    },
+    {
+      "id": "where_happened",
+      "label": "Where did it happen",
+      "description": "Where the incident happened: the systems, sites or services involved.",
+      "citation": "circular",
+      "type": "text",
+      "fill": { "kind": "person", "look_at": ["impact.services", "impact.criticalServices"] }
+    },
+    {
+      "id": "impact",
+      "label": "Impact on the FI's services and customers",
+      "description": "Impact of the incident on the FI's services and customers.",
+      "citation": "circular",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [
+          "impact.services",
+          "impact.customers",
+          "fact.incident.severeWidespreadImpact",
+          "fact.incident.customerServiceMateriallyImpacted"
+        ]
+      }
+    },
+    {
+      "id": "executive_summary",
+      "label": "Executive summary",
+      "description": "An executive summary of the relevant incident.",
+      "citation": "n05-8",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["incident.summary"] }
+    },
+    {
+      "id": "root_cause",
+      "label": "Root cause analysis",
+      "description": "An analysis of the root cause which triggered the relevant incident.",
+      "citation": "n05-8",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "impact_compliance",
+      "label": "Impact on compliance with laws and regulations",
+      "description": "A description of the impact of the relevant incident on the FI's compliance with laws and regulations applicable to it.",
+      "citation": "n05-8",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "impact_operations",
+      "label": "Impact on operations",
+      "description": "A description of the impact of the relevant incident on the FI's operations.",
+      "citation": "n05-8",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.services", "fact.incident.severeWidespreadImpact"]
+      }
+    },
+    {
+      "id": "impact_customers",
+      "label": "Impact on service to customers",
+      "description": "A description of the impact of the relevant incident on the FI's service to its customers.",
+      "citation": "n05-8",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.customers", "fact.incident.customerServiceMateriallyImpacted"]
+      }
+    },
+    {
+      "id": "remedial_measures",
+      "label": "Remedial measures",
+      "description": "A description of the remedial measures taken to address the root cause and consequences of the relevant incident.",
+      "citation": "n05-8",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    }
+  ],
+  "reports": [
+    {
+      "id": "notification",
+      "label": "Notification",
+      "obligation_kinds": ["notification"],
+      "fields": [
+        { "field": "fi_name", "required": "mandatory" },
+        { "field": "staff_name", "required": "mandatory" },
+        { "field": "staff_role", "required": "mandatory" },
+        { "field": "staff_numbers", "required": "mandatory" },
+        { "field": "what_happened", "required": "mandatory" },
+        { "field": "when_happened", "required": "mandatory" },
+        { "field": "where_happened", "required": "mandatory" },
+        { "field": "impact", "required": "mandatory" }
+      ]
+    },
+    {
+      "id": "initial_report",
+      "label": "Initial Incident Report",
+      "obligation_kinds": ["initial_report"],
+      "fields": [
+        { "field": "fi_name", "required": "mandatory" },
+        { "field": "staff_name", "required": "mandatory" },
+        { "field": "staff_role", "required": "mandatory" },
+        { "field": "staff_numbers", "required": "mandatory" },
+        { "field": "what_happened", "required": "mandatory" },
+        { "field": "when_happened", "required": "mandatory" },
+        { "field": "where_happened", "required": "mandatory" },
+        { "field": "impact", "required": "mandatory" }
+      ]
+    },
+    {
+      "id": "rca_report",
+      "label": "Root cause and impact analysis report",
+      "obligation_kinds": ["rca_report"],
+      "fields": [
+        { "field": "fi_name", "required": "mandatory" },
+        { "field": "executive_summary", "required": "mandatory" },
+        { "field": "root_cause", "required": "mandatory" },
+        { "field": "impact_compliance", "required": "mandatory" },
+        { "field": "impact_operations", "required": "mandatory" },
+        { "field": "impact_customers", "required": "mandatory" },
+        { "field": "remedial_measures", "required": "mandatory" }
+      ]
+    }
+  ]
+}

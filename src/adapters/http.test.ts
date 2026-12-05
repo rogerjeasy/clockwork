@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  ConsentRequired,
   NotFoundError,
   PermissionError,
   RateLimited,
@@ -64,6 +65,13 @@ describe('requestWithRetry', () => {
     const send = vi.fn(() => Promise.reject(new Error('socket hang up')));
     await expect(requestWithRetry(send, opts)).rejects.toBeInstanceOf(UpstreamUnavailable);
     expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it('passes an error the app raised on purpose straight through', async () => {
+    const opts = options();
+    const send = vi.fn(() => Promise.reject(new ConsentRequired()));
+    await expect(requestWithRetry(send, opts)).rejects.toBeInstanceOf(ConsentRequired);
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });
 

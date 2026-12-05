@@ -20,6 +20,7 @@ import {
 } from '../../platform/errors';
 import type { DecisionGrounds } from '../classify/classifyService';
 import type { Context } from './clockService';
+import { statedEventTime } from './eventTime';
 
 // The rules a legal action must satisfy, checked against the incident as
 // loaded; the append then lands right after that state or is re-validated.
@@ -30,8 +31,9 @@ const UNKNOWN_CLAUSE =
 const WRONG_CUSTOMER = (customer: string) =>
   `A notice under this clause goes to its customer, ${customer}.`;
 const ALREADY_TRACKED = 'This contract clause is already tracked on this incident.';
-const STALE = 'This deadline changed since you opened it. Review the new deadline and try again.';
-const ACTIVE: ReadonlySet<ObligationView['state']> = new Set([
+export const STALE =
+  'This deadline changed since you opened it. Review the new deadline and try again.';
+export const ACTIVE: ReadonlySet<ObligationView['state']> = new Set([
   'running',
   'due_soon',
   'overdue',
@@ -55,7 +57,10 @@ export function requireCapability(
  * provisional deadline (decision pending), a finished obligation, or one
  * missed before a downgrade has nothing a pause or extension could act on.
  */
-function runningObligation(context: Context, key: string): ObligationView & { dueAt: string } {
+export function runningObligation(
+  context: Context,
+  key: string,
+): ObligationView & { dueAt: string } {
   const found = context.evaluation.obligations.find((obligation) => obligation.key === key);
   if (!found) throw new NotFoundError('This obligation does not exist on this incident.');
   if (found.awaitingDecision) {
@@ -98,6 +103,7 @@ export function decisionChange(
   if (input.factsHash !== undefined && input.factsHash !== grounds.factsHash) {
     throw new RuleError(FACTS_CHANGED);
   }
+  const occurredAt = statedEventTime(regime, input, { now: context.now });
   return {
     kind: 'decision',
     decision: {
@@ -107,52 +113,13 @@ export function decisionChange(
       kind: regime.trigger.decision_kind,
       outcome: input.outcome,
       decidedAt: context.now,
+      ...(occurredAt !== undefined && { occurredAt }),
       decidedBy: accountId,
       ...(grounds.record && {
         basis: { ...grounds.record, reviewed: input.factsHash !== undefined },
       }),
     },
     rationale: input.rationale,
-  };
-}
-
-export function pauseChange(
-  context: Context,
-  input: InputOf<'v1.clocks.pause'>,
-  id: string,
-): RecordChange {
-  requireCapability(context, 'clock.pauseExtend');
-  const obligation = runningObligation(context, input.obligationKey);
-  if (!obligation.pausable) {
-    throw new RuleError(
-      'This clock cannot be paused: its rule allows no pause. Record an extension instead.',
-    );
-  }
-  if (obligation.adjustments.activePause)
-    throw new ValidationError('This clock is already paused.');
-  if (obligation.timing === 'overdue') throw new RuleError('An overdue deadline cannot be paused.');
-  if (obligation.dueAt !== input.expectedDueAt) throw new ValidationError(STALE);
-  return {
-    kind: 'pause',
-    pause: {
-      id,
-      obligationKey: obligation.key,
-      pausedAt: context.now,
-      resumedAt: null,
-      reason: input.reason,
-    },
-  };
-}
-
-export function resumeChange(context: Context, input: InputOf<'v1.clocks.resume'>): RecordChange {
-  requireCapability(context, 'clock.pauseExtend');
-  const active = runningObligation(context, input.obligationKey).adjustments.activePause;
-  if (!active) throw new ValidationError('This clock is not paused.');
-  return {
-    kind: 'resume',
-    pauseId: active.id,
-    obligationKey: input.obligationKey,
-    resumedAt: context.now,
   };
 }
 

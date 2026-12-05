@@ -1,7 +1,13 @@
 // Plain data about each scenario, importable from Playwright (Node) without
 // loading React components or CSS. scenarios.tsx adds how each one renders.
 import { COPY } from '@clockwork/ui-shared/copy';
-import { CATALOGUE_COPY, PAGES_COPY, REGIMES_COPY, SETTINGS_COPY } from '@clockwork/ui-pages/copy';
+import {
+  CATALOGUE_COPY,
+  PAGES_COPY,
+  PORTFOLIO_COPY,
+  REGIMES_COPY,
+  SETTINGS_COPY,
+} from '@clockwork/ui-pages/copy';
 import {
   CLASSIFY_COPY,
   DRAFTS_COPY,
@@ -29,6 +35,16 @@ export const SCENARIO_META = [
     readyText: 'Next: DORA · Initial notification (CBI) · Overdue by 46m',
   },
   {
+    id: 'panel-international',
+    label: 'Panel · UK, Canada, Singapore, India and Australia (ADR-42)',
+    readyText: 'Next: MAS · Notification to MAS (MAS) · 30m left',
+  },
+  {
+    id: 'panel-ransom-paid',
+    label: 'Panel · ransomware payment report, from the stated payment time',
+    readyText: 'AU Ransom · Ransomware payment report',
+  },
+  {
     id: 'panel-sec',
     label: 'Panel · SEC over Thanksgiving',
     readyText: 'SEC · Form 8-K Item 1.05',
@@ -52,6 +68,11 @@ export const SCENARIO_META = [
     id: 'panel-missed-downgraded',
     label: 'Panel · deadline missed, then downgraded',
     readyText: PANEL_COPY.title,
+  },
+  {
+    id: 'panel-resolved-open',
+    label: 'Panel · closed in Jira with obligations still open',
+    readyText: PANEL_COPY.closedWithOpen.title,
   },
   {
     id: 'panel-names-unavailable',
@@ -146,6 +167,11 @@ export const SCENARIO_META = [
     id: 'dialog-decision-checklist',
     label: 'Dialog · record the decision the checklist suggests',
     readyText: CLASSIFY_COPY.starts,
+  },
+  {
+    id: 'dialog-decision-event-time',
+    label: 'Dialog · a decision that states when the payment was made',
+    readyText: 'When the payment was made, or when you became aware it was made on your behalf',
   },
   {
     id: 'dialog-services',
@@ -531,11 +557,92 @@ export const SCENARIO_META = [
     click: [REGIMES_COPY.openLabel('GDPR'), REGIMES_COPY.showJson],
     readyText: REGIMES_COPY.jsonHelp('2026.10'),
   },
+  // US regimes (ADR-41).
+  {
+    id: 'regimes-us',
+    label: 'Regime library · with the US regimes, CIRCIA awaiting its rule',
+    readyText: COPY.regime.pending,
+  },
+  {
+    id: 'regimes-hipaa',
+    label: 'Regime library · HIPAA: notices by role, the annual log from the year end',
+    click: REGIMES_COPY.openLabel('HIPAA'),
+    readyText: 'Only for an entity where: Sector is any of: HIPAA business associate',
+  },
+  {
+    id: 'regimes-payment',
+    label: 'Regime library · NYDFS extortion payment, counted from the time stated',
+    click: REGIMES_COPY.openLabel('NYDFS ransom'),
+    readyText: REGIMES_COPY.eventTime('When the extortion payment was made'),
+  },
+  {
+    id: 'regimes-pending',
+    label: 'Regime library · CIRCIA awaiting its final rule',
+    click: REGIMES_COPY.openLabel('CIRCIA'),
+    readyText: REGIMES_COPY.noNotices,
+  },
+  {
+    id: 'panel-us',
+    label: 'Panel · NYDFS, an extortion payment and HIPAA (New York)',
+    readyText: 'NYDFS ransom · Notice of extortion payment',
+  },
+  {
+    id: 'dialog-decision-payment',
+    label: 'Dialog · record an extortion payment and when it was made',
+    readyText: 'When the extortion payment was made',
+  },
+  {
+    id: 'dialog-pause-hipaa',
+    label: 'Dialog · pause HIPAA notices for a law-enforcement statement',
+    readyText: 'Law-enforcement statement',
+  },
   {
     id: 'regimes-upcoming',
     label: 'Regime library · a regime not yet in force',
     click: REGIMES_COPY.openLabel('FCA/PRA'),
     readyText: REGIMES_COPY.noNotices,
+  },
+  {
+    id: 'regimes-ransomware',
+    label: 'Regime library · a clock from a time the decision states',
+    click: REGIMES_COPY.openLabel('AU Ransom'),
+    readyText: '72 hours from the time stated in the decision',
+  },
+  {
+    id: 'portfolio-demo',
+    label: 'Portfolio · the last 90 days across four incidents',
+    readyText: PORTFOLIO_COPY.drills(1),
+  },
+  {
+    id: 'portfolio-drill-down',
+    label: 'Portfolio · the incidents behind a figure',
+    click: PORTFOLIO_COPY.show(2),
+    readyText: PORTFOLIO_COPY.showAll,
+  },
+  {
+    id: 'portfolio-projects',
+    label: 'Portfolio · an Auditor on one project, past the incident cap',
+    readyText: PORTFOLIO_COPY.truncated.title,
+  },
+  {
+    id: 'portfolio-quiet',
+    label: 'Portfolio · nothing notifiable in the period',
+    readyText: PORTFOLIO_COPY.regimes.none,
+  },
+  {
+    id: 'portfolio-empty',
+    label: 'Portfolio · no incidents in the period',
+    readyText: PORTFOLIO_COPY.empty.title,
+  },
+  {
+    id: 'portfolio-not-configured',
+    label: 'Portfolio · no entity profile',
+    readyText: PORTFOLIO_COPY.notConfigured.title,
+  },
+  {
+    id: 'portfolio-no-access',
+    label: 'Portfolio · a responder with no reporting role',
+    readyText: PORTFOLIO_COPY.noAccess,
   },
   {
     id: 'states-gallery',

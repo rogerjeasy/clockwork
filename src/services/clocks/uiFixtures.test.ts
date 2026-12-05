@@ -4,7 +4,13 @@ import { fileURLToPath } from 'node:url';
 import type { Board } from '@clockwork/shared';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
+import international from '../../../rules/golden/international.profile.json';
+import {
+  BUILTIN_REGIMES,
+  DEMO_CATALOGUE,
+  DEMO_PROFILE,
+  loadProfile,
+} from '../../domain/rules/builtin';
 import { createMemoryCatalogueStore } from '../../testing/impactFakes';
 import type { RecordChange } from '../../domain/evidence/changes';
 import type { ProjectAccess } from '../../ports/access';
@@ -15,6 +21,7 @@ import {
   fakeJira,
 } from '../../testing/fakes';
 import { createClockService } from './clockService';
+import { US_PROFILE } from '../../testing/usProfile';
 
 // The boards the UI tests and the preview render, produced by the real engine
 // and service so screens are always built against true output. Regenerate with
@@ -54,6 +61,8 @@ async function board(options: {
   readonly profile?: boolean | EntityProfile;
   readonly access?: ProjectAccess;
   readonly names?: 'forbidden';
+  /** The incident sits in a Done status (F11 soft guard). */
+  readonly done?: boolean;
 }): Promise<Board> {
   let now = options.awarenessAt;
   let ids = 0;
@@ -72,7 +81,13 @@ async function board(options: {
     });
   const clocks = createClockService({
     jira: fakeJira(
-      { id: '10412', key: 'INC-412', projectKey: 'INC', createdAt: options.awarenessAt },
+      {
+        id: '10412',
+        key: 'INC-412',
+        projectKey: 'INC',
+        createdAt: options.awarenessAt,
+        ...(options.done === true && { done: true }),
+      },
       options.names ?? PEOPLE,
     ),
     incidents,
@@ -116,6 +131,7 @@ const decide = (
   entityIds: string[],
   at: string,
   by = 'acc-tomasz',
+  occurredAt?: string,
 ): Step => ({
   at,
   by,
@@ -125,6 +141,7 @@ const decide = (
       outcome,
       entityIds,
       rationale: 'Assessed on the incident bridge.',
+      ...(occurredAt !== undefined && { occurredAt }),
       idempotencyKey: key,
     }),
 });
@@ -220,9 +237,77 @@ async function generate(): Promise<Record<string, Board>> {
       steps: NORTHWIND_DECISIONS,
       access: VIEWER,
     }),
+    // US regimes (ADR-41): Northwind Holdings also licensed by NYDFS, a HIPAA
+    // covered entity and covered by CIRCIA, which awaits its final rule.
+    us: await board({
+      awarenessAt: '2026-11-24T14:00:00.000Z',
+      now: '2026-11-24T16:00:00.000Z',
+      profile: US_PROFILE,
+    }),
+    // NYDFS determined at 09:40 New York time and recorded at 10:00; the
+    // extortion payment made at 11:30 and recorded at 13:10 (ADR-41, ADR-42).
+    usPayment: await board({
+      awarenessAt: '2026-11-24T14:00:00.000Z',
+      now: '2026-11-24T19:00:00.000Z',
+      profile: US_PROFILE,
+      steps: [
+        decide(
+          'us-nydfs-500',
+          'cybersecurity_incident',
+          ['northwind-holdings'],
+          '2026-11-24T15:00:00.000Z',
+          'acc-tomasz',
+          '2026-11-24T14:40:00.000Z',
+        ),
+        decide(
+          'us-hipaa',
+          'breach',
+          ['northwind-holdings'],
+          '2026-11-24T15:30:00.000Z',
+          'acc-daniel',
+        ),
+        decide(
+          'us-nydfs-500-17c',
+          'payment_made',
+          ['northwind-holdings'],
+          '2026-11-24T18:10:00.000Z',
+          'acc-tomasz',
+          '2026-11-24T16:30:00.000Z',
+        ),
+      ],
+    }),
+    // International regimes (ADR-42), on the golden-test profile: not Northwind's.
+    international: await board({
+      awarenessAt: '2026-11-17T01:00:00.000Z',
+      now: '2026-11-17T01:30:00.000Z',
+      profile: INTERNATIONAL,
+    }),
+    ransomPaid: await board({
+      awarenessAt: '2026-11-17T01:00:00.000Z',
+      now: '2026-11-20T04:00:00.000Z',
+      profile: INTERNATIONAL,
+      steps: [
+        decide(
+          'au-ransomware',
+          'payment_made',
+          ['harbour-retail'],
+          '2026-11-20T03:00:00.000Z',
+          'acc-tomasz',
+          '2026-11-18T23:00:00.000Z',
+        ),
+      ],
+    }),
+    // Moved to Resolved in Jira with DORA filed and the rest still owed (F11).
+    resolvedOpen: await board({
+      awarenessAt,
+      now: '2026-11-14T06:10:00.000Z',
+      steps: [...NORTHWIND_DECISIONS, APPROVED_NOTICE, fileInitial(true)],
+      done: true,
+    }),
   };
 }
 
+const INTERNATIONAL = loadProfile(international);
 const DORA_INITIAL = 'northwind-payments:eu-dora:initial';
 const NOTICE_HASH = 'c'.repeat(64);
 

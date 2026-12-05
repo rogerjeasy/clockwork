@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "name": "International golden-test group",
+  "entities": [
+    {
+      "id": "thames-water",
+      "name": "Thames Water Services Ltd",
+      "country": "GB",
+      "zone": "Europe/London",
+      "calendar": "weekends",
+      "sectorTags": ["uk_nis_oes"],
+      "jurisdictions": ["UK"],
+      "regulators": {
+        "uk_nis": {
+          "name": "Department for Environment, Food and Rural Affairs",
+          "shortName": "Defra",
+          "zone": "Europe/London"
+        }
+      }
+    },
+    {
+      "id": "thames-cloud",
+      "name": "Thames Cloud Ltd",
+      "country": "GB",
+      "zone": "Europe/London",
+      "calendar": "weekends",
+      "sectorTags": ["uk_nis_rdsp"],
+      "jurisdictions": ["UK"],
+      "regulators": {
+        "ico": { "name": "Information Commission", "shortName": "ICO", "zone": "Europe/London" }
+      }
+    },
+    {
+      "id": "maple-bank",
+      "name": "Maple Bank of Canada",
+      "country": "CA",
+      "zone": "America/Toronto",
+      "calendar": "weekends",
+      "sectorTags": ["ca_frfi"],
+      "jurisdictions": ["CA"],
+      "regulators": {
+        "osfi": {
+          "name": "Office of the Superintendent of Financial Institutions",
+          "shortName": "OSFI",
+          "zone": "America/Toronto"
+        }
+      }
+    },
+    {
+      "id": "lion-bank",
+      "name": "Lion Bank Singapore Ltd",
+      "country": "SG",
+      "zone": "Asia/Singapore",
+      "calendar": "weekends",
+      "sectorTags": ["sg_mas_trm"],
+      "jurisdictions": ["SG"],
+      "regulators": {
+        "mas": {
+          "name": "Monetary Authority of Singapore",
+          "shortName": "MAS",
+          "zone": "Asia/Singapore"
+        }
+      }
+    },
+    {
+      "id": "indus-cloud",
+      "name": "Indus Cloud Services Pvt Ltd",
+      "country": "IN",
+      "zone": "Asia/Kolkata",
+      "calendar": "weekends",
+      "sectorTags": [],
+      "jurisdictions": ["IN"],
+      "regulators": {
+        "cert_in": {
+          "name": "Indian Computer Emergency Response Team",
+          "shortName": "CERT-In",
+          "zone": "Asia/Kolkata"
+        }
+      }
+    },
+    {
+      "id": "harbour-grid",
+      "name": "Harbour Grid Pty Ltd",
+      "country": "AU",
+      "zone": "Australia/Sydney",
+      "calendar": "weekends",
+      "sectorTags": ["au_soci_part2b"],
+      "jurisdictions": ["AU"],
+      "regulators": {
+        "asd": {
+          "name": "Australian Signals Directorate",
+          "shortName": "ASD",
+          "zone": "Australia/Sydney"
+        }
+      }
+    },
+    {
+      "id": "harbour-retail",
+      "name": "Harbour Retail Pty Ltd",
+      "country": "AU",
+      "zone": "Australia/Perth",
+      "calendar": "weekends",
+      "sectorTags": ["au_ransomware_reporting"],
+      "jurisdictions": ["AU"],
+      "regulators": {
+        "asd": {
+          "name": "Australian Signals Directorate",
+          "shortName": "ASD",
+          "zone": "Australia/Sydney"
+        }
+      }
+    }
+  ]
+}

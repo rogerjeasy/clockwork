@@ -1,0 +1,561 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "us-hipaa",
+  "version": "2026.12",
+  "name": "HIPAA breach notices: individuals, media, HHS and the covered entity",
+  "citations": [
+    {
+      "id": "content",
+      "ref": "45 CFR 164.404(c)–(d), 164.406(c)",
+      "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.404"
+    },
+    {
+      "id": "ba",
+      "ref": "45 CFR 164.410(c)",
+      "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.410"
+    },
+    {
+      "id": "portal",
+      "ref": "HHS OCR, Breach Portal Required Information (Notice to the Secretary of HHS, Breach of Unsecured PHI)",
+      "url": "https://www.sog.unc.edu/sites/www.sog.unc.edu/files/Breach%20Portal%20Questions%20508_0.pdf"
+    }
+  ],
+  "fields": [
+    {
+      "id": "what_happened",
+      "label": "What happened",
+      "description": "A brief description of what happened, including the date of the breach and the date of its discovery, if known.",
+      "citation": "content",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.summary", "incident.awarenessAt"],
+        "guidance": "Plain language (164.404(c)(2)): what happened and when, in words an affected person understands."
+      }
+    },
+    {
+      "id": "breach_date",
+      "label": "Date of the breach",
+      "description": "The date of the breach, if known.",
+      "citation": "content",
+      "type": "date",
+      "fill": { "kind": "person", "look_at": ["incident.awarenessAt"] }
+    },
+    {
+      "id": "discovered_at",
+      "label": "Date of discovery",
+      "description": "The date the breach was discovered: the first day it was known, or would have been known with reasonable diligence, to a workforce member or agent.",
+      "citation": "content",
+      "type": "date",
+      "fill": { "kind": "source", "source": "incident.awarenessAt" }
+    },
+    {
+      "id": "phi_involved",
+      "label": "Types of unsecured PHI involved",
+      "description": "A description of the types of unsecured protected health information involved, such as full name, social security number, date of birth, home address, account number, diagnosis, disability code or other types.",
+      "citation": "content",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["impact.dataCategories"] }
+    },
+    {
+      "id": "protective_steps",
+      "label": "Steps individuals should take",
+      "description": "Any steps individuals should take to protect themselves from potential harm resulting from the breach.",
+      "citation": "content",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "response",
+      "label": "What we are doing",
+      "description": "A brief description of what the covered entity is doing to investigate the breach, to mitigate harm to individuals, and to protect against further breaches.",
+      "citation": "content",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["incident.summary"] }
+    },
+    {
+      "id": "contact_procedures",
+      "label": "How to ask questions",
+      "description": "Contact procedures for individuals to ask questions or learn more, which must include a toll-free telephone number, an email address, website or postal address.",
+      "citation": "content",
+      "type": "long_text",
+      "contact": true,
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Include a toll-free number; substitute notice for 10 or more people needs one active for at least 90 days."
+      }
+    },
+    {
+      "id": "method",
+      "label": "How individuals are notified",
+      "description": "Written notice by first-class mail, or by email where the individual agreed; substitute notice where contact information is insufficient or out of date.",
+      "citation": "content",
+      "type": "choice",
+      "choices": [
+        { "code": "mail", "label": "First-class mail" },
+        { "code": "email", "label": "Email, where the individual agreed to electronic notice" },
+        { "code": "substitute_under_10", "label": "Substitute notice, fewer than 10 individuals" },
+        {
+          "code": "substitute_10_plus",
+          "label": "Substitute notice, 10 or more: website posting for 90 days or major media, with a toll-free number"
+        }
+      ],
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "media_states",
+      "label": "States or jurisdictions for media notice",
+      "description": "Each State or jurisdiction with more than 500 affected residents, whose prominent media outlets are notified.",
+      "citation": "content",
+      "type": "text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.residentsOfOneStateMax", "impact.countries"]
+      }
+    },
+    {
+      "id": "individuals_identified",
+      "label": "Individuals affected",
+      "description": "To the extent possible, the identification of each individual whose unsecured PHI has been, or is reasonably believed to have been, accessed, acquired, used or disclosed during the breach.",
+      "citation": "ba",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.individualsAffected"],
+        "guidance": "Send the list itself over a secure channel and name here how and when it was sent."
+      }
+    },
+    {
+      "id": "report_type",
+      "label": "Report type",
+      "description": "An initial breach report, or an addendum to a previous report with its breach tracking number.",
+      "citation": "portal",
+      "type": "choice",
+      "choices": [
+        { "code": "initial", "label": "Initial breach report" },
+        { "code": "addendum", "label": "Addendum to previous report" }
+      ],
+      "fill": { "kind": "by_report", "values": { "hhs": "initial", "hhs_annual": "initial" } }
+    },
+    {
+      "id": "filer",
+      "label": "Who is filing",
+      "description": "A covered entity that experienced a breach; a business associate filing on behalf of a covered entity; or a covered entity filing because its business associate experienced a breach.",
+      "citation": "portal",
+      "type": "choice",
+      "choices": [
+        { "code": "covered_entity", "label": "Covered entity that experienced the breach" },
+        { "code": "business_associate", "label": "Business associate filing for a covered entity" },
+        {
+          "code": "covered_entity_for_ba",
+          "label": "Covered entity whose business associate experienced the breach"
+        }
+      ],
+      "fill": { "kind": "person", "look_at": ["entity.sectorTags"] }
+    },
+    {
+      "id": "covered_entity",
+      "label": "Name of covered entity",
+      "description": "The name of the entity only, not of its representative, with no abbreviations or acronyms.",
+      "citation": "portal",
+      "type": "text",
+      "fill": { "kind": "source", "source": "entity.name" }
+    },
+    {
+      "id": "covered_entity_type",
+      "label": "Type of covered entity",
+      "description": "Health plan, healthcare clearing house or healthcare provider.",
+      "citation": "portal",
+      "type": "choice",
+      "choices": [
+        { "code": "health_plan", "label": "Health plan" },
+        { "code": "clearinghouse", "label": "Healthcare clearing house" },
+        { "code": "provider", "label": "Healthcare provider" }
+      ],
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "point_of_contact",
+      "label": "Point of contact and address",
+      "description": "The covered entity's street address, city, State and ZIP, and its point of contact's name, email and phone number.",
+      "citation": "portal",
+      "type": "long_text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "business_associate",
+      "label": "Business associate",
+      "description": "The business associate's name, address and point of contact, where the breach occurred at or by a business associate.",
+      "citation": "portal",
+      "type": "long_text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "affected_band",
+      "label": "Breach affecting",
+      "description": "How many individuals are affected by the breach.",
+      "citation": "portal",
+      "type": "choice",
+      "choices": [
+        { "code": "five_hundred_or_more", "label": "500 or more individuals" },
+        { "code": "fewer_than_five_hundred", "label": "Fewer than 500 individuals" }
+      ],
+      "fill": {
+        "kind": "by_report",
+        "values": { "hhs": "five_hundred_or_more", "hhs_annual": "fewer_than_five_hundred" }
+      }
+    },
+    {
+      "id": "breach_end",
+      "label": "Breach end date",
+      "description": "The end date of the period the breach occurred in, if applicable.",
+      "citation": "portal",
+      "type": "date",
+      "fill": { "kind": "person", "look_at": ["incident.resolvedAt"] }
+    },
+    {
+      "id": "discovery_end",
+      "label": "Discovery end date",
+      "description": "The end date of the period the breach was discovered in, if applicable.",
+      "citation": "portal",
+      "type": "date",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "individuals_affected",
+      "label": "Approximate number of individuals affected",
+      "description": "The approximate number of individuals affected by the breach.",
+      "citation": "portal",
+      "type": "number",
+      "fill": { "kind": "source", "source": "fact.incident.individualsAffected" }
+    },
+    {
+      "id": "breach_type",
+      "label": "Type of breach",
+      "description": "Hacking/IT incident, improper disposal, loss, theft, or unauthorised access or disclosure.",
+      "citation": "portal",
+      "type": "multi_choice",
+      "choices": [
+        { "code": "hacking", "label": "Hacking/IT incident" },
+        { "code": "improper_disposal", "label": "Improper disposal" },
+        { "code": "loss", "label": "Loss" },
+        { "code": "theft", "label": "Theft" },
+        { "code": "unauthorised_access", "label": "Unauthorized access/disclosure" }
+      ],
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.unauthorisedAccess", "fact.incident.ransomwareDeployed"]
+      }
+    },
+    {
+      "id": "breach_location",
+      "label": "Location of breach",
+      "description": "Where the breached information was held.",
+      "citation": "portal",
+      "type": "multi_choice",
+      "choices": [
+        { "code": "desktop", "label": "Desktop computer" },
+        { "code": "ehr", "label": "Electronic medical record" },
+        { "code": "email", "label": "Email" },
+        { "code": "laptop", "label": "Laptop" },
+        { "code": "network_server", "label": "Network server" },
+        { "code": "portable_device", "label": "Other portable electronic device" },
+        { "code": "paper", "label": "Paper/films" },
+        { "code": "other", "label": "Other" }
+      ],
+      "fill": { "kind": "person", "look_at": ["impact.services"] }
+    },
+    {
+      "id": "phi_type",
+      "label": "Type of PHI involved",
+      "description": "Clinical, demographic, financial or other protected health information involved in the breach.",
+      "citation": "portal",
+      "type": "multi_choice",
+      "choices": [
+        { "code": "diagnosis", "label": "Clinical: diagnosis/conditions" },
+        { "code": "lab_results", "label": "Clinical: lab results" },
+        { "code": "medications", "label": "Clinical: medications" },
+        { "code": "other_treatment", "label": "Clinical: other treatment information" },
+        { "code": "address", "label": "Demographic: address/ZIP" },
+        { "code": "date_of_birth", "label": "Demographic: date of birth" },
+        { "code": "drivers_license", "label": "Demographic: driver's license" },
+        { "code": "name", "label": "Demographic: name" },
+        { "code": "ssn", "label": "Demographic: SSN" },
+        { "code": "other_identifier", "label": "Demographic: other identifier" },
+        { "code": "claims", "label": "Financial: claims information" },
+        { "code": "card_bank", "label": "Financial: credit card/bank account number" },
+        { "code": "other_financial", "label": "Financial: other financial information" },
+        { "code": "other", "label": "Other" }
+      ],
+      "fill": { "kind": "person", "look_at": ["impact.dataCategories"] }
+    },
+    {
+      "id": "phi_other",
+      "label": "Other PHI involved",
+      "description": "The other types of protected health information involved, up to 4,000 characters.",
+      "citation": "portal",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "description",
+      "label": "Brief description of the breach",
+      "description": "A brief description of the breach, up to 4,000 characters.",
+      "citation": "portal",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["incident.summary", "impact.services"] }
+    },
+    {
+      "id": "safeguards",
+      "label": "Safeguards in place before the breach",
+      "description": "None, Privacy Rule safeguards, or Security Rule administrative, physical or technical safeguards.",
+      "citation": "portal",
+      "type": "multi_choice",
+      "choices": [
+        { "code": "none", "label": "None" },
+        {
+          "code": "privacy_rule",
+          "label": "Privacy Rule safeguards (training, policies and procedures)"
+        },
+        {
+          "code": "administrative",
+          "label": "Security Rule administrative safeguards (risk analysis, risk management)"
+        },
+        {
+          "code": "physical",
+          "label": "Security Rule physical safeguards (facility access, workstation security)"
+        },
+        {
+          "code": "technical",
+          "label": "Security Rule technical safeguards (access controls, transmission security)"
+        }
+      ],
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "individual_notice_start",
+      "label": "Individual notice provided: start date",
+      "description": "The date notice to individuals began.",
+      "citation": "portal",
+      "type": "date",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "individual_notice_end",
+      "label": "Individual notice: projected or expected end date",
+      "description": "The date notice to individuals is projected or expected to be complete.",
+      "citation": "portal",
+      "type": "date",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "substitute_notice",
+      "label": "Substitute notice required",
+      "description": "Whether substitute notice was required, for fewer than 10 or for 10 or more individuals.",
+      "citation": "portal",
+      "type": "choice",
+      "choices": [
+        { "code": "no", "label": "No" },
+        { "code": "under_10", "label": "Yes, fewer than 10" },
+        { "code": "ten_or_more", "label": "Yes, 10 or more" }
+      ],
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "actions",
+      "label": "Actions taken in response",
+      "description": "The actions taken in response to the breach.",
+      "citation": "portal",
+      "type": "multi_choice",
+      "choices": [
+        { "code": "encryption", "label": "Adopted encryption technologies" },
+        { "code": "passwords", "label": "Changed password/strengthened password requirements" },
+        {
+          "code": "risk_plan",
+          "label": "Created a new/updated Security Rule Risk Management Plan"
+        },
+        { "code": "technical_safeguards", "label": "Implemented new technical safeguards" },
+        {
+          "code": "evaluations",
+          "label": "Implemented periodic technical and nontechnical evaluations"
+        },
+        { "code": "physical_security", "label": "Improved physical security" },
+        { "code": "risk_analysis", "label": "Performed a new/updated Security Rule Risk Analysis" },
+        {
+          "code": "ba_training",
+          "label": "Provided business associate with additional training on HIPAA requirements"
+        },
+        {
+          "code": "credit_monitoring",
+          "label": "Provided individuals with free credit monitoring"
+        },
+        { "code": "ba_contracts", "label": "Revised business associate contracts" },
+        { "code": "policies", "label": "Revised policies and procedures" },
+        {
+          "code": "sanctions",
+          "label": "Sanctioned workforce members involved (including termination)"
+        },
+        { "code": "mitigate", "label": "Took steps to mitigate harm" },
+        { "code": "training", "label": "Trained or retrained workforce members" },
+        { "code": "other", "label": "Other" }
+      ],
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "actions_other",
+      "label": "Other actions taken",
+      "description": "A description of the other actions taken, up to 4,000 characters.",
+      "citation": "portal",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "attestation",
+      "label": "Attested by",
+      "description": "The name of the person attesting, to the best of their knowledge, that the information is accurate.",
+      "citation": "portal",
+      "type": "text",
+      "fill": { "kind": "person", "look_at": [] }
+    }
+  ],
+  "reports": [
+    {
+      "id": "individuals",
+      "label": "Notice to individuals",
+      "obligation_kinds": ["individuals"],
+      "fields": [
+        { "field": "what_happened", "required": "mandatory" },
+        { "field": "breach_date", "required": "optional" },
+        { "field": "discovered_at", "required": "mandatory" },
+        { "field": "phi_involved", "required": "mandatory" },
+        { "field": "protective_steps", "required": "mandatory" },
+        { "field": "response", "required": "mandatory" },
+        { "field": "contact_procedures", "required": "mandatory" },
+        { "field": "method", "required": "mandatory" }
+      ]
+    },
+    {
+      "id": "media",
+      "label": "Notice to the media",
+      "obligation_kinds": ["media"],
+      "fields": [
+        { "field": "media_states", "required": "mandatory" },
+        { "field": "what_happened", "required": "mandatory" },
+        { "field": "breach_date", "required": "optional" },
+        { "field": "discovered_at", "required": "mandatory" },
+        { "field": "phi_involved", "required": "mandatory" },
+        { "field": "protective_steps", "required": "mandatory" },
+        { "field": "response", "required": "mandatory" },
+        { "field": "contact_procedures", "required": "mandatory" }
+      ]
+    },
+    {
+      "id": "hhs",
+      "label": "Notice to the Secretary of HHS (500 or more)",
+      "obligation_kinds": ["hhs"],
+      "fields": [
+        { "field": "report_type", "required": "mandatory" },
+        { "field": "filer", "required": "mandatory" },
+        { "field": "covered_entity", "required": "mandatory" },
+        { "field": "covered_entity_type", "required": "mandatory" },
+        { "field": "point_of_contact", "required": "mandatory" },
+        {
+          "field": "business_associate",
+          "required": "conditional",
+          "condition": "if the breach occurred at or by a business associate, or you are filing on behalf of a covered entity"
+        },
+        { "field": "affected_band", "required": "mandatory" },
+        { "field": "breach_date", "required": "mandatory" },
+        { "field": "breach_end", "required": "optional" },
+        { "field": "discovered_at", "required": "mandatory" },
+        { "field": "discovery_end", "required": "optional" },
+        { "field": "individuals_affected", "required": "mandatory" },
+        { "field": "breach_type", "required": "mandatory" },
+        { "field": "breach_location", "required": "mandatory" },
+        { "field": "phi_type", "required": "mandatory" },
+        {
+          "field": "phi_other",
+          "required": "conditional",
+          "condition": "if Other is selected as a type of PHI"
+        },
+        { "field": "description", "required": "mandatory" },
+        { "field": "safeguards", "required": "mandatory" },
+        { "field": "individual_notice_start", "required": "mandatory" },
+        { "field": "individual_notice_end", "required": "mandatory" },
+        { "field": "substitute_notice", "required": "optional" },
+        {
+          "field": "media_states",
+          "required": "conditional",
+          "condition": "if media notice was required"
+        },
+        { "field": "actions", "required": "mandatory" },
+        {
+          "field": "actions_other",
+          "required": "conditional",
+          "condition": "if Other is selected as an action taken"
+        },
+        { "field": "attestation", "required": "mandatory" }
+      ]
+    },
+    {
+      "id": "hhs_annual",
+      "label": "Notice to the Secretary of HHS (fewer than 500)",
+      "obligation_kinds": ["hhs_annual"],
+      "fields": [
+        { "field": "report_type", "required": "mandatory" },
+        { "field": "filer", "required": "mandatory" },
+        { "field": "covered_entity", "required": "mandatory" },
+        { "field": "covered_entity_type", "required": "mandatory" },
+        { "field": "point_of_contact", "required": "mandatory" },
+        {
+          "field": "business_associate",
+          "required": "conditional",
+          "condition": "if the breach occurred at or by a business associate, or you are filing on behalf of a covered entity"
+        },
+        { "field": "affected_band", "required": "mandatory" },
+        { "field": "breach_date", "required": "mandatory" },
+        { "field": "breach_end", "required": "optional" },
+        { "field": "discovered_at", "required": "mandatory" },
+        { "field": "discovery_end", "required": "optional" },
+        { "field": "individuals_affected", "required": "mandatory" },
+        { "field": "breach_type", "required": "mandatory" },
+        { "field": "breach_location", "required": "mandatory" },
+        { "field": "phi_type", "required": "mandatory" },
+        {
+          "field": "phi_other",
+          "required": "conditional",
+          "condition": "if Other is selected as a type of PHI"
+        },
+        { "field": "description", "required": "mandatory" },
+        { "field": "safeguards", "required": "mandatory" },
+        { "field": "individual_notice_start", "required": "mandatory" },
+        { "field": "individual_notice_end", "required": "mandatory" },
+        { "field": "substitute_notice", "required": "optional" },
+        { "field": "actions", "required": "mandatory" },
+        {
+          "field": "actions_other",
+          "required": "conditional",
+          "condition": "if Other is selected as an action taken"
+        },
+        { "field": "attestation", "required": "mandatory" }
+      ]
+    },
+    {
+      "id": "covered_entity",
+      "label": "Notice to the covered entity",
+      "obligation_kinds": ["covered_entity"],
+      "fields": [
+        { "field": "individuals_identified", "required": "mandatory" },
+        { "field": "what_happened", "required": "optional" },
+        { "field": "breach_date", "required": "optional" },
+        { "field": "discovered_at", "required": "mandatory" },
+        { "field": "phi_involved", "required": "optional" },
+        { "field": "response", "required": "optional" },
+        { "field": "business_associate", "required": "mandatory" }
+      ]
+    }
+  ]
+}

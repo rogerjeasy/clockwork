@@ -14,6 +14,7 @@ import {
 } from '../../testing/fakes';
 import { createMemoryCatalogueStore, fakeOrganizations } from '../../testing/impactFakes';
 import { createFakeDirectory, fakeUsers } from '../../testing/settingsFakes';
+import { US_PROFILE } from '../../testing/usProfile';
 import { createCatalogueService } from '../catalogue/catalogueService';
 import { createProfileService } from '../profile/profileService';
 import { createRegimeLibrary } from '../regimes/regimeLibrary';
@@ -265,6 +266,14 @@ async function generate() {
         gdpr: await demo.get('eu-gdpr'),
         sec: await demo.get('us-sec-8k'),
         fca: await demo.get('uk-fca-pra'),
+        // US regimes (ADR-41), for a profile whose parent they cover.
+        us: await library(US_PROFILE).list(),
+        nydfs: await library(US_PROFILE).get('us-nydfs-500'),
+        nydfsPayment: await library(US_PROFILE).get('us-nydfs-500-17c'),
+        hipaa: await library(US_PROFILE).get('us-hipaa'),
+        circia: await library(US_PROFILE).get('us-circia'),
+        soci: await demo.get('au-soci'),
+        ransomware: await demo.get('au-ransomware'),
       };
     })(),
     catalogue: await (async () => {

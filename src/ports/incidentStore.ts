@@ -41,6 +41,12 @@ export interface LoadedIncident {
   readonly demo?: boolean;
 }
 
+/**
+ * What a report across incidents folds (F11): the records and the approval
+ * trail, without saved notice text or anything else a report never reads.
+ */
+export type ReportedIncident = Pick<LoadedIncident, 'records' | 'approvals' | 'requests'>;
+
 /** A request already applied under an idempotency key. */
 export interface AppliedRequest {
   readonly issueId: string;
@@ -71,6 +77,11 @@ export interface IncidentStorePort {
   load(issueId: string): Promise<LoadedIncident>;
   /** Many incidents at once, for pages across incidents: one answer per id, in the order asked. */
   loadMany(issueIds: readonly string[]): Promise<readonly LoadedIncident[]>;
+  /**
+   * Many incidents for a report (F11): only the events a report folds, so a
+   * chunk's answer stays small however long the notices are. In the order asked.
+   */
+  loadReports(issueIds: readonly string[]): Promise<readonly ReportedIncident[]>;
   /** Every event of the incident exactly as stored, oldest first (F7 V6). */
   chain(issueId: string): Promise<readonly StoredEvent[]>;
   findApplied(idempotencyKey: string): Promise<AppliedRequest | null>;

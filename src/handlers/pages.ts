@@ -20,12 +20,13 @@ import { createAuthorizer } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { createLogger } from '../platform/logger';
 import { createCatalogueService } from '../services/catalogue/catalogueService';
+import { createPortfolioService } from '../services/portfolio/portfolioService';
 import { createProfileService } from '../services/profile/profileService';
 import { createRegimeLibrary } from '../services/regimes/regimeLibrary';
 import { createWallService } from '../services/wall/wallService';
 
 // Composition root for the full-page surfaces: the project page, and the global
-// page's Obligations wall and Entity profile (F4.4, F1.1). Every Jira read is
+// page's Obligations wall, Entity profile and Portfolio (F4.4, F1.1, F11). Every Jira read is
 // as the user, so Jira itself returns only the incidents the caller may open
 // (F4.4 D4).
 const logger = createLogger();
@@ -89,6 +90,15 @@ const catalogue = createCatalogueService({
 
 const regimes = createRegimeLibrary({ regimes: BUILTIN_REGIMES, profiles, now: nowIso });
 
+const portfolio = createPortfolioService({
+  history: search,
+  incidents,
+  profiles,
+  access,
+  regimes: BUILTIN_REGIMES,
+  now: nowIso,
+});
+
 const deny = () => Promise.resolve(false);
 /** A site-wide setting's edit: granted by site roles, which come from groups only (F1.1 P2). */
 const siteEdit =
@@ -123,6 +133,9 @@ const defineHandler = createHandlerFactory({
     'settings.manage': deny,
     'evidence.view': deny,
     'evidence.export': deny,
+    // Granted per project by the portfolio service: a role held through a group,
+    // or a project role on the incidents' projects (ADR-40). Jira hides the rest.
+    'portfolio.view': allow,
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),
@@ -191,11 +204,17 @@ const handlers = {
     scope: site,
     run: () => regimes.list(),
   }),
-  'v1.regimes.get': defineHandler({
-    contract: contracts['v1.regimes.get'],
+  'v2.regimes.get': defineHandler({
+    contract: contracts['v2.regimes.get'],
     capability: 'settings.view',
     scope: site,
     run: ({ input }) => regimes.get(input.id),
+  }),
+  'v1.portfolio.get': defineHandler({
+    contract: contracts['v1.portfolio.get'],
+    capability: 'portfolio.view',
+    scope: site,
+    run: ({ input, caller }) => portfolio.get(caller.accountId, input),
   }),
 } satisfies Record<PageContractKey, unknown>;
 

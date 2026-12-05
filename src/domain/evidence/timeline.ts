@@ -67,6 +67,17 @@ const roles = (list: readonly Role[]) => list.map((role) => ROLE_LABELS[role]).j
 const optional = (value: string | null | undefined, make: (v: string) => EntryDetail) =>
   value ? make(value) : null;
 
+/** The other notices a pause or resume acted on together, by title. */
+function alsoDetail(
+  label: string,
+  also: readonly { readonly obligationKey: string }[] | undefined,
+  title: (key: string) => string,
+): EntryDetail | null {
+  return also && also.length > 0
+    ? text(label, also.map((other) => title(other.obligationKey)).join(', '))
+    : null;
+}
+
 function factLabel(path: string): string {
   return isIncidentFactPath(path) ? INCIDENT_FACTS[path].label : path;
 }
@@ -98,6 +109,7 @@ function decisionEntry(
     title: C.title.decision(regime?.short_name ?? decision.regimeId, outcome),
     details: [
       text(C.detail.decision, C.decisionKind[decision.kind]),
+      optional(decision.occurredAt, (v) => instant(C.detail.occurredAt, v)),
       decision.entityIds.length > 0
         ? text(C.detail.entities, decision.entityIds.map(context.entityName).join(', '))
         : null,
@@ -157,13 +169,21 @@ function describe(change: RecordChange, context: TimelineContext): Described {
         details: [
           instant(C.detail.pausedAt, change.pause.pausedAt),
           text(C.detail.reason, change.pause.reason),
+          change.pause.statement
+            ? text(C.detail.statement, C.statement[change.pause.statement])
+            : null,
+          optional(change.pause.until, (v) => instant(C.detail.until, v)),
+          alsoDetail(C.detail.alsoPaused, change.also, title),
         ],
       };
     case 'resume':
       return {
         category: 'clock',
         title: C.title.resumed(title(change.obligationKey)),
-        details: [instant(C.detail.resumedAt, change.resumedAt)],
+        details: [
+          instant(C.detail.resumedAt, change.resumedAt),
+          alsoDetail(C.detail.alsoResumed, change.also, title),
+        ],
       };
     case 'extension':
       return {

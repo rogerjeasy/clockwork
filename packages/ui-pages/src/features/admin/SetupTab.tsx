@@ -6,6 +6,7 @@ import { token } from '@atlaskit/tokens';
 import type { SetupView } from '@clockwork/shared';
 import {
   Card,
+  COPY,
   DataTable,
   EmptyState,
   QueryBoundary,
@@ -19,6 +20,7 @@ import { DemoCard } from './DemoCard';
 import { RecordCard } from './RecordCard';
 import { IncidentProjectItem, RovoItem } from './SiteItems';
 import { Item } from './SetupItem';
+import { WorkflowGuardCard } from './WorkflowGuardCard';
 
 const C = SETTINGS_COPY.setup;
 /** The global page's manifest key, whose `profile` subpage holds the editor. */
@@ -130,6 +132,7 @@ function Setup({
       />
       {view.record && <RecordCard record={view.record} onUpdated={onUpdated} />}
       {view.site && <RovoItem />}
+      <WorkflowGuardCard />
       <Card label={C.rules.title}>
         <Stack space="space.150">
           <Heading size="xsmall" as="h2">
@@ -191,8 +194,10 @@ const RULE_COLUMNS: readonly DataColumn<Regime>[] = [
     width: 26,
     label: C.rules.columns.inForce,
     render: (r) =>
-      r.effectiveTo !== null
-        ? C.rules.until(r.effectiveFrom, r.effectiveTo)
-        : C.rules.since(r.effectiveFrom),
+      r.pending
+        ? COPY.regime.pending
+        : r.effectiveTo !== null
+          ? C.rules.until(r.effectiveFrom, r.effectiveTo)
+          : C.rules.since(r.effectiveFrom),
   },
 ];

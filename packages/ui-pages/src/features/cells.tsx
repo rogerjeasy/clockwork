@@ -45,7 +45,11 @@ export function IssueLink({ issueKey }: { issueKey: string }) {
 }
 
 /** The incident's key as a link to it, with its summary. */
-export function IncidentCell({ incident }: { incident: WallRow['incident'] }) {
+export function IncidentCell({
+  incident,
+}: {
+  incident: Pick<WallRow['incident'], 'issueKey' | 'summary'>;
+}) {
   return (
     <Box xcss={styles.text}>
       <Stack space="space.025">

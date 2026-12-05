@@ -1,5 +1,6 @@
 import type { Logger } from '../platform/logger';
 import {
+  AppError,
   NotFoundError,
   PermissionError,
   RateLimited,
@@ -76,6 +77,8 @@ export async function requestWithRetry(
         return response;
       }
     } catch (error) {
+      // An error the app raised on purpose (missing consent) will not go away on a retry.
+      if (error instanceof AppError) throw error;
       if (!opts.idempotent || attempt === opts.maxAttempts) {
         throw new UpstreamUnavailable(undefined, { cause: error });
       }

@@ -13,5 +13,6 @@ export function regimeSummary(regime: Regime): RegimeSummary {
     jurisdiction: regime.jurisdiction,
     effectiveFrom: regime.effective_from,
     effectiveTo: regime.effective_to,
+    ...(regime.pending && { pending: true }),
   };
 }

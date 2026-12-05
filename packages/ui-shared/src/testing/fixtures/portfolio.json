@@ -1,0 +1,978 @@
+{
+  "demo": {
+    "generatedAt": "2026-11-14T10:00:00.000Z",
+    "period": {
+      "id": "last_90_days",
+      "start": "2026-08-16T09:00:00.000Z",
+      "end": "2026-11-14T10:00:00.000Z",
+      "zone": "Europe/Dublin"
+    },
+    "profile": "ready",
+    "scope": "site",
+    "limit": 500,
+    "truncated": false,
+    "excluded": {
+      "drill": 1
+    },
+    "figures": {
+      "incidents": {
+        "count": 4,
+        "demo": 1
+      },
+      "withOpenObligations": {
+        "count": 3,
+        "issueKeys": [
+          "INC-412",
+          "INC-398",
+          "INC-301"
+        ]
+      },
+      "timeToClassify": {
+        "count": 3,
+        "issueKeys": [
+          "INC-412",
+          "INC-398",
+          "INC-288"
+        ],
+        "medianMs": 7500000,
+        "longestMs": 10800000
+      },
+      "firstNotification": {
+        "count": 2,
+        "issueKeys": [
+          "INC-412",
+          "INC-398"
+        ],
+        "onTime": 1,
+        "late": 1,
+        "medianAfterAwarenessMs": 21840000,
+        "medianMarginMs": -1080000
+      },
+      "deadlines": {
+        "onTime": {
+          "count": 1,
+          "issueKeys": [
+            "INC-412"
+          ]
+        },
+        "late": {
+          "count": 1,
+          "issueKeys": [
+            "INC-398"
+          ]
+        },
+        "overdue": {
+          "count": 4,
+          "issueKeys": [
+            "INC-301"
+          ]
+        }
+      },
+      "approvalLatency": {
+        "count": 1,
+        "issueKeys": [
+          "INC-412"
+        ],
+        "medianMs": 2100000,
+        "longestMs": 2100000,
+        "pending": 1
+      },
+      "unapprovedFilings": {
+        "count": 1,
+        "issueKeys": [
+          "INC-398"
+        ]
+      },
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "shortName": "DORA",
+          "issueKeys": [
+            "INC-412",
+            "INC-398"
+          ],
+          "count": 2
+        },
+        {
+          "id": "eu-gdpr",
+          "shortName": "GDPR",
+          "issueKeys": [
+            "INC-412"
+          ],
+          "count": 1
+        },
+        {
+          "id": "eu-nis2",
+          "shortName": "NIS2",
+          "issueKeys": [
+            "INC-412"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    "incidents": [
+      {
+        "issueKey": "INC-412",
+        "summary": "Card payments failing at checkout",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "demo": true,
+        "classifiedAt": "2026-11-14T01:44:00.000Z",
+        "timeToClassifyMs": 1920000,
+        "firstNotification": {
+          "title": "DORA · Initial notification",
+          "counterpart": "Central Bank of Ireland",
+          "submittedAt": "2026-11-14T05:40:00.000Z",
+          "dueAt": "2026-11-14T05:44:00.000Z",
+          "afterAwarenessMs": 16080000,
+          "marginMs": 240000
+        },
+        "deadlines": {
+          "onTime": 1,
+          "late": 0,
+          "overdue": 0,
+          "open": 7
+        },
+        "regimes": [
+          {
+            "id": "eu-dora",
+            "shortName": "DORA"
+          },
+          {
+            "id": "eu-nis2",
+            "shortName": "NIS2"
+          },
+          {
+            "id": "eu-gdpr",
+            "shortName": "GDPR"
+          }
+        ],
+        "approvals": {
+          "latenciesMs": [
+            2100000
+          ],
+          "pending": 1
+        },
+        "unapprovedFilings": 0
+      },
+      {
+        "issueKey": "INC-398",
+        "summary": "EU login latency above 5 s",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-11T08:30:00.000Z",
+        "demo": false,
+        "classifiedAt": "2026-11-11T11:30:00.000Z",
+        "timeToClassifyMs": 10800000,
+        "firstNotification": {
+          "title": "DORA · Initial notification",
+          "counterpart": "Central Bank of Ireland",
+          "submittedAt": "2026-11-11T16:10:00.000Z",
+          "dueAt": "2026-11-11T15:30:00.000Z",
+          "afterAwarenessMs": 27600000,
+          "marginMs": -2400000
+        },
+        "deadlines": {
+          "onTime": 0,
+          "late": 1,
+          "overdue": 0,
+          "open": 2
+        },
+        "regimes": [
+          {
+            "id": "eu-dora",
+            "shortName": "DORA"
+          }
+        ],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 1
+      },
+      {
+        "issueKey": "INC-301",
+        "summary": "Intermittent card declines",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-10-20T10:00:00.000Z",
+        "demo": false,
+        "classifiedAt": null,
+        "timeToClassifyMs": null,
+        "firstNotification": null,
+        "deadlines": {
+          "onTime": 0,
+          "late": 0,
+          "overdue": 4,
+          "open": 11
+        },
+        "regimes": [],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 0
+      },
+      {
+        "issueKey": "INC-288",
+        "summary": "Settlement batch delayed by two hours",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-09-02T07:00:00.000Z",
+        "demo": false,
+        "classifiedAt": "2026-09-02T09:05:00.000Z",
+        "timeToClassifyMs": 7500000,
+        "firstNotification": null,
+        "deadlines": {
+          "onTime": 0,
+          "late": 0,
+          "overdue": 0,
+          "open": 0
+        },
+        "regimes": [],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 0
+      }
+    ]
+  },
+  "projects": {
+    "generatedAt": "2026-11-14T10:00:00.000Z",
+    "period": {
+      "id": "last_90_days",
+      "start": "2026-08-16T09:00:00.000Z",
+      "end": "2026-11-14T10:00:00.000Z",
+      "zone": "Europe/Dublin"
+    },
+    "profile": "ready",
+    "scope": "projects",
+    "limit": 500,
+    "truncated": false,
+    "excluded": {
+      "drill": 1
+    },
+    "figures": {
+      "incidents": {
+        "count": 4,
+        "demo": 1
+      },
+      "withOpenObligations": {
+        "count": 3,
+        "issueKeys": [
+          "INC-412",
+          "INC-398",
+          "INC-301"
+        ]
+      },
+      "timeToClassify": {
+        "count": 3,
+        "issueKeys": [
+          "INC-412",
+          "INC-398",
+          "INC-288"
+        ],
+        "medianMs": 7500000,
+        "longestMs": 10800000
+      },
+      "firstNotification": {
+        "count": 2,
+        "issueKeys": [
+          "INC-412",
+          "INC-398"
+        ],
+        "onTime": 1,
+        "late": 1,
+        "medianAfterAwarenessMs": 21840000,
+        "medianMarginMs": -1080000
+      },
+      "deadlines": {
+        "onTime": {
+          "count": 1,
+          "issueKeys": [
+            "INC-412"
+          ]
+        },
+        "late": {
+          "count": 1,
+          "issueKeys": [
+            "INC-398"
+          ]
+        },
+        "overdue": {
+          "count": 4,
+          "issueKeys": [
+            "INC-301"
+          ]
+        }
+      },
+      "approvalLatency": {
+        "count": 1,
+        "issueKeys": [
+          "INC-412"
+        ],
+        "medianMs": 2100000,
+        "longestMs": 2100000,
+        "pending": 1
+      },
+      "unapprovedFilings": {
+        "count": 1,
+        "issueKeys": [
+          "INC-398"
+        ]
+      },
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "shortName": "DORA",
+          "issueKeys": [
+            "INC-412",
+            "INC-398"
+          ],
+          "count": 2
+        },
+        {
+          "id": "eu-gdpr",
+          "shortName": "GDPR",
+          "issueKeys": [
+            "INC-412"
+          ],
+          "count": 1
+        },
+        {
+          "id": "eu-nis2",
+          "shortName": "NIS2",
+          "issueKeys": [
+            "INC-412"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    "incidents": [
+      {
+        "issueKey": "INC-412",
+        "summary": "Card payments failing at checkout",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "demo": true,
+        "classifiedAt": "2026-11-14T01:44:00.000Z",
+        "timeToClassifyMs": 1920000,
+        "firstNotification": {
+          "title": "DORA · Initial notification",
+          "counterpart": "Central Bank of Ireland",
+          "submittedAt": "2026-11-14T05:40:00.000Z",
+          "dueAt": "2026-11-14T05:44:00.000Z",
+          "afterAwarenessMs": 16080000,
+          "marginMs": 240000
+        },
+        "deadlines": {
+          "onTime": 1,
+          "late": 0,
+          "overdue": 0,
+          "open": 7
+        },
+        "regimes": [
+          {
+            "id": "eu-dora",
+            "shortName": "DORA"
+          },
+          {
+            "id": "eu-nis2",
+            "shortName": "NIS2"
+          },
+          {
+            "id": "eu-gdpr",
+            "shortName": "GDPR"
+          }
+        ],
+        "approvals": {
+          "latenciesMs": [
+            2100000
+          ],
+          "pending": 1
+        },
+        "unapprovedFilings": 0
+      },
+      {
+        "issueKey": "INC-398",
+        "summary": "EU login latency above 5 s",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-11T08:30:00.000Z",
+        "demo": false,
+        "classifiedAt": "2026-11-11T11:30:00.000Z",
+        "timeToClassifyMs": 10800000,
+        "firstNotification": {
+          "title": "DORA · Initial notification",
+          "counterpart": "Central Bank of Ireland",
+          "submittedAt": "2026-11-11T16:10:00.000Z",
+          "dueAt": "2026-11-11T15:30:00.000Z",
+          "afterAwarenessMs": 27600000,
+          "marginMs": -2400000
+        },
+        "deadlines": {
+          "onTime": 0,
+          "late": 1,
+          "overdue": 0,
+          "open": 2
+        },
+        "regimes": [
+          {
+            "id": "eu-dora",
+            "shortName": "DORA"
+          }
+        ],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 1
+      },
+      {
+        "issueKey": "INC-301",
+        "summary": "Intermittent card declines",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-10-20T10:00:00.000Z",
+        "demo": false,
+        "classifiedAt": null,
+        "timeToClassifyMs": null,
+        "firstNotification": null,
+        "deadlines": {
+          "onTime": 0,
+          "late": 0,
+          "overdue": 4,
+          "open": 11
+        },
+        "regimes": [],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 0
+      },
+      {
+        "issueKey": "INC-288",
+        "summary": "Settlement batch delayed by two hours",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-09-02T07:00:00.000Z",
+        "demo": false,
+        "classifiedAt": "2026-09-02T09:05:00.000Z",
+        "timeToClassifyMs": 7500000,
+        "firstNotification": null,
+        "deadlines": {
+          "onTime": 0,
+          "late": 0,
+          "overdue": 0,
+          "open": 0
+        },
+        "regimes": [],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 0
+      }
+    ]
+  },
+  "truncated": {
+    "generatedAt": "2026-11-14T10:00:00.000Z",
+    "period": {
+      "id": "last_90_days",
+      "start": "2026-08-16T09:00:00.000Z",
+      "end": "2026-11-14T10:00:00.000Z",
+      "zone": "Europe/Dublin"
+    },
+    "profile": "ready",
+    "scope": "site",
+    "limit": 500,
+    "truncated": true,
+    "excluded": {
+      "drill": 1
+    },
+    "figures": {
+      "incidents": {
+        "count": 4,
+        "demo": 1
+      },
+      "withOpenObligations": {
+        "count": 3,
+        "issueKeys": [
+          "INC-412",
+          "INC-398",
+          "INC-301"
+        ]
+      },
+      "timeToClassify": {
+        "count": 3,
+        "issueKeys": [
+          "INC-412",
+          "INC-398",
+          "INC-288"
+        ],
+        "medianMs": 7500000,
+        "longestMs": 10800000
+      },
+      "firstNotification": {
+        "count": 2,
+        "issueKeys": [
+          "INC-412",
+          "INC-398"
+        ],
+        "onTime": 1,
+        "late": 1,
+        "medianAfterAwarenessMs": 21840000,
+        "medianMarginMs": -1080000
+      },
+      "deadlines": {
+        "onTime": {
+          "count": 1,
+          "issueKeys": [
+            "INC-412"
+          ]
+        },
+        "late": {
+          "count": 1,
+          "issueKeys": [
+            "INC-398"
+          ]
+        },
+        "overdue": {
+          "count": 4,
+          "issueKeys": [
+            "INC-301"
+          ]
+        }
+      },
+      "approvalLatency": {
+        "count": 1,
+        "issueKeys": [
+          "INC-412"
+        ],
+        "medianMs": 2100000,
+        "longestMs": 2100000,
+        "pending": 1
+      },
+      "unapprovedFilings": {
+        "count": 1,
+        "issueKeys": [
+          "INC-398"
+        ]
+      },
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "shortName": "DORA",
+          "issueKeys": [
+            "INC-412",
+            "INC-398"
+          ],
+          "count": 2
+        },
+        {
+          "id": "eu-gdpr",
+          "shortName": "GDPR",
+          "issueKeys": [
+            "INC-412"
+          ],
+          "count": 1
+        },
+        {
+          "id": "eu-nis2",
+          "shortName": "NIS2",
+          "issueKeys": [
+            "INC-412"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    "incidents": [
+      {
+        "issueKey": "INC-412",
+        "summary": "Card payments failing at checkout",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "demo": true,
+        "classifiedAt": "2026-11-14T01:44:00.000Z",
+        "timeToClassifyMs": 1920000,
+        "firstNotification": {
+          "title": "DORA · Initial notification",
+          "counterpart": "Central Bank of Ireland",
+          "submittedAt": "2026-11-14T05:40:00.000Z",
+          "dueAt": "2026-11-14T05:44:00.000Z",
+          "afterAwarenessMs": 16080000,
+          "marginMs": 240000
+        },
+        "deadlines": {
+          "onTime": 1,
+          "late": 0,
+          "overdue": 0,
+          "open": 7
+        },
+        "regimes": [
+          {
+            "id": "eu-dora",
+            "shortName": "DORA"
+          },
+          {
+            "id": "eu-nis2",
+            "shortName": "NIS2"
+          },
+          {
+            "id": "eu-gdpr",
+            "shortName": "GDPR"
+          }
+        ],
+        "approvals": {
+          "latenciesMs": [
+            2100000
+          ],
+          "pending": 1
+        },
+        "unapprovedFilings": 0
+      },
+      {
+        "issueKey": "INC-398",
+        "summary": "EU login latency above 5 s",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-11T08:30:00.000Z",
+        "demo": false,
+        "classifiedAt": "2026-11-11T11:30:00.000Z",
+        "timeToClassifyMs": 10800000,
+        "firstNotification": {
+          "title": "DORA · Initial notification",
+          "counterpart": "Central Bank of Ireland",
+          "submittedAt": "2026-11-11T16:10:00.000Z",
+          "dueAt": "2026-11-11T15:30:00.000Z",
+          "afterAwarenessMs": 27600000,
+          "marginMs": -2400000
+        },
+        "deadlines": {
+          "onTime": 0,
+          "late": 1,
+          "overdue": 0,
+          "open": 2
+        },
+        "regimes": [
+          {
+            "id": "eu-dora",
+            "shortName": "DORA"
+          }
+        ],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 1
+      },
+      {
+        "issueKey": "INC-301",
+        "summary": "Intermittent card declines",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-10-20T10:00:00.000Z",
+        "demo": false,
+        "classifiedAt": null,
+        "timeToClassifyMs": null,
+        "firstNotification": null,
+        "deadlines": {
+          "onTime": 0,
+          "late": 0,
+          "overdue": 4,
+          "open": 11
+        },
+        "regimes": [],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 0
+      },
+      {
+        "issueKey": "INC-288",
+        "summary": "Settlement batch delayed by two hours",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-09-02T07:00:00.000Z",
+        "demo": false,
+        "classifiedAt": "2026-09-02T09:05:00.000Z",
+        "timeToClassifyMs": 7500000,
+        "firstNotification": null,
+        "deadlines": {
+          "onTime": 0,
+          "late": 0,
+          "overdue": 0,
+          "open": 0
+        },
+        "regimes": [],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 0
+      }
+    ]
+  },
+  "quiet": {
+    "generatedAt": "2026-11-14T10:00:00.000Z",
+    "period": {
+      "id": "last_90_days",
+      "start": "2026-08-16T09:00:00.000Z",
+      "end": "2026-11-14T10:00:00.000Z",
+      "zone": "Europe/Dublin"
+    },
+    "profile": "ready",
+    "scope": "site",
+    "limit": 500,
+    "truncated": false,
+    "excluded": {
+      "drill": 0
+    },
+    "figures": {
+      "incidents": {
+        "count": 1,
+        "demo": 0
+      },
+      "withOpenObligations": {
+        "count": 0,
+        "issueKeys": []
+      },
+      "timeToClassify": {
+        "count": 1,
+        "issueKeys": [
+          "INC-288"
+        ],
+        "medianMs": 7500000,
+        "longestMs": 7500000
+      },
+      "firstNotification": {
+        "count": 0,
+        "issueKeys": [],
+        "onTime": 0,
+        "late": 0,
+        "medianAfterAwarenessMs": null,
+        "medianMarginMs": null
+      },
+      "deadlines": {
+        "onTime": {
+          "count": 0,
+          "issueKeys": []
+        },
+        "late": {
+          "count": 0,
+          "issueKeys": []
+        },
+        "overdue": {
+          "count": 0,
+          "issueKeys": []
+        }
+      },
+      "approvalLatency": {
+        "count": 0,
+        "issueKeys": [],
+        "medianMs": null,
+        "longestMs": null,
+        "pending": 0
+      },
+      "unapprovedFilings": {
+        "count": 0,
+        "issueKeys": []
+      },
+      "regimes": []
+    },
+    "incidents": [
+      {
+        "issueKey": "INC-288",
+        "summary": "Settlement batch delayed by two hours",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-09-02T07:00:00.000Z",
+        "demo": false,
+        "classifiedAt": "2026-09-02T09:05:00.000Z",
+        "timeToClassifyMs": 7500000,
+        "firstNotification": null,
+        "deadlines": {
+          "onTime": 0,
+          "late": 0,
+          "overdue": 0,
+          "open": 0
+        },
+        "regimes": [],
+        "approvals": {
+          "latenciesMs": [],
+          "pending": 0
+        },
+        "unapprovedFilings": 0
+      }
+    ]
+  },
+  "empty": {
+    "generatedAt": "2026-11-14T10:00:00.000Z",
+    "period": {
+      "id": "last_90_days",
+      "start": "2026-08-16T09:00:00.000Z",
+      "end": "2026-11-14T10:00:00.000Z",
+      "zone": "Europe/Dublin"
+    },
+    "profile": "ready",
+    "scope": "site",
+    "limit": 500,
+    "truncated": false,
+    "excluded": {
+      "drill": 0
+    },
+    "figures": {
+      "incidents": {
+        "count": 0,
+        "demo": 0
+      },
+      "withOpenObligations": {
+        "count": 0,
+        "issueKeys": []
+      },
+      "timeToClassify": {
+        "count": 0,
+        "issueKeys": [],
+        "medianMs": null,
+        "longestMs": null
+      },
+      "firstNotification": {
+        "count": 0,
+        "issueKeys": [],
+        "onTime": 0,
+        "late": 0,
+        "medianAfterAwarenessMs": null,
+        "medianMarginMs": null
+      },
+      "deadlines": {
+        "onTime": {
+          "count": 0,
+          "issueKeys": []
+        },
+        "late": {
+          "count": 0,
+          "issueKeys": []
+        },
+        "overdue": {
+          "count": 0,
+          "issueKeys": []
+        }
+      },
+      "approvalLatency": {
+        "count": 0,
+        "issueKeys": [],
+        "medianMs": null,
+        "longestMs": null,
+        "pending": 0
+      },
+      "unapprovedFilings": {
+        "count": 0,
+        "issueKeys": []
+      },
+      "regimes": []
+    },
+    "incidents": []
+  },
+  "noProfile": {
+    "generatedAt": "2026-11-14T10:00:00.000Z",
+    "period": {
+      "id": "last_90_days",
+      "start": "2026-08-16T09:00:00.000Z",
+      "end": "2026-11-14T10:00:00.000Z",
+      "zone": "Europe/Dublin"
+    },
+    "profile": "missing",
+    "scope": "site",
+    "limit": 500,
+    "truncated": false,
+    "excluded": {
+      "drill": 0
+    },
+    "figures": {
+      "incidents": {
+        "count": 0,
+        "demo": 0
+      },
+      "withOpenObligations": {
+        "count": 0,
+        "issueKeys": []
+      },
+      "timeToClassify": {
+        "count": 0,
+        "issueKeys": [],
+        "medianMs": null,
+        "longestMs": null
+      },
+      "firstNotification": {
+        "count": 0,
+        "issueKeys": [],
+        "onTime": 0,
+        "late": 0,
+        "medianAfterAwarenessMs": null,
+        "medianMarginMs": null
+      },
+      "deadlines": {
+        "onTime": {
+          "count": 0,
+          "issueKeys": []
+        },
+        "late": {
+          "count": 0,
+          "issueKeys": []
+        },
+        "overdue": {
+          "count": 0,
+          "issueKeys": []
+        }
+      },
+      "approvalLatency": {
+        "count": 0,
+        "issueKeys": [],
+        "medianMs": null,
+        "longestMs": null,
+        "pending": 0
+      },
+      "unapprovedFilings": {
+        "count": 0,
+        "issueKeys": []
+      },
+      "regimes": []
+    },
+    "incidents": []
+  }
+}

@@ -1,4 +1,4 @@
-import { DEMO_LABEL, type RoleMapping } from '@clockwork/shared';
+import { CLOCKWORK_LABELS, type RoleMapping } from '@clockwork/shared';
 import { describe, expect, it } from 'vitest';
 import { demoMarkOf } from '../../domain/evidence/demo';
 import { beginJob, type SeedOperation } from '../../domain/seed/job';
@@ -72,7 +72,7 @@ describe('SeedRunner: loading the Northwind demo (F12)', () => {
   it('labels every incident it creates and opens each chain with the demo mark, by the app', async () => {
     const { world, job } = await seeded();
     for (const incident of job?.created.incidents ?? []) {
-      expect(world.jira.issues.get(incident.id)?.labels).toEqual([DEMO_LABEL]);
+      expect(world.jira.issues.get(incident.id)?.labels).toEqual([CLOCKWORK_LABELS.demo]);
       const chain = await world.incidents.chain(incident.id);
       expect(chain[0]?.type).toBe('demo.marked');
       expect(chain.every((e) => e.actor === APP)).toBe(true);

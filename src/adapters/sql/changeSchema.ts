@@ -6,6 +6,7 @@ import {
   NOTICE_FORMATS,
   roleSchema,
   submissionChannelSchema,
+  utcInstantSchema,
 } from '@clockwork/shared';
 import { z } from 'zod';
 
@@ -16,6 +17,17 @@ import { z } from 'zod';
 // without breaking this one.
 
 const text = z.string().min(1);
+
+const pauseSchema = z.object({
+  id: text,
+  obligationKey: text,
+  pausedAt: text,
+  resumedAt: text.nullable(),
+  reason: z.string(),
+  // A law-enforcement statement (45 CFR 164.412, ADR-41).
+  statement: z.enum(['oral', 'written']).optional(),
+  until: text.optional(),
+});
 
 export const recordChangeSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -28,6 +40,11 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       kind: decisionKindSchema,
       outcome: text,
       decidedAt: text,
+      /**
+       * The event time a decision states (ADR-42); absent on every other
+       * decision. It anchors legal clocks, so it is read as an instant.
+       */
+      occurredAt: utcInstantSchema.optional(),
       decidedBy: text,
       basis: z
         .object({
@@ -57,15 +74,16 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('pause'),
-    pause: z.object({
-      id: text,
-      obligationKey: text,
-      pausedAt: text,
-      resumedAt: text.nullable(),
-      reason: z.string(),
-    }),
+    pause: pauseSchema,
+    also: z.array(pauseSchema).optional(),
   }),
-  z.object({ kind: z.literal('resume'), pauseId: text, obligationKey: text, resumedAt: text }),
+  z.object({
+    kind: z.literal('resume'),
+    pauseId: text,
+    obligationKey: text,
+    resumedAt: text,
+    also: z.array(z.object({ pauseId: text, obligationKey: text })).optional(),
+  }),
   z.object({
     kind: z.literal('extension'),
     extension: z.object({

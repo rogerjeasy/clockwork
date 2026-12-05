@@ -1,0 +1,136 @@
+{
+  "regime": "us-nydfs-500-17c",
+  "entity": "northwind-holdings",
+  "cases": [
+    {
+      "name": "Nothing is owed until a payment is recorded",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-25T14:00:00.000Z",
+      "expect": {
+        "payment_notice": { "state": "absent" },
+        "payment_explanation": { "state": "absent" }
+      }
+    },
+    {
+      "name": "Paid on a Friday evening, recorded hours later: both clocks run from the payment",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2026-11-21T03:00:00.000Z",
+          "occurredAt": "2026-11-20T23:30:00.000Z"
+        }
+      ],
+      "now": "2026-11-21T04:00:00.000Z",
+      "expect": {
+        "payment_notice": { "state": "running", "dueAt": "2026-11-21T23:30:00.000Z" },
+        "payment_explanation": { "state": "running", "dueAt": "2026-12-20T23:30:00.000Z" }
+      }
+    },
+    {
+      "name": "Paid on 28 February 2027: the 30 days cross the month end and the spring DST change, keeping 10:00 in New York",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2027-02-27T14:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2027-02-28T15:10:00.000Z",
+          "occurredAt": "2027-02-28T15:00:00.000Z"
+        }
+      ],
+      "now": "2027-02-28T16:00:00.000Z",
+      "expect": {
+        "payment_notice": { "state": "running", "dueAt": "2027-03-01T15:00:00.000Z" },
+        "payment_explanation": { "state": "running", "dueAt": "2027-03-30T14:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Paid on 31 January 2028: 30 days end on 1 March in a leap year",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2028-01-30T14:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2028-01-31T17:00:00.000Z",
+          "occurredAt": "2028-01-31T17:00:00.000Z"
+        }
+      ],
+      "now": "2028-01-31T18:00:00.000Z",
+      "expect": {
+        "payment_notice": { "state": "running", "dueAt": "2028-02-01T17:00:00.000Z" },
+        "payment_explanation": { "state": "running", "dueAt": "2028-03-01T17:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Across the autumn DST change: noon EDT on 15 October, noon EST 30 days later",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-10-14T14:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2026-10-15T16:30:00.000Z",
+          "occurredAt": "2026-10-15T16:00:00.000Z"
+        }
+      ],
+      "now": "2026-10-15T17:00:00.000Z",
+      "expect": {
+        "payment_notice": { "state": "running", "dueAt": "2026-10-16T16:00:00.000Z" },
+        "payment_explanation": { "state": "running", "dueAt": "2026-11-14T17:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Paid on Christmas Eve: the 24 hours end on Christmas Day, with no holiday relief",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-12-23T14:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2026-12-24T15:30:00.000Z",
+          "occurredAt": "2026-12-24T15:00:00.000Z"
+        }
+      ],
+      "now": "2026-12-24T16:00:00.000Z",
+      "expect": {
+        "payment_notice": { "state": "running", "dueAt": "2026-12-25T15:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Overdue after 24 hours, while the 30-day explanation still runs",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2026-11-21T03:00:00.000Z",
+          "occurredAt": "2026-11-20T23:30:00.000Z"
+        }
+      ],
+      "now": "2026-11-22T00:00:00.000Z",
+      "expect": {
+        "payment_notice": { "state": "overdue" },
+        "payment_explanation": { "state": "running" }
+      }
+    },
+    {
+      "name": "A payment recorded in error and withdrawn owes nothing",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "payment_made",
+          "decidedAt": "2026-11-21T03:00:00.000Z",
+          "occurredAt": "2026-11-20T23:30:00.000Z"
+        },
+        { "outcome": "recorded_in_error", "decidedAt": "2026-11-21T03:20:00.000Z" }
+      ],
+      "now": "2026-11-21T04:00:00.000Z",
+      "expect": {
+        "payment_notice": { "state": "not_required" },
+        "payment_explanation": { "state": "not_required" }
+      }
+    }
+  ]
+}

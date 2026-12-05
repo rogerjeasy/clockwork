@@ -75,6 +75,11 @@ const clockStartSchema = z.object({
   label: text,
   counterpart: text,
   dueAt: utcInstantSchema,
+  /**
+   * The clock runs from the time the decision states (ADR-42), so `dueAt` is
+   * only the latest it can be; `hours` lets the dialog count from the time entered.
+   */
+  stated: z.object({ hours: z.int().positive().nullable() }).optional(),
 });
 
 /** The Classify tab: the facts, their hash, and each regime's assessment. */
