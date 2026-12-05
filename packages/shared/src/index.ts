@@ -7,3 +7,4 @@ export * from './notice';
 export * from './evidence';
 export * from './drill';
 export * from './labels';
+export * from './seedMessages';

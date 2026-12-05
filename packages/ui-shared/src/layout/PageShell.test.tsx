@@ -49,10 +49,11 @@ describe('PageShell', () => {
         <Boom />
       </PageShell>,
     );
-    expect(screen.getByText(COPY.error.title)).toBeInTheDocument();
+    // The error state loads on demand, so it stays out of the first load.
+    expect(await screen.findByText(COPY.error.title)).toBeInTheDocument();
     expect(screen.getByText(COPY.disclaimer)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: COPY.retry }));
-    expect(screen.getByText(COPY.error.title)).toBeInTheDocument();
+    expect(await screen.findByText(COPY.error.title)).toBeInTheDocument();
     window.removeEventListener('error', silence);
   });
 });
