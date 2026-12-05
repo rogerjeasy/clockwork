@@ -51,6 +51,10 @@ export const REGIMES_COPY = {
   reading: (text: string) => `Clockwork’s reading: ${text}`,
   noTests: 'The person deciding records the outcome; the rule names no tests.',
   noNotices: 'No notice is modelled yet. Clockwork lists the regime so it is never silent.',
+  unreadable: {
+    title: 'This rule cannot be shown',
+    body: 'This page cannot read the rule document Clockwork sent. Reload the page; the clocks still use the rule.',
+  },
   notice: {
     to: (counterpart: string) => `To ${counterpart}`,
     regulator: (regime: string) => `the ${regime} regulator named in the entity profile`,

@@ -65,7 +65,7 @@ export function createRegimeLibrary(deps: RegimeLibraryDeps): RegimeLibrary {
       const regime = deps.regimes.find((candidate) => candidate.id === id);
       if (!regime) throw new NotFoundError('This version of Clockwork does not ship that regime.');
       const { profile, now, base } = await context();
-      return { ...base, regime, here: here(regime, profile, now) };
+      return { ...base, document: JSON.stringify(regime), here: here(regime, profile, now) };
     },
   };
 }

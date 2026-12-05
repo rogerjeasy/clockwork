@@ -10,6 +10,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../App';
 import { REGIMES_COPY } from '../../copy';
+import { ruleOf } from './describe';
 
 const C = REGIMES_COPY;
 const ok = <T,>(data: T) => ({ ok: true as const, data });
@@ -65,7 +66,7 @@ describe('the Regime Library (F1.3)', () => {
     const { get } = open();
     await view('DORA');
     expect(
-      await screen.findByRole('heading', { name: SETTINGS.regimes.dora.regime.name }),
+      await screen.findByRole('heading', { name: ruleOf(SETTINGS.regimes.dora.document)!.name }),
     ).toBeVisible();
     expect(get).toHaveBeenCalledWith(expect.objectContaining({ id: 'eu-dora' }));
     expect(screen.getByText('Jurisdiction is any of: European Union')).toBeVisible();
@@ -88,6 +89,15 @@ describe('the Regime Library (F1.3)', () => {
       'aria-expanded',
       'true',
     );
+  });
+
+  it('says so when this version cannot read a rule document, keeping the way back', async () => {
+    open(SETTINGS.regimes.list, {
+      'v2.regimes.get': () => ok({ ...SETTINGS.regimes.dora, document: '{"id":"eu-dora"}' }),
+    });
+    await view('DORA');
+    expect(await screen.findByText(C.unreadable.body)).toBeVisible();
+    expect(screen.getByRole('button', { name: C.back })).toBeVisible();
   });
 
   it('says when a regime models no notice yet', async () => {
@@ -117,7 +127,7 @@ describe('the Regime Library (F1.3)', () => {
     await view('AU Ransom');
     expect(
       await screen.findByText(
-        C.eventTime(SETTINGS.regimes.ransomware.regime.trigger.event_time!.label),
+        C.eventTime(ruleOf(SETTINGS.regimes.ransomware.document)!.trigger.event_time!.label),
       ),
     ).toBeVisible();
     expect(screen.getByText(/^72 hours from the time stated in the decision/)).toBeVisible();

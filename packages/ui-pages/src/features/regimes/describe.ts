@@ -11,6 +11,7 @@ import {
   type Regime,
   type RegimeClock,
   type RegimeObligation,
+  regimeSchema,
 } from '@clockwork/shared/rules';
 import { REGIMES_COPY, SETTINGS_COPY } from '../../copy';
 
@@ -18,6 +19,19 @@ import { REGIMES_COPY, SETTINGS_COPY } from '../../copy';
 // the engine evaluates, so the library and the clocks cannot disagree.
 
 const C = REGIMES_COPY;
+
+/**
+ * The rule document the library serves as text (ADR-42), read with this
+ * version's schema; null when this version cannot read it.
+ */
+export function ruleOf(document: string): Regime | null {
+  try {
+    const parsed = regimeSchema.safeParse(JSON.parse(document));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
 
 /** One line of a predicate, indented under the group it belongs to. */
 export interface PredicateLine {

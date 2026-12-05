@@ -96,15 +96,15 @@ const regimeLibrary = (): ScenarioSetup =>
     'v1.regimes.list': ok(SETTINGS.regimes.list),
     'v2.regimes.get': (payload: unknown) => {
       const { id } = payload as { id: string };
-      const details = [
-        SETTINGS.regimes.dora,
-        SETTINGS.regimes.gdpr,
-        SETTINGS.regimes.sec,
-        SETTINGS.regimes.fca,
-        SETTINGS.regimes.soci,
-        SETTINGS.regimes.ransomware,
-      ];
-      return { ok: true, data: details.find((d) => d.regime.id === id) ?? SETTINGS.regimes.dora };
+      const details: Record<string, typeof SETTINGS.regimes.dora> = {
+        'eu-dora': SETTINGS.regimes.dora,
+        'eu-gdpr': SETTINGS.regimes.gdpr,
+        'us-sec-8k': SETTINGS.regimes.sec,
+        'uk-fca-pra': SETTINGS.regimes.fca,
+        'au-soci': SETTINGS.regimes.soci,
+        'au-ransomware': SETTINGS.regimes.ransomware,
+      };
+      return { ok: true, data: details[id] ?? SETTINGS.regimes.dora };
     },
   });
 
