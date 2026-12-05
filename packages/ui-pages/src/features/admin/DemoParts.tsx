@@ -18,6 +18,15 @@ const styles = cssMap({
     listStyle: 'none',
     minWidth: '0',
   },
+  steps: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: token('space.100'),
+    paddingInlineStart: token('space.0'),
+    marginBlock: token('space.0'),
+    listStyle: 'none',
+    minWidth: '0',
+  },
   text: { minWidth: '0', overflowWrap: 'anywhere' },
   grow: { flexGrow: 1, minWidth: '0' },
   confirm: {
@@ -45,24 +54,23 @@ const APPEARANCE = {
 /** Each step of the job, its state and, when there is one, what it means for the person. */
 export function Steps(props: { readonly steps: readonly Step[] }) {
   return (
-    <Box as="ul" xcss={styles.list} aria-label={D.title}>
-      <Stack space="space.100">
-        {props.steps.map((step) => (
-          <Box as="li" key={step.id} xcss={styles.text}>
-            <Stack space="space.025">
-              <Inline space="space.100" alignBlock="center" shouldWrap>
-                <Text as="span">{D.steps[step.id]}</Text>
-                <Lozenge appearance={APPEARANCE[step.status]}>{D.stepStatus[step.status]}</Lozenge>
-              </Inline>
-              {step.note !== null && (
-                <Text as="p" size="small" color="color.text.subtle">
-                  {D.notes[step.note]}
-                </Text>
-              )}
-            </Stack>
-          </Box>
-        ))}
-      </Stack>
+    // The list itself is the column, so every item is a direct child of the ul.
+    <Box as="ul" xcss={styles.steps} aria-label={D.title}>
+      {props.steps.map((step) => (
+        <Box as="li" key={step.id} xcss={styles.text}>
+          <Stack space="space.025">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Text as="span">{D.steps[step.id]}</Text>
+              <Lozenge appearance={APPEARANCE[step.status]}>{D.stepStatus[step.status]}</Lozenge>
+            </Inline>
+            {step.note !== null && (
+              <Text as="p" size="small" color="color.text.subtle">
+                {D.notes[step.note]}
+              </Text>
+            )}
+          </Stack>
+        </Box>
+      ))}
     </Box>
   );
 }
