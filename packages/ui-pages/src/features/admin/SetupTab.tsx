@@ -15,7 +15,9 @@ import {
 } from '@clockwork/ui-shared';
 import { useState } from 'react';
 import { SETTINGS_COPY } from '../../copy';
+import { DemoCard } from './DemoCard';
 import { RecordCard } from './RecordCard';
+import { IncidentProjectItem, RovoItem } from './SiteItems';
 import { Item } from './SetupItem';
 
 const C = SETTINGS_COPY.setup;
@@ -38,7 +40,15 @@ export function SetupTab(props: { readonly onMapRoles: () => void }) {
     <Box xcss={styles.tab}>
       <QueryBoundary query={query}>
         {(view) => (
-          <Setup view={updated ?? view} onMapRoles={props.onMapRoles} onUpdated={setUpdated} />
+          <Setup
+            view={updated ?? view}
+            onMapRoles={props.onMapRoles}
+            onUpdated={setUpdated}
+            onRecheck={() => {
+              setUpdated(null);
+              query.retry();
+            }}
+          />
         )}
       </QueryBoundary>
     </Box>
@@ -49,10 +59,12 @@ function Setup({
   view,
   onMapRoles,
   onUpdated,
+  onRecheck,
 }: {
   view: SetupView;
   onMapRoles: () => void;
   onUpdated: (view: SetupView) => void;
+  onRecheck: () => void;
 }) {
   const platform = usePlatform();
   const shortName = (id: string) => view.regimes.find((r) => r.id === id)?.shortName ?? id;
@@ -64,6 +76,10 @@ function Setup({
   return (
     <Stack space="space.200">
       <Text as="p">{C.intro}</Text>
+      {view.site && (
+        <IncidentProjectItem site={view.site} onRecheck={onRecheck} onUpdated={onUpdated} />
+      )}
+      {view.site && <DemoCard projects={view.site.incidentProjects} />}
       <Item
         title={C.profile.title}
         ok={profile.status === 'ready'}
@@ -113,6 +129,7 @@ function Setup({
         }
       />
       {view.record && <RecordCard record={view.record} onUpdated={onUpdated} />}
+      {view.site && <RovoItem />}
       <Card label={C.rules.title}>
         <Stack space="space.150">
           <Heading size="xsmall" as="h2">

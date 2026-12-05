@@ -23,6 +23,7 @@ import {
   DRAFTS,
   EVIDENCE,
   IMPACTS,
+  SEED,
   SETTINGS,
   WALLS,
   type FakeHandlers,
@@ -89,6 +90,13 @@ const settings = (
     handlers,
   },
 });
+
+/** The Setup page with the Northwind demo's job as it stands (F12). */
+const demo = (
+  job: OutputOf<'v1.seed.get'>,
+  setup: OutputOf<'v2.setup.get'> = SEED.setup.project,
+): ScenarioSetup =>
+  settings('jira:adminPage', { 'v2.setup.get': ok(setup), 'v1.seed.get': ok(job) });
 
 /** The Regime Library, answering each regime by its id. */
 const regimeLibrary = (): ScenarioSetup =>
@@ -293,6 +301,10 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'evidence-verified': evidenceTab(EVIDENCE.full),
   'evidence-broken': evidenceTab(EVIDENCE.full, EVIDENCE.broken),
   'evidence-pack': evidenceTab(EVIDENCE.full),
+  'evidence-demo': evidenceTab({
+    ...EVIDENCE.full,
+    demo: { requestedBy: 'acc-ana', at: EVIDENCE.full.generatedAt },
+  }),
   'evidence-record': evidenceTab({
     ...EVIDENCE.full,
     record: {
@@ -371,6 +383,15 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
       record: { status: 'not_connected', space: null, projectRolesOnly: false },
     }),
   }),
+  'admin-site-no-project': demo(SEED.none, SEED.setup.noProject),
+  'admin-site-unavailable': demo(SEED.none, SEED.setup.unavailable),
+  'admin-demo-none': demo(SEED.none),
+  'admin-demo-running': demo(SEED.running),
+  'admin-demo-done': demo(SEED.done),
+  'admin-demo-remove': demo(SEED.done),
+  'admin-demo-attention': demo(SEED.attention),
+  'admin-demo-failed': demo(SEED.failed),
+  'admin-demo-removed': demo(SEED.removed),
   'admin-roles': settings('jira:adminPage', {
     'v2.setup.get': ok(SETTINGS.setup.demo),
     'v2.roles.get': ok(SETTINGS.roles.bootstrap),
