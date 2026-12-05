@@ -25,6 +25,10 @@ export function createEvidencePdf(deps: EvidencePdfDeps): EvidenceRendererPort {
 
       write(report.title, bold, SIZE.title);
       gap(6);
+      if (report.banner !== null) {
+        write(report.banner, bold, SIZE.body);
+        gap(6);
+      }
       for (const [label, value] of report.meta) {
         write(R.line(label, value), regular, SIZE.small, SUBTLE);
       }

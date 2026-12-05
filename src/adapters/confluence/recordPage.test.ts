@@ -5,6 +5,7 @@ import { recordPageAdf } from './recordPage';
 const report: EvidenceReport = {
   title: 'Evidence record · INC-412',
   issueKey: 'INC-412',
+  banner: null,
   generatedAt: '2026-11-14T06:00:00.000Z',
   meta: [
     ['Incident', 'INC-412 · Card payments failing at checkout'],
@@ -83,6 +84,13 @@ describe('recordPageAdf (DESIGN.md S12)', () => {
       'tableHeader',
     ]);
     expect(table?.content).toHaveLength(2);
+  });
+
+  it('opens a demo incident’s page with a warning panel saying it is demo data (F12)', () => {
+    const demo = recordPageAdf({ ...report, banner: 'DEMO DATA.' }) as Node;
+    expect(demo.content?.[0]).toMatchObject({ type: 'panel', attrs: { panelType: 'warning' } });
+    expect(texts(demo.content?.[0] ?? { type: 'x' })).toEqual(['DEMO DATA.']);
+    expect(doc.content?.[0]).toMatchObject({ type: 'panel', attrs: { panelType: 'info' } });
   });
 
   it('links the incident in Jira', () => {
