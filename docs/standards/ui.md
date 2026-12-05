@@ -25,7 +25,7 @@ Custom UI runs in an iframe whose width Jira decides. The issue panel can be abo
 - `@atlaskit/icon/core/*` ships CommonJS only, and the production bundle hands a default import the whole `exports` object. Wrap every such icon in `coreIcon()` from `ui-shared`; jsdom does not show the problem, the Playwright matrix does.
 - Interactive targets are at least 24 × 24 px (WCAG 2.2 AA); primary actions on compact widths are 44 px tall.
 - Use Atlaskit's layering for popups and modals; no ad-hoc `z-index` values (lint rejects `zIndex` in `cssMap`).
-- Check every screen with Playwright at 360, 768, 1024 and 1440 px, in light and dark. The test asserts that the root's `scrollWidth` is not greater than its `clientWidth` and that no element extends past the viewport. A screen is not done until this passes.
+- Check every screen with Playwright at 360, 768, 1024 and 1440 px, in light and dark. Global and admin pages also run at 280 px: Jira gives a page's iframe 80 px less than its window, so a 360 px phone shows them at 280 px. The test asserts that the root's `scrollWidth` is not greater than its `clientWidth` and that no element extends past the viewport. A screen is not done until this passes.
 
 ## Every data view has every state
 
