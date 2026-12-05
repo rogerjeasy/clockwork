@@ -88,11 +88,12 @@ modules:
       name: Regulatory classification time
       type: datetime
       readOnly: true
-  jira:workflowValidator:
+  jira:workflowValidator:            # as built (ADR-40): function key shortened, forge lint caps keys at 23 chars
     - key: cw-no-close-with-open-obligations
-      name: Clockwork — no open regulatory obligations
-      function: validator-open-obligations
-      description: Blocks resolution while any Clockwork obligation is open or unacknowledged
+      name: Clockwork – no open regulatory obligations
+      function: validator-obligations
+      projectTypes: [company-managed, team-managed]
+      description: Blocks a transition into a Done status while any obligation still needs a decision or a submission
   trigger:
     - key: cw-app-installed
       events: [avi:forge:installed:app, avi:forge:upgraded:app]
@@ -180,7 +181,7 @@ modules:
     - key: consumer-seed       ; handler: consumers/seed.handler     ; timeoutSeconds: 900
     - key: consumer-drill      ; handler: consumers/drill.handler    ; timeoutSeconds: 120
     - key: trigger-lifecycle   ; handler: triggers/lifecycle.handler
-    - key: validator-open-obligations ; handler: validators/openObligations.handler
+    - key: validator-obligations ; handler: handlers/validator.run
     - key: action-*            ; handler: rovo/actions.*
 
 resources:
@@ -691,6 +692,7 @@ MCP (`rovo:mcp`, ≤50 tools): exposes the six read or draft actions; `cw-simula
 | Scheduled tick                                           | asApp    | no user context; finds recent incidents by JQL with `read:jira-work`, then app data only                                                    |
 | Read a mapped project role's members on a project (F1.1) | asApp    | needs Administer projects, which a caller checking their own roles lacks; only the roles the mapping names, cached with the caller's access |
 | List a mapped group's members (F1.1)                     | asApp    | only to @mention approvers in a request the caller may make (`draft.edit`); needs Browse users and groups                                   |
+| Workflow validator (F11, ADR-40)                         | asApp    | Jira invokes it with no user context; reads only the target status's category and the issue's created time and labels (`read:jira-work`)    |
 
 - **Roles**: resolved server-side on every resolver and action call, checked against the one policy in `src/domain/access/policy.ts`. The board's `access.can` flags come from the same policy, so the UI offers exactly what the server allows. As built (F1.1, ADR-33): a mapped role is held through its groups (`GET /rest/api/3/myself?expand=groups`, as the user) or its project roles on the incident's project (the role's actors, read as the app, matched by account or by group); a role with nothing mapped falls to callers with _Administer projects_ on the project, for Compliance, Legal and DPO only. Site-wide settings use site roles: only group grants count, since a project role grants a role on one project. The Entity Profile is edited by Jira admins and by Compliance Owners granted through a group (`profile.edit`), the impact catalogue also by Account Owners granted through a group (`catalogue.edit`, F1.2); anyone may read both (`settings.view`); Setup and Roles are for Jira admins (`settings.manage`), on the admin page's own resolver (`resolver-admin`). Loading the demo profile writes site-wide configuration, so it needs the _Administer Jira_ permission; roles from this bootstrap never count for it. This is design D6, checked with `GET /rest/api/3/mypermissions` as the user. The same `mypermissions` call reads _Edit issues_, which grants `impact.edit` (recording an incident's affected services, ADR-25); no Clockwork role stands in for it. A manual obligation that tracks a contract clause is checked against the catalogue: the clause must exist, the notice must go to its customer and a clause is tracked once per incident; only then may the Account Owner add and file it (F3 D17). Answers are cached for 5 minutes per account and project, in memory per function instance. The UI only hides; the backend enforces. Roles: compliance, legal, dpo, executive, account, auditor. The evidence record and pack (`evidence.view`, `evidence.export`, F7) are for Compliance, Legal, the DPO, Executives and Auditors, checked by the panel resolver and again by the service; Executive and Auditor are held only through their mapping.
 - **Drafts** (F5): `draft.view` and `draft.edit` for Compliance and Legal on every regime, the DPO on data-risk regimes and the Account Owner on contract notices (`allowsDraft`); the panel resolver admits anyone holding some drafting role and the service checks each obligation's own regime. Draft values never travel in the board, the wall, comments or logs; the board carries only `access.can.draft`.
@@ -722,17 +724,19 @@ MCP (`rovo:mcp`, ≤50 tools): exposes the six read or draft actions; `cw-simula
 
 ## 17. Failure modes and degraded behaviour
 
-| Failure                                              | Behaviour                                                                                                    |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Teamwork Graph API unavailable or scopes not granted | Context marked degraded; REST sources only; banner in UI and agent answers; `QUERY_NOT_FOUND` retried        |
-| JSM Affected Services API (beta) changes             | Adapter isolated; fallback to Assets `Service` objects and a manual services picker                          |
-| Assets not available (Standard plan)                 | Service criticality and data tags from Jira labels/components; contracts manual                              |
-| Forge LLMs unavailable or rate-limited               | Drafting and proposals paused with banner; deterministic checklist and clocks continue; retries with backoff |
-| Workflow validator (preview) unavailable             | Soft guard only: the summary strip warns and the agent flags open obligations on resolution                  |
-| Scheduled tick skipped                               | Next tick catches up; escalations computed from thresholds crossed, not from "now == threshold"              |
-| Duplicate consumer invocation                        | `requestId` idempotency in KVS                                                                               |
-| Clock rule edited mid-incident                       | Existing obligations keep their `regime_version`; new version applies to new incidents; UI shows version     |
-| Confluence unavailable                               | Record update retried; evidence remains in SQL (source of truth)                                             |
+| Failure                                               | Behaviour                                                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Teamwork Graph API unavailable or scopes not granted  | Context marked degraded; REST sources only; banner in UI and agent answers; `QUERY_NOT_FOUND` retried        |
+| JSM Affected Services API (beta) changes              | Adapter isolated; fallback to Assets `Service` objects and a manual services picker                          |
+| Assets not available (Standard plan)                  | Service criticality and data tags from Jira labels/components; contracts manual                              |
+| Forge LLMs unavailable or rate-limited                | Drafting and proposals paused with banner; deterministic checklist and clocks continue; retries with backoff |
+| Workflow validator (preview) unavailable              | Soft guard only: the panel warns when an incident in a Done status still has open obligations (ADR-40)       |
+| Validator cannot read Clockwork data, or takes > 10 s | Fails open: the transition goes through and `guard.failed_open` is logged with the error (ADR-40)            |
+| Portfolio period holds more than 500 incidents        | The newest 500 are counted; the page says the report was cut and suggests a shorter period (ADR-40)          |
+| Scheduled tick skipped                                | Next tick catches up; escalations computed from thresholds crossed, not from "now == threshold"              |
+| Duplicate consumer invocation                         | `requestId` idempotency in KVS                                                                               |
+| Clock rule edited mid-incident                        | Existing obligations keep their `regime_version`; new version applies to new incidents; UI shows version     |
+| Confluence unavailable                                | Record update retried; evidence remains in SQL (source of truth)                                             |
 
 ---
 
@@ -811,12 +815,21 @@ Judges install from the Forge sharing link onto a site Clockwork has never seen.
 
 - **ADR-36 Clockwork is a Jira and Confluence app; the Regulatory Record is kept by an async consumer, as the app.** An app installed in Jira alone cannot call Confluence: `app.compatibility` declares Jira required and Confluence optional, and each site connects Confluence when installing (`forge install --product confluence` in development). Atlassian states that this cannot be undone and that multi-app apps can only be listed as paid (guide of 30 Oct 2026); the user chose it on 1 Nov 2026 knowing both, amending ADR-11. The record is written by the `regulatory-record` consumer as the app, never by a resolver, so a slow Confluence never slows an action; it is bookkeeping over the evidence log (ADR-20), found again by space key and page title if `record_state` is lost. The space is created by Clockwork with role assignments for the groups mapped to the evidence roles only; with none mapped, it is readable by Clockwork alone until a Jira admin uses "Give me access" or maps groups. Async events 2.x consumers are plain functions (`function:` in the manifest); a resolver-style consumer made every push fail with 400. Accepted for v1 (review of 1 Nov 2026): one site-wide space, so the groups mapped to the evidence roles read every incident's page, including incidents in projects they cannot browse in Jira; DESIGN §4's "never … an incident they cannot open in Jira" holds for Clockwork's own surfaces, and per-page restrictions by project are a follow-up before the Marketplace listing. Until then, an incident under a Jira issue security level gets no Confluence record at all (its evidence and pack stay in Jira; the tab says why); a page written before the level was set is moved to the space's trash, attachments included, at the incident's next sync (its next evidence event or "Update now"; nothing watches the Jira field itself), which needs `delete:page:confluence`. Product calls made under the user's standing instruction (F7 design C1–C9).
 
+- **ADR-40 Portfolio figures are derived on request from the evidence log; the closing guard fails open.** Product calls of 5 Dec 2026, each for the best customer experience:
+  - **Cohort.** An incident belongs to the period its awareness instant (the issue's created time, as everywhere) falls in, over [start, end). Rolling presets end now; calendar presets (quarter, year) start at local midnight in the caller's Jira zone, UTC when Jira's zone is unknown. Figures are evaluated now, so an incident from the period that is overdue today counts as overdue now.
+  - **Derived, not stored.** `v1.portfolio.get` (`resolver-pages`) finds the incidents by JQL as the user, loads their evidence and runs the same `evaluate()` as the board. No metrics table: a stored figure could drift from the record it summarises, and the record is the evidence (ADR-20). Each figure carries the issue keys behind it. Limit 500 incidents per report, newest kept, `truncated` set; at 50 per SELECT that is 10 reads.
+  - **Access.** `portfolio.view` for Compliance, Executive, Auditor and Jira admins. A site-wide grant (a group, or Jira admin) covers every incident the caller can open; a role held only through a project role covers that project's incidents (`scope: 'projects'`). Someone with no such role is refused only when incidents were found, so an empty answer reveals nothing.
+  - **Definitions.** Time to classify runs from awareness to the first decision of any regime. The first notification is the earliest filing; its margin is against that obligation's deadline. Deadlines count per notice: the first filing decides on time or late, a deadline missed before a downgrade counts as missed, an unfiled hard deadline past due counts as overdue now (undecided provisional clocks included, ADR-17), and soft targets have no deadline to meet. A regime is triggered when the latest decision for an entity has a notifiable outcome. Approval latency runs from the first request to the earliest version holding every role the rule requires; a notice still owed without one is pending. "Open" means still owed, paused included.
+  - **Drills and demo.** Incidents labelled `clockwork-drill` are left out and counted in `excluded.drill`; `clockwork-demo` incidents are counted and marked. The labels are defined once in `shared` (`CLOCKWORK_LABELS`).
+  - **Export.** CSV and JSON are built in the browser from the report on screen and are not written to any evidence chain: they hold figures the reader already sees and no notice text, and the chains are per-incident legal records. CSV cells starting with `=`, `+`, `-`, `@`, tab or carriage return are prefixed with `'` (spreadsheet formula injection).
+  - **The closing guard.** The `jira:workflowValidator` runs as the app and passes for a target status outside the Done category, a drill label, an incident with no evidence events, or a site with no profile. It refuses while an obligation is still owed and not paused (`blocksClosing`), naming up to five with their state and pointing to the Clockwork panel. Any read error, or no answer within 10 s, passes the transition and logs `guard.failed_open`: an outage of Clockwork must never stop a team closing incidents, and the soft guard in the panel (`board.closedWithOpen`) still warns. The manifest's function key is `validator-obligations`, because forge lint caps function keys at 23 characters.
+
 ## 21. Open technical questions (need a spike or a decision)
 
 1. Exact JSM incident issue type names and the `Major incident` toggle's field id on the target site; the `displayConditions` and the awareness default depend on it.
 2. Teamwork Graph relationship names for work item ↔ document ↔ service traversal, and whether JSM services and organizations are reachable through the graph or only via REST. Also whether a persisted query registered on one site runs on every site and in every Forge environment, and how a deploy script supplies the contributor identity that registration needs.
 3. Realtime numeric limits per installation (publishes per second). Only resolvers publish, one signal per human action, so the volume is low; still check before launch.
-4. Whether `jira:workflowValidator` is acceptable for the judges' test site (company-managed JSM project required) or the soft guard should be default.
+4. Settled (F11, ADR-40): both. The validator is shipped for company- and team-managed projects and an admin adds it to the incident workflow (the Setup page says how); the panel's soft guard works without it. Still to check in real Jira: that the validator appears in the workflow editor and that its message shows on a refused transition.
 5. Settled (F2, 30 Oct 2026): the classification tests are transcribed from the primary texts, fetched from the Publications Office's Cellar, which EUR-Lex serves from: DORA from CDR (EU) 2024/1772 Arts. 6, 8 and 9; NIS2 from Implementing Regulation (EU) 2024/2690 Arts. 3 and 10 (managed and managed security service providers) and Directive Art. 23(3) for other entity types; GDPR factors from Arts. 33–34 and EDPB Guidelines 9/2022; SEC factors from Release 33-11216. Golden tests cover every threshold boundary. Clockwork's readings of the ambiguous points (DORA's "two or more of the other thresholds", member states counted including the home state) are stated on the card. Still open: recurring-incident aggregation across incidents, and the IR 2024/2690 articles for other digital entity types.
 6. Settled (F7.3, 1 Nov 2026): v2 `POST /wiki/api/v2/spaces` with `roleAssignments` restricts the space at creation, and v2 role assignments change it later; the v1 space-permission endpoints refuse apps. Live on the dev site: the space came up locked to everyone but Clockwork until access was granted.
 7. Settled (F3): JSM services cannot be listed or created from Forge (the service registry API is Connect-only and services have moved into Assets), so the seed fills Clockwork's impact catalogue (ADR-24) and creates real JSM organisations for its customers.
