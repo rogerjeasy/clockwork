@@ -41,6 +41,7 @@ const jobSchema = z.object({
     ),
     rolesVersion: z.int().nonnegative().nullable(),
   }),
+  marker: text,
 }) satisfies z.ZodType<SeedJob>;
 
 const rowSchema = z.object({ doc_json: z.string(), version: z.coerce.number().int() });

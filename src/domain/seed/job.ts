@@ -81,6 +81,12 @@ export interface SeedJob {
   readonly project: SeedProject | null;
   readonly steps: readonly StepState[];
   readonly created: SeedCreated;
+  /**
+   * The secret behind the proof the app writes on every issue the demo
+   * creates (ADR-38): the first request's key, kept across runs. It never
+   * leaves Clockwork's store, so nobody can make another issue look like the demo's.
+   */
+  readonly marker: string;
 }
 
 export interface JobRequest {
@@ -149,6 +155,7 @@ export function beginJob(previous: SeedJob | null, request: JobRequest, now: str
       project: request.project ?? previous?.project ?? null,
       steps,
       created: previous?.created ?? EMPTY_CREATED,
+      marker: previous?.marker ?? request.runId,
     },
   };
 }
@@ -178,6 +185,19 @@ export function stepFinished(
 ): SeedJob {
   const next = update(job, id, outcome, now);
   return { ...next, created: { ...job.created, ...created } };
+}
+
+/**
+ * Notes an incident the moment the demo has created it, before its evidence is
+ * written, so a step that stops later still knows the issue is the demo's.
+ */
+export function incidentNoted(job: SeedJob, incident: DemoIncidentRef, now: string): SeedJob {
+  const others = job.created.incidents.filter((i) => i.role !== incident.role);
+  return {
+    ...job,
+    updatedAt: now,
+    created: { ...job.created, incidents: [...others, incident] },
+  };
 }
 
 /** A step that failed stops the job; starting again resumes from it. The note says why, when it is known. */

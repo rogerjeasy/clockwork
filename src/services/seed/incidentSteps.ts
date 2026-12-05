@@ -9,40 +9,63 @@ import { storyIncident, type StoryIncident } from '../../domain/seed/story';
 import { AppError, UpstreamUnavailable } from '../../platform/errors';
 import { allObligations } from '../evidence/record';
 import type { IncidentSnapshot } from '../incident/incidentReader';
-import { projectOf, type SeedDeps, type StepRun } from './deps';
+import { demoProof, projectOf, type KeepIncident, type SeedDeps, type StepRun } from './deps';
 
 // The demo's incidents (F12, ADR-38). Each is created in Jira with the demo
-// label, then its evidence is written one change at a time by the app, first
-// of all the mark that says it is demo data. Every change is computed from
+// label and the app's proof, noted in the job at once, then its evidence is
+// written one change at a time by the app, first of all the mark that says it
+// is demo data. Every change is computed from
 // the incident as it stands, so a redelivered step carries on where it stopped.
 
 const BUSY = 'Several changes reached a demo incident at once. Try again.';
 // Far more changes than any demo incident needs: a guard against a story that never settles.
 const MAX_CHANGES = 60;
+const PARAGRAPH = '\n\n';
 
-/** Finds the role's incident: the one the demo made, one it made but did not note, or a new one. */
+/**
+ * An issue a stopped step created and marked but had not yet noted. Only the
+ * proof counts: anyone who can edit an issue can give it the label and the
+ * summary (ADR-38).
+ */
+async function stopped(deps: SeedDeps, job: SeedJob, story: StoryIncident) {
+  const noted = new Set(job.created.incidents.map((i) => i.id));
+  const labelled = await deps.demoIssues.findLabelled(projectOf(job).key, DEMO_LABEL);
+  for (const issue of labelled) {
+    if (noted.has(issue.id) || issue.summary !== story.summary) continue;
+    const proof = await deps.demoIssues.markOf(issue.id);
+    if (proof === demoProof(deps, job, story.role, issue.id)) return issue;
+  }
+  return null;
+}
+
+/** Creates the role's incident and marks it as the demo's at once. */
+async function create(deps: SeedDeps, job: SeedJob, story: StoryIncident) {
+  const project = projectOf(job);
+  const issue = await deps.creator.create({
+    projectKey: project.key,
+    issueTypeId: project.issueTypeId,
+    summary: story.summary,
+    description: story.description.join(PARAGRAPH),
+    labels: [DEMO_LABEL],
+  });
+  // A stop before this line leaves an unmarked issue, which the demo never adopts or deletes.
+  await deps.demoIssues.mark(issue.id, demoProof(deps, job, story.role, issue.id));
+  return issue;
+}
+
+/** The role's incident: the one the job noted, one a stopped step made and marked, or a new one, noted at once. */
 async function ensureIncident(
   deps: SeedDeps,
   job: SeedJob,
   story: StoryIncident,
+  keep: KeepIncident,
 ): Promise<DemoIncidentRef> {
   const known = job.created.incidents.find((i) => i.role === story.role && i.present);
   if (known) return known;
-  const project = projectOf(job);
-  // A step stopped between creating the issue and noting it: find it by label and summary.
-  const noted = new Set(job.created.incidents.map((i) => i.id));
-  const labelled = await deps.demoIssues.findLabelled(project.key, DEMO_LABEL);
-  const found = labelled.find((i) => i.summary === story.summary && !noted.has(i.id));
-  const issue =
-    found ??
-    (await deps.creator.create({
-      projectKey: project.key,
-      issueTypeId: project.issueTypeId,
-      summary: story.summary,
-      description: story.description.join('\n\n'),
-      labels: [DEMO_LABEL],
-    }));
-  return { role: story.role, id: issue.id, key: issue.key, present: true };
+  const issue = (await stopped(deps, job, story)) ?? (await create(deps, job, story));
+  const incident = { role: story.role, id: issue.id, key: issue.key, present: true };
+  await keep(incident);
+  return incident;
 }
 
 type NextChange = (snapshot: IncidentSnapshot, marked: boolean) => RecordChange | null;
@@ -122,50 +145,47 @@ async function nameCustomer(deps: SeedDeps, issue: DemoIncidentRef, story: Story
   if (orgId) await deps.serviceDesk.addToIssue(issue.key, [orgId]).catch(() => undefined);
 }
 
-function noted(job: SeedJob, issue: DemoIncidentRef) {
-  return {
-    incidents: [...job.created.incidents.filter((i) => i.role !== issue.role), issue],
-  };
-}
-
-const live: StepRun = async (deps, job) => {
+const live: StepRun = async (deps, job, keep) => {
   const story = storyIncident(deps.demo.story, 'live');
-  const issue = await ensureIncident(deps, job, story);
+  const issue = await ensureIncident(deps, job, story, keep);
   const actor = await deps.demoIssues.appAccountId();
   await play(deps, issue, actor, opening(deps, job, story, actor));
   await nameCustomer(deps, issue, story);
   await deps.events.boardChanged(actor);
-  return { outcome: { status: 'done', note: null, count: 1 }, created: noted(job, issue) };
+  return { outcome: { status: 'done', note: null, count: 1 } };
 };
 
 /** One past incident: opened, decided, filed, resolved, then settled again after resolution. */
-async function playPast(deps: SeedDeps, job: SeedJob, role: DemoIncidentRole, actor: string) {
+async function playPast(
+  deps: SeedDeps,
+  job: SeedJob,
+  keep: KeepIncident,
+  role: DemoIncidentRole,
+  actor: string,
+) {
   const story = storyIncident(deps.demo.story, role);
-  const issue = await ensureIncident(deps, job, story);
+  const issue = await ensureIncident(deps, job, story, keep);
   const both = (s: IncidentSnapshot, marked: boolean) =>
     opening(deps, job, story, actor)(s, marked) ?? history(deps, story, actor)(s, marked);
   await play(deps, issue, actor, both);
   const resolved = !story.resolve || (await deps.demoIssues.resolve(issue.id));
   // Clocks that start at resolution (a final report) are filed too.
   if (resolved) await play(deps, issue, actor, both);
-  return { issue, resolved };
+  return resolved;
 }
 
-const past: StepRun = async (deps, job) => {
+const past: StepRun = async (deps, job, keep) => {
   const actor = await deps.demoIssues.appAccountId();
-  let current = job;
   let unresolved = 0;
   for (const role of ['history_major', 'history_minor'] as const) {
-    const { issue, resolved } = await playPast(deps, current, role, actor);
-    current = { ...current, created: { ...current.created, ...noted(current, issue) } };
-    if (!resolved) unresolved += 1;
+    if (!(await playPast(deps, job, keep, role, actor))) unresolved += 1;
   }
   await deps.events.boardChanged(actor);
   const outcome =
     unresolved > 0
       ? ({ status: 'attention', note: 'not_resolved', count: 2 } as const)
       : ({ status: 'done', note: null, count: 2 } as const);
-  return { outcome, created: { incidents: current.created.incidents } };
+  return { outcome };
 };
 
 const record: StepRun = async (deps, job) => {

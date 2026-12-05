@@ -1,15 +1,16 @@
 import { DEMO_LABEL, type RoleMapping } from '@clockwork/shared';
 import { EMPTY_CATALOGUE } from '@clockwork/shared/impact';
-import type { DemoIncidentRef } from '../../domain/seed/job';
+import type { DemoIncidentRef, SeedJob } from '../../domain/seed/job';
 import { AppError, PermissionError } from '../../platform/errors';
 import type { StepOutcome } from '../../domain/seed/job';
-import type { StepRun } from './deps';
+import { demoProof, type SeedDeps, type StepRun } from './deps';
 import { isDemoCatalogue, saveAsDemo } from './siteSteps';
 
 // Removing the demo (F12, ADR-38) takes away only what the demo made and
-// nobody has taken over since: an incident whose demo label was removed, a
-// catalogue or role mapping someone edited, and every organisation that
-// existed before stay. The entity profile stays too: it is a hash-chained
+// nobody has taken over since. It deletes only incidents the job noted, that
+// still carry the label and the app's proof, that no person has edited or
+// commented on and that have no sub-tasks. A catalogue or role mapping someone
+// edited, and every organisation that existed before, stay too. The entity profile stays too: it is a hash-chained
 // history that incidents' evidence may point to.
 
 const EMPTY_ROLES: RoleMapping = { schemaVersion: 1, roles: {} };
@@ -17,6 +18,24 @@ const EMPTY_ROLES: RoleMapping = { schemaVersion: 1, roles: {} };
 function ended(left: number, note: StepOutcome['note'], count: number): StepOutcome {
   if (left > 0) return { status: 'attention', note, count };
   return { status: count > 0 ? 'done' : 'skipped', note: null, count };
+}
+
+type IssueRemoval = 'deleted' | 'gone' | 'left' | 'not_permitted';
+
+/** Deletes one noted incident, unless it is no longer provably the demo's or people have worked on it. */
+async function removeIssue(
+  deps: SeedDeps,
+  job: SeedJob,
+  issue: DemoIncidentRef,
+): Promise<IssueRemoval> {
+  const state = await deps.demoIssues.inspect(issue.id);
+  if (state === 'gone' || state === 'not_permitted') return state;
+  const proven =
+    state.labels.includes(DEMO_LABEL) && state.mark === demoProof(deps, job, issue.role, issue.id);
+  if (!proven || state.subtasks > 0 || state.changedByPeople) return 'left';
+  const deleted = await deps.demoIssues.delete(issue.id);
+  // Jira refuses while it has sub-tasks, which someone added since it was read.
+  return deleted === 'refused' ? 'left' : deleted;
 }
 
 const issues: StepRun = async (deps, job) => {
@@ -28,11 +47,10 @@ const issues: StepRun = async (deps, job) => {
       kept.push(issue);
       continue;
     }
-    const result = await deps.demoIssues.remove(issue.id, DEMO_LABEL);
-    const gone = result === 'deleted' || result === 'gone';
+    const result = await removeIssue(deps, job, issue);
     if (result === 'deleted') removed += 1;
     if (result === 'not_permitted') refused = true;
-    kept.push({ ...issue, present: !gone });
+    kept.push({ ...issue, present: result === 'left' || result === 'not_permitted' });
   }
   const left = kept.filter((i) => i.present).length;
   const outcome = ended(left, refused ? 'not_permitted' : 'left_in_jira', removed);

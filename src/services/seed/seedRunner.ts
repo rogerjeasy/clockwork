@@ -1,8 +1,10 @@
 import {
+  incidentNoted,
   nextStep,
   stepFailed,
   stepFinished,
   stepStarted,
+  type DemoIncidentRef,
   type SeedJob,
   type StepId,
 } from '../../domain/seed/job';
@@ -12,6 +14,9 @@ import { StepRefused, type SeedDeps, type StepTable } from './deps';
 import { INCIDENT_STEPS } from './incidentSteps';
 import { REMOVE_STEP_RUNS } from './removeSteps';
 import { SITE_STEPS } from './siteSteps';
+
+/** Another delivery saved the job first: this one stops without touching it again. */
+class Superseded extends Error {}
 
 const TABLES: Readonly<Record<SeedJob['operation'], StepTable>> = {
   seed: { ...SITE_STEPS, ...INCIDENT_STEPS },
@@ -55,16 +60,23 @@ export function createSeedRunner(deps: SeedDeps): SeedRunner {
         await fail(begun, event.step, null);
         return 'failed';
       }
+      let current = begun;
+      const keep = async (incident: DemoIncidentRef) => {
+        const kept = await save(current, incidentNoted(current.job, incident, deps.now()));
+        if (kept === null) throw new Superseded();
+        current = kept;
+      };
       let result;
       try {
-        result = await work(deps, begun.job);
+        result = await work(deps, begun.job, keep);
       } catch (error) {
+        if (error instanceof Superseded) return 'stale';
         if (error instanceof AppError && error.retryable) throw error;
-        await fail(begun, event.step, error);
+        await fail(current, event.step, error);
         return 'failed';
       }
-      const job = stepFinished(begun.job, event.step, result.outcome, deps.now(), result.created);
-      const saved = await save(begun, job);
+      const job = stepFinished(current.job, event.step, result.outcome, deps.now(), result.created);
+      const saved = await save(current, job);
       if (saved === null) return 'stale';
       const next = nextStep(saved.job);
       if (next !== null) await deps.queue.step(saved.job.runId, next);

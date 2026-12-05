@@ -9,7 +9,7 @@ import {
   type ResponseLike,
   type RetryOptions,
 } from '../http';
-import { jsonPost, type JiraRequest } from './request';
+import { jsonPost, jsonPut, type JiraRequest } from './request';
 
 // The demo's incidents in Jira beyond creating them, and the incident project
 // itself (F12). The seed consumer acts as the app (ARCHITECTURE.md §15); the
@@ -35,7 +35,22 @@ const transitionsSchema = z.object({
     }),
   ),
 });
-const labelsSchema = z.object({ fields: z.object({ labels: z.array(z.string()).optional() }) });
+// Only an app's account counts as not a person; an entry with no author counts as one.
+const authorSchema = z.object({ accountType: z.string().optional() }).optional();
+const stateSchema = z.object({
+  fields: z.object({
+    labels: z.array(z.string()).optional(),
+    subtasks: z.array(z.unknown()).optional(),
+    comment: z
+      .object({ comments: z.array(z.object({ author: authorSchema })), total: z.int() })
+      .optional(),
+  }),
+});
+const changelogSchema = z.object({
+  values: z.array(z.object({ author: authorSchema })),
+  isLast: z.boolean().optional(),
+});
+const propertySchema = z.object({ value: z.object({ proof: z.string().min(1) }) });
 const myselfSchema = z.object({ accountId: z.string().min(1) });
 const projectSchema = z.object({
   id: z.union([z.int(), z.string()]).transform(String),
@@ -65,6 +80,17 @@ function parsed<T>(result: z.ZodSafeParseResult<T>): T {
   return result.data;
 }
 
+// The issue property that carries the demo's proof (ADR-38). People can write
+// issue properties too, so its value is a proof only Clockwork can compute.
+const PROPERTY = 'clockwork.demo';
+// A demo incident's history is a handful of entries; a longer one has had people on it.
+const HISTORY_PAGE = 100;
+
+const byPerson = (author: z.infer<typeof authorSchema>) => author?.accountType !== 'app';
+
+const refusal = (status: number) =>
+  status === 404 ? 'gone' : status === 401 || status === 403 ? 'not_permitted' : null;
+
 const quoted = (value: string) => `"${value.replace(/["\\]/g, '\\$&')}"`;
 
 export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssuesPort {
@@ -85,6 +111,18 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
   async function isDone(issueId: string): Promise<boolean> {
     const issue = await get(route`/rest/api/3/issue/${issueId}?fields=status`, statusSchema);
     return issue.fields.status.statusCategory.key === 'done';
+  }
+
+  async function markOf(issueId: string): Promise<string | null> {
+    const response = await requestWithRetry(
+      () => deps.requestJira(route`/rest/api/3/issue/${issueId}/properties/${PROPERTY}`),
+      deps.http,
+    );
+    if (response.status === 404) return null;
+    ensureOk(response);
+    // A property someone else shaped is no proof, and no reason to fail.
+    const property = propertySchema.safeParse(await readJson(response));
+    return property.success ? property.data.value.proof : null;
   }
 
   /** Takes one transition; a screen that asks for a resolution gets Done. */
@@ -133,28 +171,63 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
       return isDone(issueId);
     },
 
-    async remove(issueId, label) {
-      const current = await requestWithRetry(
-        () => deps.requestJira(route`/rest/api/3/issue/${issueId}?fields=labels`),
+    async mark(issueId, proof) {
+      const response = await requestWithRetry(
+        () =>
+          deps.requestJira(
+            route`/rest/api/3/issue/${issueId}/properties/${PROPERTY}`,
+            jsonPut({ proof }),
+          ),
         deps.http,
       );
-      if (current.status === 404) return 'gone';
-      if (current.status === 403 || current.status === 401) return 'not_permitted';
-      ensureOk(current);
-      const { fields } = parsed(labelsSchema.safeParse(await readJson(current)));
-      if (!(fields.labels ?? []).includes(label)) return 'unlabelled';
-      const deleted = await requestWithRetry(
+      ensureOk(response);
+    },
+
+    markOf,
+
+    async inspect(issueId) {
+      const response = await requestWithRetry(
+        () => deps.requestJira(route`/rest/api/3/issue/${issueId}?fields=labels,subtasks,comment`),
+        deps.http,
+      );
+      const refused = refusal(response.status);
+      if (refused) return refused;
+      ensureOk(response);
+      const { fields } = parsed(stateSchema.safeParse(await readJson(response)));
+      const mark = await markOf(issueId);
+      const history = await get(
+        route`/rest/api/3/issue/${issueId}/changelog?maxResults=${String(HISTORY_PAGE)}`,
+        changelogSchema,
+      );
+      const comments = fields.comment ?? { comments: [], total: 0 };
+      const changedByPeople =
+        history.isLast === false ||
+        history.values.some((entry) => byPerson(entry.author)) ||
+        comments.total > comments.comments.length ||
+        comments.comments.some((comment) => byPerson(comment.author));
+      return {
+        labels: fields.labels ?? [],
+        mark,
+        subtasks: fields.subtasks?.length ?? 0,
+        changedByPeople,
+      };
+    },
+
+    async delete(issueId) {
+      // Without deleteSubtasks: Jira refuses an issue that has sub-tasks (400), and so do we.
+      const response = await requestWithRetry(
         () =>
-          deps.requestJira(route`/rest/api/3/issue/${issueId}?deleteSubtasks=true`, {
+          deps.requestJira(route`/rest/api/3/issue/${issueId}`, {
             method: 'DELETE',
             headers: { Accept: 'application/json' },
             body: '',
           }),
         deps.http,
       );
-      if (deleted.status === 404) return 'gone';
-      if (deleted.status === 403 || deleted.status === 401) return 'not_permitted';
-      ensureOk(deleted);
+      const refused = refusal(response.status);
+      if (refused) return refused;
+      if (response.status === 400) return 'refused';
+      ensureOk(response);
       return 'deleted';
     },
 

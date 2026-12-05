@@ -4,6 +4,9 @@ import { PermissionError, ValidationError } from '../../platform/errors';
 import { instantRetries, jsonResponse } from '../../testing/http';
 import type { ResponseLike } from '../http';
 import { createDemoIssuesAdapter, createServiceProjectAdapter } from './demoIssuesAdapter';
+import changelog from './fixtures/issue-changelog.json';
+import demoState from './fixtures/issue-demo-state.json';
+import property from './fixtures/issue-property-demo.json';
 import myself from './fixtures/myself-app.json';
 import projectCreated from './fixtures/project-created.json';
 import labelled from './fixtures/search-labelled.json';
@@ -126,41 +129,109 @@ describe('DemoIssues.resolve (F12)', () => {
   });
 });
 
-describe('DemoIssues.remove (F12)', () => {
-  const labels = (list: string[]) => jsonResponse(200, { fields: { labels: list } });
-
-  it('deletes an issue that still carries the label', async () => {
-    const { issues, calls } = returning(labels(['clockwork-demo']), ok);
-    await expect(issues.remove('10051', 'clockwork-demo')).resolves.toBe('deleted');
+describe('DemoIssues.mark and markOf (F12, ADR-38)', () => {
+  it('writes the proof as an issue property, and reads it back', async () => {
+    const { issues, calls } = returning(jsonResponse(201, null), jsonResponse(200, property));
+    await issues.mark('10051', '3f1c9e0d5b7a');
+    expect(calls()[0]).toEqual({
+      path: '/rest/api/3/issue/10051/properties/clockwork.demo',
+      method: 'PUT',
+      body: { proof: '3f1c9e0d5b7a' },
+    });
+    expect(await issues.markOf('10051')).toBe('3f1c9e0d5b7a');
     expect(calls()[1]).toMatchObject({
-      path: '/rest/api/3/issue/10051?deleteSubtasks=true',
-      method: 'DELETE',
+      path: '/rest/api/3/issue/10051/properties/clockwork.demo',
+      method: 'GET',
     });
   });
 
-  it('keeps an issue whose label someone took off', async () => {
-    expect(await returning(labels([])).issues.remove('1', 'clockwork-demo')).toBe('unlabelled');
-    expect(
-      await returning(jsonResponse(200, { fields: {} })).issues.remove('1', 'clockwork-demo'),
-    ).toBe('unlabelled');
+  it('finds no proof on an issue without the property, or with one someone else shaped', async () => {
+    expect(await returning(jsonResponse(404, {})).issues.markOf('1')).toBeNull();
+    const shaped = jsonResponse(200, { key: 'clockwork.demo', value: 'anything' });
+    expect(await returning(shaped).issues.markOf('1')).toBeNull();
+    await expect(returning(jsonResponse(403, {})).issues.mark('1', 'p')).rejects.toBeInstanceOf(
+      PermissionError,
+    );
+  });
+});
+
+describe('DemoIssues.inspect (F12, ADR-38)', () => {
+  const state = (fields: Record<string, unknown>) =>
+    jsonResponse(200, { id: '1', key: 'INC-1', fields });
+
+  it('reads the labels, the proof, the sub-tasks and whether only apps touched it', async () => {
+    const { issues, calls } = returning(
+      jsonResponse(200, demoState),
+      jsonResponse(200, property),
+      jsonResponse(200, changelog),
+    );
+    expect(await issues.inspect('10051')).toEqual({
+      labels: ['clockwork-demo'],
+      mark: '3f1c9e0d5b7a',
+      subtasks: 0,
+      changedByPeople: false,
+    });
+    expect(calls().map((c) => c.path)).toEqual([
+      '/rest/api/3/issue/10051?fields=labels,subtasks,comment',
+      '/rest/api/3/issue/10051/properties/clockwork.demo',
+      '/rest/api/3/issue/10051/changelog?maxResults=100',
+    ]);
   });
 
-  it('says when it is gone or Jira refuses', async () => {
-    expect(await returning(jsonResponse(404, {})).issues.remove('1', 'x')).toBe('gone');
-    expect(await returning(jsonResponse(403, {})).issues.remove('1', 'x')).toBe('not_permitted');
-    expect(await returning(labels(['x']), jsonResponse(404, {})).issues.remove('1', 'x')).toBe(
-      'gone',
-    );
-    expect(await returning(labels(['x']), jsonResponse(403, {})).issues.remove('1', 'x')).toBe(
-      'not_permitted',
-    );
+  it('counts a person’s edit or comment, a history too long to read, and sub-tasks', async () => {
+    const person = { accountId: 'acc-1', accountType: 'atlassian' };
+    const edited = { ...changelog, values: [...changelog.values, { id: '9', author: person }] };
+    const read = async (...responses: ResponseLike[]) =>
+      returning(...responses).issues.inspect('1');
+    expect(
+      await read(jsonResponse(200, demoState), jsonResponse(404, {}), jsonResponse(200, edited)),
+    ).toMatchObject({ mark: null, changedByPeople: true });
+    const commented = state({ comment: { comments: [{ author: person }], total: 1 } });
+    expect(
+      await read(commented, jsonResponse(404, {}), jsonResponse(200, changelog)),
+    ).toMatchObject({ labels: [], changedByPeople: true });
+    const longer = { ...changelog, isLast: false };
+    expect(await read(state({}), jsonResponse(404, {}), jsonResponse(200, longer))).toMatchObject({
+      changedByPeople: true,
+    });
+    const hidden = state({ comment: { comments: [], total: 3 } });
+    expect(await read(hidden, jsonResponse(404, {}), jsonResponse(200, changelog))).toMatchObject({
+      changedByPeople: true,
+    });
+    const anonymous = { ...changelog, values: [{ id: '9' }] };
+    expect(
+      await read(state({}), jsonResponse(404, {}), jsonResponse(200, anonymous)),
+    ).toMatchObject({ changedByPeople: true });
+    const parent = state({ subtasks: [{ id: '2' }, { id: '3' }] });
+    expect(await read(parent, jsonResponse(404, {}), jsonResponse(200, changelog))).toMatchObject({
+      subtasks: 2,
+      changedByPeople: false,
+    });
+  });
+
+  it('says when the issue is gone or the app may not read it', async () => {
+    expect(await returning(jsonResponse(404, {})).issues.inspect('1')).toBe('gone');
+    expect(await returning(jsonResponse(403, {})).issues.inspect('1')).toBe('not_permitted');
+    expect(await returning(jsonResponse(401, {})).issues.inspect('1')).toBe('not_permitted');
+  });
+});
+
+describe('DemoIssues.delete (F12, ADR-38)', () => {
+  it('deletes the issue and never its sub-tasks', async () => {
+    const { issues, calls } = returning(ok);
+    await expect(issues.delete('10051')).resolves.toBe('deleted');
+    expect(calls()[0]).toMatchObject({ path: '/rest/api/3/issue/10051', method: 'DELETE' });
+  });
+
+  it('says when it is gone, refused for its sub-tasks, or not permitted', async () => {
+    expect(await returning(jsonResponse(404, {})).issues.delete('1')).toBe('gone');
+    expect(await returning(jsonResponse(400, {})).issues.delete('1')).toBe('refused');
+    expect(await returning(jsonResponse(403, {})).issues.delete('1')).toBe('not_permitted');
+    expect(await returning(jsonResponse(401, {})).issues.delete('1')).toBe('not_permitted');
     await expect(
-      returning(
-        labels(['x']),
-        jsonResponse(500, {}),
-        jsonResponse(500, {}),
-        jsonResponse(500, {}),
-      ).issues.remove('1', 'x'),
+      returning(jsonResponse(500, {}), jsonResponse(500, {}), jsonResponse(500, {})).issues.delete(
+        '1',
+      ),
     ).rejects.toThrow();
   });
 });

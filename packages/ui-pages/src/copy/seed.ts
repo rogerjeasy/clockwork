@@ -34,7 +34,7 @@ export const SEED_COPY = {
     resumeRemove: 'Resume removing',
     remove: 'Remove demo data',
     confirmTitle: 'Remove the demo?',
-    removeIntro: `Clockwork deletes the incidents it created that still carry the ${DEMO_LABEL} label, moves their Confluence record pages to the trash, deletes the JSM organisations it created, and puts back the catalogue and role mapping if nobody changed them since. It keeps the entity profile, which incidents’ evidence may refer to.`,
+    removeIntro: `Clockwork deletes the incidents it created, unless people have worked on them since (edited, commented, added sub-tasks or took the ${DEMO_LABEL} label off), moves their Confluence record pages to the trash, deletes the JSM organisations it created, and puts back the catalogue and role mapping if nobody changed them since. It keeps the entity profile, which incidents’ evidence may refer to.`,
     confirm: 'Remove',
     cancel: 'Cancel',
     someone: 'Someone',
@@ -91,7 +91,7 @@ export const SEED_COPY = {
         'A past incident could not be moved to a done status; its workflow needs a person.',
       not_connected:
         'Clockwork cannot reach Confluence, so the record waits. Connect Confluence and it follows.',
-      left_in_jira: `Someone took the ${DEMO_LABEL} label off an incident, so it stays in Jira.`,
+      left_in_jira: `People worked on a demo incident (edited it, commented, added sub-tasks or took the ${DEMO_LABEL} label off), so it stays in Jira. Delete it there if you no longer need it.`,
       edited: 'Someone changed it after the demo, so it stays as they left it.',
       failed: 'Something went wrong. Resume to try this step again.',
     } satisfies Record<SeedNote, string>,

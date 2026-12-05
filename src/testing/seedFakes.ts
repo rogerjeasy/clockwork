@@ -5,7 +5,7 @@ import type { EntityProfile } from '@clockwork/shared/rules';
 import type { SeedJob, StepId } from '../domain/seed/job';
 import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE, DEMO_STORY } from '../domain/rules/builtin';
 import { RuleError } from '../platform/errors';
-import type { DemoIssueRemoval, DemoIssuesPort } from '../ports/demoIssues';
+import type { DemoIssueDeletion, DemoIssuesPort } from '../ports/demoIssues';
 import type { IncidentCreator } from '../ports/incidentCreator';
 import type { JiraIssue, JiraPort } from '../ports/jira';
 import type { SeedJobStorePort, SeedQueuePort, StoredSeedJob } from '../ports/seedJobs';
@@ -40,6 +40,9 @@ interface FakeIssue {
   summary: string;
   labels: string[];
   resolvedAt: string | null;
+  mark: string | null;
+  subtasks: number;
+  changedByPeople: boolean;
 }
 
 export interface DemoJiraOptions {
@@ -48,7 +51,7 @@ export interface DemoJiraOptions {
   readonly unresolvable?: boolean;
 }
 
-/** Jira's issues as the demo sees them: created, found by label, resolved, deleted. */
+/** Jira's issues as the demo sees them: created, marked, found by label, resolved, deleted. */
 export function createFakeDemoJira(options: DemoJiraOptions = {}) {
   const issues = new Map<string, FakeIssue>();
   let n = 50;
@@ -57,10 +60,33 @@ export function createFakeDemoJira(options: DemoJiraOptions = {}) {
     create(input) {
       n += 1;
       const issue = { id: `100${String(n)}`, key: `INC-${String(n)}`, summary: input.summary };
-      issues.set(issue.id, { ...issue, labels: [...input.labels], resolvedAt: null });
+      issues.set(issue.id, {
+        ...issue,
+        labels: [...input.labels],
+        resolvedAt: null,
+        mark: null,
+        subtasks: 0,
+        changedByPeople: false,
+      });
       return Promise.resolve({ id: issue.id, key: issue.key });
     },
   };
+  /** An issue someone else made, as people make them: any label, any property. */
+  function planted(fields: Partial<FakeIssue> & { summary: string }): FakeIssue {
+    n += 1;
+    const issue: FakeIssue = {
+      id: `100${String(n)}`,
+      key: `INC-${String(n)}`,
+      labels: [],
+      resolvedAt: null,
+      mark: null,
+      subtasks: 0,
+      changedByPeople: true,
+      ...fields,
+    };
+    issues.set(issue.id, issue);
+    return issue;
+  }
   const demoIssues: DemoIssuesPort = {
     findLabelled: (_project, label) =>
       Promise.resolve(
@@ -75,11 +101,23 @@ export function createFakeDemoJira(options: DemoJiraOptions = {}) {
       issue.resolvedAt = SEED_NOW;
       return Promise.resolve(true);
     },
-    remove(id, label): Promise<DemoIssueRemoval> {
+    mark(id, proof) {
+      const issue = issues.get(id);
+      if (issue) issue.mark = proof;
+      return Promise.resolve();
+    },
+    markOf: (id) => Promise.resolve(issues.get(id)?.mark ?? null),
+    inspect(id) {
+      const issue = issues.get(id);
+      if (!issue) return Promise.resolve('gone' as const);
+      const { labels, mark, subtasks, changedByPeople } = issue;
+      return Promise.resolve({ labels: [...labels], mark, subtasks, changedByPeople });
+    },
+    delete(id): Promise<DemoIssueDeletion> {
       const issue = issues.get(id);
       if (!issue) return Promise.resolve('gone');
-      if (!issue.labels.includes(label)) return Promise.resolve('unlabelled');
       if (options.refuse === 'delete') return Promise.resolve('not_permitted');
+      if (issue.subtasks > 0) return Promise.resolve('refused');
       issues.delete(id);
       return Promise.resolve('deleted');
     },
@@ -105,7 +143,7 @@ export function createFakeDemoJira(options: DemoJiraOptions = {}) {
         ids.includes(ADMIN) ? [{ accountId: ADMIN, displayName: 'Ada Admin', active: true }] : [],
       ),
   };
-  return { issues, creator, demoIssues, jira };
+  return { issues, creator, demoIssues, jira, planted };
 }
 
 /** The demo job's row, written compare-and-set like the SQL store. */

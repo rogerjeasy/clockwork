@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   beginJob,
   EMPTY_CREATED,
+  incidentNoted,
   jobStatus,
   nextStep,
   STALE_AFTER_MS,
@@ -54,6 +55,7 @@ describe('beginJob (F12)', () => {
       finishedAt: null,
       project: PROJECT,
       created: EMPTY_CREATED,
+      marker: 'r1',
     });
     expect(jobStatus(job, T0)).toBe('queued');
   });
@@ -93,6 +95,8 @@ describe('beginJob (F12)', () => {
     const again = beginJob(done, seed('r2'), T1);
     expect(again.job.steps.every((s) => s.status === 'pending')).toBe(true);
     expect(again.job.created.organizationIds).toEqual(['7']);
+    // The first run's marker stays, so the proofs on its issues still hold.
+    expect(again.job.marker).toBe('r1');
   });
 
   it('starts over in another project rather than resume in the first one', () => {
@@ -172,6 +176,16 @@ describe('the job’s steps', () => {
       { organizationIds: ['1', '2'] },
     );
     expect(job.created).toEqual({ ...EMPTY_CREATED, organizationIds: ['1', '2'] });
+  });
+
+  it('notes an incident as soon as it exists, replacing an earlier one in the same role', () => {
+    const live = { role: 'live', id: '10051', key: 'INC-51', present: true } as const;
+    const major = { role: 'history_major', id: '10052', key: 'INC-52', present: true } as const;
+    const once = incidentNoted(incidentNoted(started(), live, T1), major, T1);
+    const again = incidentNoted(once, { ...live, id: '10053', key: 'INC-53' }, LATE);
+    expect(again.created.incidents).toEqual([major, { ...live, id: '10053', key: 'INC-53' }]);
+    expect(again.updatedAt).toBe(LATE);
+    expect(again.steps).toEqual(once.steps);
   });
 
   it('has nothing to do before anything was asked', () => {

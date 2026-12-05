@@ -136,20 +136,99 @@ describe('Removing the demo when something gets in the way (F12)', () => {
   });
 });
 
-describe('A step interrupted part-way (F12)', () => {
-  it('finds the incident a stopped step created before noting it, instead of creating another', async () => {
-    const world = createSeedWorld();
-    const live = DEMO_STORY.find((i) => i.role === 'live');
-    await world.deps.creator.create({
-      projectKey: 'INC',
-      issueTypeId: INCIDENTS.issueTypeId,
-      summary: live?.summary ?? '',
-      description: '',
-      labels: [DEMO_LABEL],
+describe('Removing incidents people worked on (F12, ADR-38)', () => {
+  const removing = (from: SeedJob | undefined) =>
+    beginJob(
+      from ?? null,
+      { runId: 'run-remove', operation: 'remove', by: ADMIN, project: null },
+      SEED_NOW,
+    ).job;
+
+  it('leaves an incident people edited, one with sub-tasks and one whose proof was changed, and says so', async () => {
+    const { world, job: loaded } = await seeded();
+    const [live, major, minor] = (loaded?.created.incidents ?? []).map((i) =>
+      world.jira.issues.get(i.id),
+    );
+    if (!live || !major || !minor) throw new Error('expected three incidents');
+    live.changedByPeople = true;
+    major.subtasks = 1;
+    minor.mark = 'someone-else';
+    const after = await run(world, removing(loaded));
+    expect(step(after, 'issues')).toMatchObject({
+      status: 'attention',
+      note: 'left_in_jira',
+      count: 0,
     });
-    const done = await run(world, job('seed'));
     expect(world.jira.issues.size).toBe(3);
-    expect(done?.created.incidents[0]?.key).toBe('INC-51');
+    expect(after?.created.incidents.every((i) => i.present)).toBe(true);
+  });
+
+  it('leaves an incident that gained sub-tasks after it was read, and one the app may not read', async () => {
+    const { world, job: loaded } = await seeded();
+    const [live, major] = loaded?.created.incidents ?? [];
+    const issue = world.jira.issues.get(live?.id ?? '');
+    if (issue) issue.subtasks = 1;
+    const inspect = world.deps.demoIssues.inspect.bind(world.deps.demoIssues);
+    world.deps.demoIssues.inspect = async (id) => {
+      if (id === major?.id) return 'not_permitted';
+      const state = await inspect(id);
+      return typeof state === 'string' ? state : { ...state, subtasks: 0 };
+    };
+    const after = await run(world, removing(loaded));
+    expect(step(after, 'issues')).toMatchObject({ note: 'not_permitted', count: 1 });
+    expect(after?.created.incidents.map((i) => i.present)).toEqual([true, true, false]);
+  });
+});
+
+describe('A step interrupted part-way (F12)', () => {
+  it('finds the incident a stopped step created and marked, never a lookalike with its proof copied', async () => {
+    const world = createSeedWorld();
+    const summary = DEMO_STORY.find((i) => i.role === 'live')?.summary ?? '';
+    const mark = world.deps.demoIssues.mark.bind(world.deps.demoIssues);
+    let copied: string | null = null;
+    world.deps.demoIssues.mark = async (id, proof) => {
+      await mark(id, proof);
+      // Someone copies the label, the summary and the proof onto an issue of theirs.
+      copied ??= world.jira.planted({ summary, labels: [DEMO_LABEL], mark: proof }).id;
+    };
+    const save = world.jobs.save.bind(world.jobs);
+    let stopped = false;
+    vi.spyOn(world.jobs, 'save').mockImplementation((saved, version) => {
+      const noting = saved.created.incidents.length > 0 && !stopped;
+      if (noting) stopped = true;
+      // Another delivery moved the job on just as the step noted its new incident.
+      return noting ? Promise.resolve('conflict') : save(saved, version);
+    });
+    const interrupted = await run(world, job('seed'));
+    expect(step(interrupted, 'live')?.status).toBe('running');
+    expect(interrupted?.created.incidents).toEqual([]);
+
+    world.queue.pushed.push({ runId: 'run-seed', step: 'live' });
+    const runner = createSeedRunner(world.deps);
+    for (let event = world.queue.pushed.shift(); event; event = world.queue.pushed.shift()) {
+      await runner.run(event);
+    }
+    const done = (await world.jobs.current())?.job;
+    expect(done?.created.incidents.map((i) => i.key)).toEqual(['INC-51', 'INC-53', 'INC-54']);
+    expect(done?.created.incidents.map((i) => i.id)).not.toContain(copied);
+    expect(world.jira.issues.size).toBe(4);
+  });
+
+  it('never takes over or deletes an issue someone labelled to look like the demo’s', async () => {
+    const world = createSeedWorld();
+    const summary = DEMO_STORY.find((i) => i.role === 'live')?.summary ?? '';
+    const lookalike = world.jira.planted({ summary, labels: [DEMO_LABEL], changedByPeople: false });
+    const loaded = await run(world, job('seed'));
+    expect(loaded?.created.incidents.map((i) => i.id)).not.toContain(lookalike.id);
+    expect(world.jira.issues.size).toBe(4);
+    const removing = beginJob(
+      loaded ?? null,
+      { runId: 'run-remove', operation: 'remove', by: ADMIN, project: null },
+      SEED_NOW,
+    ).job;
+    const after = await run(world, removing);
+    expect(step(after, 'issues')).toMatchObject({ status: 'done', count: 3 });
+    expect([...world.jira.issues.keys()]).toEqual([lookalike.id]);
   });
 
   it('leaves a step to the platform when Confluence is busy, and fails one Jira breaks', async () => {
