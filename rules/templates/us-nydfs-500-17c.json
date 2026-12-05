@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "us-nydfs-500-17c",
+  "version": "2026.12",
+  "name": "NYDFS extortion payment notice and explanation (DFS Portal)",
+  "citations": [
+    {
+      "id": "law",
+      "ref": "23 NYCRR 500.17(c)",
+      "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+    },
+    {
+      "id": "portal",
+      "ref": "NYDFS, Instructions for Reporting an Extortion Payment, updated 21 Jul 2026, steps 4–7",
+      "url": "https://www.dfs.ny.gov/system/files/documents/2026/07/Reporting-an-Extortion-Payment_1.pdf"
+    }
+  ],
+  "fields": [
+    {
+      "id": "entity",
+      "label": "Entity on whose behalf you are filing",
+      "description": "The covered entity, found in the DFS Portal by its identifying number or by name.",
+      "citation": "portal",
+      "type": "text",
+      "fill": { "kind": "source", "source": "entity.name" }
+    },
+    {
+      "id": "contact",
+      "label": "Contact person",
+      "description": "Contact information for the person DFS can contact regarding the extortion payment, including an email address.",
+      "citation": "portal",
+      "type": "long_text",
+      "contact": true,
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Name, title, email address and phone number of the person DFS should call."
+      }
+    },
+    {
+      "id": "payment_at",
+      "label": "Date of extortion payment",
+      "description": "The date of the extortion payment.",
+      "citation": "portal",
+      "type": "date",
+      "fill": { "kind": "source", "source": "decision.occurredAt" }
+    },
+    {
+      "id": "prior_incident_notice",
+      "label": "Cybersecurity incident previously reported",
+      "description": "Whether you previously reported a cybersecurity incident to DFS in connection with this extortion payment.",
+      "citation": "portal",
+      "type": "boolean",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "prior_receipt",
+      "label": "Receipt number of the earlier incident notice",
+      "description": "The receipt number of the earlier cybersecurity incident notice, if known.",
+      "citation": "portal",
+      "type": "text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "The receipt number DFS emailed for the NYDFS 500.17(a) notice of this incident, if one was filed."
+      }
+    },
+    {
+      "id": "prior_notice_date",
+      "label": "Date of the earlier incident notice",
+      "description": "The date, or approximate date if the exact date is unknown, of the earlier cybersecurity incident notice.",
+      "citation": "portal",
+      "type": "date",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "reasons",
+      "label": "Why the payment was necessary",
+      "description": "A written description of the reasons payment was necessary.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.summary", "impact.services", "fact.incident.ransomwareDeployed"]
+      }
+    },
+    {
+      "id": "alternatives",
+      "label": "Alternatives to payment considered",
+      "description": "A description of alternatives to payment considered.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "For example restoring from backups, rebuilding systems or decryption tools, and why each was not enough."
+      }
+    },
+    {
+      "id": "diligence_alternatives",
+      "label": "Diligence performed to find alternatives",
+      "description": "All diligence performed to find alternatives to payment.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "diligence_compliance",
+      "label": "Diligence performed to comply with applicable rules, including OFAC",
+      "description": "All diligence performed to ensure compliance with applicable rules and regulations, including those of the Office of Foreign Assets Control.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Sanctions screening of the recipient and wallet, advice taken, and any law enforcement or OFAC contact."
+      }
+    }
+  ],
+  "reports": [
+    {
+      "id": "payment_notice",
+      "label": "Notice of extortion payment",
+      "obligation_kinds": ["payment_notice"],
+      "fields": [
+        { "field": "entity", "required": "mandatory" },
+        { "field": "contact", "required": "mandatory" },
+        { "field": "payment_at", "required": "mandatory" },
+        { "field": "prior_incident_notice", "required": "mandatory" },
+        {
+          "field": "prior_receipt",
+          "required": "conditional",
+          "condition": "if a cybersecurity incident was previously reported in connection with this payment, and the receipt number is known"
+        },
+        {
+          "field": "prior_notice_date",
+          "required": "conditional",
+          "condition": "if a cybersecurity incident was previously reported in connection with this payment"
+        }
+      ]
+    },
+    {
+      "id": "payment_explanation",
+      "label": "Written explanation of extortion payment",
+      "obligation_kinds": ["payment_explanation"],
+      "fields": [
+        { "field": "entity", "required": "mandatory" },
+        { "field": "contact", "required": "mandatory" },
+        { "field": "payment_at", "required": "mandatory" },
+        { "field": "reasons", "required": "mandatory" },
+        { "field": "alternatives", "required": "mandatory" },
+        { "field": "diligence_alternatives", "required": "mandatory" },
+        { "field": "diligence_compliance", "required": "mandatory" }
+      ]
+    }
+  ]
+}

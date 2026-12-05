@@ -25,15 +25,11 @@ const styles = cssMap({
   countdown: { fontVariantNumeric: 'tabular-nums' },
 });
 
-/** The incident's key as a link to it, with its summary; a drill marked DRILL. */
-export function IncidentCell({
-  incident,
-}: {
-  incident: Pick<WallRow['incident'], 'issueKey' | 'summary' | 'drill'>;
-}) {
+/** An issue's key as a link to it in Jira. */
+export function IssueLink({ issueKey }: { issueKey: string }) {
   const platform = usePlatform();
   const { siteUrl } = usePlatformContext();
-  const path = `/browse/${incident.issueKey}`;
+  const path = `/browse/${issueKey}`;
   const open = (event: MouseEvent) => {
     // A plain click moves the Jira page (Custom UI runs in an iframe); a
     // modified click keeps the browser's own behaviour, such as a new tab.
@@ -43,13 +39,24 @@ export function IncidentCell({
     void platform.navigate(path);
   };
   return (
+    <Link href={`${siteUrl ?? ''}${path}`} onClick={open}>
+      {issueKey}
+    </Link>
+  );
+}
+
+/** The incident's key as a link to it, with its summary; a drill marked DRILL. */
+export function IncidentCell({
+  incident,
+}: {
+  incident: Pick<WallRow['incident'], 'issueKey' | 'summary' | 'drill'>;
+}) {
+  return (
     <Box xcss={styles.text}>
       <Stack space="space.025">
         <Inline space="space.075" alignBlock="center" shouldWrap>
           <Text as="span" weight="medium">
-            <Link href={`${siteUrl ?? ''}${path}`} onClick={open}>
-              {incident.issueKey}
-            </Link>
+            <IssueLink issueKey={incident.issueKey} />
           </Text>
           {incident.drill && <DrillLozenge />}
         </Inline>

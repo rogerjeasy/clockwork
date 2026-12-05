@@ -37,7 +37,7 @@ export interface RuleContext {
  * the obligation stays undecided and its running clocks stay visible: an
  * unrecognised decision must never make a deadline disappear.
  */
-function recognisedDecisions(regime: Regime, decisions: readonly Decision[]): Decision[] {
+export function recognisedDecisions(regime: Regime, decisions: readonly Decision[]): Decision[] {
   const outcomes = new Set(regime.trigger.outcomes.map((outcome) => outcome.id));
   return decisions.filter(
     (decision) =>
@@ -89,7 +89,7 @@ function missedBeforeDowngrade(
     decision: { anchorAt: prior.anchorAt, id: prior.decision.id },
     now: resolution.decision.decidedAt,
   });
-  const { window } = timed(clocks, key, ctx);
+  const { window } = timed(clocks, key, ctx, base.zone);
   return window && toEpochMs(window.dueAt) < downgradedAt ? window : null;
 }
 
@@ -156,7 +156,7 @@ interface Timed {
   readonly adjustments: Adjustments;
 }
 
-function timed(clocks: readonly ClockView[], key: string, ctx: RuleContext): Timed {
+function timed(clocks: readonly ClockView[], key: string, ctx: RuleContext, zone: string): Timed {
   const governing = governingClock(clocks);
   if (!governing) return { governing, window: null, adjustments: NO_ADJUSTMENTS };
   const { dueAt, adjustments } = adjustDue(governing.dueAt, {
@@ -164,6 +164,9 @@ function timed(clocks: readonly ClockView[], key: string, ctx: RuleContext): Tim
     clockId: governing.id,
     pausable: governing.pausable,
     ...ctx.input.incident,
+    now: ctx.input.now,
+    zone,
+    oralLimitDays: governing.oralPauseLimitDays,
   });
   return {
     governing,
@@ -195,6 +198,7 @@ export function ruleObligation(ctx: RuleContext): ObligationView {
     awarenessAt: incident.awarenessAt,
     submissionAt: (kind) => submissionAt(ctx, kind),
     zone: counterpart.kind === 'regulator' ? counterpart.zone : entity.zone,
+    entityZone: entity.zone,
     closures: input.profile.closures,
   };
   const clocks = computeClocks({
@@ -206,7 +210,7 @@ export function ruleObligation(ctx: RuleContext): ObligationView {
     now,
   });
   const missed = missedBeforeDowngrade(ctx, key, decided, base);
-  const timedNow = timed(clocks, key, ctx);
+  const timedNow = timed(clocks, key, ctx, base.zone);
   const { governing, adjustments } = timedNow;
   // A deadline missed before a downgrade is what the row shows: never the
   // backstop that happens to govern now, which would read as a live countdown.
@@ -237,6 +241,8 @@ export function ruleObligation(ctx: RuleContext): ObligationView {
     decisionKind: regime.trigger.decision_kind,
     awaitingDecision: resolution.status === 'undecided',
     decision: resolution.status === 'undecided' ? null : resolution.decision,
+    ...(resolution.status === 'required' &&
+      resolution.statedAt !== undefined && { statedAt: resolution.statedAt }),
     missedBeforeDowngrade: missed?.dueAt ?? null,
     state: derived.state,
     timing: derived.timing,

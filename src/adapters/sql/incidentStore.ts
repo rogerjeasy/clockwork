@@ -8,6 +8,7 @@ import { affectedServicesOf } from '../../domain/impact/affected';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
 import { IntegrityError, ValidationError } from '../../platform/errors';
 import type { IncidentStorePort, LoadedIncident, StoredEvent } from '../../ports/incidentStore';
+import { demoMarkOf } from '../../domain/evidence/demo';
 import type { IncidentFactPath } from '@clockwork/shared/rules';
 import { isIncidentFactPath } from '@clockwork/shared/rules';
 import { recordChangeSchema } from './changeSchema';
@@ -128,6 +129,21 @@ const issueEventRowSchema = eventRowSchema.extend({ issue_id: z.string() });
 // times 50 stays far below Forge SQL's 4 MiB response limit (F4.4 D6).
 const LOAD_CHUNK = 50;
 
+// The events a report folds (F11): records, approvals and requests. A saved
+// notice (`draft.saved`) holds its full text, so a report never reads it.
+const REPORT_TYPES: readonly string[] = [
+  EVENT_TYPE.decision,
+  EVENT_TYPE.pause,
+  EVENT_TYPE.resume,
+  EVENT_TYPE.extension,
+  EVENT_TYPE.manual,
+  EVENT_TYPE.submission,
+  EVENT_TYPE.draft_approved,
+  EVENT_TYPE.draft_approval_withdrawn,
+  EVENT_TYPE.approval_requested,
+  EVENT_TYPE.approval_request_unposted,
+];
+
 type EventRow = z.infer<typeof eventRowSchema>;
 
 function parseRow<T>(schema: z.ZodType<T>, row: unknown): T {
@@ -153,11 +169,38 @@ function loadedFrom(events: readonly EventRow[]): LoadedIncident {
     withdrawals: withdrawalsOf(changes),
     requests: requestsOf(changes),
     head: last ? { seq: last.seq, hash: last.hash } : null,
+    demo: demoMarkOf(changes.map((change) => ({ change }))) !== null,
   };
 }
 
 export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStorePort {
   const { client } = deps;
+
+  /** Each incident's events, oldest first, in the order asked; only `types` when given. */
+  async function eventsOf(
+    issueIds: readonly string[],
+    types?: readonly string[],
+  ): Promise<EventRow[][]> {
+    // Insertion order is the order asked, so the answer lines up with `issueIds`.
+    const events = new Map<string, EventRow[]>(issueIds.map((issueId) => [issueId, []]));
+    const typeClause = types ? ` AND type IN (${types.map(() => '?').join(', ')})` : '';
+    for (let start = 0; start < issueIds.length; start += LOAD_CHUNK) {
+      const chunk = issueIds.slice(start, start + LOAD_CHUNK);
+      const rows = await client.select(
+        `SELECT issue_id, seq, type, payload_json, hash FROM incident_event WHERE issue_id IN (${chunk.map(() => '?').join(', ')})${typeClause} ORDER BY issue_id, seq`,
+        ...chunk,
+        ...(types ?? []),
+      );
+      for (const row of rows) {
+        const { issue_id: issueId, ...event } = parseRow(issueEventRowSchema, row);
+        const list = events.get(issueId);
+        if (!list) throw new IntegrityError();
+        list.push(event);
+      }
+    }
+    return [...events.values()];
+  }
+
   return {
     async load(issueId) {
       const rows = await client.select(
@@ -176,22 +219,12 @@ export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStor
     },
 
     async loadMany(issueIds) {
-      // Insertion order is the order asked, so the answer lines up with `issueIds`.
-      const events = new Map<string, EventRow[]>(issueIds.map((issueId) => [issueId, []]));
-      for (let start = 0; start < issueIds.length; start += LOAD_CHUNK) {
-        const chunk = issueIds.slice(start, start + LOAD_CHUNK);
-        const rows = await client.select(
-          `SELECT issue_id, seq, type, payload_json, hash FROM incident_event WHERE issue_id IN (${chunk.map(() => '?').join(', ')}) ORDER BY issue_id, seq`,
-          ...chunk,
-        );
-        for (const row of rows) {
-          const { issue_id: issueId, ...event } = parseRow(issueEventRowSchema, row);
-          const list = events.get(issueId);
-          if (!list) throw new IntegrityError();
-          list.push(event);
-        }
-      }
-      return [...events.values()].map(loadedFrom);
+      return (await eventsOf(issueIds)).map(loadedFrom);
+    },
+
+    async loadReports(issueIds) {
+      const loaded = (await eventsOf(issueIds, REPORT_TYPES)).map(loadedFrom);
+      return loaded.map(({ records, approvals, requests }) => ({ records, approvals, requests }));
     },
 
     async activeSince(since, limit) {

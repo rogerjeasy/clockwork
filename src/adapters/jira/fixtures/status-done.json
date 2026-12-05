@@ -1,0 +1,16 @@
+{
+  "self": "https://example.atlassian.net/rest/api/3/status/10003",
+  "description": "The incident is resolved.",
+  "iconUrl": "https://example.atlassian.net/images/icons/statuses/resolved.png",
+  "name": "Resolved",
+  "untranslatedName": "Resolved",
+  "id": "10003",
+  "statusCategory": {
+    "self": "https://example.atlassian.net/rest/api/3/statuscategory/3",
+    "id": 3,
+    "key": "done",
+    "colorName": "green",
+    "name": "Done"
+  },
+  "scope": { "type": "PROJECT", "project": { "id": "10000" } }
+}

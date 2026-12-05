@@ -4,7 +4,14 @@ import { fileURLToPath } from 'node:url';
 import type { ClassifyView, InputOf } from '@clockwork/shared';
 import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
+import type { EntityProfile } from '@clockwork/shared/rules';
+import international from '../../../rules/golden/international.profile.json';
+import {
+  BUILTIN_REGIMES,
+  DEMO_CATALOGUE,
+  DEMO_PROFILE,
+  loadProfile,
+} from '../../domain/rules/builtin';
 import type { RecordChange } from '../../domain/evidence/changes';
 import type { ProjectAccess } from '../../ports/access';
 import {
@@ -58,7 +65,9 @@ async function view(options: {
   readonly facts?: readonly InputOf<'v1.facts.record'>[];
   readonly decision?: boolean;
   readonly access?: ProjectAccess;
-  readonly profile?: boolean;
+  readonly profile?: boolean | EntityProfile;
+  /** False: nobody has recorded the affected services, so every entity is in scope. */
+  readonly services?: boolean;
 }): Promise<ClassifyView> {
   let access = COMPLIANCE;
   const incidents = createMemoryIncidentStore();
@@ -74,13 +83,21 @@ async function view(options: {
       at,
     });
   };
-  change(services, services.kind === 'impact_services' ? services.at : NOW, 'services');
+  if (options.services !== false) {
+    change(services, services.kind === 'impact_services' ? services.at : NOW, 'services');
+  }
   const service = createClassifyService({
     jira: fakeJira({ id: '10412', key: 'INC-412', projectKey: 'INC', createdAt: AWARENESS }, [
       { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
     ]),
     incidents,
-    profiles: createMemoryProfileStore(options.profile === false ? null : DEMO_PROFILE),
+    profiles: createMemoryProfileStore(
+      options.profile === false
+        ? null
+        : options.profile === true || options.profile === undefined
+          ? DEMO_PROFILE
+          : options.profile,
+    ),
     catalogue: createMemoryCatalogueStore(SEEDED),
     organizations: fakeOrganizations([{ id: '3', name: 'Acme Ltd' }]),
     access: {
@@ -125,6 +142,8 @@ async function generate(): Promise<Record<string, ClassifyView>> {
     decided: await view({ facts: [downtime], decision: true }),
     readOnly: await view({ facts: [downtime], access: VIEWER }),
     noProfile: await view({ profile: false }),
+    // International regimes (ADR-42), on the golden-test profile.
+    international: await view({ profile: loadProfile(international), services: false }),
   };
 }
 

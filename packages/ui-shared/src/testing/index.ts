@@ -7,4 +7,15 @@ export {
 } from './fakePlatform';
 export { boardClock } from './boardClock';
 export { renderWithPlatform } from './render';
-export { BOARDS, CLASSIFY, DRAFTS, DRILLS, EVIDENCE, IMPACTS, SETTINGS, WALLS } from './fixtures';
+export {
+  BOARDS,
+  CLASSIFY,
+  DRAFTS,
+  DRILLS,
+  EVIDENCE,
+  IMPACTS,
+  PORTFOLIO,
+  SEED,
+  SETTINGS,
+  WALLS,
+} from './fixtures';

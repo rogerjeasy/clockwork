@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SAMPLE_DRAFTS } from '../testing/sampleDrafts';
-import { contracts } from './registry';
+import { contracts } from './all';
 
 const KEY = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const save = contracts['v1.drafts.save'].input;

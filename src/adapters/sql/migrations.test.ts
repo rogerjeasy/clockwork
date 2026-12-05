@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { MIGRATIONS, runMigrations } from './migrations';
+import { migrateOnce, MIGRATIONS, runMigrations } from './migrations';
 
 describe('MIGRATIONS', () => {
   it('are numbered, unique and in order, because an applied migration is never edited', () => {
@@ -25,5 +25,19 @@ describe('runMigrations', () => {
       MIGRATIONS.map((m) => m.name),
     );
     expect(runner.run).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('migrateOnce (F12)', () => {
+  it('runs the migrations once per process, and again after a failure', async () => {
+    const run = vi.fn<() => Promise<string[]>>();
+    run.mockRejectedValueOnce(new Error('busy')).mockResolvedValue([]);
+    const runner = { enqueue: vi.fn(), run };
+    runner.enqueue.mockReturnValue(runner);
+    const ready = migrateOnce(runner);
+    await expect(ready()).rejects.toThrow('busy');
+    await ready();
+    await ready();
+    expect(run).toHaveBeenCalledTimes(2);
   });
 });

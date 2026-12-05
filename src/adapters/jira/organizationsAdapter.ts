@@ -29,6 +29,7 @@ const valueSchema = z.array(organizationSchema).nullable().optional();
 const pageSchema = <T extends z.ZodType>(item: T) =>
   z.object({ isLastPage: z.boolean(), values: z.array(item) });
 const deskSchema = z.object({ id: z.string(), projectKey: z.string() });
+const searchSchema = z.object({ issues: z.array(z.object({ id: z.string().min(1) })) });
 
 // Service desk API pages hold 50 by default. Twenty pages cover any demo site;
 // past that a name may be missed and an organisation created twice.
@@ -164,6 +165,70 @@ export function createOrganizationsAdapter(
           jsonPost({ organizationId: Number(orgId) }),
         );
       }
+    },
+
+    async usage(orgId, serviceDeskId) {
+      const found = await requestWithRetry(
+        () => deps.requestJira(route`/rest/servicedeskapi/organization/${orgId}`),
+        deps.http,
+      );
+      if (found.status === 404) return 'gone';
+      ensureOk(found);
+      const { name } = parsed(organizationSchema.safeParse(await readJson(found)));
+      const users = parsed(
+        pageSchema(z.unknown()).safeParse(
+          await getJson(
+            deps,
+            route`/rest/servicedeskapi/organization/${orgId}/user?start=0&limit=1`,
+          ),
+        ),
+      );
+      const desks = await allPages(
+        deps,
+        (start) => route`/rest/servicedeskapi/servicedesk?start=${start}&limit=${PAGE}`,
+        deskSchema,
+      );
+      let otherDesks = false;
+      for (const desk of desks.filter((d) => d.id !== serviceDeskId)) {
+        const linked = await allPages(
+          deps,
+          (start) =>
+            route`/rest/servicedeskapi/servicedesk/${desk.id}/organization?start=${start}&limit=${PAGE}`,
+          organizationSchema,
+        );
+        otherDesks = linked.some((org) => org.id === orgId);
+        if (otherDesks) break;
+      }
+      // JQL names an organisation by its name (JSM "organizations" field).
+      const jql = `organizations = "${name.replace(/["\\]/g, '\\$&')}"`;
+      const response = await requestWithRetry(
+        () =>
+          deps.requestJira(
+            route`/rest/api/3/search/jql`,
+            jsonPost({ jql, fields: ['created'], maxResults: PAGE }),
+          ),
+        deps.http,
+      );
+      ensureOk(response);
+      const { issues } = parsed(searchSchema.safeParse(await readJson(response)));
+      return { members: users.values.length > 0, otherDesks, requestIds: issues.map((i) => i.id) };
+    },
+
+    async deleteOrganization(orgId) {
+      // DELETE /rest/servicedeskapi/organization/{id}: Jira admins only; it goes with every link it had.
+      const path = route`/rest/servicedeskapi/organization/${orgId}`;
+      const response = await requestWithRetry(
+        () =>
+          deps.requestJira(path, {
+            method: 'DELETE',
+            headers: { Accept: 'application/json' },
+            body: '',
+          }),
+        deps.http,
+      );
+      if (response.status === 404) return 'gone';
+      ensureOk(response);
+      return 'deleted';
     },
 
     async addToIssue(issueKey, orgIds) {

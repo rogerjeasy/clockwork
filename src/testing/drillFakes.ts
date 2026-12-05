@@ -1,7 +1,7 @@
 import type { DrillQueuePort } from '../ports/drillQueue';
 import type { DrillStorePort, StoredDrill } from '../ports/drillStore';
 import type { DrillIncidentFinder } from '../ports/drillIncidentFinder';
-import type { IncidentCreator, IncidentProject } from '../ports/incidentCreator';
+import type { IncidentCreator, IncidentProjectRef } from '../ports/incidentCreator';
 import type { IncidentSearchPort, TrackedIncident } from '../ports/jira';
 
 // In-memory ports for Drill Mode's service tests, behaving like the adapters:
@@ -134,7 +134,7 @@ export function createRecordingDrillQueue(): DrillQueuePort & {
 
 /** A Jira that creates incidents in memory, numbered from INC-900, created at `createdAt()`. */
 export function createFakeIncidentCreator(
-  projects: readonly IncidentProject[],
+  projects: readonly IncidentProjectRef[],
   createdAt: () => string,
 ): IncidentCreator & {
   readonly created: (Parameters<IncidentCreator['create']>[0] & { key: string; id: string })[];

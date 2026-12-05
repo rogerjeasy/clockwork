@@ -1,11 +1,14 @@
 export { defineContract, type Contract } from './define';
+export { contracts } from './all';
 export {
-  contracts,
+  uiContracts,
   type Contracts,
   type ContractKey,
   type AdminContractKey,
   type PageContractKey,
   type PanelContractKey,
+  type AgentContractKey,
+  type UiContractKey,
   type InputOf,
   type OutputOf,
 } from './registry';
@@ -20,7 +23,12 @@ export * from './v1/drafts';
 export * from './v1/settings';
 export * from './v2/settings';
 export * from './v1/record';
+export * from './v1/seed';
 export * from './v1/catalogue';
 export * from './v1/regimes';
+export * from './v2/regimes';
 export * from './v1/evidence';
 export * from './v1/drills';
+export * from './v1/portfolio';
+export * from './v1/agent';
+export * from './v1/agentAnswers';

@@ -17,6 +17,8 @@ export interface ExportContext {
   readonly exportedAt: string;
   /** True for a drill's notice (F10): its file says so, so nobody files it for real. */
   readonly drill?: boolean | undefined;
+  /** True for a notice from a demo incident (F12): the file says it is not a real filing. */
+  readonly demo?: boolean;
   /** The roles the rule requires and the approvals of this version (F6 A6). */
   readonly approval: {
     readonly required: readonly Role[];
@@ -172,6 +174,7 @@ export function noticeJson(doc: NoticeDocument) {
   return {
     format: 'clockwork.notice.v1',
     ...(doc.drill === true && { drill: true }),
+    ...(doc.demo === true && { demo: NOTICE_COPY.demo }),
     template: { regime: doc.regime, version: doc.templateVersion, report: doc.report.id },
     incident: doc.issueKey,
     obligation: doc.obligationTitle,

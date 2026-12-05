@@ -1,18 +1,18 @@
 import {
-  contracts,
   envelopeSchema,
   failure,
-  type ContractKey,
+  uiContracts,
   type Envelope,
   type InputOf,
   type OutputOf,
+  type UiContractKey,
 } from '@clockwork/shared';
 import { COPY } from '../copy';
 import type { Platform } from '../platform/types';
 
-/** Typed access to every callable: the key fixes the input and output types. */
+/** Typed access to every callable a surface may invoke: the key fixes the input and output types. */
 export interface Client {
-  invoke<K extends ContractKey>(key: K, input: InputOf<K>): Promise<Envelope<OutputOf<K>>>;
+  invoke<K extends UiContractKey>(key: K, input: InputOf<K>): Promise<Envelope<OutputOf<K>>>;
 }
 
 // Shown when the failure happened before the backend assigned a request id.
@@ -32,7 +32,7 @@ export function createClient(platform: Platform): Client {
           requestId: CLIENT_REQUEST_ID,
         });
       }
-      const parsed = envelopeSchema(contracts[key].output).safeParse(raw);
+      const parsed = envelopeSchema(uiContracts[key].output).safeParse(raw);
       if (!parsed.success) {
         return failure({
           code: 'INTERNAL',

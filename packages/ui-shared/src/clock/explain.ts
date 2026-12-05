@@ -25,14 +25,22 @@ function anchorLine(clock: BoardClock, obligation: BoardObligation, ctx: Explain
   switch (anchor.event) {
     case 'awareness':
       return T.awareness(formatDual(anchor.at, ctx.zone));
-    case 'decision':
-      return anchor.at === null || obligation.decision === null
-        ? T.decisionPending
-        : T.decision(
-            obligation.decision.outcomeLabel,
-            ctx.nameOf(obligation.decision.decidedBy),
+    case 'decision': {
+      const { decision } = obligation;
+      if (anchor.at === null || decision === null) return T.decisionPending;
+      const by = ctx.nameOf(decision.decidedBy);
+      if (decision.restatedAt !== undefined) {
+        return T.statedEarliest(formatDual(anchor.at, ctx.zone), decision.outcomeLabel);
+      }
+      return decision.occurredAt === undefined
+        ? T.decision(decision.outcomeLabel, by, formatDual(anchor.at, ctx.zone))
+        : T.statedTime(
             formatDual(anchor.at, ctx.zone),
+            decision.outcomeLabel,
+            by,
+            formatDual(decision.decidedAt, ctx.zone),
           );
+    }
     case 'submission':
       return anchor.at === null
         ? T.submissionPending(humanise(anchor.of))
@@ -40,7 +48,19 @@ function anchorLine(clock: BoardClock, obligation: BoardObligation, ctx: Explain
   }
 }
 
-function stepLine(step: DerivationStep, ctx: ExplainContext): string {
+/** A later time the latest decision stated, which the clock does not run from (ADR-42). */
+function restatedLines(clock: BoardClock, obligation: BoardObligation, ctx: ExplainContext) {
+  const { decision } = obligation;
+  if (clock.anchor.event !== 'decision' || decision?.restatedAt === undefined) return [];
+  return [
+    {
+      kind: 'note' as const,
+      text: T.restated(ctx.nameOf(decision.decidedBy), formatDual(decision.restatedAt, ctx.zone)),
+    },
+  ];
+}
+
+function stepLine(step: DerivationStep, ctx: ExplainContext, yearEnd: boolean): string {
   switch (step.kind) {
     case 'add_hours':
       return T.hours(step.hours, formatDual(step.at, ctx.zone));
@@ -56,6 +76,10 @@ function stepLine(step: DerivationStep, ctx: ExplainContext): string {
         step.reason.kind === 'weekend' ? T.weekend : step.reason.name,
       );
     case 'set_time_of_day':
+      // A clock counted from the year end starts with the year's last second.
+      if (yearEnd) {
+        return T.yearEnd(step.zone, formatPlainDate(step.date), formatDual(step.at, ctx.zone));
+      }
       return T.timeOfDay(
         step.time,
         step.zone,
@@ -97,7 +121,11 @@ export function explainObligation(
   const lines = obligation.clocks.flatMap((clock): ExplanationLine[] => [
     { kind: 'clock', text: `${clock.label ?? T.clock}: ${T.status[clock.status]}` },
     { kind: 'anchor', text: anchorLine(clock, obligation, ctx) },
-    ...clock.steps.map((step): ExplanationLine => ({ kind: 'step', text: stepLine(step, ctx) })),
+    ...restatedLines(clock, obligation, ctx),
+    ...clock.steps.map((step, index): ExplanationLine => ({
+      kind: 'step',
+      text: stepLine(step, ctx, clock.fromYearEnd === true && index === 0),
+    })),
     {
       kind: 'source',
       text: T.source(clock.citation.ref, obligation.regime.version),

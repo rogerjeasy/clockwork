@@ -74,6 +74,8 @@ export const evidenceViewSchema = z.object({
   can: z.object({ exportPack: z.boolean() }),
   /** Where the incident's Confluence record stands (F7 C6, C7). Added after v1 shipped. */
   record: recordStatusSchema.optional(),
+  /** Present when the incident is demo data (F12, ADR-38): its chain starts with a demo mark. Added after v1 shipped. */
+  demo: z.object({ requestedBy: id, at: utcInstantSchema }).optional(),
 });
 export type EvidenceView = z.infer<typeof evidenceViewSchema>;
 

@@ -11,7 +11,7 @@ import {
 } from '@clockwork/shared/impact';
 import type { Entity, EntityProfile, Regime } from '@clockwork/shared/rules';
 import { addHours } from '@clockwork/shared/time';
-import { applicability } from '../evaluate';
+import { applicability, obligationsOf } from '../evaluate';
 
 /** The affected services as last recorded on the incident, with each name as it was then. */
 export interface AffectedServicesRecord {
@@ -188,11 +188,12 @@ function regulatorsOf(
           effectiveFrom: regime.effective_from,
           entityIds: [...(entry?.entityIds ?? []), entity.id],
           reason: status,
+          ...(regime.pending && { pending: true }),
         });
         continue;
       }
       const keys = new Set(
-        regime.obligations.flatMap(({ counterpart }) =>
+        obligationsOf(regime, entity).flatMap(({ counterpart }) =>
           'regulator' in counterpart ? [counterpart.regulator] : [],
         ),
       );

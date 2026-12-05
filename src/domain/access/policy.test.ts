@@ -163,6 +163,20 @@ describe('allowsDraft (F5 D6, DESIGN.md §4)', () => {
   });
 });
 
+describe('the portfolio (F11, ADR-40)', () => {
+  it('is for Compliance Owners, Executives, Auditors and Jira admins', () => {
+    for (const role of ['compliance', 'executive', 'auditor'] as const) {
+      expect(allows('portfolio.view', as([role]))).toBe(true);
+    }
+    expect(allows('portfolio.view', as([], true))).toBe(true);
+  });
+
+  it('is not for responders, Legal, the DPO or the Account Owner', () => {
+    expect(allows('portfolio.view', as([]))).toBe(false);
+    expect(allows('portfolio.view', as(['legal', 'dpo', 'account']))).toBe(false);
+  });
+});
+
 describe('evidence (F7 V1, DESIGN.md §4)', () => {
   it('lets Compliance, Legal, the DPO, Executives and Auditors read and export the evidence', () => {
     for (const role of ['compliance', 'legal', 'dpo', 'executive', 'auditor'] as const) {

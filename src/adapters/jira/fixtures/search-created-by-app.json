@@ -1,0 +1,19 @@
+{
+  "issues": [
+    {
+      "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+      "id": "10051",
+      "self": "https://example.atlassian.net/rest/api/3/issue/10051",
+      "key": "INC-51",
+      "fields": { "created": "2026-12-05T10:00:02.000+0000" }
+    },
+    {
+      "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+      "id": "10052",
+      "self": "https://example.atlassian.net/rest/api/3/issue/10052",
+      "key": "INC-52",
+      "fields": { "created": "2026-12-05T10:00:01.000+0000" }
+    }
+  ],
+  "isLast": true
+}

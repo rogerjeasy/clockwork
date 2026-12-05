@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { evaluate } from './evaluate';
 import { obligationKey } from './obligations/records';
-import { BUILTIN_REGIMES, DEMO_PROFILE } from './rules/builtin';
+import { BUILTIN_REGIMES, DEMO_PROFILE, loadProfile } from './rules/builtin';
 
 // Golden tests per regime (ARCHITECTURE.md §19): legal scenarios whose expected
 // instants were computed separately with Python's zoneinfo when each case was
@@ -13,8 +13,11 @@ import { BUILTIN_REGIMES, DEMO_PROFILE } from './rules/builtin';
 
 const DIR = fileURLToPath(new URL('../../rules/golden/', import.meta.url));
 
+// Regimes the Northwind demo does not trigger are tested against a profile of
+// their own, named by the file: `<name>.profile.json` beside the goldens.
 const goldenSchema = z.strictObject({
   regime: z.string(),
+  profile: z.string().optional(),
   entity: z.string(),
   cases: z
     .array(
@@ -22,10 +25,38 @@ const goldenSchema = z.strictObject({
         name: z.string(),
         /** Replaces the entity's sector tags, to test exclusions such as CDR 2025/301 Art. 5(5). */
         sectorTags: z.array(z.string()).optional(),
+        /** Replaces the entity's zone, to test an entity and a regulator in different zones. */
+        zone: z.string().optional(),
+        /** Adds regulators to the entity's profile, by key. */
+        regulators: z
+          .record(
+            z.string(),
+            z.strictObject({ name: z.string(), shortName: z.string(), zone: z.string() }),
+          )
+          .optional(),
         awarenessAt: z.string(),
-        decisions: z.array(z.strictObject({ outcome: z.string(), decidedAt: z.string() })),
+        decisions: z.array(
+          z.strictObject({
+            outcome: z.string(),
+            decidedAt: z.string(),
+            /** The event time the decision states, for a regime that asks (ADR-42). */
+            occurredAt: z.string().optional(),
+          }),
+        ),
         submissions: z
           .array(z.strictObject({ kind: z.string(), submittedAt: z.string() }))
+          .default([]),
+        /** Pauses such as a HIPAA law-enforcement delay (45 CFR 164.412). */
+        pauses: z
+          .array(
+            z.strictObject({
+              kind: z.string(),
+              pausedAt: z.string(),
+              resumedAt: z.string().nullable(),
+              statement: z.enum(['oral', 'written']).optional(),
+              until: z.string().optional(),
+            }),
+          )
           .default([]),
         now: z.string(),
         expect: z.record(
@@ -62,11 +93,20 @@ for (const golden of goldens) {
   describe(`golden: ${golden.regime}`, () => {
     it.each(golden.cases)('$name', (scenario) => {
       if (!regime) throw new Error(`Unknown regime ${golden.regime}`);
+      const base =
+        golden.profile === undefined
+          ? DEMO_PROFILE
+          : loadProfile(JSON.parse(readFileSync(`${DIR}${golden.profile}.profile.json`, 'utf8')));
       const profile = {
-        ...DEMO_PROFILE,
-        entities: DEMO_PROFILE.entities.map((entity) =>
-          entity.id === golden.entity && scenario.sectorTags
-            ? { ...entity, sectorTags: scenario.sectorTags }
+        ...base,
+        entities: base.entities.map((entity) =>
+          entity.id === golden.entity
+            ? {
+                ...entity,
+                sectorTags: scenario.sectorTags ?? entity.sectorTags,
+                zone: scenario.zone ?? entity.zone,
+                regulators: { ...entity.regulators, ...scenario.regulators },
+              }
             : entity,
         ),
       };
@@ -84,6 +124,7 @@ for (const golden of goldens) {
             kind: regime.trigger.decision_kind,
             outcome: decision.outcome,
             decidedAt: decision.decidedAt,
+            occurredAt: decision.occurredAt,
             decidedBy: 'golden',
           })),
           submissions: scenario.submissions.map((submission, index) => ({
@@ -95,13 +136,26 @@ for (const golden of goldens) {
             channel: 'portal' as const,
             reference: null,
           })),
-          pauses: [],
+          pauses: scenario.pauses.map((pause, index) => ({
+            id: `p${String(index)}`,
+            obligationKey: obligationKey(golden.entity, regime.id, pause.kind),
+            pausedAt: pause.pausedAt,
+            resumedAt: pause.resumedAt,
+            reason: 'golden',
+            statement: pause.statement,
+            until: pause.until,
+          })),
           extensions: [],
           manualObligations: [],
         },
       });
       for (const [kind, expected] of Object.entries(scenario.expect)) {
         const obligation = result.obligations.find((candidate) => candidate.kind === kind);
+        // `absent`: the entity owes nothing of this kind (an unrecorded event, another role).
+        if (expected.state === 'absent') {
+          expect(obligation, `obligation ${kind}`).toBeUndefined();
+          continue;
+        }
         expect(obligation, `obligation ${kind}`).toBeDefined();
         const actual: Record<string, unknown> = { state: obligation?.state };
         if (expected.dueAt !== undefined) actual['dueAt'] = obligation?.dueAt;

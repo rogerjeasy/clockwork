@@ -79,6 +79,16 @@ export function recordPageAdf(report: EvidenceReport): unknown {
     type: 'doc',
     version: 1,
     content: [
+      // Demo data says so before anything else (F12, ADR-38).
+      ...(report.banner === null
+        ? []
+        : [
+            {
+              type: 'panel',
+              attrs: { panelType: 'warning' },
+              content: [paragraph(text(report.banner, [{ type: 'strong' }]))],
+            },
+          ]),
       {
         type: 'panel',
         attrs: { panelType: 'info' },

@@ -215,6 +215,15 @@ describe('noticeDocument approvals (F6 A6)', () => {
     });
   });
 
+  it('says a notice from a demo incident is demo data, and leaves a real one unmarked (F12)', () => {
+    const made = (demo: boolean) =>
+      noticeJson(
+        noticeDocument({ template, report, version: version({}), context: { ...context, demo } }),
+      );
+    expect(made(true).demo).toBe('DEMO DATA — not a real filing');
+    expect(made(false)).not.toHaveProperty('demo');
+  });
+
   it('says when the notice needs no approval', () => {
     expect(doc({ required: [], given: [] }).approvalLines).toEqual([
       'No approval is required for this notice.',

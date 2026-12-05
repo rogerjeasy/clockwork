@@ -93,6 +93,45 @@ describe('explainObligation', () => {
     ]);
   });
 
+  it('starts at the time the decision states, naming when it was recorded (ADR-42)', () => {
+    const paid: BoardObligation = {
+      ...base,
+      decision: {
+        ...base.decision!,
+        outcomeLabel: 'Ransomware payment made',
+        occurredAt: '2026-11-13T22:00:00.000Z',
+      },
+      clocks: [
+        {
+          ...base.clocks[0]!,
+          anchor: { event: 'decision', at: '2026-11-13T22:00:00.000Z' },
+        },
+      ],
+    };
+    expect(texts(explainObligation(paid, ctx))[1]).toBe(
+      'Starts at 2026-11-13 22:00 GMT (22:00 UTC), the time stated in the decision “Ransomware payment made” by Tomasz Nowak, recorded 2026-11-14 01:44 GMT (01:44 UTC)',
+    );
+  });
+
+  it('says a later time stated did not move the clock, and why (ADR-42)', () => {
+    const restated: BoardObligation = {
+      ...base,
+      decision: {
+        ...base.decision!,
+        outcomeLabel: 'Ransomware payment made',
+        occurredAt: '2026-11-13T22:00:00.000Z',
+        restatedAt: '2026-11-14T00:30:00.000Z',
+      },
+      clocks: [
+        { ...base.clocks[0]!, anchor: { event: 'decision', at: '2026-11-13T22:00:00.000Z' } },
+      ],
+    };
+    expect(texts(explainObligation(restated, ctx)).slice(1, 3)).toEqual([
+      'Starts at 2026-11-13 22:00 GMT (22:00 UTC), the earliest time stated for “Ransomware payment made”',
+      'The latest decision, by Tomasz Nowak, states 2026-11-14 00:30 GMT (00:30 UTC). The clock keeps the earliest time stated: a correction to an earlier time moves it, a later time never does, so a deadline is never made later.',
+    ]);
+  });
+
   it('walks business days, naming every day skipped', () => {
     const sec: BoardObligation = {
       ...base,
@@ -221,6 +260,39 @@ describe('explainObligation', () => {
       'Paused for 2h 0m in total, added to the deadline',
       'A deadline on a closed day may be met by 2026-11-16 12:00 GMT (12:00 UTC) (CDR (EU) 2025/301 Art. 5(4)-(5))',
       'The deadline 2026-11-14 05:44 GMT (05:44 UTC) had passed unmet before the obligation was downgraded',
+    ]);
+  });
+  it('counts from the end of the calendar year (45 CFR 164.408(c))', () => {
+    const annual: BoardObligation = {
+      ...base,
+      clocks: [
+        {
+          ...base.clocks[0]!,
+          label: '60 days after the end of the calendar year',
+          anchor: { event: 'awareness', at: '2026-06-10T14:00:00.000Z' },
+          fromYearEnd: true,
+          steps: [
+            {
+              kind: 'set_time_of_day',
+              date: '2026-12-31',
+              time: '23:59:59',
+              zone: 'America/New_York',
+              at: '2027-01-01T04:59:59.000Z',
+            },
+            {
+              kind: 'add_calendar_days',
+              days: 60,
+              zone: 'America/New_York',
+              at: '2027-03-02T04:59:59.000Z',
+            },
+          ],
+        },
+      ],
+    };
+    const lines = texts(explainObligation({ ...annual, decision: null }, { ...ctx, zone: 'UTC' }));
+    expect(lines.slice(2, 4)).toEqual([
+      'End of the calendar year in America/New_York, Thu 2026-12-31 → 2027-01-01 04:59 UTC',
+      '+ 60 calendar days in America/New_York → 2027-03-02 04:59 UTC',
     ]);
   });
 });

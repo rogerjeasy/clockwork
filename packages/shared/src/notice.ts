@@ -20,6 +20,8 @@ export const NOTICE_COPY = {
   approvedBy: (name: string, role: string, at: string) => `Approved by ${name} as ${role}, ${at}.`,
   awaitingApproval: (roles: string) => `Not yet approved by: ${roles}.`,
   noApproval: 'No approval is required for this notice.',
+  /** Every file made from a demo incident says so (F12, ADR-38). */
+  demo: 'DEMO DATA — not a real filing',
   approximated:
     'Some characters are written without accents or as "?" in the PDF; the JSON export has the exact text.',
 } as const;

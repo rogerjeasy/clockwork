@@ -28,6 +28,7 @@ interface ExportSnapshot {
   readonly records?: { readonly drill?: unknown };
   readonly drafts: readonly DraftVersion[];
   readonly approvals: readonly DraftApproval[];
+  readonly demo?: boolean;
 }
 
 /** Why a version saved on an earlier edition of the form cannot be exported or approved yet. */
@@ -110,6 +111,7 @@ export function savedDocument(
       zone: obligation.counterpart.kind === 'regulator' ? obligation.counterpart.zone : 'UTC',
       exportedAt: snapshot.now,
       ...(snapshot.records?.drill !== undefined && { drill: true }),
+      demo: snapshot.demo === true,
     },
   });
 }

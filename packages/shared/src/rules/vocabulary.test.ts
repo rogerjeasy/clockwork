@@ -36,6 +36,6 @@ describe('profile vocabularies (F1.1 P9)', () => {
       'us-federal',
       'weekends',
     ]);
-    expect(JURISDICTIONS.map((j) => j.id)).toEqual(['EU', 'UK', 'US']);
+    expect(JURISDICTIONS.map((j) => j.id)).toEqual(['EU', 'UK', 'US', 'AU', 'CA', 'IN', 'SG']);
   });
 });

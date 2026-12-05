@@ -50,6 +50,7 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
       requests: requestsOf(changes),
       head:
         changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
+      demo: changes.some((change) => change.kind === 'demo_marked'),
     };
   };
   return {
@@ -62,6 +63,14 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
     },
     loadMany(issueIds) {
       return Promise.resolve(issueIds.map(loaded));
+    },
+    loadReports(issueIds) {
+      return Promise.resolve(
+        issueIds.map((issueId) => {
+          const { records, approvals, requests } = loaded(issueId);
+          return { records, approvals, requests };
+        }),
+      );
     },
     chain(issueId) {
       // Hashed for real, as the SQL store writes them, so verification can be tested end to end.

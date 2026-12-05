@@ -32,7 +32,14 @@ export {
   type Tone,
 } from './clock/statePresentation';
 export { StateLozenge } from './clock/StateLozenge';
-export { ClockProgress, countdownText, filledSegments } from './clock/ClockMeter';
+export {
+  ClockProgress,
+  countdownText,
+  filledSegments,
+  SegmentBar,
+  shareSegments,
+} from './clock/ClockMeter';
+export { download, fileUrl, textFileUrl, type ServerFile } from './format/download';
 export { formatSpan, refreshEveryMs } from './clock/countdown';
 export { explainObligation, type ExplainContext, type ExplanationLine } from './clock/explain';
 export { ClockExplanation } from './clock/ClockExplanation';
@@ -43,4 +50,3 @@ export { DataTable, type DataColumn, type DataTableProps } from './table/DataTab
 export { DrillTime } from './drill/DrillTime';
 export { DrillBanner, DrillLozenge } from './drill/DrillMarks';
 export { useLiveView, type LiveView } from './api/useLiveView';
-export { download, fileUrl, type ServerFile } from './api/download';

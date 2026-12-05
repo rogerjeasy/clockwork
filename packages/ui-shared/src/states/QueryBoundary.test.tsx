@@ -41,6 +41,19 @@ describe('QueryBoundary', () => {
     },
   );
 
+  it('says who grants access in the screen’s own words when it has them', () => {
+    renderWithPlatform(
+      <QueryBoundary
+        query={errorQuery('PERMISSION', false)}
+        noAccessBody="Ask for the Auditor role."
+      >
+        {() => null}
+      </QueryBoundary>,
+    );
+    expect(screen.getByText('Ask for the Auditor role.')).toBeInTheDocument();
+    expect(screen.queryByText(COPY.noAccess.body)).not.toBeInTheDocument();
+  });
+
   it('shows the error with its reference and retries on request', async () => {
     renderWithPlatform(
       <QueryBoundary query={errorQuery('UPSTREAM_UNAVAILABLE')}>{() => null}</QueryBoundary>,

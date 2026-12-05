@@ -10,17 +10,28 @@ import {
   type TemplateReport,
 } from '@clockwork/shared/rules';
 import northwindImpact from '../../../rules/demo/northwind-impact.json';
+import northwindIncidents from '../../../rules/demo/northwind-incidents.json';
 import northwind from '../../../rules/demo/northwind-profile.json';
 import dora from '../../../rules/regimes/eu-dora.json';
 import gdpr from '../../../rules/regimes/eu-gdpr.json';
 import nis2 from '../../../rules/regimes/eu-nis2.json';
 import fcaPra from '../../../rules/regimes/uk-fca-pra.json';
 import sec from '../../../rules/regimes/us-sec-8k.json';
+// US regimes (ADR-41).
+import circia from '../../../rules/regimes/us-circia.json';
+import hipaa from '../../../rules/regimes/us-hipaa.json';
+import nydfs from '../../../rules/regimes/us-nydfs-500.json';
+import nydfsPayment from '../../../rules/regimes/us-nydfs-500-17c.json';
+import { INTERNATIONAL_REGIMES, INTERNATIONAL_TEMPLATES } from './builtinInternational';
 import doraTemplate from '../../../rules/templates/eu-dora.json';
 import gdprTemplate from '../../../rules/templates/eu-gdpr.json';
 import manualTemplate from '../../../rules/templates/manual.json';
 import nis2Template from '../../../rules/templates/eu-nis2.json';
 import secTemplate from '../../../rules/templates/us-sec-8k.json';
+import { loadStory, type StoryIncident } from '../seed/story';
+import hipaaTemplate from '../../../rules/templates/us-hipaa.json';
+import nydfsTemplate from '../../../rules/templates/us-nydfs-500.json';
+import nydfsPaymentTemplate from '../../../rules/templates/us-nydfs-500-17c.json';
 
 function nameOf(input: unknown, index: number): string {
   if (
@@ -49,7 +60,19 @@ export function loadRegimes(inputs: readonly unknown[]): readonly Regime[] {
 }
 
 /** The regimes shipped with this app version (design D4). */
-export const BUILTIN_REGIMES: readonly Regime[] = loadRegimes([dora, nis2, gdpr, sec, fcaPra]);
+export const BUILTIN_REGIMES: readonly Regime[] = loadRegimes([
+  dora,
+  nis2,
+  gdpr,
+  sec,
+  fcaPra,
+  // US regimes (ADR-41).
+  nydfs,
+  nydfsPayment,
+  hipaa,
+  circia,
+  ...INTERNATIONAL_REGIMES,
+]);
 
 /** Validates notice templates, failing loudly on the first invalid one (F5 D2). */
 export function loadTemplates(inputs: readonly unknown[]): readonly Template[] {
@@ -73,6 +96,11 @@ export const BUILTIN_TEMPLATES: readonly Template[] = loadTemplates([
   nis2Template,
   gdprTemplate,
   secTemplate,
+  // US regimes (ADR-41).
+  nydfsTemplate,
+  nydfsPaymentTemplate,
+  hipaaTemplate,
+  ...INTERNATIONAL_TEMPLATES,
   manualTemplate,
 ]);
 
@@ -115,3 +143,6 @@ export const DEMO_LINKS = {
   serviceIds: ['auth-gateway', 'card-vault'],
   namedCustomerId: 'acme',
 } as const;
+
+/** The Northwind demo's incidents (F12): the live Journey A incident and two past ones. */
+export const DEMO_STORY: readonly StoryIncident[] = loadStory(northwindIncidents);

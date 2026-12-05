@@ -113,3 +113,31 @@ describe('SetupService.get, the Confluence record (F7 C9)', () => {
     expect(view.profile.status).toBe('ready');
   });
 });
+
+describe('SetupService.get: the site (F12)', () => {
+  const base = {
+    profiles: createMemoryProfileStore(null, '2026-11-01T09:00:00.000Z'),
+    mapping: createMemorySettingStore<RoleMapping>(null),
+    catalogue: createMemoryCatalogueStore(null),
+    regimes: BUILTIN_REGIMES,
+    now: () => NOW,
+  };
+  const INC = { key: 'INC', id: '10000', name: 'Incidents', issueTypeId: '10004' };
+
+  it('lists the incident projects it found', async () => {
+    const view = await createSetupService({
+      ...base,
+      incidentProjects: () => Promise.resolve([INC]),
+    }).get();
+    expect(view.site).toEqual({ projects: 'read', incidentProjects: [INC] });
+  });
+
+  it('says Jira would not list them, and shows the rest of the page', async () => {
+    const view = await createSetupService({
+      ...base,
+      incidentProjects: () => Promise.reject(new Error('Jira is down')),
+    }).get();
+    expect(view.site).toEqual({ projects: 'unavailable', incidentProjects: [] });
+    expect(view.profile.status).toBe('missing');
+  });
+});

@@ -41,6 +41,9 @@ modules:
         # Drill Mode (F10): tabletop exercises on a virtual clock.
         - title: Drills
           route: drills
+        # F11: figures across incidents for Compliance, Executives and Auditors (ADR-40).
+        - title: Portfolio
+          route: portfolio
   # Jira settings → Apps (F1.1 P1): Setup and role mapping, for Jira admins, as
   # tabs on one page, because the page Manage apps opens as "Get started" and
   # "Configure" cannot have subpages.
@@ -53,6 +56,17 @@ modules:
       icon: resource:icons;clock.svg
       useAsGetStarted: true
       useAsConfig: true
+  # The workflow guard (F11, ADR-40): an admin adds it to the transitions into a
+  # Done status. It blocks closing an incident while Clockwork obligations are
+  # open, and lets the transition through whenever Clockwork cannot read its data.
+  jira:workflowValidator:
+    - key: cw-no-close-with-open-obligations
+      name: Clockwork – no open regulatory obligations
+      description: Blocks moving an incident to a Done status while Clockwork regulatory obligations are still open.
+      function: validator-obligations
+      projectTypes:
+        - company-managed
+        - team-managed
   # Forge SQL: the evidence log and the entity profile. Adding it forced a major version.
   sql:
     - key: main
@@ -77,6 +91,10 @@ modules:
     - key: cw-drill-consumer
       queue: drill
       function: drill
+    # The Northwind demo (F12, ADR-38): one step of the job per event, one at a time.
+    - key: cw-seed-consumer
+      queue: seed
+      function: seed
   scheduledTrigger:
     - key: cw-migrate-hourly
       function: migrations
@@ -86,6 +104,60 @@ modules:
     - key: cw-clock-tick
       function: tick
       interval: fiveMinute
+  # The Rovo agent (F8, ADR-37): answers from the same services as the panel,
+  # as the invoking user, through the read-only actions below. It never
+  # decides, approves or files; the prompt and skill say who does.
+  rovo:agent:
+    - key: cw-agent
+      name: Clockwork
+      description: Regulatory notification clocks for incidents (DORA, NIS2, GDPR, SEC 8-K) - what is owed, by when, by whom, and what is missing.
+      icon: resource:icons;agent.svg
+      prompt: resource:prompts;agent.md
+      conversationStarters:
+        - What do we owe and when for this incident?
+        - Which notification is due first and who approves it?
+        - Does this incident meet DORA's major criteria yet?
+        - Which customers have contractual notification clauses here?
+        - Draft the NIS2 early warning
+        - What changed since the initial notification?
+        - Show everything overdue across all incidents
+      followUpPrompt: Suggest one short question about the next obligation to act on, or the missing fact that would settle a pending decision.
+      actions:
+        - cw-list-obligations
+        - cw-explain-regime
+        - cw-classification-status
+        - cw-impact-summary
+        - cw-what-changed
+        - cw-draft-notification
+        - cw-evidence-pack
+      skills:
+        - cw-skill-clocks
+  # Rovo skill (Preview): the procedure for regulatory incident questions,
+  # usable by the agent above and by Rovo itself.
+  rovo:skill:
+    - key: cw-skill-clocks
+      source:
+        dir: skills/regulatory-incident-clocks
+      dependencies:
+        tools:
+          - cw-list-obligations
+          - cw-explain-regime
+          - cw-classification-status
+          - cw-impact-summary
+          - cw-what-changed
+          - cw-draft-notification
+  # The MCP server (F9): the read and draft actions as tools for MCP clients
+  # such as Claude or an IDE, as the signed-in user. The evidence pack stays in Jira.
+  rovo:mcp:
+    - key: cw-mcp
+      name: Clockwork
+      tools:
+        - cw-list-obligations
+        - cw-explain-regime
+        - cw-classification-status
+        - cw-impact-summary
+        - cw-what-changed
+        - cw-draft-notification
   function:
     - key: resolver-panel
       handler: handlers/panel.handler
@@ -93,6 +165,8 @@ modules:
       handler: handlers/pages.handler
     - key: resolver-admin
       handler: handlers/admin.handler
+    - key: validator-obligations
+      handler: handlers/validator.run
     - key: migrations
       handler: handlers/migrations.run
     - key: tick
@@ -106,6 +180,137 @@ modules:
     - key: drill
       handler: handlers/drill.handler
       timeoutSeconds: 120
+    # Loads or removes the Northwind demo, one step per event (F12).
+    - key: seed
+      handler: handlers/seed.handler
+      timeoutSeconds: 300
+    - key: agent-obligations
+      handler: handlers/agent.listObligations
+    - key: agent-regime
+      handler: handlers/agent.explainRegime
+    - key: agent-classification
+      handler: handlers/agent.classificationStatus
+    - key: agent-impact
+      handler: handlers/agent.impactSummary
+    - key: agent-changes
+      handler: handlers/agent.whatChanged
+    - key: agent-draft
+      handler: handlers/agent.draftNotification
+    - key: agent-evidence
+      handler: handlers/agent.evidencePack
+  action:
+    - key: cw-list-obligations
+      name: List obligations
+      function: agent-obligations
+      actionVerb: GET
+      description: Lists the regulatory notification obligations (DORA, NIS2, GDPR, SEC 8-K and others) of one incident, or the open ones across every incident the user can see, with each deadline, its state, owner and approvals, and the next action and who owns it.
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of one incident, such as INC-412. Leave empty to list open obligations across every incident the user can see.
+    - key: cw-explain-regime
+      name: Explain regime
+      function: agent-regime
+      actionVerb: GET
+      description: 'Explains a regulatory regime as Clockwork models it: whom it applies to here, who decides, its classification tests with their legal citations, each notice and its clock. With an incident key, also says where that incident stands against it.'
+      inputs:
+        regimeId:
+          title: Regime
+          type: string
+          required: true
+          description: The regime id or short name, such as eu-dora, DORA, NIS2, GDPR or SEC.
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Optional Jira key, such as INC-412, to also say where that incident stands against the regime.
+    - key: cw-classification-status
+      name: Classification status
+      function: agent-classification
+      actionVerb: GET
+      description: 'Says where an incident stands against each regime: decisions recorded and by whom, each test met, not met or unknown, the facts still missing, and what each outcome would start. Call it before answering whether an incident must be reported.'
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
+    - key: cw-impact-summary
+      name: Impact summary
+      function: agent-impact
+      actionVerb: GET
+      description: 'Summarises what an incident touches: affected services, customers and their countries, contractual notice duties, data categories, legal entities and their regulators, and what Clockwork could not establish.'
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
+    - key: cw-what-changed
+      name: What changed since filing
+      function: agent-changes
+      actionVerb: GET
+      description: Lists, field by field, what changed in a notice since the version last filed with the regulator (or, for a follow-up report, since the notice it follows), and which facts moved since the draft was saved.
+      inputs:
+        obligationId:
+          title: Obligation id
+          type: string
+          required: false
+          description: The id of an obligation as cw-list-obligations returns it, such as INC-412/northwind-payments:eu-dora:initial. Preferred over incidentKey and kind.
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
+        kind:
+          title: Kind of notice
+          type: string
+          required: false
+          description: 'When there is no obligation id: the kind of notice, such as initial, intermediate, final or early_warning.'
+        regimeId:
+          title: Regime
+          type: string
+          required: false
+          description: 'When there is no obligation id and several regimes owe that kind of notice: the regime, such as eu-dora or NIS2.'
+    - key: cw-draft-notification
+      name: Draft notification
+      function: agent-draft
+      actionVerb: GET
+      description: 'Shows a regulatory notice prefilled from the incident facts: each field with its value and source, the required fields still missing and where to supply them, and where to open it. Saves nothing and changes nothing.'
+      inputs:
+        obligationId:
+          title: Obligation id
+          type: string
+          required: false
+          description: The id of an obligation as cw-list-obligations returns it, such as INC-412/northwind-payments:eu-dora:initial. Preferred over incidentKey and kind.
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
+        kind:
+          title: Kind of notice
+          type: string
+          required: false
+          description: 'When there is no obligation id: the kind of notice, such as initial, intermediate, final or early_warning.'
+        regimeId:
+          title: Regime
+          type: string
+          required: false
+          description: 'When there is no obligation id and several regimes owe that kind of notice: the regime, such as eu-dora or NIS2.'
+    - key: cw-evidence-pack
+      name: Evidence pack status
+      function: agent-evidence
+      actionVerb: GET
+      description: Verifies an incident's tamper-evident evidence chain now and says where the evidence pack is downloaded and where its Confluence regulatory record is. Does not build the pack.
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
 resources:
   - key: ui-panel
     path: packages/ui-panel/dist
@@ -113,6 +318,9 @@ resources:
     path: packages/ui-pages/dist
   - key: icons
     path: static/icons
+  # The Rovo agent's prompt (F8).
+  - key: prompts
+    path: prompts
 permissions:
   scopes:
     # GET /rest/api/3/issue/{key} for the incident's Created time and project (Jira adapter),
@@ -120,23 +328,30 @@ permissions:
     # GET /rest/api/3/mypermissions for the caller's admin permissions (access adapter);
     # GET /rest/api/3/issuetype and POST /rest/api/3/search/jql for the tick's incidents,
     # and as the user for the pages across incidents; GET /rest/api/3/project/{key} for a
-    # project page's name and issue types (incident search adapter); GET /rest/api/3/project/search
-    # for the projects a drill can be created in (incident creator).
+    # project page's name and issue types (incident search adapter);
+    # GET /rest/api/3/project/search?typeKey=service_desk&expand=issueTypes for the incident
+    # projects, and GET /rest/api/3/issue/{id}/transitions (incident creator, demo issues adapter, F12;
+    # the projects a drill can be created in, F10).
     - read:jira-work
     # POST /rest/api/3/issue/{id}/comment for internal escalation comments (comment adapter);
     # PUT /rest/api/3/issue/{key} to name the demo customer in the Organizations field (organizations adapter);
-    # POST /rest/api/3/issue, as the user, for a drill's incident (incident creator, F10).
+    # POST /rest/api/3/issue to create the demo's incidents and, as the user, a drill's incident
+    # (incident creator, F12, F10), and POST /rest/api/3/issue/{id}/transitions and
+    # DELETE /rest/api/3/issue/{id} to resolve and remove the demo's (demo issues adapter, F12).
     - write:jira-work
-    # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter).
+    # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter);
+    # GET /rest/api/3/myself, as the app, for the account the demo records as (demo issues adapter).
     - read:jira-user
     # GET/POST /rest/servicedeskapi/organization and POST /rest/servicedeskapi/servicedesk/{id}/organization:
-    # the demo seed creates its customers as JSM organisations (organizations adapter, F3 design D11).
+    # the demo seed creates its customers as JSM organisations (organizations adapter, F3 design D11);
+    # DELETE /rest/servicedeskapi/organization/{id} removes the ones it created (F12).
     # Reading the incident's Organizations field needs only read:jira-work.
     - manage:servicedesk-customer
     # GET /rest/servicedeskapi/servicedesk to find the incident project's service desk (organizations adapter).
     - read:servicedesk-request
     # GET /rest/api/3/role for the Roles page's project roles (directory adapter), and, as the app,
-    # GET /rest/api/3/group/member for who holds a role mapped to a group (access adapter, F1.1 P3).
+    # GET /rest/api/3/group/member for who holds a role mapped to a group (access adapter, F1.1 P3);
+    # POST /rest/api/3/project, as the Jira admin, to create an incident project (service project adapter, F12).
     - manage:jira-configuration
     # Confluence, as the app, for the Regulatory Record (F7.3, ADR-36). Clockwork must be
     # connected to Confluence on the site (app.compatibility below); without it every call
@@ -167,6 +382,8 @@ permissions:
       # Atlaskit and Compiled inject <style> tags at runtime.
       - 'unsafe-inline'
 app:
+  # app.rovo (tag, description, keywords) is required with rovo:skill and rovo:mcp from
+  # 5 Jan 2027, but the pinned Forge CLI 15.0 rejects it; it lands with the CLI 16 upgrade (ADR-37).
   # Jira is where Clockwork lives; Confluence holds the Regulatory Record (F7.3).
   # Decided by the user on 1 Nov 2026, knowing it cannot be undone and that a
   # multi-app listing must be paid (ADR-36).

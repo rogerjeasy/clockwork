@@ -1,0 +1,57 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "us-circia",
+  "version": "2026.12",
+  "name": "US CIRCIA covered cyber incident and ransom payment reports",
+  "short_name": "CIRCIA",
+  "jurisdiction": "US",
+  "effective_from": "2022-03-15",
+  "effective_to": null,
+  "pending": {
+    "text": "Awaiting CISA's final rule. CIRCIA has been law since 15 Mar 2022, but its reporting duties apply only once the final rule takes effect. CISA sent the final rule for OMB review on 1 Oct 2026; it was not in the Federal Register and cisa.gov/circia said reporting is not yet required on 5 Dec 2026. As proposed: a covered cyber incident report to CISA within 72 hours after the entity reasonably believes one occurred, and a ransom payment report within 24 hours after the payment.",
+    "citation": "cisa-status"
+  },
+  "citations": [
+    {
+      "id": "cisa-status",
+      "ref": "CISA, Cyber Incident Reporting for Critical Infrastructure Act of 2022: \"CISA continues to work on the final rule\" (fetched 5 Dec 2026)",
+      "url": "https://www.cisa.gov/topics/cyber-threats-and-advisories/information-sharing/cyber-incident-reporting-critical-infrastructure-act-2022-circia"
+    },
+    {
+      "id": "usc-681b",
+      "ref": "6 U.S.C. 681b(a)(1)–(2): 72-hour covered cyber incident and 24-hour ransom payment reports",
+      "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title6-section681b&num=0&edition=prelim"
+    },
+    {
+      "id": "nprm-2024",
+      "ref": "CISA, CIRCIA Reporting Requirements, proposed rule, 89 FR 23644 (4 Apr 2024)",
+      "url": "https://www.federalregister.gov/documents/2024/04/04/2024-06526/cyber-incident-reporting-for-critical-infrastructure-act-circia-reporting-requirements"
+    },
+    {
+      "id": "omb-review",
+      "ref": "CISA submits the final CIRCIA rule for OMB review, 1 Oct 2026 (fetched 5 Dec 2026)",
+      "url": "https://www.insideprivacy.com/critical-infrastructure/cisa-submits-final-circia-rule-for-omb-review/"
+    }
+  ],
+  "applicability": {
+    "fact": "entity.sectorTags",
+    "op": "anyOf",
+    "value": ["circia_covered_entity"]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      {
+        "id": "covered_cyber_incident",
+        "label": "Covered cyber incident (reasonably believed to have occurred)",
+        "notifiable": true
+      },
+      {
+        "id": "not_covered",
+        "label": "Not a covered cyber incident",
+        "notifiable": false
+      }
+    ]
+  },
+  "obligations": []
+}

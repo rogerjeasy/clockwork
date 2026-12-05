@@ -33,12 +33,15 @@ export const EVIDENCE_COPY = {
     count: (n: string) => n,
     eur: (n: string) => `EUR ${n}`,
     usd: (n: string) => `USD ${n}`,
+    gbp: (n: string) => `GBP ${n}`,
   } satisfies Record<NonNullable<IncidentFactDefinition['unit']>, (n: string) => string>,
   decisionKind: {
     classification: 'Classification',
     materiality: 'Materiality',
     data_risk: 'Data risk',
   },
+  /** The law-enforcement statement a pause rests on (45 CFR 164.412). */
+  statement: { oral: 'Oral', written: 'Written' },
   channel: { portal: 'Regulator portal', email: 'Email', form: 'Form', other: 'Other' },
   format: { pdf: 'PDF', json: 'JSON' },
   system: 'Clockwork',
@@ -70,11 +73,14 @@ export const EVIDENCE_COPY = {
     pack: 'Evidence pack exported',
     drillStarted: (scenario: string) => `DRILL started: ${scenario}`,
     drillEnded: 'DRILL ended',
+    demo: 'Demo data: this incident was created by the Northwind demo',
     unknown: (type: string) => `Recorded: ${type}`,
   },
   detail: {
     decision: 'Decision',
     entities: 'Legal entities',
+    /** When the decided event happened, as stated (ADR-42). */
+    occurredAt: 'Event time stated',
     rationale: 'Rationale',
     ruleVersion: 'Rule version',
     factsHash: 'Facts hash',
@@ -84,6 +90,11 @@ export const EVIDENCE_COPY = {
     reason: 'Reason',
     pausedAt: 'Paused at',
     resumedAt: 'Resumed at',
+    /** A law-enforcement delay (45 CFR 164.412, ADR-41). */
+    statement: 'Law-enforcement statement',
+    until: 'Until',
+    alsoPaused: 'Also paused',
+    alsoResumed: 'Also resumed',
     newDue: 'New deadline',
     due: 'Due',
     counterpart: 'Recipient',
@@ -112,12 +123,21 @@ export const EVIDENCE_COPY = {
     endedAt: 'Ended (real time)',
     drillEntities: 'Legal entities exercised',
     allEntities: 'Every legal entity',
+    demoRole: 'Demo incident',
+    requestedBy: 'Demo loaded by',
+    demoNote:
+      'Fictional. Events the demo recorded carry the time the demo ran, not a real timeline; anything people record here later is theirs.',
   },
   drillTime: (compression: number) => `${String(compression)}× real time`,
   drillEnd: {
     ended: 'Ended by a person',
     completed: 'Every obligation was closed',
     time_limit: 'The time limit was reached',
+  },
+  demoRole: {
+    live: 'The live incident for the walkthrough',
+    history_major: 'A past incident: DORA major, reported',
+    history_minor: 'A past incident: not reportable',
   },
   derived: 'Back to the derived value',
   unknownEntry: 'Marked unknown',
@@ -181,6 +201,9 @@ export const EVIDENCE_COPY = {
     decided: (by: string) => `Decided by ${by}`,
     facts: 'Facts it rested on',
     hash: (hash: string) => `Hash ${hash}`,
+    demoBanner:
+      'DEMO DATA. This incident is fictional: it was created by Clockwork’s Northwind demo. Nothing here is a real incident, decision or filing.',
+    demoFooter: (footer: string) => `Demo data, not a legal record. ${footer}`,
     approximated:
       'Some characters are written without accents or as "?" in this PDF; evidence-log.json has the exact text.',
   },

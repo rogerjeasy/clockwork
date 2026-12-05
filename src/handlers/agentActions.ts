@@ -1,0 +1,107 @@
+import type { AgentContractKey } from '@clockwork/shared';
+
+/**
+ * One Rovo action (F8), and, with `mcp`, one tool of the MCP server (F9).
+ * manifest.yml declares each from this list: `npm run manifest:actions`
+ * writes the action modules, and agentManifest.test.ts fails when the
+ * manifest drifts from it or from the contracts' input schemas.
+ */
+export interface AgentAction {
+  /** The action module's key, which Rovo and MCP clients see as the tool name. */
+  readonly key: `cw-${string}`;
+  readonly contract: AgentContractKey;
+  /** The export of src/handlers/agent.ts that runs it. */
+  readonly handler: string;
+  /** The function module's key: Forge allows at most 23 characters. */
+  readonly fn: `agent-${string}`;
+  readonly name: string;
+  /**
+   * Every action reads: none saves, approves or files anything, so each is GET
+   * and an agent run by an automation may call it too (ADR-37).
+   */
+  readonly verb: 'GET';
+  /** What the model reads to decide when to call it. */
+  readonly description: string;
+  /** Exposed as a tool of the MCP server; the evidence pack stays inside Jira (F9). */
+  readonly mcp: boolean;
+}
+
+export const AGENT_ACTIONS = [
+  {
+    key: 'cw-list-obligations',
+    contract: 'v1.agent.listObligations',
+    handler: 'listObligations',
+    fn: 'agent-obligations',
+    name: 'List obligations',
+    verb: 'GET',
+    description:
+      'Lists the regulatory notification obligations (DORA, NIS2, GDPR, SEC 8-K and others) of one incident, or the open ones across every incident the user can see, with each deadline, its state, owner and approvals, and the next action and who owns it.',
+    mcp: true,
+  },
+  {
+    key: 'cw-explain-regime',
+    contract: 'v1.agent.explainRegime',
+    handler: 'explainRegime',
+    fn: 'agent-regime',
+    name: 'Explain regime',
+    verb: 'GET',
+    description:
+      'Explains a regulatory regime as Clockwork models it: whom it applies to here, who decides, its classification tests with their legal citations, each notice and its clock. With an incident key, also says where that incident stands against it.',
+    mcp: true,
+  },
+  {
+    key: 'cw-classification-status',
+    contract: 'v1.agent.classificationStatus',
+    handler: 'classificationStatus',
+    fn: 'agent-classification',
+    name: 'Classification status',
+    verb: 'GET',
+    description:
+      'Says where an incident stands against each regime: decisions recorded and by whom, each test met, not met or unknown, the facts still missing, and what each outcome would start. Call it before answering whether an incident must be reported.',
+    mcp: true,
+  },
+  {
+    key: 'cw-impact-summary',
+    contract: 'v1.agent.impactSummary',
+    handler: 'impactSummary',
+    fn: 'agent-impact',
+    name: 'Impact summary',
+    verb: 'GET',
+    description:
+      'Summarises what an incident touches: affected services, customers and their countries, contractual notice duties, data categories, legal entities and their regulators, and what Clockwork could not establish.',
+    mcp: true,
+  },
+  {
+    key: 'cw-what-changed',
+    contract: 'v1.agent.whatChanged',
+    handler: 'whatChanged',
+    fn: 'agent-changes',
+    name: 'What changed since filing',
+    verb: 'GET',
+    description:
+      'Lists, field by field, what changed in a notice since the version last filed with the regulator (or, for a follow-up report, since the notice it follows), and which facts moved since the draft was saved.',
+    mcp: true,
+  },
+  {
+    key: 'cw-draft-notification',
+    contract: 'v1.agent.draftNotification',
+    handler: 'draftNotification',
+    fn: 'agent-draft',
+    name: 'Draft notification',
+    verb: 'GET',
+    description:
+      'Shows a regulatory notice prefilled from the incident facts: each field with its value and source, the required fields still missing and where to supply them, and where to open it. Saves nothing and changes nothing.',
+    mcp: true,
+  },
+  {
+    key: 'cw-evidence-pack',
+    contract: 'v1.agent.evidencePack',
+    handler: 'evidencePack',
+    fn: 'agent-evidence',
+    name: 'Evidence pack status',
+    verb: 'GET',
+    description:
+      "Verifies an incident's tamper-evident evidence chain now and says where the evidence pack is downloaded and where its Confluence regulatory record is. Does not build the pack.",
+    mcp: false,
+  },
+] as const satisfies readonly AgentAction[];

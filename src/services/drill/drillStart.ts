@@ -1,10 +1,10 @@
+import { CLOCKWORK_LABELS } from '@clockwork/shared';
 import { DEFAULT_DRILL_COMPRESSION, DRILL_COMPRESSIONS } from '@clockwork/shared/clock';
 import type { DrillSummary } from '@clockwork/shared';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { toEpochMs } from '@clockwork/shared/time';
 import { allows } from '../../domain/access/policy';
 import {
-  DRILL_LABEL,
   DRILL_PROPERTY,
   drillIncident,
   drillScenario,
@@ -19,7 +19,7 @@ import {
 } from '../../platform/errors';
 import type { AccessPort } from '../../ports/access';
 import type { DrillIssue, StoredDrill } from '../../ports/drillStore';
-import type { IncidentCreator, IncidentProject } from '../../ports/incidentCreator';
+import type { IncidentCreator, IncidentProjectRef } from '../../ports/incidentCreator';
 import { knownIncident, setUpDrill, START_LEASE_MS, type DrillOpenDeps } from './drillOpen';
 import { drillSummary, isLive } from './ledger';
 
@@ -76,7 +76,10 @@ export function createDrillStarter(deps: DrillStartDeps) {
     return allows('drill.run', await deps.access.forProject({ accountId, projectKey }));
   }
 
-  async function projectFor(input: DrillStartInput, accountId: string): Promise<IncidentProject> {
+  async function projectFor(
+    input: DrillStartInput,
+    accountId: string,
+  ): Promise<IncidentProjectRef> {
     const projects = await deps.creator.incidentProjects();
     if (input.projectKey !== undefined) {
       const named = projects.find((project) => project.key === input.projectKey);
@@ -99,7 +102,7 @@ export function createDrillStarter(deps: DrillStartDeps) {
   async function incidentFor(
     drill: StoredDrill,
     scenario: DrillScenario,
-    project: IncidentProject,
+    project: IncidentProjectRef,
   ): Promise<DrillIssue> {
     const known = await knownIncident(deps, drill);
     if (known) return known;
@@ -113,7 +116,7 @@ export function createDrillStarter(deps: DrillStartDeps) {
       issueTypeId: project.issueTypeId,
       summary,
       description,
-      labels: [DRILL_LABEL],
+      labels: [CLOCKWORK_LABELS.drill],
       properties: [{ key: DRILL_PROPERTY, value: { drillId: drill.id } }],
     });
     const issue = { id: created.id, key: created.key, summary };

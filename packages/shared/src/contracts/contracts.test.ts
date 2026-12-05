@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { defineContract } from './define';
-import { contracts } from './registry';
+import { contracts } from './all';
 
 describe('defineContract', () => {
   it('derives the versioned key from version, area and action', () => {

@@ -66,6 +66,7 @@ function evidence(
       },
     },
     sha256Bytes,
+    logger: { error: vi.fn() },
     ...overrides,
   });
   /** The files of the last pack built, by path, in order. */
@@ -118,6 +119,23 @@ describe('EvidenceService.get (F7.1)', () => {
     expect(view.degraded).toEqual([]);
     expect(view.omitted).toBe(0);
     expect(view.can).toEqual({ exportPack: true });
+  });
+
+  it('says a demo incident is demo data, and who loaded the demo (F12)', async () => {
+    const harness = await filed();
+    expect((await evidence(harness).service.get('INC-412', 'acc-tomasz')).demo).toBeUndefined();
+    const at = '2026-11-14T01:00:00.000Z';
+    await harness.record({
+      kind: 'demo_marked',
+      demo: { story: 'northwind', role: 'live', requestedBy: 'acc-tomasz', at },
+    });
+    const { service, reports } = evidence(harness);
+    expect((await service.get('INC-412', 'acc-tomasz')).demo).toEqual({
+      requestedBy: 'acc-tomasz',
+      at,
+    });
+    await service.exportPack('INC-412', 'acc-tomasz', { idempotencyKey: key() });
+    expect(reports.at(-1)?.banner).toMatch(/^DEMO DATA\./);
   });
 
   it('says where the Confluence record stands, for the head it reads', async () => {
@@ -305,16 +323,23 @@ describe('EvidenceService.verify (F7 V6)', () => {
             : event,
         ),
     };
-    const check = await evidence(harness, COMPLIANCE, { incidents: tampered }).service.verify(
-      'INC-412',
-      'acc-tomasz',
-    );
+    const logger = { error: vi.fn() };
+    const check = await evidence(harness, COMPLIANCE, {
+      incidents: tampered,
+      logger,
+    }).service.verify('INC-412', 'acc-tomasz');
     expect(check).toEqual({
       status: 'broken',
       events: 6,
       brokenAt: 3,
       reason: 'hash_mismatch',
       verifiedAt: NOW,
+    });
+    // Stored evidence changed: every caller, the panel or the agent, raises the alert (F7 V7).
+    expect(logger.error).toHaveBeenCalledWith('evidence.chain_broken', {
+      component: 'evidence',
+      issueKey: 'INC-412',
+      outcome: 'hash_mismatch',
     });
   });
 

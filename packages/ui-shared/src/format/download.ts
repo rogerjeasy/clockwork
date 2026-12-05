@@ -10,6 +10,11 @@ export function fileUrl(file: ServerFile): string {
   return URL.createObjectURL(new Blob([bytes], { type: file.mediaType }));
 }
 
+/** A blob URL for text built in the page, such as a CSV report; the caller revokes it. */
+export function textFileUrl(text: string, mediaType: string): string {
+  return URL.createObjectURL(new Blob([text], { type: mediaType }));
+}
+
 /**
  * Hands the file to the browser. Forge's iframe allows downloads a click starts
  * (F5.2 spike), so this runs in the click's own task or right after its request.

@@ -1,4 +1,5 @@
-import { Stack } from '@atlaskit/primitives/compiled';
+import { Stack, Text } from '@atlaskit/primitives/compiled';
+import SectionMessage from '@atlaskit/section-message';
 import {
   panelModalResultSchema,
   type Board as BoardData,
@@ -83,6 +84,15 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
         />
       )}
       {notice !== null && <Notice text={notice} onDismiss={onDismissNotice} />}
+      {board.closedWithOpen && (
+        <SectionMessage
+          appearance="warning"
+          title={PANEL_COPY.closedWithOpen.title}
+          headingLevel="h3"
+        >
+          <Text as="p">{PANEL_COPY.closedWithOpen.body(board.closedWithOpen.open)}</Text>
+        </SectionMessage>
+      )}
       <SummaryStrip
         board={board}
         rows={rows}

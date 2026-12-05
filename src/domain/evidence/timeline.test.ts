@@ -97,6 +97,28 @@ describe('timelineEntry', () => {
     ]);
   });
 
+  it('shows the event time a decision states, which its clocks run from (ADR-42)', () => {
+    const entry = describe1({
+      kind: 'decision',
+      rationale: '',
+      decision: {
+        id: 'd1',
+        regimeId: 'au-ransomware',
+        entityIds: [],
+        kind: 'classification',
+        outcome: 'payment_made',
+        decidedAt: AT,
+        occurredAt: '2026-11-13T22:00:00.000Z',
+        decidedBy: 'acc-t',
+      },
+    });
+    expect(entry.title).toBe('AU Ransom: Ransomware payment made');
+    expect(entry.details).toEqual([
+      { kind: 'text', label: 'Decision', text: 'Classification' },
+      { kind: 'instant', label: 'Event time stated', at: '2026-11-13T22:00:00.000Z' },
+    ]);
+  });
+
   it('names a decision on a regime this version no longer has by its ids, without basis or rationale', () => {
     const entry = describe1({
       kind: 'decision',
@@ -113,6 +135,55 @@ describe('timelineEntry', () => {
     });
     expect(entry.title).toBe('retired: material');
     expect(entry.details).toEqual([{ kind: 'text', label: 'Decision', text: 'Materiality' }]);
+  });
+
+  it('describes a law-enforcement pause with its statement, its period and the notices paused with it', () => {
+    const entry = describe1(
+      {
+        kind: 'pause',
+        pause: {
+          id: 'p1',
+          obligationKey: DORA,
+          pausedAt: AT,
+          resumedAt: null,
+          reason: 'FBI request',
+          statement: 'written',
+          until: '2026-12-14T01:44:00.000Z',
+        },
+        also: [
+          {
+            id: 'p2',
+            obligationKey: 'np:us-hipaa:hhs',
+            pausedAt: AT,
+            resumedAt: null,
+            reason: 'FBI request',
+          },
+        ],
+      },
+      'clock.paused',
+    );
+    expect(entry.details).toEqual([
+      { kind: 'instant', label: 'Paused at', at: AT },
+      { kind: 'text', label: 'Reason', text: 'FBI request' },
+      { kind: 'text', label: 'Law-enforcement statement', text: 'Written' },
+      { kind: 'instant', label: 'Until', at: '2026-12-14T01:44:00.000Z' },
+      { kind: 'text', label: 'Also paused', text: 'np:us-hipaa:hhs' },
+    ]);
+    const resumed = describe1(
+      {
+        kind: 'resume',
+        pauseId: 'p1',
+        obligationKey: DORA,
+        resumedAt: AT,
+        also: [{ pauseId: 'p2', obligationKey: 'np:us-hipaa:hhs' }],
+      },
+      'clock.resumed',
+    );
+    expect(resumed.details).toContainEqual({
+      kind: 'text',
+      label: 'Also resumed',
+      text: 'np:us-hipaa:hhs',
+    });
   });
 
   it('marks a reviewed basis as reviewed, and an outcome the regime does not name by its id', () => {
@@ -524,6 +595,25 @@ describe('timelineEntry', () => {
       details: [
         { kind: 'text', label: 'Reason', text: 'The time limit was reached' },
         { kind: 'instant', label: 'Ended (real time)', at: AT },
+      ],
+    });
+  });
+  it('says plainly that a demo incident is demo data, who loaded it and what it is (F12)', () => {
+    const entry = describe1(
+      {
+        kind: 'demo_marked',
+        demo: { story: 'northwind', role: 'history_major', requestedBy: 'acc-admin', at: AT },
+      },
+      'demo.marked',
+      'acc-app',
+    );
+    expect(entry).toMatchObject({
+      category: 'other',
+      title: 'Demo data: this incident was created by the Northwind demo',
+      details: [
+        { kind: 'text', label: 'Demo incident', text: 'A past incident: DORA major, reported' },
+        { kind: 'people', label: 'Demo loaded by', accountIds: ['acc-admin'] },
+        { kind: 'text', label: 'Note' },
       ],
     });
   });

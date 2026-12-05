@@ -20,6 +20,8 @@ export interface RequestContext {
   readonly accountId: string | undefined;
   /** The issue the module is rendered on. Throws when the module has none. */
   issueKey(): string;
+  /** The issue the module is rendered on, or null when it has none. */
+  currentIssue(): string | null;
   /** The project the module is rendered in. Throws when the module has none. */
   projectKey(): string;
   /** The project page's project; null on any other page, such as the global page. */
@@ -43,6 +45,7 @@ export function parseRequestContext(raw: unknown): RequestContext {
       if (key === undefined) throw new ValidationError('This action needs an issue.');
       return key;
     },
+    currentIssue: () => extension?.issue?.key ?? null,
     projectKey,
     pageProject: () => (extension?.type === 'jira:projectPage' ? projectKey() : null),
   };

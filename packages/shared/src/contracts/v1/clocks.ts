@@ -26,6 +26,15 @@ export const pauseClock = defineContract({
     obligationKey: obligationKeySchema,
     expectedDueAt: utcInstantSchema,
     reason: reasonSchema,
+    /**
+     * The law-enforcement statement the pause rests on (45 CFR 164.412,
+     * ADR-41): an oral one ends by itself after the rule's limit; a written
+     * one at `until`, the end of the period it states, which it requires.
+     */
+    statement: z.enum(['oral', 'written']).optional(),
+    until: utcInstantSchema.optional(),
+    /** Pause every running notice of the same regime and entity with it. */
+    together: z.boolean().optional(),
     idempotencyKey: idempotencyKeySchema,
   }),
   output: boardSchema,
@@ -38,6 +47,8 @@ export const resumeClock = defineContract({
   action: 'resume',
   input: z.strictObject({
     obligationKey: obligationKeySchema,
+    /** Resume every paused notice of the same regime and entity with it (ADR-41). */
+    together: z.boolean().optional(),
     idempotencyKey: idempotencyKeySchema,
   }),
   output: boardSchema,

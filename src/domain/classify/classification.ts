@@ -9,7 +9,7 @@ import {
 } from '@clockwork/shared/rules';
 import { applicability, evaluate, type EvaluateInput } from '../evaluate';
 import type { Hasher } from '../evidence/chain';
-import type { Counterpart } from '../obligations/view';
+import type { Counterpart, ObligationView } from '../obligations/view';
 import { entityFacts, evaluatePredicate } from '../rules/predicate';
 import { assess, type Assessment } from './assess';
 import {
@@ -137,7 +137,22 @@ export interface ClockStart {
   readonly entityId: string;
   readonly label: string;
   readonly counterpart: string;
+  /**
+   * For a regime that counts from a time the decision states (ADR-42), the
+   * latest the deadline can be, as if the event happened now.
+   */
   readonly dueAt: string;
+  /** The clock runs from the time stated, not the decision: its length, where it is in hours. */
+  readonly stated?: { readonly hours: number | null };
+}
+
+/** The decision clock of a regime that counts from a stated time, as the preview names it. */
+function statedClock(regime: Regime, obligation: ObligationView): ClockStart['stated'] {
+  const clock = regime.trigger.event_time
+    ? obligation.clocks.find((candidate) => candidate.anchor.event === 'decision')
+    : undefined;
+  if (!clock) return undefined;
+  return { hours: clock.duration.unit === 'hours' ? clock.duration.amount : null };
 }
 
 function counterpartName(counterpart: Counterpart): string {
@@ -165,14 +180,15 @@ export function previewDecision(
       ],
     },
   });
-  return obligations.flatMap((obligation) =>
-    obligation.regime.id === decision.regimeId &&
-    obligation.entityId !== null &&
-    decision.entityIds.includes(obligation.entityId) &&
-    obligation.decision?.id === 'preview' &&
-    obligation.state !== 'not_required' &&
-    obligation.startedAt !== null &&
-    obligation.dueAt !== null
+  return obligations.flatMap((obligation) => {
+    const stated = statedClock(regime, obligation);
+    return obligation.regime.id === decision.regimeId &&
+      obligation.entityId !== null &&
+      decision.entityIds.includes(obligation.entityId) &&
+      obligation.decision?.id === 'preview' &&
+      obligation.state !== 'not_required' &&
+      obligation.startedAt !== null &&
+      obligation.dueAt !== null
       ? [
           {
             obligationKey: obligation.key,
@@ -180,8 +196,9 @@ export function previewDecision(
             label: obligation.label,
             counterpart: counterpartName(obligation.counterpart),
             dueAt: obligation.dueAt,
+            ...(stated && { stated }),
           },
         ]
-      : [],
-  );
+      : [];
+  });
 }

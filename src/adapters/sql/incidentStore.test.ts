@@ -80,6 +80,29 @@ describe('SqlIncidentStore.load', () => {
     });
   });
 
+  it('keeps the event time a decision states, the anchor of its clocks (ADR-42)', async () => {
+    const paid: RecordChange = {
+      kind: 'decision',
+      rationale: 'Paid',
+      decision: {
+        ...record,
+        regimeId: 'au-ransomware',
+        outcome: 'payment_made',
+        occurredAt: '2026-11-13T22:00:00.000Z',
+      },
+    };
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'decision.recorded',
+        payload_json: canonicalJson(paid),
+        hash: 'a'.repeat(64),
+      },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.records.decisions[0]?.occurredAt).toBe('2026-11-13T22:00:00.000Z');
+  });
+
   it('reports the escalations already recorded, so the tick never chases twice', async () => {
     const escalation = {
       kind: 'escalation',
@@ -405,6 +428,25 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.requests).toEqual([{ ...requested.request, notified: false }]);
   });
 
+  it('says whether the demo seed made the incident, from its chain (F12)', async () => {
+    const mark = {
+      kind: 'demo_marked',
+      demo: {
+        story: 'northwind',
+        role: 'live',
+        requestedBy: 'acc-admin',
+        at: '2026-12-05T10:00:00.000Z',
+      },
+    };
+    const { client } = scripted([
+      { seq: '1', type: 'demo.marked', payload_json: canonicalJson(mark), hash: 'a'.repeat(64) },
+    ]);
+    await expect(store(client).load('10042')).resolves.toMatchObject({ demo: true });
+    await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({
+      demo: false,
+    });
+  });
+
   it('has no affected services until someone records them', async () => {
     await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({
       affected: null,
@@ -430,6 +472,18 @@ describe('SqlIncidentStore.load', () => {
       },
     ],
     ['a row without the stored shape', { seq: 1 }],
+    [
+      'a stated event time that is not an instant',
+      {
+        seq: '1',
+        type: 'decision.recorded',
+        payload_json: canonicalJson({
+          ...decision,
+          decision: { ...record, occurredAt: 'yesterday evening' },
+        }),
+        hash: 'a'.repeat(64),
+      },
+    ],
   ])('refuses to show records from %s', async (_label, row) => {
     await expect(store(scripted([row]).client).load('10042')).rejects.toBeInstanceOf(
       IntegrityError,
@@ -561,6 +615,55 @@ describe('SqlIncidentStore.loadMany', () => {
     await expect(
       store(scripted([row('99999', 1)]).client).loadMany(['10042']),
     ).rejects.toBeInstanceOf(IntegrityError);
+  });
+});
+
+describe('SqlIncidentStore.loadReports (F11)', () => {
+  const row = (issueId: string, seq: number) => ({
+    issue_id: issueId,
+    seq: String(seq),
+    type: 'decision.recorded',
+    payload_json: canonicalJson(decision),
+    hash: String(seq).repeat(64).slice(0, 64),
+  });
+  const REPORT_TYPES = [
+    'decision.recorded',
+    'clock.paused',
+    'clock.resumed',
+    'clock.extended',
+    'obligation.added',
+    'obligation.submitted',
+    'draft.approved',
+    'draft.approval_withdrawn',
+    'approval.requested',
+    'approval.request_unposted',
+  ];
+
+  it('reads only the events a report folds, never a saved notice’s text, in the order asked', async () => {
+    const { client, calls } = scripted([row('10042', 1), row('10050', 1)]);
+    const [first, second, third] = await store(client).loadReports(['10042', '10050', '10077']);
+    expect(first?.records.decisions).toEqual([record]);
+    expect(second?.records.decisions).toEqual([record]);
+    expect(third).toEqual({
+      records: expect.objectContaining({ decisions: [] }) as unknown,
+      approvals: [],
+      requests: [],
+    });
+    expect(calls).toEqual([
+      {
+        query: `SELECT issue_id, seq, type, payload_json, hash FROM incident_event WHERE issue_id IN (?, ?, ?) AND type IN (${REPORT_TYPES.map(() => '?').join(', ')}) ORDER BY issue_id, seq`,
+        params: ['10042', '10050', '10077', ...REPORT_TYPES],
+      },
+    ]);
+    expect(calls[0]?.params).not.toContain('draft.saved');
+  });
+
+  it('reads in chunks of 50 incidents, and asks nothing for none', async () => {
+    const ids = Array.from({ length: 60 }, (_, i) => String(10_000 + i));
+    const { client, calls } = scripted([], []);
+    await expect(store(client).loadReports(ids)).resolves.toHaveLength(60);
+    expect(calls.map((call) => call.params.length - REPORT_TYPES.length)).toEqual([50, 10]);
+    expect(await store(scripted().client).loadReports([])).toEqual([]);
   });
 });
 

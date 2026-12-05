@@ -35,6 +35,7 @@ export const PANEL_COPY = {
     extend: 'Record extension',
     pause: 'Pause clock',
     resume: 'Resume clock',
+    writtenStatement: 'Record written statement',
     decide: 'Decide',
     changeDecision: 'Change decision',
     recordSubmission: 'Record submission',
@@ -53,6 +54,7 @@ export const PANEL_COPY = {
       `Filed without the approval of ${roles}: ${reason}`,
     relief: (at: string) => `May be met by ${at} (closed-day relief)`,
     paused: (at: string) => `Paused since ${at}`,
+    pausedUntil: (at: string, ends: string) => `Paused since ${at}; runs again ${ends}`,
     missed: 'Deadline passed before the downgrade',
     manual: 'Added by hand',
     submitted: (at: string, channel: string, reference: string | null, by: string) =>
@@ -64,6 +66,12 @@ export const PANEL_COPY = {
     skip: 'Skip to the clock list',
     now: 'Now',
     marker: (what: string, at: string) => `${what}, due ${at}. Go to this clock.`,
+  },
+  // F11 soft guard: the incident moved to a Done status with obligations still owed.
+  closedWithOpen: {
+    title: 'This incident is closed in Jira, but its obligations are not',
+    body: (open: number) =>
+      `${open === 1 ? '1 regulatory obligation still needs' : `${String(open)} regulatory obligations still need`} a decision or a submission. Closing the incident stops no clock; they keep counting down below.`,
   },
   degraded: {
     peopleTitle: 'Names are not available to you',
@@ -107,6 +115,12 @@ export const PANEL_COPY = {
       recordedAt: 'Recorded at',
       actingAs: (role: string) => `You, as ${role}`,
       confirm: 'Record decision',
+      eventTime: 'Clocks run from',
+      eventFuture: 'This time is in the future. Enter when it happened.',
+      eventBeforeLogged:
+        'This is before the incident was logged in Jira. If that is when it happened, keep it: the clocks run from this time, so the deadline is earlier.',
+      eventLater: (at: string) =>
+        `The clocks already run from ${at}, the earliest time stated. A later time is recorded but does not move them; only an earlier one does.`,
     },
     extend: {
       title: 'Record an extension',
@@ -126,6 +140,22 @@ export const PANEL_COPY = {
       confirm: 'Pause clock',
       resumeConfirm: 'Resume clock',
       obligation: 'Obligation',
+      // A law-enforcement delay (45 CFR 164.412, ADR-41).
+      writtenTitle: 'Record a written statement',
+      writtenConfirm: 'Record statement',
+      statement: EVIDENCE_COPY.detail.statement,
+      oral: 'Oral statement',
+      written: 'Written statement',
+      oralHelp: (days: number) =>
+        `An oral statement delays the notices for at most ${String(days)} days, unless a written statement follows within them (164.412(b)). Name the official and the agency in the reason.`,
+      until: 'The period the written statement gives ends',
+      untilPast: 'The period must end in the future.',
+      together: (n: number) =>
+        `Pause the other ${String(n)} running ${n === 1 ? 'notice' : 'notices'} of this breach too`,
+      togetherHelp: 'A law-enforcement delay applies to every notice of the breach (164.412).',
+      resumeTogether: (n: number) =>
+        `Resume the other ${String(n)} paused ${n === 1 ? 'notice' : 'notices'} of this breach too`,
+      also: 'Also',
     },
     submission: {
       title: 'Record a submission',

@@ -19,12 +19,19 @@ import type {
 /** One recorded fact, each a legal action with its own evidence event. */
 export type RecordChange =
   | { readonly kind: 'decision'; readonly decision: Decision; readonly rationale: string }
-  | { readonly kind: 'pause'; readonly pause: Pause }
+  | {
+      readonly kind: 'pause';
+      readonly pause: Pause;
+      /** The regime's other notices paused with it, in one legal act (164.412, ADR-41). */
+      readonly also?: readonly Pause[] | undefined;
+    }
   | {
       readonly kind: 'resume';
       readonly pauseId: string;
       readonly obligationKey: string;
       readonly resumedAt: string;
+      readonly also?:
+        readonly { readonly pauseId: string; readonly obligationKey: string }[] | undefined;
     }
   | { readonly kind: 'extension'; readonly extension: Extension }
   | { readonly kind: 'manual'; readonly manual: ManualObligation }
@@ -112,7 +119,25 @@ export type RecordChange =
       /** The drill ended: its virtual time stands still from then on. */
       readonly kind: 'drill_ended';
       readonly end: DrillEnd;
+    }
+  | {
+      /**
+       * The first event of an incident the demo seed created (F12, ADR-38): its
+       * whole record is demo data, in the chain itself, so taking a Jira label
+       * off can never make a fictional incident read as a real one.
+       */
+      readonly kind: 'demo_marked';
+      readonly demo: DemoMark;
     };
+
+/** Which demo incident this is, and who asked for the demo (F12). */
+export interface DemoMark {
+  readonly story: 'northwind';
+  readonly role: 'live' | 'history_major' | 'history_minor';
+  /** The Jira admin who loaded the demo. */
+  readonly requestedBy: string;
+  readonly at: string;
+}
 
 /** An evidence pack taken out of Clockwork (F7 P4), recorded once the pack is built. */
 export interface EvidencePackExport {
@@ -143,6 +168,7 @@ export const EVENT_TYPE = {
   pack_exported: 'evidence.pack_exported',
   drill_started: 'drill.started',
   drill_ended: 'drill.ended',
+  demo_marked: 'demo.marked',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -159,15 +185,18 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
         decisions.push(change.decision);
         break;
       case 'pause':
-        pauses.push(change.pause);
+        pauses.push(change.pause, ...(change.also ?? []));
         break;
-      case 'resume': {
-        const index = pauses.findIndex((pause) => pause.id === change.pauseId);
-        const paused = pauses[index];
-        // Only the first resume counts: a repeated one cannot move a recorded pause.
-        if (paused?.resumedAt === null) pauses[index] = { ...paused, resumedAt: change.resumedAt };
+      case 'resume':
+        for (const { pauseId } of [change, ...(change.also ?? [])]) {
+          const index = pauses.findIndex((pause) => pause.id === pauseId);
+          const paused = pauses[index];
+          // Only the first resume counts: a repeated one cannot move a recorded pause.
+          if (paused?.resumedAt === null) {
+            pauses[index] = { ...paused, resumedAt: change.resumedAt };
+          }
+        }
         break;
-      }
       case 'extension':
         extensions.push(change.extension);
         break;
@@ -187,6 +216,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'approval_requested':
       case 'approval_request_unposted':
       case 'pack_exported':
+      case 'demo_marked':
         break;
       case 'drill_started':
         // Only the first start counts: a drill's timeline never moves once recorded.

@@ -1,6 +1,6 @@
+import { CLOCKWORK_LABELS } from '@clockwork/shared';
 import { route } from '@forge/api';
 import { z } from 'zod';
-import { DRILL_LABEL } from '../../domain/drill/scenarios';
 import { IntegrityError, UpstreamUnavailable } from '../../platform/errors';
 import type { DrillIncidentFinder } from '../../ports/drillIncidentFinder';
 import { ensureOk, readJson, requestWithRetry, type RetryOptions } from '../http';
@@ -38,7 +38,7 @@ export function createDrillIncidentFinder(deps: {
     async find(projectKey, drillId) {
       if (!PROJECT_KEY.test(projectKey)) throw new IntegrityError();
       const request = {
-        jql: `project = "${projectKey}" AND labels = "${DRILL_LABEL}" ORDER BY created DESC`,
+        jql: `project = "${projectKey}" AND labels = "${CLOCKWORK_LABELS.drill}" ORDER BY created DESC`,
         fields: ['summary'],
         properties: [DRILL_PROPERTY],
         maxResults: NEWEST,

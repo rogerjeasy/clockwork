@@ -35,6 +35,21 @@ export class PermissionError extends AppError {
   }
 }
 
+/**
+ * A Rovo or MCP client may not act as the user yet: Forge refused its asUser()
+ * call until the user grants consent (Forge MCP known issue).
+ */
+export class ConsentRequired extends AppError {
+  constructor(options?: { cause?: unknown }) {
+    super(
+      'CONSENT_REQUIRED',
+      'Clockwork cannot read Jira as you from this client yet, because your consent is missing. Disconnect and reconnect the client to Clockwork, approve the consent screen, then check that Clockwork is listed under Connected apps in your Atlassian account settings. Clockwork never answers as itself instead.',
+      false,
+      options,
+    );
+  }
+}
+
 export class NotFoundError extends AppError {
   constructor(
     message = 'This item does not exist or you cannot see it.',

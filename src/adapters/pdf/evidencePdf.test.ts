@@ -7,6 +7,7 @@ import { createEvidencePdf } from './evidencePdf';
 const report = (overrides: Partial<EvidenceReport> = {}): EvidenceReport => ({
   title: 'Evidence record · INC-412',
   issueKey: 'INC-412',
+  banner: null,
   generatedAt: '2026-11-14T06:00:00.000Z',
   meta: [
     ['Incident', 'INC-412 · Card payments failing at checkout'],
@@ -73,6 +74,13 @@ describe('EvidencePdf (F7 P2)', () => {
     expect(approximated).toBe(true);
     expect(pages.join('\n')).toContain('Lukasz Zielinski');
     expect(pages.at(-1)).toContain('evidence-log.json has the exact text');
+  });
+
+  it('heads a demo incident’s record with the demo banner (F12)', async () => {
+    const banner = 'DEMO DATA. This incident is fictional.';
+    const [first = ''] = await pagesText((await renderer.recordPdf(report({ banner }))).bytes);
+    expect(first.indexOf(banner)).toBeGreaterThan(first.indexOf('Evidence record · INC-412'));
+    expect(first.indexOf(banner)).toBeLessThan(first.indexOf('Incident: INC-412'));
   });
 
   it('says when there is nothing in a section', async () => {

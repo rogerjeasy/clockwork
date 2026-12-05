@@ -11,6 +11,8 @@ import {
   type DraftsView,
   contracts,
   type OutputOf,
+  portfolioViewSchema,
+  type PortfolioView,
 } from '@clockwork/shared';
 import raw from './boards.json';
 import rawClassify from './classify.json';
@@ -18,8 +20,10 @@ import rawImpacts from './impacts.json';
 import rawWalls from './walls.json';
 import rawDrafts from './drafts.json';
 import rawSettings from './settings.json';
+import rawSeed from './seed.json';
 import rawEvidence from './evidence.json';
 import rawDrills from './drills.json';
+import rawPortfolio from './portfolio.json';
 
 // Boards produced by the real engine (src/services/clocks/uiFixtures.test.ts),
 // validated against the contract so a fixture can never drift from it.
@@ -53,6 +57,17 @@ export const BOARDS = {
   readOnly: parse(raw.readOnly),
   /** A DORA drill at 60× (F10), 4 real minutes in: decided major, its notice due in 2 virtual hours. */
   drill: parse(raw.drill),
+  // US regimes (ADR-41).
+  /** Northwind Holdings also under NYDFS, HIPAA and CIRCIA (pending), nothing decided. */
+  us: parse(raw.us),
+  /** NYDFS and HIPAA decided; an extortion payment made at 11:30 New York time, recorded later. */
+  usPayment: parse(raw.usPayment),
+  /** Seven entities under the UK, Canadian, Singaporean, Indian and Australian regimes, 30 minutes after awareness (ADR-42). */
+  international: parse(raw.international),
+  /** A ransomware payment stated at 23:00 UTC on 18 Nov and recorded on the 20th: its 72 hours run from the payment. */
+  ransomPaid: parse(raw.ransomPaid),
+  /** The submitted incident moved to Resolved in Jira while obligations are still owed (F11). */
+  resolvedOpen: parse(raw.resolvedOpen),
 } as const;
 
 // Impact views produced by the real resolver (src/services/impact/uiFixtures.test.ts).
@@ -91,6 +106,8 @@ export const CLASSIFY = {
   readOnly: parseClassify(rawClassify.readOnly),
   /** A site with no entity profile. */
   noProfile: parseClassify(rawClassify.noProfile),
+  /** The international profile (ADR-42): a ransomware payment report counts from the time stated. */
+  international: parseClassify(rawClassify.international),
 } as const;
 
 // Walls produced by the real service (src/services/wall/uiFixtures.test.ts).
@@ -196,13 +213,28 @@ export const SETTINGS = {
     /** The same before the site has an entity profile. */
     none: output('v1.regimes.list', rawSettings.regimes.none),
     /** DORA: a checklist, a backstop, notices that wait on each other, closed-day relief. */
-    dora: output('v1.regimes.get', rawSettings.regimes.dora),
+    dora: output('v2.regimes.get', rawSettings.regimes.dora),
     /** GDPR: a judgement checklist and a notice to a party, the data subjects. */
-    gdpr: output('v1.regimes.get', rawSettings.regimes.gdpr),
+    gdpr: output('v2.regimes.get', rawSettings.regimes.gdpr),
     /** SEC: business days, a time of day, the parent entity. */
-    sec: output('v1.regimes.get', rawSettings.regimes.sec),
+    sec: output('v2.regimes.get', rawSettings.regimes.sec),
     /** UK FCA/PRA: not yet in force, nothing modelled. */
-    fca: output('v1.regimes.get', rawSettings.regimes.fca),
+    // US regimes (ADR-41), for a profile whose US parent they cover.
+    /** Every regime, with NYDFS, HIPAA and CIRCIA covering Northwind Holdings. */
+    us: output('v1.regimes.list', rawSettings.regimes.us),
+    /** NYDFS 500.17(a): a checklist any one limb meets, 72 hours from the determination. */
+    nydfs: output('v2.regimes.get', rawSettings.regimes.nydfs),
+    /** NYDFS 500.17(c): a dated event, the extortion payment, and two notices from it. */
+    nydfsPayment: output('v2.regimes.get', rawSettings.regimes.nydfsPayment),
+    /** HIPAA: notices scoped by role, an annual log counted from the year end, pauses. */
+    hipaa: output('v2.regimes.get', rawSettings.regimes.hipaa),
+    /** CIRCIA: awaiting its final rule, starting no clocks. */
+    circia: output('v2.regimes.get', rawSettings.regimes.circia),
+    fca: output('v2.regimes.get', rawSettings.regimes.fca),
+    /** Australia SOCI (ADR-42): three outcomes, a judgement checklist that suggests one. */
+    soci: output('v2.regimes.get', rawSettings.regimes.soci),
+    /** Australian ransomware payment report (ADR-42): clocks from a time the decision states. */
+    ransomware: output('v2.regimes.get', rawSettings.regimes.ransomware),
   },
   catalogue: {
     /** The Northwind catalogue, from before the change history, seen by an Account Owner. */
@@ -221,6 +253,32 @@ export const SETTINGS = {
 } as const;
 
 // Evidence views produced by the real service (src/services/evidence/uiFixtures.test.ts).
+// The Northwind demo on the Setup page (src/services/seed/uiFixtures.test.ts).
+export const SEED = {
+  /** Never loaded. */
+  none: output('v1.seed.get', rawSeed.seed.none),
+  /** Just started. */
+  queued: output('v1.seed.get', rawSeed.seed.queued),
+  /** Four steps done, the live incident next. */
+  running: output('v1.seed.get', rawSeed.seed.running),
+  /** Loaded, every step done. */
+  done: output('v1.seed.get', rawSeed.seed.done),
+  /** Loaded on a project with no service desk and no Confluence. */
+  attention: output('v1.seed.get', rawSeed.seed.attention),
+  /** Stopped at the roles step. */
+  failed: output('v1.seed.get', rawSeed.seed.failed),
+  /** Removed again; the profile stays. */
+  removed: output('v1.seed.get', rawSeed.seed.removed),
+  setup: {
+    /** A fresh site with no incident project. */
+    noProject: output('v2.setup.get', rawSeed.setup.noProject),
+    /** A fresh site with the INC incident project. */
+    project: output('v2.setup.get', rawSeed.setup.project),
+    /** Jira would not list its projects. */
+    unavailable: output('v2.setup.get', rawSeed.setup.unavailable),
+  },
+};
+
 export const EVIDENCE = {
   /** INC-412 from awareness to the DORA initial notification filed at 05:40, as Tomasz sees it. */
   full: output('v1.evidence.get', rawEvidence.full),
@@ -248,4 +306,26 @@ export const DRILLS = {
   noProfile: output('v1.drills.list', rawDrills.noProfile),
   /** What starting the ransomware drill answers. */
   started: output('v1.drills.start', rawDrills.started),
+} as const;
+
+// Portfolios produced by the real service (src/services/portfolio/uiFixtures.test.ts).
+const parsePortfolio = (value: unknown): PortfolioView => portfolioViewSchema.parse(value);
+
+export const PORTFOLIO = {
+  /**
+   * The last 90 days for an Executive: INC-412 (demo) filed on time, INC-398
+   * filed late without approval, INC-301 undecided and overdue, INC-288 not
+   * notifiable; one drill left out.
+   */
+  demo: parsePortfolio(rawPortfolio.demo),
+  /** The same incidents for an Auditor on the INC project only. */
+  projects: parsePortfolio(rawPortfolio.projects),
+  /** More incidents than one report counts. */
+  truncated: parsePortfolio(rawPortfolio.truncated),
+  /** One incident, found not notifiable: nothing filed, nothing approved, nothing triggered. */
+  quiet: parsePortfolio(rawPortfolio.quiet),
+  /** No incident in the period. */
+  empty: parsePortfolio(rawPortfolio.empty),
+  /** A site with no entity profile. */
+  noProfile: parsePortfolio(rawPortfolio.noProfile),
 } as const;

@@ -3,11 +3,13 @@ import {
   type OutputOf,
   type RecordSiteView,
   type RoleMapping,
+  type SiteView,
 } from '@clockwork/shared';
 import type { Regime } from '@clockwork/shared/rules';
 import { heldBy } from '../../domain/access/roles';
 import { entityReadiness } from '../../domain/profile/readiness';
 import type { ImpactCataloguePort } from '../../ports/impactCatalogue';
+import type { IncidentProjectRef } from '../../ports/incidentCreator';
 import type { ProfileStorePort } from '../../ports/profileStore';
 import type { SettingStore } from '../../ports/settings';
 import { readinessView } from '../profile/views';
@@ -23,6 +25,20 @@ export interface SetupServiceDeps {
   readonly now: () => string;
   /** Where the Confluence record stands (F7 C9); absent where it is not wired. */
   readonly record?: () => Promise<RecordSiteView>;
+  /** The Jira Service Management projects with an Incident work type (F12), read as the admin. */
+  readonly incidentProjects?: () => Promise<readonly IncidentProjectRef[]>;
+}
+
+const MAX_PROJECTS = 50;
+
+/** The site's incident projects; `unavailable` when Jira would not list them, so the page still loads. */
+async function siteView(read: () => Promise<readonly IncidentProjectRef[]>): Promise<SiteView> {
+  try {
+    const projects = await read();
+    return { projects: 'read', incidentProjects: projects.slice(0, MAX_PROJECTS) };
+  } catch {
+    return { projects: 'unavailable', incidentProjects: [] };
+  }
 }
 
 export interface SetupService {
@@ -34,12 +50,13 @@ export function createSetupService(deps: SetupServiceDeps): SetupService {
   return {
     async get() {
       const now = deps.now();
-      const [profile, mapping, catalogue, record] = await Promise.all([
+      const [profile, mapping, catalogue, record, site] = await Promise.all([
         deps.profiles.current(),
         deps.mapping.current(),
         deps.catalogue.get(),
         // The rest of the page never waits on Confluence failing: the card is left out.
         deps.record?.().catch(() => undefined),
+        deps.incidentProjects && siteView(deps.incidentProjects),
       ]);
       const entities = profile?.doc.entities ?? [];
       const readiness = entities.map((entity) =>
@@ -73,6 +90,7 @@ export function createSetupService(deps: SetupServiceDeps): SetupService {
         },
         regimes: deps.regimes.map(regimeSummary),
         ...(record && { record }),
+        ...(site && { site }),
       };
     },
   };

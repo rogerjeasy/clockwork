@@ -28,6 +28,16 @@ describe('parseRequestContext', () => {
     expect(() => ctx.issueKey()).toThrow(ValidationError);
   });
 
+  it('answers null, not an error, when asked for the current issue on a module without one', () => {
+    expect(parseRequestContext({ accountId: 'a-1' }).currentIssue()).toBeNull();
+    expect(
+      parseRequestContext({
+        accountId: 'a-1',
+        extension: { issue: { key: 'INC-7' } },
+      }).currentIssue(),
+    ).toBe('INC-7');
+  });
+
   it('reads the project the module is rendered in', () => {
     const ctx = parseRequestContext({
       accountId: 'a-1',

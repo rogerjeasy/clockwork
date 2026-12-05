@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "uk-nis-rdsp",
+  "version": "2026.12",
+  "name": "UK NIS Regulations: relevant digital service provider incident notification",
+  "short_name": "UK NIS RDSP",
+  "jurisdiction": "UK",
+  "effective_from": "2018-05-10",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "reg12-3",
+      "ref": "Network and Information Systems Regulations 2018 (SI 2018/506) reg. 12(3) and (4), as revised to 30 Sep 2026 (retrieved 5 Dec 2026)",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/12"
+    },
+    {
+      "id": "reg12-6",
+      "ref": "SI 2018/506 reg. 12(6) (72 hours after the provider is first aware)",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/12"
+    },
+    {
+      "id": "reg12-7",
+      "ref": "SI 2018/506 reg. 12(7) (parameters of a substantial impact)",
+      "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/12"
+    },
+    {
+      "id": "ico-thresholds",
+      "ref": "ICO, The guide to NIS: incident reporting, substantial-impact thresholds (retrieved 5 Dec 2026)",
+      "url": "https://ico.org.uk/for-organisations/the-guide-to-nis/incident-reporting/"
+    },
+    {
+      "id": "eu-151-art4",
+      "ref": "Retained Regulation (EU) 2018/151 Art. 4, omitted 12 Jan 2022 by SI 2021/1461",
+      "url": "https://www.legislation.gov.uk/eur/2018/151/article/4"
+    },
+    {
+      "id": "csr-bill",
+      "ref": "Cyber Security and Resilience (Network and Information Systems) Bill, HL Bill 62 cl. 15 (not law on 5 Dec 2026)",
+      "url": "https://bills.parliament.uk/bills/4035"
+    }
+  ],
+  "applicability": {
+    "all": [
+      { "fact": "entity.sectorTags", "op": "anyOf", "value": ["uk_nis_rdsp"] },
+      { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["UK"] }
+    ]
+  },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      {
+        "id": "substantial",
+        "label": "Substantial impact on the provision of the digital service",
+        "notifiable": true
+      },
+      { "id": "not_substantial", "label": "No substantial impact", "notifiable": false }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "user_hours",
+          "label": "Service unavailable for more than 750 000 user-hours in the UK",
+          "citation": "ico-thresholds",
+          "when": { "fact": "incident.ukUserHoursLost", "op": "gt", "value": 750000 }
+        },
+        {
+          "id": "data_users",
+          "label": "Loss of integrity, authenticity or confidentiality affecting more than 15 000 UK users",
+          "citation": "ico-thresholds",
+          "when": { "fact": "incident.ukUsersDataCompromised", "op": "gt", "value": 15000 }
+        },
+        {
+          "id": "public_risk",
+          "label": "Risk to public safety, public security or of loss of life",
+          "citation": "ico-thresholds",
+          "when": { "fact": "incident.publicSafetyRisk", "op": "eq", "value": true }
+        },
+        {
+          "id": "material_damage",
+          "label": "Material damage above GBP 850 000 to at least one UK user",
+          "citation": "ico-thresholds",
+          "when": { "fact": "incident.largestUserDamageGbp", "op": "gt", "value": 850000 }
+        }
+      ],
+      "rule": {
+        "any": [
+          { "test": "user_hours" },
+          { "test": "data_users" },
+          { "test": "public_risk" },
+          { "test": "material_damage" }
+        ]
+      },
+      "verdict": { "met": "substantial", "not_met": "not_substantial" },
+      "reading": "The Regulations name parameters, not thresholds (reg. 12(7)(a)): users affected, in particular those relying on the service for their own services; duration; geographical area; the extent of the disruption; and the impact on economic and societal activities. The tests here are the Information Commission's published thresholds, which providers must have regard to (reg. 12(7)(b)). Clockwork suggests \"no substantial impact\" only when none is met; weigh the parameters before you confirm it. The 72 hours run from when the provider is first aware that an incident has occurred.",
+      "notes": [
+        {
+          "text": "The duty applies only if the provider has access to information that lets it assess whether the impact is substantial.",
+          "citation": "reg12-3"
+        },
+        {
+          "text": "The EU thresholds of Regulation 2018/151 (5 million user-hours, 100 000 users, EUR 1 million) no longer apply in the UK.",
+          "citation": "eu-151-art4"
+        },
+        {
+          "text": "The Information Commission's guidance is under review after the Data (Use and Access) Act 2025; Clockwork follows the thresholds published on 5 Dec 2026.",
+          "citation": "ico-thresholds"
+        },
+        {
+          "text": "The Cyber Security and Resilience Bill would require an initial notification within 24 hours and a full notification within 72 hours, copied to the NCSC. It is not law on 5 Dec 2026; Clockwork ships it as a new rule version when it is in force.",
+          "citation": "csr-bill"
+        }
+      ]
+    }
+  },
+  "obligations": [
+    {
+      "kind": "notification",
+      "label": "NIS incident notification",
+      "counterpart": { "regulator": "ico" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_awareness",
+          "label": "72 h from awareness",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 72, "unit": "hours" },
+          "citation": "reg12-6"
+        }
+      ]
+    }
+  ]
+}

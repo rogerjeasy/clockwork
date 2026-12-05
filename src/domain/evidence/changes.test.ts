@@ -164,6 +164,44 @@ describe('foldChanges', () => {
     expect(records).toEqual(foldChanges([]));
   });
 
+  it('keeps the demo mark out of the records: it says what the incident is, not what happened', () => {
+    const records = foldChanges([
+      {
+        kind: 'demo_marked',
+        demo: {
+          story: 'northwind',
+          role: 'live',
+          requestedBy: 'acc-admin',
+          at: '2026-12-05T10:00:00.000Z',
+        },
+      },
+    ]);
+    expect(records).toEqual(foldChanges([]));
+  });
+
+  it('pauses and resumes every HIPAA notice together in one event each (164.412, ADR-41)', () => {
+    const individuals = {
+      ...pause,
+      obligationKey: 'h:us-hipaa:individuals',
+      statement: 'oral' as const,
+    };
+    const hhs = { ...individuals, id: 'p2', obligationKey: 'h:us-hipaa:hhs' };
+    const records = foldChanges([
+      { kind: 'pause', pause: individuals, also: [hhs] },
+      {
+        kind: 'resume',
+        pauseId: 'p1',
+        obligationKey: individuals.obligationKey,
+        resumedAt: '2026-11-27T15:00:00.000Z',
+        also: [{ pauseId: 'p2', obligationKey: hhs.obligationKey }],
+      },
+    ]);
+    expect(records.pauses).toEqual([
+      { ...individuals, resumedAt: '2026-11-27T15:00:00.000Z' },
+      { ...hhs, resumedAt: '2026-11-27T15:00:00.000Z' },
+    ]);
+  });
+
   it('ignores a resume for a pause it has not seen', () => {
     const records = foldChanges([
       { kind: 'resume', pauseId: 'p9', obligationKey: 'x', resumedAt: '2026-11-27T15:00:00.000Z' },
@@ -233,6 +271,7 @@ describe('EVENT_TYPE', () => {
       pack_exported: 'evidence.pack_exported',
       drill_started: 'drill.started',
       drill_ended: 'drill.ended',
+      demo_marked: 'demo.marked',
     });
   });
 });

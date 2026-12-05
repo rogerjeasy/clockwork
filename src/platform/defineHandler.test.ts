@@ -234,6 +234,7 @@ describe('createAuthorizer', () => {
       'evidence.view': deny,
       'evidence.export': deny,
       'drill.run': deny,
+      'portfolio.view': deny,
     });
     await expect(
       authorizer.can('incident.view', { accountId: 'a' }, { issueKey: 'INC-1' }),

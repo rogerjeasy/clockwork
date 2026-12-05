@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SAMPLE_BOARD } from '../testing/sampleBoard';
 import { SAMPLE_IMPACT } from '../testing/sampleImpact';
-import { contracts } from './registry';
+import { contracts } from './all';
 import { impactModalResultSchema, panelModalContextSchema } from './v1/modal';
 
 const KEY = '0f8fad5b-d9cb-469f-a165-70867728950e';

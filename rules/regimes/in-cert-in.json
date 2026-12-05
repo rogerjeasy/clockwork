@@ -1,0 +1,110 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "in-cert-in",
+  "version": "2026.12",
+  "name": "CERT-In cyber incident reporting",
+  "short_name": "CERT-In",
+  "jurisdiction": "IN",
+  "effective_from": "2022-06-27",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "direction-ii",
+      "ref": "CERT-In Directions No. 20(3)/2022-CERT-In of 28 Apr 2022 under s.70B(6) of the IT Act 2000, direction (ii): \"within 6 hours of noticing such incidents or being brought to notice about such incidents\" (retrieved 5 Dec 2026)",
+      "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+    },
+    {
+      "id": "annex-1",
+      "ref": "CERT-In Directions of 28 Apr 2022, Annexure I (types of cyber security incidents mandatorily to be reported)",
+      "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+    },
+    {
+      "id": "faq",
+      "ref": "CERT-In, FAQs on the Cyber Security Directions of 28 Apr 2022 (May 2022), Q13, Q24, Q26 and Q30",
+      "url": "https://www.cert-in.org.in/PDF/FAQs_on_CyberSecurityDirections_May2022.pdf"
+    },
+    {
+      "id": "direction-iv",
+      "ref": "CERT-In Directions of 28 Apr 2022, direction (iv) (logs for 180 days)",
+      "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+    }
+  ],
+  "applicability": { "fact": "entity.jurisdictions", "op": "anyOf", "value": ["IN"] },
+  "trigger": {
+    "decision_kind": "classification",
+    "outcomes": [
+      { "id": "reportable", "label": "Reportable cyber incident (Annexure I)", "notifiable": true },
+      { "id": "not_reportable", "label": "Not an Annexure I incident", "notifiable": false }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "listed_type",
+          "label": "The incident is one of the types listed in Annexure I",
+          "citation": "annex-1",
+          "when": {
+            "fact": "incident.certInIncidentTypes",
+            "op": "anyOf",
+            "value": [
+              "scanning",
+              "critical_compromise",
+              "unauthorised_access",
+              "defacement",
+              "malicious_code",
+              "server_attack",
+              "identity_theft",
+              "dos",
+              "critical_infrastructure",
+              "application_attack",
+              "data_breach",
+              "data_leak",
+              "iot",
+              "digital_payments",
+              "malicious_apps",
+              "fake_apps",
+              "social_media",
+              "cloud",
+              "emerging_tech",
+              "ai_ml"
+            ]
+          }
+        }
+      ],
+      "rule": { "test": "listed_type" },
+      "verdict": { "met": "reportable", "not_met": "not_reportable" },
+      "reading": "The Directions require every Annexure I incident to be reported within 6 hours of noticing it or being brought to notice of it. CERT-In's FAQ (Q30) lists criteria for the 6-hour expectation, such as severe incidents on public information infrastructure, data breaches and leaks, and incidents affecting human safety, but says it is not a legal document; Clockwork applies the 6 hours to every listed type. The Directions apply to any entity whatsoever, including those outside India serving users there (FAQ Q26).",
+      "notes": [
+        {
+          "text": "Report to CERT-In by email (incident@cert-in.org.in), phone (1800-11-4949) or fax (1800-11-6969). The CERT-In form is optional; the information can go in the message itself.",
+          "citation": "direction-ii"
+        },
+        {
+          "text": "Give the information available at the time; the rest may follow within reasonable time. Every entity that notices the incident must report it: the duty cannot be transferred and overrides confidentiality clauses.",
+          "citation": "faq"
+        },
+        {
+          "text": "Logs of all ICT systems are kept for a rolling 180 days and provided to CERT-In with the report or when it directs.",
+          "citation": "direction-iv"
+        }
+      ]
+    }
+  },
+  "obligations": [
+    {
+      "kind": "report",
+      "label": "Cyber incident report",
+      "counterpart": { "regulator": "cert_in" },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_notice",
+          "label": "6 h from noticing the incident",
+          "anchor": { "event": "awareness" },
+          "duration": { "amount": 6, "unit": "hours" },
+          "citation": "direction-ii"
+        }
+      ]
+    }
+  ]
+}

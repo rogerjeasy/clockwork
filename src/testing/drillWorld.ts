@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { vi } from 'vitest';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import type { ProjectAccess } from '../ports/access';
-import type { IncidentProject } from '../ports/incidentCreator';
+import type { IncidentProjectRef } from '../ports/incidentCreator';
 import type { CommentBody } from '../ports/comments';
 import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../domain/rules/builtin';
 import {
@@ -30,13 +30,13 @@ export const COMPLIANCE: ProjectAccess = {
 
 export interface DrillWorldOptions {
   readonly profile?: EntityProfile | null;
-  readonly projects?: readonly IncidentProject[];
+  readonly projects?: readonly IncidentProjectRef[];
   /** Whether the caller's name can be read. */
   readonly names?: boolean;
   readonly catalogue?: boolean;
 }
 
-const PROJECTS: readonly IncidentProject[] = [
+const PROJECTS: readonly IncidentProjectRef[] = [
   { key: 'INC', id: '10000', name: 'Incidents', issueTypeId: '10004' },
   { key: 'OPS', id: '10010', name: 'Operations', issueTypeId: '10020' },
 ];

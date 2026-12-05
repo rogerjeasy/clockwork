@@ -1,0 +1,9 @@
+{
+  "self": "https://example.atlassian.net/rest/api/3/user?accountId=712020:4a1c-app-clockwork",
+  "accountId": "712020:4a1c-app-clockwork",
+  "accountType": "app",
+  "displayName": "Clockwork",
+  "active": true,
+  "timeZone": "UTC",
+  "locale": "en_US"
+}

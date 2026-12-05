@@ -1,4 +1,10 @@
-import { LoadingSkeleton, PageShell, usePlatformContext, useRoute } from '@clockwork/ui-shared';
+import {
+  ErrorBoundary,
+  LoadingSkeleton,
+  PageShell,
+  usePlatformContext,
+  useRoute,
+} from '@clockwork/ui-shared';
 import { lazy, Suspense } from 'react';
 
 // One page renders per module, so each loads on its own (docs/standards/ui.md, "Performance").
@@ -22,9 +28,16 @@ const RegimesPage = lazy(() =>
 const DrillsPage = lazy(() =>
   import('./features/drills/DrillsPage').then((module) => ({ default: module.DrillsPage })),
 );
+const PortfolioPage = lazy(() =>
+  import('./features/portfolio/PortfolioPage').then((module) => ({
+    default: module.PortfolioPage,
+  })),
+);
 const AdminPage = lazy(() =>
   import('./features/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
 );
+// Loaded only inside the Forge modal the Setup page opens.
+const SetupDialog = lazy(() => import('./features/admin/SetupDialog'));
 
 const loading = (
   <PageShell density="comfortable">
@@ -32,22 +45,36 @@ const loading = (
   </PageShell>
 );
 
-/** The global page's sidebar (F1.1 P1, F1.2 C1, F1.3 L1, F10): the wall, the profile, the catalogue, the regimes, the drills. */
+/**
+ * The global page's sidebar (F1.1 P1, F1.2 C1, F1.3 L1, F10, F11): the wall, the
+ * profile, the catalogue, the regimes, the drills and the portfolio.
+ */
 function GlobalPage() {
   const route = useRoute();
   if (route === null) return loading;
   if (route === 'profile') return <ProfilePage />;
   if (route === 'regimes') return <RegimesPage />;
   if (route === 'drills') return <DrillsPage />;
+  if (route === 'portfolio') return <PortfolioPage />;
   return route === 'catalogue' ? <CataloguePage /> : <WallPage />;
 }
 
 /**
  * Clockwork's full pages. Forge loads this one resource for the project page,
  * the global page and the admin page; the module type says which (F4.4 D7).
+ * It loads it into a modal too, for the Setup page's dialog (F12).
  */
 export function App() {
-  const { moduleType } = usePlatformContext();
+  const { moduleType, modal } = usePlatformContext();
+  if (modal !== undefined) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<LoadingSkeleton lines={4} />}>
+          <SetupDialog modal={modal} />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
   return (
     <Suspense fallback={loading}>
       {moduleType === 'jira:projectPage' ? (

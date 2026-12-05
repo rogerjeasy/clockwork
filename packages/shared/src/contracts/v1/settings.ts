@@ -23,7 +23,16 @@ export const changedSchema = z
 export const entityReadinessSchema = z.object({
   entityId: id,
   applies: z.array(id).max(50),
-  upcoming: z.array(z.object({ regimeId: id, effectiveFrom: isoDateSchema })).max(50),
+  upcoming: z
+    .array(
+      z.object({
+        regimeId: id,
+        effectiveFrom: isoDateSchema,
+        /** Awaiting its rule-making (ADR-41): `effectiveFrom` is the enactment, not a start date. Added after v1 shipped. */
+        pending: z.boolean().optional(),
+      }),
+    )
+    .max(50),
   regulators: z
     .array(z.object({ key: id, regimeIds: z.array(id).max(50), set: z.boolean() }))
     .max(50),
@@ -40,6 +49,8 @@ export const regimeSummarySchema = z.object({
   jurisdiction: id,
   effectiveFrom: isoDateSchema,
   effectiveTo: isoDateSchema.nullable(),
+  /** Awaiting its rule-making (ADR-41): `effectiveFrom` is the enactment, not a start date. Added after v1 shipped. */
+  pending: z.boolean().optional(),
 });
 
 export const searchPrincipals = defineContract({

@@ -22,6 +22,7 @@
     "e2e": "npm run e2e --workspace @clockwork/ui-preview",
     "e2e:smoke": "npm run e2e:smoke --workspace @clockwork/ui-preview",
     "forge:lint": "forge lint",
+    "manifest:actions": "UPDATE_MANIFEST=1 vitest run --project backend src/handlers/agentManifest.test.ts && prettier --write manifest.yml",
     "verify:fast": "npm run format:check && npm run lint && npm run typecheck && npm run test",
     "verify:ci": "npm run format:check && npm run lint && npm run typecheck && vitest run && npm run build && npm run size && npm run e2e:smoke",
     "verify": "npm run verify:fast && npm run build && npm run size && npm run e2e && npm run forge:lint",
@@ -56,7 +57,8 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
     "vite": "8.3.5",
-    "vitest": "5.0.5"
+    "vitest": "5.0.5",
+    "yaml": "2.9.1"
   },
   "allowScripts": {
     "@forge/cli@15.0.0": true,

@@ -21,7 +21,7 @@ import { AppError } from '../platform/errors';
 import { createLogger, errorFields } from '../platform/logger';
 import type { AccessPort } from '../ports/access';
 import { createRecordService } from '../services/evidence/recordService';
-import { PRODUCER } from './product';
+import { PRODUCER } from '../composition/product';
 
 // Composition root for the Confluence record consumer (F7.3). It has no user:
 // Jira and Confluence are read and written as the app (ARCHITECTURE.md §15,

@@ -1,0 +1,6 @@
+{
+  "id": "4",
+  "uuid": "985893f1-8768-4246-8f52-cb8e7534f867",
+  "name": "Acme Ltd",
+  "_links": { "self": "https://rogerjeasy.atlassian.net/rest/servicedeskapi/organization/4" }
+}

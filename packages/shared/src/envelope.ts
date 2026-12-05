@@ -8,6 +8,8 @@ export const ERROR_CODES = [
   'UNAUTHENTICATED',
   'VALIDATION',
   'PERMISSION',
+  // A Rovo or MCP client the user has not given consent to act as them (ADR-37).
+  'CONSENT_REQUIRED',
   'NOT_FOUND',
   'CONFIG',
   'UPSTREAM_UNAVAILABLE',

@@ -273,6 +273,20 @@ describe('issue panel: the Clock Board', () => {
     ).toBeInTheDocument();
   });
 
+  it('warns when the incident was closed in Jira with obligations still open (F11)', async () => {
+    show(BOARDS.resolvedOpen);
+    expect(await screen.findByText(PANEL_COPY.closedWithOpen.title)).toBeInTheDocument();
+    const open = BOARDS.resolvedOpen.closedWithOpen?.open ?? 0;
+    expect(screen.getByText(PANEL_COPY.closedWithOpen.body(open))).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: PANEL_COPY.strip.region })).toBeInTheDocument();
+  });
+
+  it('says nothing of closing while the incident is open', async () => {
+    show(BOARDS.submitted);
+    await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    expect(screen.queryByText(PANEL_COPY.closedWithOpen.title)).not.toBeInTheDocument();
+  });
+
   it('says when names are unavailable and keeps the board', async () => {
     show(BOARDS.namesUnavailable);
     expect(await screen.findByText(PANEL_COPY.degraded.peopleTitle)).toBeInTheDocument();
