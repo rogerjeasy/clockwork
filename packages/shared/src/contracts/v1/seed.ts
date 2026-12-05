@@ -64,6 +64,21 @@ export const SEED_NOTES = [
 ] as const;
 export type SeedNote = (typeof SEED_NOTES)[number];
 
+/** A site's own data the demo would mix with, so it does not load there (ADR-38). */
+export const SEED_OWN_DATA = ['profile', 'catalogue'] as const;
+export type SeedOwnData = (typeof SEED_OWN_DATA)[number];
+
+/**
+ * Why the demo does not load on a site with its own data: the server's refusal
+ * and the Setup page's notice before anyone presses anything say the same.
+ */
+export const SEED_OWN_DATA_MESSAGES = {
+  profile:
+    'This site already has its own entity profile, so the demo would mix with real data. Use the demo on a site of its own.',
+  catalogue:
+    'This site already describes its own services and customers, so the demo would mix with real data. Use the demo on a site of its own.',
+} as const satisfies Record<SeedOwnData, string>;
+
 export const seedStepSchema = z.object({
   id: z.enum([...SEED_STEPS, ...REMOVE_STEPS]),
   status: z.enum(SEED_STEP_STATUSES),
@@ -115,6 +130,12 @@ export const seedViewSchema = z.object({
     )
     .max(10),
   people: peopleSchema,
+  /**
+   * Present when the site has its own entity profile or services and
+   * customers, so loading the demo would be refused (ADR-38). Added after v1
+   * shipped.
+   */
+  ownData: z.enum(SEED_OWN_DATA).optional(),
 });
 export type SeedView = z.infer<typeof seedViewSchema>;
 

@@ -464,6 +464,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'admin-site-no-project': demo(SEED.none, SEED.setup.noProject),
   'admin-site-unavailable': demo(SEED.none, SEED.setup.unavailable),
   'admin-demo-none': demo(SEED.none),
+  'admin-demo-own-profile': demo(SEED.ownProfile),
   'admin-demo-running': demo(SEED.running),
   'admin-demo-done': demo(SEED.done),
   'admin-demo-remove': removeDemo(SEED.done),

@@ -127,6 +127,7 @@ function Actions(props: {
   const [projectKey, setProjectKey] = useState(view.project?.key ?? props.projects[0]?.key ?? null);
   const stopped = view.status === 'failed' || view.status === 'stalled';
   const canLoad = view.operation !== 'seed' || stopped;
+  const offerLoad = canLoad && view.ownData === undefined;
   const canRemove = view.operation === 'seed' || (view.operation === 'remove' && stopped);
   const error = start.error;
   if (RUNNING.includes(view.status)) return null;
@@ -148,11 +149,19 @@ function Actions(props: {
   };
   return (
     <Stack space="space.150">
-      {canLoad && (
+      {/* A site with its own data is told why before anything is pressed, and offered no start. */}
+      {canLoad && view.ownData !== undefined && (
+        <Box xcss={styles.text}>
+          <Text as="p" weight="medium">
+            {D.ownData[view.ownData]}
+          </Text>
+        </Box>
+      )}
+      {offerLoad && (
         <ProjectChoice projects={props.projects} value={projectKey} onChange={setProjectKey} />
       )}
       <Inline space="space.150" alignBlock="center" shouldWrap>
-        {canLoad && (
+        {offerLoad && (
           <Button
             appearance="primary"
             isDisabled={projectKey === null}

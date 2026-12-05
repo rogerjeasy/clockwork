@@ -91,6 +91,20 @@ describe('SeedService (F12)', () => {
     ).rejects.toThrow('its own services and customers');
   });
 
+  it('says before any start when the site’s own data keeps the demo out', async () => {
+    expect(await service().seed.get()).not.toHaveProperty('ownData');
+    const demo = await service({ profile: DEMO_PROFILE, catalogue: DEMO_CATALOGUE }).seed.get();
+    expect(demo).not.toHaveProperty('ownData');
+    const own = { ...DEMO_PROFILE, entities: DEMO_PROFILE.entities.slice(0, 1) };
+    await expect(service({ profile: own }).seed.get()).resolves.toMatchObject({
+      ownData: 'profile',
+    });
+    const ownCatalogue = { ...DEMO_CATALOGUE, services: DEMO_CATALOGUE.services.slice(1) };
+    await expect(service({ catalogue: ownCatalogue }).seed.get()).resolves.toMatchObject({
+      ownData: 'catalogue',
+    });
+  });
+
   it('fails the first step at once when the queue refuses, so the person can resume', async () => {
     const { seed, queue } = service();
     queue.fails = true;

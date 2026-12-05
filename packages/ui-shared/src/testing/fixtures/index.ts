@@ -269,6 +269,8 @@ export const SEED = {
   failed: output('v1.seed.get', rawSeed.seed.failed),
   /** Removed again; the profile stays. */
   removed: output('v1.seed.get', rawSeed.seed.removed),
+  /** Never loaded, on a site with its own entity profile: the demo cannot load. */
+  ownProfile: output('v1.seed.get', rawSeed.seed.ownProfile),
   setup: {
     /** A fresh site with no incident project. */
     noProject: output('v2.setup.get', rawSeed.setup.noProject),

@@ -28,19 +28,22 @@ const KEY = '7d1c2b3a-0000-4000-8000-000000000001';
 
 type World = ReturnType<typeof createSeedWorld>;
 
+/** What a seed service reads, from one world. */
+const serviceDeps = (world: World) => ({
+  jobs: world.jobs,
+  queue: world.queue,
+  incidentProjects: () => Promise.resolve([INCIDENTS]),
+  profiles: world.deps.profiles,
+  catalogue: world.deps.catalogue,
+  demo: { profile: DEMO_PROFILE, catalogue: DEMO_CATALOGUE },
+  jira: createFakeDemoJira().jira,
+  serviceProjects: { createItsmProject: () => Promise.reject(new Error('unused')) },
+  setup: { get: () => Promise.reject(new Error('unused')) },
+  now: () => SEED_NOW,
+});
+
 function service(world: World) {
-  return createSeedService({
-    jobs: world.jobs,
-    queue: world.queue,
-    incidentProjects: () => Promise.resolve([INCIDENTS]),
-    profiles: world.deps.profiles,
-    catalogue: world.deps.catalogue,
-    demo: { profile: DEMO_PROFILE, catalogue: DEMO_CATALOGUE },
-    jira: createFakeDemoJira().jira,
-    serviceProjects: { createItsmProject: () => Promise.reject(new Error('unused')) },
-    setup: { get: () => Promise.reject(new Error('unused')) },
-    now: () => SEED_NOW,
-  });
+  return createSeedService(serviceDeps(world));
 }
 
 /** Runs queued steps; `limit` stops part-way, as the page sees a job under way. */
@@ -77,7 +80,15 @@ async function seedViews() {
   await service(stopped).start(ADMIN, { projectKey: 'INC', idempotencyKey: KEY });
   await drain(stopped);
   const failed = await service(stopped).get();
-  return { none, queued, running, done, attention, failed, removed };
+
+  // A site with its own entity profile: the demo says so before anyone starts it.
+  const owned = createSeedWorld();
+  const own = { ...DEMO_PROFILE, entities: DEMO_PROFILE.entities.slice(0, 1) };
+  const ownProfile = await createSeedService({
+    ...serviceDeps(owned),
+    profiles: createMemoryProfileStore(own),
+  }).get();
+  return { none, queued, running, done, attention, failed, removed, ownProfile };
 }
 
 async function setupViews() {

@@ -443,6 +443,11 @@ export const SCENARIO_META = [
     readyText: SETTINGS_COPY.setup.demo.start,
   },
   {
+    id: 'admin-demo-own-profile',
+    label: 'Admin page · the Northwind demo, kept out by the site’s own entity profile',
+    readyText: SETTINGS_COPY.setup.demo.ownData.profile,
+  },
+  {
     id: 'admin-demo-running',
     label: 'Admin page · the Northwind demo loading, step by step',
     readyText: SETTINGS_COPY.setup.demo.status.running,

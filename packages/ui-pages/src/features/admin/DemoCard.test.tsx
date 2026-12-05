@@ -68,6 +68,21 @@ describe('the site and the Northwind demo on the Setup tab (F12)', () => {
     expect(screen.getByText(C.demo.steps.live)).toBeVisible();
   });
 
+  it('says up front, with no button to press, when the site’s own profile keeps the demo out', async () => {
+    const start = vi.fn(() => ok(SEED.queued));
+    open(SEED.ownProfile, SEED.setup.project, { 'v1.seed.start': start });
+    expect(await screen.findByText(C.demo.ownData.profile)).toBeVisible();
+    expect(screen.queryByRole('button', { name: C.demo.start })).toBeNull();
+    expect(screen.queryByLabelText(C.demo.project)).toBeNull();
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('says up front when the site’s own services and customers keep the demo out', async () => {
+    open({ ...SEED.none, ownData: 'catalogue' });
+    expect(await screen.findByText(C.demo.ownData.catalogue)).toBeVisible();
+    expect(screen.queryByRole('button', { name: C.demo.start })).toBeNull();
+  });
+
   it('offers to create an incident project when there is none', async () => {
     const create = vi.fn(() => ok(SEED.setup.project));
     open(SEED.none, SEED.setup.noProject, { 'v1.setup.createIncidentProject': create });
