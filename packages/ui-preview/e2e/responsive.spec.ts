@@ -56,7 +56,8 @@ for (const scenario of SCENARIOS) {
         const view = page
           .getByRole('button', { name: scenario.clickTab })
           .filter({ visible: true });
-        await ((await tab.count()) > 0 ? tab : view).first().click();
+        // Waits for whichever appears: counting first raced a page still loading.
+        await tab.or(view).first().click();
         // A pressed view button left hovered measures below 4.5:1, as below.
         await page.mouse.move(0, 0);
       }
