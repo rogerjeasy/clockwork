@@ -1,0 +1,149 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "us-nydfs-500",
+  "version": "2026.12",
+  "name": "NYDFS cybersecurity incident notice (DFS Portal)",
+  "citations": [
+    {
+      "id": "law",
+      "ref": "23 NYCRR 500.17(a) and 500.1(g)",
+      "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+    },
+    {
+      "id": "portal",
+      "ref": "NYDFS, Instructions for Reporting a Cybersecurity Incident, updated 21 Jul 2026, steps 4–7",
+      "url": "https://www.dfs.ny.gov/system/files/documents/2026/07/Reporting-a-Cybersecurity-Incident_2.pdf"
+    }
+  ],
+  "fields": [
+    {
+      "id": "entity",
+      "label": "Entity on whose behalf you are filing",
+      "description": "The covered entity, found in the DFS Portal by its identifying number or by name.",
+      "citation": "portal",
+      "type": "text",
+      "fill": { "kind": "source", "source": "entity.name" }
+    },
+    {
+      "id": "contact",
+      "label": "Contact person",
+      "description": "Contact information for the person DFS can contact regarding the cybersecurity incident, including an email address.",
+      "citation": "portal",
+      "type": "long_text",
+      "contact": true,
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Name, title, email address and phone number of the person DFS should call."
+      }
+    },
+    {
+      "id": "incident_dates",
+      "label": "Date(s) of the cybersecurity incident(s)",
+      "description": "The date or dates of the cybersecurity incident.",
+      "citation": "portal",
+      "type": "text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.awarenessAt", "incident.resolvedAt"],
+        "guidance": "When the event occurred, which can be earlier than when it was found."
+      }
+    },
+    {
+      "id": "determined_at",
+      "label": "Determined to be a cybersecurity incident",
+      "description": "When the covered entity determined that a cybersecurity incident had occurred; the 72 hours run from it.",
+      "citation": "law",
+      "type": "datetime",
+      "fill": { "kind": "source", "source": "decision.decidedAt" }
+    },
+    {
+      "id": "location",
+      "label": "Where the incident occurred",
+      "description": "At the covered entity's own business, or at a service provider or vendor.",
+      "citation": "portal",
+      "type": "choice",
+      "choices": [
+        { "code": "your_business", "label": "Your business" },
+        { "code": "service_provider", "label": "Service provider or vendor" }
+      ],
+      "fill": { "kind": "person", "look_at": ["impact.services"] }
+    },
+    {
+      "id": "service_provider",
+      "label": "Name of the service provider or vendor",
+      "description": "The service provider or vendor at which the incident occurred.",
+      "citation": "portal",
+      "type": "text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "basis",
+      "label": "Why it is a cybersecurity incident",
+      "description": "Which limb of the definition the event meets: notice to another government or supervisory body required; material harm to normal operations reasonably likely; or ransomware deployed within a material part of the information systems.",
+      "citation": "law",
+      "type": "multi_choice",
+      "choices": [
+        {
+          "code": "other_body_notice",
+          "label": "Notice to another government or supervisory body required"
+        },
+        {
+          "code": "material_harm",
+          "label": "Material harm to normal operations reasonably likely"
+        },
+        {
+          "code": "ransomware",
+          "label": "Ransomware deployed within a material part of the systems"
+        }
+      ],
+      "fill": {
+        "kind": "tests_met",
+        "map": {
+          "other_body_notice": "other_body_notice",
+          "material_harm": "material_harm",
+          "ransomware": "ransomware"
+        }
+      }
+    },
+    {
+      "id": "description",
+      "label": "Description of the incident and its impact",
+      "description": "A description of the cybersecurity incident(s) and their impact on the entity on whose behalf you are filing.",
+      "citation": "portal",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [
+          "incident.summary",
+          "impact.services",
+          "impact.customers",
+          "impact.dataCategories",
+          "fact.incident.ransomwareDeployed"
+        ],
+        "guidance": "What happened, what systems and data it touched, the impact on operations and customers, and what has been done. Update DFS with material changes later (500.17(a)(2))."
+      }
+    }
+  ],
+  "reports": [
+    {
+      "id": "incident_notice",
+      "label": "Cybersecurity incident notice",
+      "obligation_kinds": ["incident_notice"],
+      "fields": [
+        { "field": "entity", "required": "mandatory" },
+        { "field": "contact", "required": "mandatory" },
+        { "field": "incident_dates", "required": "mandatory" },
+        { "field": "determined_at", "required": "optional" },
+        { "field": "location", "required": "mandatory" },
+        {
+          "field": "service_provider",
+          "required": "conditional",
+          "condition": "if the cybersecurity incident occurred at your service provider or vendor"
+        },
+        { "field": "basis", "required": "optional" },
+        { "field": "description", "required": "mandatory" }
+      ]
+    }
+  ]
+}

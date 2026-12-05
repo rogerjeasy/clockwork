@@ -26,6 +26,8 @@ export interface ClockView {
   readonly backstop: boolean;
   readonly mode: 'hard' | 'soft';
   readonly pausable: boolean;
+  /** Counted from the end of the anchor's calendar year (45 CFR 164.408(c)). */
+  readonly fromYearEnd: boolean;
   readonly citation: Citation;
 }
 
@@ -92,6 +94,7 @@ export function computeClocks(input: ClockInput): readonly ClockView[] {
       backstop: clock.backstop,
       mode: clock.mode,
       pausable: clock.pausable,
+      fromYearEnd: clock.count_from === 'year_end',
       citation: citationOf(clock.citation, input.citations),
     };
     if (anchor.at === null) {
@@ -102,6 +105,7 @@ export function computeClocks(input: ClockInput): readonly ClockView[] {
       duration: clock.duration,
       zone: input.zone,
       dueTimeOfDay: clock.due_time_of_day,
+      fromYearEnd: base.fromYearEnd,
       closures: input.closures,
     });
     const status: ClockStatus = hasLapsed(clock, dueAt, input) ? 'lapsed' : 'superseded';

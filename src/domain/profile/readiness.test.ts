@@ -56,6 +56,18 @@ describe('entityReadiness (F1.1 P10)', () => {
   });
 });
 
+describe('entityReadiness for a regime awaiting its rule-making (ADR-41)', () => {
+  it('lists CIRCIA as upcoming and pending: its date is the enactment, not a start', () => {
+    const covered: Entity = {
+      ...entity('northwind-holdings'),
+      sectorTags: ['circia_covered_entity'],
+    };
+    expect(entityReadiness(covered, [regime('us-circia')], NOW).upcoming).toEqual([
+      { regimeId: 'us-circia', effectiveFrom: '2022-03-15', pending: true },
+    ]);
+  });
+});
+
 describe('regulatorSlots', () => {
   it('names each regulator a regime reports to once, skipping named parties', () => {
     const gdpr = regime('eu-gdpr');

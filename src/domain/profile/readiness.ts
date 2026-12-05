@@ -16,7 +16,12 @@ export interface EntityReadiness {
   /** Regimes in force for the entity whose clocks Clockwork runs. */
   readonly applies: readonly string[];
   /** Regimes that apply but start no clocks yet: not in force, or not modelled. */
-  readonly upcoming: readonly { readonly regimeId: string; readonly effectiveFrom: string }[];
+  readonly upcoming: readonly {
+    readonly regimeId: string;
+    readonly effectiveFrom: string;
+    /** Awaiting its rule-making (ADR-41): `effectiveFrom` is the enactment. */
+    readonly pending?: boolean;
+  }[];
   /** The regulators the applying regimes report to, and whether the entity names each. */
   readonly regulators: readonly (RegulatorSlot & { readonly set: boolean })[];
   /** Keys of the regulators still to name; a notice to them has no addressee. */
@@ -44,12 +49,16 @@ export function entityReadiness(
   now: string,
 ): EntityReadiness {
   const applying: Regime[] = [];
-  const upcoming: { regimeId: string; effectiveFrom: string }[] = [];
+  const upcoming: { regimeId: string; effectiveFrom: string; pending?: boolean }[] = [];
   for (const regime of regimes) {
     const status = applicability(regime, entity, now);
     if (status === 'in_force') applying.push(regime);
     else if (status !== 'out_of_scope') {
-      upcoming.push({ regimeId: regime.id, effectiveFrom: regime.effective_from });
+      upcoming.push({
+        regimeId: regime.id,
+        effectiveFrom: regime.effective_from,
+        ...(regime.pending && { pending: true }),
+      });
     }
   }
   const regulators = regulatorSlots(applying).map((slot) => ({

@@ -130,6 +130,24 @@ describe('computeClocks (CDR (EU) 2025/301 Art. 5(1)(a) and 5(2))', () => {
     });
   });
 
+  it('counts an annual log from the end of the year of discovery (45 CFR 164.408(c))', () => {
+    const annual: RegimeObligation = {
+      ...initial,
+      kind: 'hhs_annual',
+      clocks: [
+        clock('annual', {
+          anchor: { event: 'awareness' },
+          duration: { amount: 60, unit: 'calendar_days' },
+          count_from: 'year_end',
+        }),
+      ],
+    };
+    const [computed] = run({ obligation: annual, zone: 'America/New_York' });
+    expect(computed?.dueAt).toBe('2027-03-02T04:59:59.000Z');
+    expect(computed?.fromYearEnd).toBe(true);
+    expect(run({})[0]?.fromYearEnd).toBe(false);
+  });
+
   it('refuses a rule that cites a citation it does not define', () => {
     expect(() => run({ citations: [] })).toThrow('Regime cites unknown citation "rts5"');
   });

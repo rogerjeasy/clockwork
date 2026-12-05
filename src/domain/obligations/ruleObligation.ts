@@ -37,7 +37,7 @@ export interface RuleContext {
  * the obligation stays undecided and its running clocks stay visible: an
  * unrecognised decision must never make a deadline disappear.
  */
-function recognisedDecisions(regime: Regime, decisions: readonly Decision[]): Decision[] {
+export function recognisedDecisions(regime: Regime, decisions: readonly Decision[]): Decision[] {
   const outcomes = new Set(regime.trigger.outcomes.map((outcome) => outcome.id));
   return decisions.filter(
     (decision) =>

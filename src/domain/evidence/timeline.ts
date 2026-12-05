@@ -98,6 +98,7 @@ function decisionEntry(
     title: C.title.decision(regime?.short_name ?? decision.regimeId, outcome),
     details: [
       text(C.detail.decision, C.decisionKind[decision.kind]),
+      optional(decision.occurredAt, (v) => instant(C.detail.occurredAt, v)),
       decision.entityIds.length > 0
         ? text(C.detail.entities, decision.entityIds.map(context.entityName).join(', '))
         : null,

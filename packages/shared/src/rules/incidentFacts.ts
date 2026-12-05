@@ -4,6 +4,8 @@
 // are shown to people and kept with the evidence, so they live here, beside
 // the rules that use them, rather than in a surface's copy.
 
+import { US_INCIDENT_FACTS } from './usIncidentFacts';
+
 export type FactScope = 'incident' | 'entity';
 export type FactGroup =
   'incident' | 'services' | 'data' | 'access' | 'money' | 'availability' | 'investors';
@@ -105,7 +107,7 @@ export const INCIDENT_FACTS = {
     group: 'data',
     unit: 'count',
     label: 'Individuals affected',
-    help: 'A breach can have a severe impact on even one individual (EDPB 9/2022 para 118).',
+    help: 'A breach can have a severe impact on even one individual (EDPB 9/2022 para 118). HIPAA asks HHS to be told with the individuals when 500 or more are affected (45 CFR 164.408(b)).',
   },
   'incident.vulnerableIndividuals': {
     type: 'boolean',
@@ -370,4 +372,5 @@ export const INCIDENT_FACTS = {
     label: 'Litigation or regulatory action likely',
     help: 'The possibility of litigation or regulatory investigations or actions, in the US or elsewhere (SEC Release 33-11216, p. 30).',
   },
+  ...US_INCIDENT_FACTS,
 } as const satisfies Record<`incident.${string}`, IncidentFactDefinition>;

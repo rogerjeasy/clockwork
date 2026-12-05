@@ -1,0 +1,114 @@
+{
+  "regime": "us-nydfs-500",
+  "entity": "northwind-holdings",
+  "cases": [
+    {
+      "name": "No clock before the determination: the 72 hours run from it, not from awareness (500.17(a)(1))",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-24T14:00:00.000Z",
+      "expect": {
+        "incident_notice": { "state": "needs_decision", "dueAt": null }
+      }
+    },
+    {
+      "name": "Determined on a Friday: 72 elapsed hours, weekends included",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [
+        { "outcome": "cybersecurity_incident", "decidedAt": "2026-11-20T15:00:00.000Z" }
+      ],
+      "now": "2026-11-20T16:00:00.000Z",
+      "expect": {
+        "incident_notice": {
+          "state": "running",
+          "dueAt": "2026-11-23T15:00:00.000Z",
+          "governing": "from_determination"
+        }
+      }
+    },
+    {
+      "name": "Across the spring DST change in New York: hours are elapsed time, so the wall clock moves an hour",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2027-03-13T12:00:00.000Z",
+      "decisions": [
+        { "outcome": "cybersecurity_incident", "decidedAt": "2027-03-13T14:00:00.000Z" }
+      ],
+      "now": "2027-03-13T15:00:00.000Z",
+      "expect": {
+        "incident_notice": { "state": "running", "dueAt": "2027-03-16T14:00:00.000Z" }
+      }
+    },
+    {
+      "name": "A deadline on Thanksgiving stays on Thanksgiving: the regulation grants no holiday relief",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-23T15:00:00.000Z",
+      "decisions": [
+        { "outcome": "cybersecurity_incident", "decidedAt": "2026-11-23T17:00:00.000Z" }
+      ],
+      "now": "2026-11-23T18:00:00.000Z",
+      "expect": {
+        "incident_notice": { "state": "running", "dueAt": "2026-11-26T17:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Across the month end: determined on 30 November, due on 3 December",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-30T12:00:00.000Z",
+      "decisions": [
+        { "outcome": "cybersecurity_incident", "decidedAt": "2026-11-30T22:00:00.000Z" }
+      ],
+      "now": "2026-12-01T00:00:00.000Z",
+      "expect": {
+        "incident_notice": { "state": "running", "dueAt": "2026-12-03T22:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Overdue once the 72 hours pass unfiled",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [
+        { "outcome": "cybersecurity_incident", "decidedAt": "2026-11-20T15:00:00.000Z" }
+      ],
+      "now": "2026-11-23T16:00:00.000Z",
+      "expect": {
+        "incident_notice": { "state": "overdue", "dueAt": "2026-11-23T15:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Filed within the 72 hours: closed",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [
+        { "outcome": "cybersecurity_incident", "decidedAt": "2026-11-20T15:00:00.000Z" }
+      ],
+      "submissions": [{ "kind": "incident_notice", "submittedAt": "2026-11-22T10:00:00.000Z" }],
+      "now": "2026-11-22T11:00:00.000Z",
+      "expect": {
+        "incident_notice": { "state": "submitted" }
+      }
+    },
+    {
+      "name": "Not a cybersecurity incident: nothing to file",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [
+        { "outcome": "not_cybersecurity_incident", "decidedAt": "2026-11-20T15:00:00.000Z" }
+      ],
+      "now": "2026-11-20T16:00:00.000Z",
+      "expect": {
+        "incident_notice": { "state": "not_required" }
+      }
+    },
+    {
+      "name": "An entity not licensed in New York owes nothing",
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-20T16:00:00.000Z",
+      "expect": {
+        "incident_notice": { "state": "absent" }
+      }
+    }
+  ]
+}

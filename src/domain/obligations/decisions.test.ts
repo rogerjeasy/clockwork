@@ -40,6 +40,17 @@ describe('resolveDecision', () => {
     });
   });
 
+  it('anchors a dated event on the time stated, not the time it was recorded (ADR-41)', () => {
+    const paid = decision('d1', 'major', '2026-11-14T05:00:00.000Z', {
+      occurredAt: '2026-11-14T02:30:00.000Z',
+    });
+    expect(resolve([paid])).toEqual({
+      status: 'required',
+      decision: paid,
+      anchorAt: '2026-11-14T02:30:00.000Z',
+    });
+  });
+
   it('keeps the first anchor when the same outcome is confirmed again', () => {
     const first = decision('d1', 'major', '2026-11-14T01:44:00.000Z');
     const again = decision('d2', 'major', '2026-11-14T03:00:00.000Z');

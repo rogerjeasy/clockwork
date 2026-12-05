@@ -23,9 +23,26 @@ const goldenSchema = z.strictObject({
         /** Replaces the entity's sector tags, to test exclusions such as CDR 2025/301 Art. 5(5). */
         sectorTags: z.array(z.string()).optional(),
         awarenessAt: z.string(),
-        decisions: z.array(z.strictObject({ outcome: z.string(), decidedAt: z.string() })),
+        decisions: z.array(
+          z.strictObject({
+            outcome: z.string(),
+            decidedAt: z.string(),
+            /** When a recorded event happened, for an event regime (ADR-41). */
+            occurredAt: z.string().optional(),
+          }),
+        ),
         submissions: z
           .array(z.strictObject({ kind: z.string(), submittedAt: z.string() }))
+          .default([]),
+        /** Pauses such as a HIPAA law-enforcement delay (45 CFR 164.412). */
+        pauses: z
+          .array(
+            z.strictObject({
+              kind: z.string(),
+              pausedAt: z.string(),
+              resumedAt: z.string().nullable(),
+            }),
+          )
           .default([]),
         now: z.string(),
         expect: z.record(
@@ -85,6 +102,7 @@ for (const golden of goldens) {
             outcome: decision.outcome,
             decidedAt: decision.decidedAt,
             decidedBy: 'golden',
+            occurredAt: decision.occurredAt,
           })),
           submissions: scenario.submissions.map((submission, index) => ({
             id: `s${String(index)}`,
@@ -95,13 +113,24 @@ for (const golden of goldens) {
             channel: 'portal' as const,
             reference: null,
           })),
-          pauses: [],
+          pauses: scenario.pauses.map((pause, index) => ({
+            id: `p${String(index)}`,
+            obligationKey: obligationKey(golden.entity, regime.id, pause.kind),
+            pausedAt: pause.pausedAt,
+            resumedAt: pause.resumedAt,
+            reason: 'golden',
+          })),
           extensions: [],
           manualObligations: [],
         },
       });
       for (const [kind, expected] of Object.entries(scenario.expect)) {
         const obligation = result.obligations.find((candidate) => candidate.kind === kind);
+        // `absent`: the entity owes nothing of this kind (an unrecorded event, another role).
+        if (expected.state === 'absent') {
+          expect(obligation, `obligation ${kind}`).toBeUndefined();
+          continue;
+        }
         expect(obligation, `obligation ${kind}`).toBeDefined();
         const actual: Record<string, unknown> = { state: obligation?.state };
         if (expected.dueAt !== undefined) actual['dueAt'] = obligation?.dueAt;

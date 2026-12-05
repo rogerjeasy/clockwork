@@ -115,6 +115,29 @@ describe('timelineEntry', () => {
     expect(entry.details).toEqual([{ kind: 'text', label: 'Decision', text: 'Materiality' }]);
   });
 
+  it('keeps the time a recorded event happened, as stated, beside the recording time (ADR-41)', () => {
+    const entry = describe1({
+      kind: 'decision',
+      rationale: '',
+      decision: {
+        id: 'd1',
+        regimeId: 'us-nydfs-500-17c',
+        entityIds: [],
+        kind: 'classification',
+        outcome: 'payment_made',
+        decidedAt: AT,
+        decidedBy: 'acc-t',
+        occurredAt: '2026-11-14T00:30:00.000Z',
+      },
+    });
+    expect(entry.title).toBe('NYDFS ransom: Extortion payment made');
+    expect(entry.details).toContainEqual({
+      kind: 'instant',
+      label: 'Happened (as stated)',
+      at: '2026-11-14T00:30:00.000Z',
+    });
+  });
+
   it('marks a reviewed basis as reviewed, and an outcome the regime does not name by its id', () => {
     const entry = describe1({
       kind: 'decision',

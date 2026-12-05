@@ -28,6 +28,8 @@ const BASE = {
   'entity.parentName': { type: 'text', label: 'Parent undertaking', supplyAt: 'profile' },
   'decision.decidedAt': { type: 'datetime', label: 'Decision time', supplyAt: 'decision' },
   'decision.outcome': { type: 'text', label: 'Decision', supplyAt: 'decision' },
+  /** When a recorded event happened, such as an extortion payment (ADR-41). */
+  'decision.occurredAt': { type: 'datetime', label: 'Time of the event', supplyAt: 'decision' },
   'obligation.counterpart': { type: 'text', label: 'Recipient', supplyAt: 'profile' },
   'submission.previous.reference': {
     type: 'text',

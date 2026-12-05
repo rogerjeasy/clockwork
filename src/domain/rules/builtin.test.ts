@@ -13,13 +13,17 @@ import {
 } from './builtin';
 
 describe('built-in regimes', () => {
-  it('ships DORA, NIS2, GDPR, SEC and the upcoming UK regime, all valid', () => {
+  it('ships DORA, NIS2, GDPR, SEC, the upcoming UK regime and the US regimes, all valid', () => {
     expect(BUILTIN_REGIMES.map((regime) => `${regime.id}@${regime.version}`)).toEqual([
       'eu-dora@2026.10',
       'eu-nis2@2026.10',
       'eu-gdpr@2026.10',
       'us-sec-8k@2026.10',
       'uk-fca-pra@2027.03',
+      'us-nydfs-500@2026.12',
+      'us-nydfs-500-17c@2026.12',
+      'us-hipaa@2026.12',
+      'us-circia@2026.12',
     ]);
   });
 

@@ -173,6 +173,66 @@ describe('computeDue: months (DORA final report)', () => {
   });
 });
 
+describe('computeDue: from the end of the calendar year (45 CFR 164.408(c))', () => {
+  const annual = (anchorAt: string, zone = NY) =>
+    computeDue({
+      anchorAt,
+      duration: { amount: 60, unit: 'calendar_days' },
+      zone,
+      fromYearEnd: true,
+      closures: [],
+    });
+
+  it('counts 60 days from the last second of the year of discovery: 1 March', () => {
+    expect(annual('2026-06-10T14:00:00.000Z')).toEqual({
+      dueAt: '2027-03-02T04:59:59.000Z',
+      steps: [
+        {
+          kind: 'set_time_of_day',
+          date: '2026-12-31',
+          time: '23:59:59',
+          zone: NY,
+          at: '2027-01-01T04:59:59.000Z',
+        },
+        { kind: 'add_calendar_days', days: 60, zone: NY, at: '2027-03-02T04:59:59.000Z' },
+      ],
+    });
+  });
+
+  it('ends on 29 February after a year followed by a leap year', () => {
+    expect(annual('2027-05-01T12:00:00.000Z').dueAt).toBe('2028-03-01T04:59:59.000Z');
+  });
+
+  it('takes the year in the regulator’s zone: New Year’s Eve in New York is already 1 January in UTC', () => {
+    expect(annual('2027-01-01T04:30:00.000Z').dueAt).toBe('2027-03-02T04:59:59.000Z');
+  });
+
+  it('applies a stated time of day on the last day', () => {
+    const result = computeDue({
+      anchorAt: '2026-06-10T14:00:00.000Z',
+      duration: { amount: 60, unit: 'calendar_days' },
+      zone: NY,
+      fromYearEnd: true,
+      dueTimeOfDay: '17:00',
+      closures: [],
+    });
+    expect(result.dueAt).toBe('2027-03-01T22:00:00.000Z');
+    expect(result.steps).toHaveLength(3);
+  });
+
+  it('counts business days from the year end too', () => {
+    const result = computeDue({
+      anchorAt: '2026-06-10T14:00:00.000Z',
+      duration: { amount: 1, unit: 'business_days', calendar: 'us-federal' },
+      zone: NY,
+      fromYearEnd: true,
+      closures: [],
+    });
+    // 1 January 2027 is New Year's Day; Saturday and Sunday follow.
+    expect(result.dueAt).toBe('2027-01-05T04:59:59.000Z');
+  });
+});
+
 describe('closedDayRelief (CDR (EU) 2025/301 Art. 5(4))', () => {
   const relief = (dueAt: string) =>
     closedDayRelief({ dueAt, zone: DUBLIN, calendar: 'ie-public', until: '12:00', closures: [] });

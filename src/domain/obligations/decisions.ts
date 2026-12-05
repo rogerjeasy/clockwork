@@ -12,6 +12,12 @@ export interface Decision {
   readonly outcome: string;
   readonly decidedAt: string;
   readonly decidedBy: string;
+  /**
+   * For a regime whose decision records a dated event (an extortion payment,
+   * ADR-41): when it happened, as the person states it. Clocks anchored on
+   * the decision count from it; `decidedAt` stays the time of recording.
+   */
+  readonly occurredAt?: string | undefined;
   /** The facts and checklist assessment it rested on (F2 D10); absent before F2. */
   readonly basis?: DecisionBasis | undefined;
 }
@@ -46,5 +52,5 @@ export function resolveDecision(
     if (!requiredOutcomes.includes(decision.outcome)) break;
     first = decision;
   }
-  return { status: 'required', decision: latest, anchorAt: first.decidedAt };
+  return { status: 'required', decision: latest, anchorAt: first.occurredAt ?? first.decidedAt };
 }

@@ -188,6 +188,7 @@ function regulatorsOf(
           effectiveFrom: regime.effective_from,
           entityIds: [...(entry?.entityIds ?? []), entity.id],
           reason: status,
+          ...(regime.pending && { pending: true }),
         });
         continue;
       }
