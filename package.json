@@ -38,7 +38,7 @@
     "@compiled/css": "0.22.0",
     "@compiled/vite-plugin": "1.1.6",
     "@eslint/js": "10.0.1",
-    "@forge/cli": "15.0.0",
+    "@forge/cli": "16.0.0",
     "@playwright/test": "1.64.1",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
@@ -61,7 +61,7 @@
     "yaml": "2.9.1"
   },
   "allowScripts": {
-    "@forge/cli@15.0.0": true,
+    "@forge/cli@16.0.0": true,
     "esbuild@0.28.2": true,
     "cloudflared@0.7.3": true,
     "keytar@7.9.0": true,

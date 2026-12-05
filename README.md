@@ -9,7 +9,7 @@ Regulatory notification clocks for Jira Service Management incidents. Clockwork 
 
 ## Requirements
 
-- Node.js 24.22.2 (`nvm use` reads `.nvmrc`; Forge CLI 15 needs at least 24.22.1)
+- Node.js 24.22.2 (`nvm use` reads `.nvmrc`; Forge CLI 16 needs at least 24.22.1)
 - An Atlassian developer account, logged in with `npx forge login`
 
 ## Getting started
