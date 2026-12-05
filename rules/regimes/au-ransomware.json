@@ -53,7 +53,8 @@
     "event_time": {
       "label": "When the payment was made, or when you became aware it was made on your behalf",
       "help": "The 72 hours run from this moment, not from when you record it here.",
-      "citation": "s27"
+      "citation": "s27",
+      "owes_nothing_until_stated": true
     },
     "checklist": {
       "tests": [

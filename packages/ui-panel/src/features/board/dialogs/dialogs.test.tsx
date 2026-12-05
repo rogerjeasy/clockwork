@@ -131,7 +131,8 @@ describe('RecordDecisionDialog', () => {
       ],
       eventTime: { label: 'When the payment was made', help: 'The 72 hours run from this moment.' },
     };
-    const board: Board = { ...BOARDS.fresh, decidable: [ransom], decisionsNeeded: [ransom] };
+    // Owed nothing until a payment is stated, so decidable without being asked for.
+    const board: Board = { ...BOARDS.fresh, decidable: [ransom], decisionsNeeded: [] };
     const zoneLabel = PANEL_COPY.dialog.time('CET, Europe/Paris');
 
     function open(record = vi.fn(() => ok(BOARDS.decided))) {
