@@ -1,6 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Runs against the built preview, the closest local stand-in for Forge's static hosting.
+// E2E_PORT lets parallel worktrees run the matrix side by side without sharing a server.
+const port = Number(process.env['E2E_PORT'] ?? 4173);
+const baseURL = `http://localhost:${String(port)}`;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -9,11 +13,11 @@ export default defineConfig({
   reporter: process.env['CI']
     ? [['github'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],
-  use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
+  use: { baseURL, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npx vite build && npx vite preview',
-    url: 'http://localhost:4173',
+    command: `npx vite build && npx vite preview --port ${String(port)} --strictPort`,
+    url: baseURL,
     reuseExistingServer: !process.env['CI'],
     timeout: 120_000,
   },
