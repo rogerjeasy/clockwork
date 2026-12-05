@@ -48,6 +48,7 @@ function run(overrides: Partial<ClockInput>) {
     decision: null,
     submissionAt: () => null,
     zone: 'Europe/Dublin',
+    entityZone: 'Europe/Dublin',
     closures: [],
     now: '2026-11-14T02:00:00.000Z',
     ...overrides,

@@ -118,6 +118,20 @@ describe('resolveImpact', () => {
     });
   });
 
+  it('lists no HHS gap for a HIPAA business associate, whose notice goes to the covered entity (ADR-41)', () => {
+    const profile: EntityProfile = {
+      ...DEMO_PROFILE,
+      entities: DEMO_PROFILE.entities.map((entity) =>
+        entity.id === 'northwind-holdings'
+          ? { ...entity, sectorTags: [...entity.sectorTags, 'hipaa_business_associate'] }
+          : entity,
+      ),
+    };
+    const impact = resolveImpact(input({ profile }));
+    expect(impact.gaps).not.toContainEqual(expect.objectContaining({ regulator: 'hhs' }));
+    expect(regulatorsOf(impact).some((r) => r.startsWith('HIPAA'))).toBe(false);
+  });
+
   it('marks a regime awaiting its rule-making as pending (CIRCIA, ADR-41)', () => {
     const profile: EntityProfile = {
       ...DEMO_PROFILE,

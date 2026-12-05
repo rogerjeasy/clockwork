@@ -96,8 +96,9 @@ function toObligation(
       window: view.escalation.window,
     },
     decision: decisionOf(view, source.regimes),
-    clocks: view.clocks.map((clock) => ({
+    clocks: view.clocks.map(({ oralPauseLimitDays, ...clock }) => ({
       ...clock,
+      ...(oralPauseLimitDays !== null && { oralPauseLimitDays }),
       anchor:
         clock.anchor.event === 'decision'
           ? { event: 'decision', at: clock.anchor.at }
@@ -110,6 +111,10 @@ function toObligation(
       activePause: view.adjustments.activePause && {
         pausedAt: view.adjustments.activePause.pausedAt,
         reason: view.adjustments.activePause.reason,
+        ...(view.adjustments.activePause.statement && {
+          statement: view.adjustments.activePause.statement,
+          endsAt: view.adjustments.activePause.endsAt,
+        }),
       },
     },
     relief: view.relief && {

@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { Board } from '@clockwork/shared';
 import { COPY } from '@clockwork/ui-shared';
 import { BOARDS } from '@clockwork/ui-shared/testing';
 import { describe, expect, it } from 'vitest';
@@ -42,5 +43,40 @@ describe('issue panel: the US regimes (ADR-41)', () => {
     expect(
       within(row).getByText(/^End of the calendar year in America\/New_York, Thu 2026-12-31/),
     ).toBeInTheDocument();
+  });
+
+  it('says when an oral law-enforcement delay ends by itself, and offers the written statement (164.412)', async () => {
+    const key = 'northwind-holdings:us-hipaa:individuals';
+    const board: Board = {
+      ...BOARDS.usPayment,
+      obligations: BOARDS.usPayment.obligations.map((o) =>
+        o.key === key
+          ? {
+              ...o,
+              state: 'paused',
+              adjustments: {
+                ...o.adjustments,
+                activePause: {
+                  pausedAt: '2026-11-24T18:00:00.000Z',
+                  reason: 'FBI request',
+                  statement: 'oral',
+                  endsAt: '2026-12-24T18:00:00.000Z',
+                },
+              },
+            }
+          : o,
+      ),
+    };
+    showPanel(board);
+    const row = await screen.findByRole('article', {
+      name: 'HIPAA · Notice to affected individuals',
+    });
+    expect(
+      within(row).getByText(/^Paused since .*; runs again 2026-12-24 19:00 CET/),
+    ).toBeVisible();
+    expect(
+      within(row).getByRole('button', { name: PANEL_COPY.actions.writtenStatement }),
+    ).toBeVisible();
+    expect(within(row).getByRole('button', { name: PANEL_COPY.actions.resume })).toBeVisible();
   });
 });

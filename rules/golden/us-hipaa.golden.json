@@ -105,6 +105,24 @@
       }
     },
     {
+      "name": "New Year's Eve in Los Angeles is New Year's Day for HHS in New York: the breach still belongs to the earlier year's log",
+      "sectorTags": ["hipaa_covered_entity"],
+      "zone": "America/Los_Angeles",
+      "regulators": {
+        "hhs": {
+          "name": "U.S. Department of Health and Human Services, Office for Civil Rights",
+          "shortName": "HHS OCR",
+          "zone": "America/New_York"
+        }
+      },
+      "awarenessAt": "2027-01-01T06:30:00.000Z",
+      "decisions": [{ "outcome": "breach", "decidedAt": "2027-01-02T15:00:00.000Z" }],
+      "now": "2027-01-03T15:00:00.000Z",
+      "expect": {
+        "hhs_annual": { "state": "running", "dueAt": "2027-03-02T04:59:59.000Z" }
+      }
+    },
+    {
       "name": "A deadline on Independence Day stays there: the rule counts calendar days",
       "sectorTags": ["hipaa_covered_entity"],
       "awarenessAt": "2027-05-05T14:00:00.000Z",
@@ -143,6 +161,74 @@
       "now": "2026-07-15T14:00:00.000Z",
       "expect": {
         "individuals": { "state": "paused" }
+      }
+    },
+    {
+      "name": "An oral statement delays at most 30 days (164.412(b)): on day 31 the notice runs again, 30 days later",
+      "sectorTags": ["hipaa_covered_entity"],
+      "awarenessAt": "2026-06-10T14:00:00.000Z",
+      "decisions": [{ "outcome": "breach_500", "decidedAt": "2026-06-12T14:00:00.000Z" }],
+      "pauses": [
+        {
+          "kind": "individuals",
+          "pausedAt": "2026-07-01T14:00:00.000Z",
+          "resumedAt": null,
+          "statement": "oral"
+        }
+      ],
+      "now": "2026-08-01T14:00:00.000Z",
+      "expect": {
+        "individuals": { "state": "running", "dueAt": "2026-09-08T14:00:00.000Z" }
+      }
+    },
+    {
+      "name": "A written statement given on day 20 replaces the oral one: still paused on day 60",
+      "sectorTags": ["hipaa_covered_entity"],
+      "awarenessAt": "2026-06-10T14:00:00.000Z",
+      "decisions": [{ "outcome": "breach_500", "decidedAt": "2026-06-12T14:00:00.000Z" }],
+      "pauses": [
+        {
+          "kind": "individuals",
+          "pausedAt": "2026-07-01T14:00:00.000Z",
+          "resumedAt": null,
+          "statement": "oral"
+        },
+        {
+          "kind": "individuals",
+          "pausedAt": "2026-07-21T14:00:00.000Z",
+          "resumedAt": null,
+          "statement": "written",
+          "until": "2026-09-14T14:00:00.000Z"
+        }
+      ],
+      "now": "2026-08-30T14:00:00.000Z",
+      "expect": {
+        "individuals": { "state": "paused" }
+      }
+    },
+    {
+      "name": "The written statement's period ends on day 75: the notice runs again, 75 days later",
+      "sectorTags": ["hipaa_covered_entity"],
+      "awarenessAt": "2026-06-10T14:00:00.000Z",
+      "decisions": [{ "outcome": "breach_500", "decidedAt": "2026-06-12T14:00:00.000Z" }],
+      "pauses": [
+        {
+          "kind": "individuals",
+          "pausedAt": "2026-07-01T14:00:00.000Z",
+          "resumedAt": null,
+          "statement": "oral"
+        },
+        {
+          "kind": "individuals",
+          "pausedAt": "2026-07-21T14:00:00.000Z",
+          "resumedAt": null,
+          "statement": "written",
+          "until": "2026-09-14T14:00:00.000Z"
+        }
+      ],
+      "now": "2026-09-14T14:00:00.000Z",
+      "expect": {
+        "individuals": { "state": "running", "dueAt": "2026-10-23T14:00:00.000Z" }
       }
     },
     {

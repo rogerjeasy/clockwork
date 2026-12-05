@@ -442,6 +442,10 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     regimeId: 'us-nydfs-500-17c',
     outcome: 'payment_made',
   }),
+  'dialog-pause-hipaa': dialog(BOARDS.usPayment, {
+    kind: 'pause',
+    obligationKey: 'northwind-holdings:us-hipaa:individuals',
+  }),
   'wall-demo': page(WALLS.demo, 'jira:globalPage'),
   'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),
   'wall-approval': page(WALLS.demo, 'jira:globalPage'),

@@ -66,8 +66,12 @@ function awaitsEvent(regime: Regime, entity: Entity, input: EvaluateInput): bool
   );
 }
 
-/** The obligations of an in-force regime that fall on this entity (`applies_to`, fail closed). */
-function obligationsOf(regime: Regime, entity: Entity): Regime['obligations'] {
+/**
+ * The obligations of a regime that fall on this entity (`applies_to`, fail
+ * closed): the one reading for the clocks, the regulators the profile must
+ * name, and the incident's impact.
+ */
+export function obligationsOf(regime: Regime, entity: Entity): Regime['obligations'] {
   return regime.obligations.filter(
     (obligation) =>
       !obligation.applies_to ||

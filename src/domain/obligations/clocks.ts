@@ -26,6 +26,8 @@ export interface ClockView {
   readonly backstop: boolean;
   readonly mode: 'hard' | 'soft';
   readonly pausable: boolean;
+  /** How long a pause on an oral statement lasts at most (45 CFR 164.412(b)). */
+  readonly oralPauseLimitDays: number | null;
   /** Counted from the end of the anchor's calendar year (45 CFR 164.408(c)). */
   readonly fromYearEnd: boolean;
   readonly citation: Citation;
@@ -41,6 +43,8 @@ export interface ClockInput {
   readonly submissionAt: (kind: string) => string | null;
   /** The counterpart regulator's zone. */
   readonly zone: string;
+  /** The entity's zone, for the year a year-end count starts from (164.408(c)). */
+  readonly entityZone: string;
   readonly closures: readonly Closure[];
   readonly now: string;
 }
@@ -94,6 +98,7 @@ export function computeClocks(input: ClockInput): readonly ClockView[] {
       backstop: clock.backstop,
       mode: clock.mode,
       pausable: clock.pausable,
+      oralPauseLimitDays: clock.oral_pause_limit_days ?? null,
       fromYearEnd: clock.count_from === 'year_end',
       citation: citationOf(clock.citation, input.citations),
     };
@@ -106,6 +111,7 @@ export function computeClocks(input: ClockInput): readonly ClockView[] {
       zone: input.zone,
       dueTimeOfDay: clock.due_time_of_day,
       fromYearEnd: base.fromYearEnd,
+      entityZone: input.entityZone,
       closures: input.closures,
     });
     const status: ClockStatus = hasLapsed(clock, dueAt, input) ? 'lapsed' : 'superseded';

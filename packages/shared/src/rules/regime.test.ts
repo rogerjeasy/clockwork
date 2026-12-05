@@ -227,6 +227,15 @@ describe('parseRegime: US regime features (ADR-41)', () => {
     );
   });
 
+  it('limits how long an oral law-enforcement statement pauses a clock (45 CFR 164.412(b))', () => {
+    const regime = dora();
+    const clock = firstClock(regime);
+    clock.oral_pause_limit_days = 30;
+    expect(issuesOf(regime)).toContain('An oral pause limit needs a pausable clock');
+    clock.pausable = true;
+    expect(issuesOf(regime)).toEqual([]);
+  });
+
   it('accepts a trigger that records a dated event, such as an extortion payment', () => {
     const regime = dora();
     regime.trigger.event = { label: 'When was the payment made?', citation: 'art19' };

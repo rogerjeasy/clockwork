@@ -438,6 +438,11 @@
                   "default": false,
                   "type": "boolean"
                 },
+                "oral_pause_limit_days": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 365
+                },
                 "citation": {
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9_-]*$"

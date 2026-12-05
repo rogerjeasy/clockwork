@@ -22,6 +22,15 @@ const goldenSchema = z.strictObject({
         name: z.string(),
         /** Replaces the entity's sector tags, to test exclusions such as CDR 2025/301 Art. 5(5). */
         sectorTags: z.array(z.string()).optional(),
+        /** Replaces the entity's zone, to test an entity and a regulator in different zones. */
+        zone: z.string().optional(),
+        /** Adds regulators to the entity's profile, by key. */
+        regulators: z
+          .record(
+            z.string(),
+            z.strictObject({ name: z.string(), shortName: z.string(), zone: z.string() }),
+          )
+          .optional(),
         awarenessAt: z.string(),
         decisions: z.array(
           z.strictObject({
@@ -41,6 +50,8 @@ const goldenSchema = z.strictObject({
               kind: z.string(),
               pausedAt: z.string(),
               resumedAt: z.string().nullable(),
+              statement: z.enum(['oral', 'written']).optional(),
+              until: z.string().optional(),
             }),
           )
           .default([]),
@@ -82,8 +93,13 @@ for (const golden of goldens) {
       const profile = {
         ...DEMO_PROFILE,
         entities: DEMO_PROFILE.entities.map((entity) =>
-          entity.id === golden.entity && scenario.sectorTags
-            ? { ...entity, sectorTags: scenario.sectorTags }
+          entity.id === golden.entity
+            ? {
+                ...entity,
+                sectorTags: scenario.sectorTags ?? entity.sectorTags,
+                zone: scenario.zone ?? entity.zone,
+                regulators: { ...entity.regulators, ...scenario.regulators },
+              }
             : entity,
         ),
       };
@@ -119,6 +135,8 @@ for (const golden of goldens) {
             pausedAt: pause.pausedAt,
             resumedAt: pause.resumedAt,
             reason: 'golden',
+            statement: pause.statement,
+            until: pause.until,
           })),
           extensions: [],
           manualObligations: [],

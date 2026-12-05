@@ -123,7 +123,7 @@
           "suggests": "breach_500_state"
         }
       ],
-      "reading": "Clockwork takes discovery as the incident's awareness time: the first day the breach was known, or would have been with reasonable diligence, to anyone in the workforce other than the person committing it. If the PHI came to light only later, discovery is later than awareness and the deadlines shown are earlier than the law's, never later. The 60 days are an outer limit, counted as calendar days to the time of day of discovery; notice is due without unreasonable delay. Choose the outcome by the counts: 500 or more individuals adds HHS now, more than 500 in one State adds the media; fewer than 500 goes on the annual log.",
+      "reading": "Clockwork takes discovery as the incident's awareness time. Under 164.404(a)(2) discovery is the first day the breach was known, or would have been with reasonable diligence, to any workforce member or agent other than the person committing it. If that was before this incident was opened, set the incident's awareness time back to the time of discovery: otherwise every HIPAA deadline shown is later than the law's. If the PHI came to light only after awareness, the deadlines shown are earlier than the law's. The 60 days are an outer limit, counted as calendar days to the time of day of discovery; notice is due without unreasonable delay. Choose the outcome by the counts: 500 or more individuals adds HHS now, more than 500 in one State adds the media; fewer than 500 goes on the annual log.",
       "notes": [
         {
           "text": "The risk assessment weighs at least: the nature and extent of the PHI, including identifiers and the likelihood of re-identification; the unauthorised person who used or received it; whether it was actually acquired or viewed; and how far the risk has been mitigated.",
@@ -160,6 +160,7 @@
           "anchor": { "event": "awareness" },
           "duration": { "amount": 60, "unit": "calendar_days" },
           "pausable": true,
+          "oral_pause_limit_days": 30,
           "citation": "cfr-164-404"
         }
       ]
@@ -183,6 +184,7 @@
           "anchor": { "event": "awareness" },
           "duration": { "amount": 60, "unit": "calendar_days" },
           "pausable": true,
+          "oral_pause_limit_days": 30,
           "citation": "cfr-164-408-b"
         }
       ]
@@ -206,6 +208,7 @@
           "anchor": { "event": "awareness" },
           "duration": { "amount": 60, "unit": "calendar_days" },
           "pausable": true,
+          "oral_pause_limit_days": 30,
           "citation": "cfr-164-406"
         }
       ]
@@ -230,6 +233,7 @@
           "count_from": "year_end",
           "duration": { "amount": 60, "unit": "calendar_days" },
           "pausable": true,
+          "oral_pause_limit_days": 30,
           "citation": "cfr-164-408-c"
         }
       ]
@@ -253,6 +257,7 @@
           "anchor": { "event": "awareness" },
           "duration": { "amount": 60, "unit": "calendar_days" },
           "pausable": true,
+          "oral_pause_limit_days": 30,
           "citation": "cfr-164-410"
         }
       ]

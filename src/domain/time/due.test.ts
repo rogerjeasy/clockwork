@@ -207,6 +207,29 @@ describe('computeDue: from the end of the calendar year (45 CFR 164.408(c))', ()
     expect(annual('2027-01-01T04:30:00.000Z').dueAt).toBe('2027-03-02T04:59:59.000Z');
   });
 
+  it('takes the earlier year where the entity and the regulator disagree: still 2026 in Los Angeles', () => {
+    // 22:30 PST on 31 December 2026 is already 2027 in New York.
+    const result = computeDue({
+      anchorAt: '2027-01-01T06:30:00.000Z',
+      duration: { amount: 60, unit: 'calendar_days' },
+      zone: NY,
+      entityZone: 'America/Los_Angeles',
+      fromYearEnd: true,
+      closures: [],
+    });
+    expect(result.dueAt).toBe('2027-03-02T04:59:59.000Z');
+    expect(
+      computeDue({
+        anchorAt: '2027-01-01T06:00:00.000Z',
+        duration: { amount: 60, unit: 'calendar_days' },
+        zone: 'America/Los_Angeles',
+        entityZone: NY,
+        fromYearEnd: true,
+        closures: [],
+      }).dueAt,
+    ).toBe('2027-03-02T07:59:59.000Z');
+  });
+
   it('applies a stated time of day on the last day', () => {
     const result = computeDue({
       anchorAt: '2026-06-10T14:00:00.000Z',

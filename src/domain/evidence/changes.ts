@@ -18,12 +18,19 @@ import type {
 /** One recorded fact, each a legal action with its own evidence event. */
 export type RecordChange =
   | { readonly kind: 'decision'; readonly decision: Decision; readonly rationale: string }
-  | { readonly kind: 'pause'; readonly pause: Pause }
+  | {
+      readonly kind: 'pause';
+      readonly pause: Pause;
+      /** The regime's other notices paused with it, in one legal act (164.412, ADR-41). */
+      readonly also?: readonly Pause[] | undefined;
+    }
   | {
       readonly kind: 'resume';
       readonly pauseId: string;
       readonly obligationKey: string;
       readonly resumedAt: string;
+      readonly also?:
+        readonly { readonly pauseId: string; readonly obligationKey: string }[] | undefined;
     }
   | { readonly kind: 'extension'; readonly extension: Extension }
   | { readonly kind: 'manual'; readonly manual: ManualObligation }
@@ -142,15 +149,18 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
         decisions.push(change.decision);
         break;
       case 'pause':
-        pauses.push(change.pause);
+        pauses.push(change.pause, ...(change.also ?? []));
         break;
-      case 'resume': {
-        const index = pauses.findIndex((pause) => pause.id === change.pauseId);
-        const paused = pauses[index];
-        // Only the first resume counts: a repeated one cannot move a recorded pause.
-        if (paused?.resumedAt === null) pauses[index] = { ...paused, resumedAt: change.resumedAt };
+      case 'resume':
+        for (const { pauseId } of [change, ...(change.also ?? [])]) {
+          const index = pauses.findIndex((pause) => pause.id === pauseId);
+          const paused = pauses[index];
+          // Only the first resume counts: a repeated one cannot move a recorded pause.
+          if (paused?.resumedAt === null) {
+            pauses[index] = { ...paused, resumedAt: change.resumedAt };
+          }
+        }
         break;
-      }
       case 'extension':
         extensions.push(change.extension);
         break;

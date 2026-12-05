@@ -34,6 +34,13 @@ export interface Pause {
   readonly pausedAt: string;
   readonly resumedAt: string | null;
   readonly reason: string;
+  /**
+   * The law-enforcement statement it rests on (45 CFR 164.412, ADR-41): an
+   * oral one delays for at most the rule's limit unless a written one
+   * follows; a written one for the period it states, ending at `until`.
+   */
+  readonly statement?: 'oral' | 'written' | undefined;
+  readonly until?: string | undefined;
 }
 
 /** A granted extension: a new due instant with its justification (the original is kept). */

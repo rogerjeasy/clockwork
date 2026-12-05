@@ -516,6 +516,11 @@ export const SCENARIO_META = [
     readyText: 'When was the payment made?',
   },
   {
+    id: 'dialog-pause-hipaa',
+    label: 'Dialog · pause HIPAA notices for a law-enforcement statement',
+    readyText: 'Law-enforcement statement',
+  },
+  {
     id: 'regimes-upcoming',
     label: 'Regime library · a regime not yet in force',
     click: REGIMES_COPY.openLabel('FCA/PRA'),

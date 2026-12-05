@@ -39,6 +39,8 @@ export const EVIDENCE_COPY = {
     materiality: 'Materiality',
     data_risk: 'Data risk',
   },
+  /** The law-enforcement statement a pause rests on (45 CFR 164.412). */
+  statement: { oral: 'Oral', written: 'Written' },
   channel: { portal: 'Regulator portal', email: 'Email', form: 'Form', other: 'Other' },
   format: { pdf: 'PDF', json: 'JSON' },
   system: 'Clockwork',
@@ -84,6 +86,11 @@ export const EVIDENCE_COPY = {
     reason: 'Reason',
     pausedAt: 'Paused at',
     resumedAt: 'Resumed at',
+    /** A law-enforcement delay (45 CFR 164.412, ADR-41). */
+    statement: 'Law-enforcement statement',
+    until: 'Until',
+    alsoPaused: 'Also paused',
+    alsoResumed: 'Also resumed',
     newDue: 'New deadline',
     due: 'Due',
     counterpart: 'Recipient',

@@ -13556,7 +13556,8 @@
                 "at": "2027-01-23T14:00:00.000Z"
               }
             ],
-            "status": "governing"
+            "status": "governing",
+            "oralPauseLimitDays": 30
           }
         ],
         "source": {
@@ -13652,7 +13653,8 @@
                 "at": "2027-01-23T14:00:00.000Z"
               }
             ],
-            "status": "governing"
+            "status": "governing",
+            "oralPauseLimitDays": 30
           }
         ],
         "source": {
@@ -13746,7 +13748,8 @@
                 "at": "2027-01-23T14:00:00.000Z"
               }
             ],
-            "status": "governing"
+            "status": "governing",
+            "oralPauseLimitDays": 30
           }
         ],
         "source": {
@@ -13849,7 +13852,8 @@
                 "at": "2027-03-02T04:59:59.000Z"
               }
             ],
-            "status": "governing"
+            "status": "governing",
+            "oralPauseLimitDays": 30
           }
         ],
         "source": {
@@ -15607,7 +15611,8 @@
                 "at": "2027-01-23T14:00:00.000Z"
               }
             ],
-            "status": "governing"
+            "status": "governing",
+            "oralPauseLimitDays": 30
           }
         ],
         "source": {
@@ -15709,7 +15714,8 @@
                 "at": "2027-01-23T14:00:00.000Z"
               }
             ],
-            "status": "governing"
+            "status": "governing",
+            "oralPauseLimitDays": 30
           }
         ],
         "source": {
@@ -15809,7 +15815,8 @@
                 "at": "2027-01-23T14:00:00.000Z"
               }
             ],
-            "status": "governing"
+            "status": "governing",
+            "oralPauseLimitDays": 30
           }
         ],
         "source": {
@@ -15918,7 +15925,8 @@
                 "at": "2027-03-02T04:59:59.000Z"
               }
             ],
-            "status": "governing"
+            "status": "governing",
+            "oralPauseLimitDays": 30
           }
         ],
         "source": {

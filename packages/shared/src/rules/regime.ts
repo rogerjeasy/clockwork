@@ -50,6 +50,12 @@ const clockSchema = z.strictObject({
   /** `soft` clocks have a target, not a statutory deadline, and never go overdue. */
   mode: z.enum(['hard', 'soft']).default('hard'),
   pausable: z.boolean().default(false),
+  /**
+   * The days an oral law-enforcement statement pauses the clock at most,
+   * unless a written one follows (45 CFR 164.412(b): 30). Absent, a pause
+   * lasts until resumed.
+   */
+  oral_pause_limit_days: z.int().positive().max(365).optional(),
   citation: slug,
 });
 
@@ -149,6 +155,9 @@ function checkClock(
   }
   if (clock.count_from === 'year_end' && clock.duration.unit === 'hours') {
     issue('Counting from the year end applies to day and month durations');
+  }
+  if (clock.oral_pause_limit_days !== undefined && !clock.pausable) {
+    issue('An oral pause limit needs a pausable clock');
   }
   // A backstop runs before the decision, so only an awareness anchor makes sense.
   if (clock.backstop && clock.anchor.event !== 'awareness') {

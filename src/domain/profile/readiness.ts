@@ -1,5 +1,5 @@
 import type { Entity, Regime } from '@clockwork/shared/rules';
-import { applicability } from '../evaluate';
+import { applicability, obligationsOf } from '../evaluate';
 
 // Readiness (PRODUCT F1, F1.1 P10): what the profile makes Clockwork do for an
 // entity, and what it still lacks to do it. Evaluated with the same
@@ -28,11 +28,15 @@ export interface EntityReadiness {
   readonly missing: readonly string[];
 }
 
-/** The regulators these regimes' obligations report to, each key once, in rule order. */
-export function regulatorSlots(regimes: readonly Regime[]): RegulatorSlot[] {
+/**
+ * The regulators these regimes' obligations report to, each key once, in rule
+ * order; with an entity, only the obligations that fall on it (ADR-41).
+ */
+export function regulatorSlots(regimes: readonly Regime[], entity?: Entity): RegulatorSlot[] {
   const slots = new Map<string, string[]>();
   for (const regime of regimes) {
-    for (const obligation of regime.obligations) {
+    const obligations = entity ? obligationsOf(regime, entity) : regime.obligations;
+    for (const obligation of obligations) {
       if (!('regulator' in obligation.counterpart)) continue;
       const ids = slots.get(obligation.counterpart.regulator) ?? [];
       if (!ids.includes(regime.id)) ids.push(regime.id);
@@ -61,7 +65,7 @@ export function entityReadiness(
       });
     }
   }
-  const regulators = regulatorSlots(applying).map((slot) => ({
+  const regulators = regulatorSlots(applying, entity).map((slot) => ({
     ...slot,
     set: Object.hasOwn(entity.regulators, slot.key),
   }));
