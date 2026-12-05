@@ -20,11 +20,24 @@ describe('ViewerAdapter.timeZone', () => {
     expect(requestJira.mock.calls[0]?.[0].value).toBe(route`/rest/api/3/myself`.value);
   });
 
-  it('answers null when the profile keeps the site’s default', async () => {
-    const withoutZone = Object.fromEntries(
-      Object.entries(myself).filter(([key]) => key !== 'timeZone'),
+  const withoutZone = Object.fromEntries(
+    Object.entries(myself).filter(([key]) => key !== 'timeZone'),
+  );
+
+  it('falls back to the site’s default zone when the profile keeps it', async () => {
+    const { viewer, requestJira } = adapterReturning(
+      jsonResponse(200, withoutZone),
+      jsonResponse(200, { ...serverInfo, serverTimeZone: 'Europe/Warsaw' }),
     );
-    const { viewer } = adapterReturning(jsonResponse(200, withoutZone));
+    await expect(viewer.timeZone()).resolves.toBe('Europe/Warsaw');
+    expect(requestJira.mock.calls[1]?.[0].value).toBe(route`/rest/api/3/serverInfo`.value);
+  });
+
+  it('answers null when neither the profile nor the site names a zone', async () => {
+    const noZone = Object.fromEntries(
+      Object.entries(serverInfo).filter(([key]) => key !== 'serverTimeZone'),
+    );
+    const { viewer } = adapterReturning(jsonResponse(200, withoutZone), jsonResponse(200, noZone));
     await expect(viewer.timeZone()).resolves.toBeNull();
   });
 

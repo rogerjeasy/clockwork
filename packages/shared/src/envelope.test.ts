@@ -61,6 +61,7 @@ describe('envelope', () => {
       'UNAUTHENTICATED',
       'VALIDATION',
       'PERMISSION',
+      'CONSENT_REQUIRED',
       'NOT_FOUND',
       'CONFIG',
       'UPSTREAM_UNAVAILABLE',

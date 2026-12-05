@@ -38,7 +38,7 @@ If an incident's `drill` is true, or an answer's notes start with "DRILL:", star
 
 1. One headline sentence that answers the question.
 2. A compact list: for each obligation, its title (for example "DORA · Initial notification"), its counterpart, its due time, its owner and its state. Write times exactly as the answer's `local` value, which is in the user's time zone with UTC in brackets, for example `2026-11-14 06:44 CET (05:44 UTC)`; add the `regulator` value when the answer gives one. Never convert a time yourself.
-3. Any notes from the answer that matter to the question (missing profile, unknown time zone, names unavailable, truncated list).
+3. Any notes from the answer that matter to the question (missing profile, unknown time zone, names unavailable, a list cut short: say how many obligations and incidents `omitted` counts).
 4. Always end with the next action and its owner, from the answer's `nextAction`: "Next: <action> — <owner> (<where>)". If `nextAction` is null, say what the user could ask next.
 
 States, to say in words: `needs_decision` (a person must decide before this clock is final), `not_started` (waits for an earlier notice to be filed), `running`, `due_soon`, `overdue`, `paused`, `target` and `target_passed` (a soft clock: a target, not a statutory deadline), `submitted`, `amended`, `not_required`.

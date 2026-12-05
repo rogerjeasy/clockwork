@@ -1,17 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { contracts, parseAgentObligationId, type ObligationTargetInput } from '@clockwork/shared';
-import api from '@forge/api';
 import { z } from 'zod';
 import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
-import type { JiraRequest } from '../adapters/jira/request';
 import { createViewerAdapter } from '../adapters/jira/viewerAdapter';
+import { asUser, createCoreServices } from '../composition/coreServices';
 import { allows, type Capability } from '../domain/access/policy';
 import { BUILTIN_REGIMES } from '../domain/rules/builtin';
 import { createActionFactory } from '../platform/actionInvocation';
 import { createAuthorizer, type Policy } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { ValidationError } from '../platform/errors';
-import { createLogger } from '../platform/logger';
 import type { RequestContext } from '../platform/requestContext';
 import {
   createAgentService,
@@ -21,29 +19,17 @@ import {
 import { AGENT_COPY } from '../services/agent/copy';
 import { createRegimeLibrary } from '../services/regimes/regimeLibrary';
 import { createWallService } from '../services/wall/wallService';
-import {
-  access,
-  catalogue,
-  classification,
-  clocks,
-  drafts,
-  evidence,
-  impact,
-  incidents,
-  jira,
-  profiles,
-} from './panel';
 
 // Composition root for the Rovo agent's actions and the MCP server's tools
 // (F8, F9, ADR-37). They read through the panel's services, as the invoking
 // user, so an answer can never say what the panel would not show that user.
-const logger = createLogger();
+// They export no files, so they pass no renderers.
+const { logger, jira, access, incidents, profiles, catalogue, ...services } = createCoreServices();
 const http = { logger };
-const asUser: JiraRequest = (path, init) => api.asUser().requestJira(path, init);
 const nowIso = () => new Date().toISOString();
 
 const agent = createAgentService({
-  clocks,
+  clocks: services.clocks,
   wall: createWallService({
     search: createIncidentSearchAdapter({ requestJira: asUser, http }),
     incidents,
@@ -53,10 +39,10 @@ const agent = createAgentService({
     regimes: BUILTIN_REGIMES,
     now: nowIso,
   }),
-  classification,
-  impact,
-  drafts,
-  evidence,
+  classification: services.classification,
+  impact: services.impact,
+  drafts: services.drafts,
+  evidence: services.evidence,
   library: createRegimeLibrary({ regimes: BUILTIN_REGIMES, profiles, now: nowIso }),
   viewer: createViewerAdapter({ requestJira: asUser, http }),
   regimes: BUILTIN_REGIMES,
@@ -115,7 +101,7 @@ const defineAction = createActionFactory(
 async function incidentOf(key: string) {
   const issue = await jira.getIssue(key);
   const found: AgentIssue = { key: issue.key, summary: issue.summary, labels: issue.labels };
-  return { issue: found, projectKey: issue.projectKey };
+  return { issue: found, issueKey: issue.key, projectKey: issue.projectKey };
 }
 
 /** The incident a payload names, else the one the user is viewing. */

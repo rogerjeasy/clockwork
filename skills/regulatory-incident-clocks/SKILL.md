@@ -25,7 +25,7 @@ Clockwork computes regulatory notification deadlines for incidents from versione
 1. Call `cw-list-obligations` with the incident key, or with no key for every incident the user can see.
 2. Lead with the most urgent obligation: overdue first, then due soon, then decisions needed.
 3. List each obligation: title, counterpart, due time, owner, state, approvals given and still required.
-4. For "overdue across all incidents", keep only obligations whose state is `overdue` (and say if `truncated` is true).
+4. For "overdue across all incidents", keep only obligations whose state is `overdue` (and say if `truncated` is true; `omitted` counts what the list left out, and overdue clocks are never the ones left out).
 
 ### "Should we report?" / "Is this a major incident?" / "Is this notifiable?"
 

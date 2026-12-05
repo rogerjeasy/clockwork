@@ -1,6 +1,7 @@
 import { contracts } from '@clockwork/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { actionRequest, createActionFactory } from './actionInvocation';
+import { watchConsent } from './consent';
 import { createHandlerFactory } from './defineHandler';
 import { parseRequestContext } from './requestContext';
 
@@ -57,7 +58,7 @@ describe('actionRequest', () => {
 describe('defineAction', () => {
   const contract = contracts['v1.agent.evidencePack'];
 
-  function setup() {
+  function setup(run: () => Promise<never> = () => Promise.reject(new Error('not reached'))) {
     const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
     const defineAction = createActionFactory(
       createHandlerFactory({
@@ -75,7 +76,7 @@ describe('defineAction', () => {
       contract,
       capability: 'evidence.view',
       scope,
-      run: () => Promise.reject(new Error('not reached in these tests')),
+      run,
     });
     return { action, scope };
   }
@@ -104,6 +105,25 @@ describe('defineAction', () => {
     await expect(action({ incidentKey: 'INC-7', sql: 'drop' }, PRINCIPAL)).resolves.toEqual({
       ok: false,
       error: expect.objectContaining({ code: 'VALIDATION' }),
+    });
+  });
+
+  it('reports missing consent with how to grant it, never as a plain refusal', async () => {
+    const request = watchConsent(
+      () => Promise.resolve({ status: 401 }),
+      () => false,
+    );
+    const { action } = setup(async () => {
+      await request();
+      throw new Error('not reached');
+    });
+    const result = await action({ incidentKey: 'INC-7' }, PRINCIPAL);
+    expect(result).toEqual({
+      ok: false,
+      error: expect.objectContaining({
+        code: 'CONSENT_REQUIRED',
+        message: expect.stringContaining('Connected apps') as unknown,
+      }),
     });
   });
 });

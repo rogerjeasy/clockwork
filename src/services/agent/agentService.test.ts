@@ -86,7 +86,7 @@ describe('AgentService.listObligations', () => {
     expect(answer.notes[0]).toMatch(/^DRILL:/);
     expect(answer.notes).toEqual(
       expect.arrayContaining([
-        'Your Jira profile has no time zone, so times are in UTC.',
+        'Jira gave no time zone for you or the site, so times are in UTC.',
         'Clockwork could not read the site’s address, so there are no links.',
       ]),
     );

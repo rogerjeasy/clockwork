@@ -29,7 +29,7 @@ const NO_UI = {
   message: 'Backend and shared code never import UI packages.',
 };
 const NO_BACKEND_SOURCE = {
-  regex: '(^|/)src/(domain|services|ports|adapters|platform|handlers)(/|$)',
+  regex: '(^|/)src/(domain|services|ports|adapters|platform|composition|handlers)(/|$)',
   message: 'Packages never import backend code from src/.',
 };
 const SHARED_DEPS_ONLY = {
@@ -104,6 +104,7 @@ export default tseslint.config(
       layer('adapters'),
       layer('platform'),
       layer('handlers'),
+      layer('composition'),
     ),
   },
   {
@@ -114,6 +115,7 @@ export default tseslint.config(
       layer('services'),
       layer('adapters'),
       layer('handlers'),
+      layer('composition'),
       PLATFORM_INTERNALS,
     ),
   },
@@ -124,16 +126,29 @@ export default tseslint.config(
       NO_FORGE_BACKEND,
       layer('adapters'),
       layer('handlers'),
+      layer('composition'),
       PLATFORM_INTERNALS,
     ),
   },
   {
     files: ['src/adapters/**'],
-    rules: bans(...BACKEND, layer('services'), layer('handlers'), PLATFORM_INTERNALS),
+    rules: bans(
+      ...BACKEND,
+      layer('services'),
+      layer('handlers'),
+      layer('composition'),
+      PLATFORM_INTERNALS,
+    ),
   },
   {
     files: ['src/platform/**'],
-    rules: bans(...BACKEND, layer('services'), layer('adapters'), layer('handlers')),
+    rules: bans(
+      ...BACKEND,
+      layer('services'),
+      layer('adapters'),
+      layer('handlers'),
+      layer('composition'),
+    ),
   },
   // Build scripts report to the terminal.
   { files: ['scripts/**'], rules: { 'no-console': 'off' } },

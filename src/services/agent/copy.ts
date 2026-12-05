@@ -62,12 +62,18 @@ export const AGENT_COPY = {
   },
   notes: {
     drill: 'DRILL: this incident is a Drill Mode rehearsal. Its clocks are not real obligations.',
-    zoneUnknown: 'Your Jira profile has no time zone, so times are in UTC.',
+    zoneUnknown: 'Jira gave no time zone for you or the site, so times are in UTC.',
     siteUnknown: 'Clockwork could not read the site’s address, so there are no links.',
     noProfile:
       'Clockwork has no entity profile yet, so no regime applies and no clock runs until one is set up.',
-    truncated: (shown: number) =>
-      `Only the ${String(shown)} most urgent incidents are listed; the Obligations page shows every one.`,
+    truncated: (
+      shown: number,
+      max: number,
+      omitted: { readonly incidents: number; readonly obligations: number },
+    ) =>
+      `The ${String(shown)} most urgent incidents are listed with ${String(max)} open obligations; ${String(omitted.obligations)} more obligations, on ${String(omitted.incidents)} incidents not listed and on those listed, are on the Obligations page.`,
+    wallTruncated:
+      'Only the most recent incidents were searched; the Obligations page shows every one.',
     peopleUnavailable: 'Names could not be read, so owners are shown by role only.',
     regulatorMissing: (regulator: string) =>
       `The entity profile does not name the regulator "${regulator}" yet.`,

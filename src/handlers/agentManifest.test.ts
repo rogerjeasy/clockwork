@@ -28,19 +28,28 @@ const functionModules = () =>
     handler: `handlers/agent.${action.handler}`,
   }));
 
-const isAgentFunction = (item: unknown) =>
-  isMap(item) && String(item.get('key')).startsWith('agent-');
+const keys: readonly string[] = AGENT_ACTIONS.map((action) => action.key);
+const isAgentAction = (key: unknown) => keys.includes(String(key));
+const isAgentFunction = (key: unknown) => String(key).startsWith('agent-');
+const keyOf = (item: unknown) => (isMap(item) ? item.get('key') : undefined);
+
+/** Replaces the generated items of one module list, keeping every other item where it is. */
+function regenerate(
+  doc: ReturnType<typeof parseDocument>,
+  module: 'action' | 'function',
+  generated: (key: unknown) => boolean,
+  items: readonly object[],
+): void {
+  const existing = doc.getIn(['modules', module]);
+  const kept = isSeq(existing) ? existing.items.filter((item) => !generated(keyOf(item))) : [];
+  doc.setIn(['modules', module], doc.createNode([...kept, ...items]));
+}
 
 /** Rewrites the generated parts of the manifest, keeping every comment and every other module. */
 function update(): void {
   const doc = parseDocument(readFileSync(MANIFEST, 'utf8'));
-  doc.setIn(['modules', 'action'], doc.createNode(actionModules()));
-  const functions = doc.getIn(['modules', 'function']);
-  if (!isSeq(functions)) throw new Error('manifest.yml has no function modules');
-  functions.items = [
-    ...functions.items.filter((item) => !isAgentFunction(item)),
-    ...functionModules().map((fn) => doc.createNode(fn)),
-  ];
+  regenerate(doc, 'action', isAgentAction, actionModules());
+  regenerate(doc, 'function', isAgentFunction, functionModules());
   writeFileSync(MANIFEST, doc.toString({ lineWidth: 0 }));
 }
 
@@ -48,7 +57,7 @@ if (process.env['UPDATE_MANIFEST'] === '1') update();
 
 interface Manifest {
   readonly modules: {
-    readonly action: unknown;
+    readonly action: readonly { readonly key: string }[];
     readonly function: readonly { readonly key: string; readonly handler: string }[];
     readonly 'rovo:agent': readonly { readonly actions: readonly string[] }[];
     readonly 'rovo:mcp': readonly { readonly tools: readonly string[] }[];
@@ -59,16 +68,17 @@ interface Manifest {
 }
 
 const manifest = parseDocument(readFileSync(MANIFEST, 'utf8')).toJS() as Manifest;
-const keys = AGENT_ACTIONS.map((action) => action.key);
 
 describe('manifest.yml agent modules (F8, F9)', () => {
   it('declares every action as the catalogue and its contract say', () => {
-    expect(manifest.modules.action).toEqual(actionModules());
+    // Actions outside the agent's catalogue are written by hand and left alone.
+    const generated = manifest.modules.action.filter((action) => isAgentAction(action.key));
+    expect(generated).toEqual(actionModules());
   });
 
   it('runs each action in its own function, whose handler exists', async () => {
     const agent: Record<string, unknown> = await import('./agent');
-    const declared = manifest.modules.function.filter((fn) => fn.key.startsWith('agent-'));
+    const declared = manifest.modules.function.filter((fn) => isAgentFunction(fn.key));
     expect(declared).toEqual(functionModules());
     for (const action of AGENT_ACTIONS) expect(typeof agent[action.handler]).toBe('function');
   });

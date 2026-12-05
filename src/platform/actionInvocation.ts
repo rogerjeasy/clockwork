@@ -1,5 +1,6 @@
 import { issueKeySchema, type Contract } from '@clockwork/shared';
 import type { z } from 'zod';
+import { underConsentWatch } from './consent';
 import type { Handler, HandlerDefinition, HandlerRequest } from './defineHandler';
 
 // A Forge `action` (Rovo actions and MCP tools) is a plain function called with
@@ -57,7 +58,7 @@ export type ActionFunction<C extends Contract<string, z.ZodType, z.ZodType>> = (
 /**
  * Returns `defineAction`, the sibling of `defineHandler` for Rovo actions and
  * MCP tools: the same steps, in the same order, after `actionRequest` has
- * read the invocation.
+ * read the invocation, with a watch on the user's consent for the client.
  */
 export function createActionFactory(
   defineHandler: <C extends Contract<string, z.ZodType, z.ZodType>, S>(
@@ -68,6 +69,6 @@ export function createActionFactory(
     definition: HandlerDefinition<C, S>,
   ): ActionFunction<C> {
     const handler = defineHandler(definition);
-    return (payload, context) => handler(actionRequest(payload, context));
+    return (payload, context) => underConsentWatch(() => handler(actionRequest(payload, context)));
   };
 }

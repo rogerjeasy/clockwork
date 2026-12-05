@@ -1,4 +1,10 @@
-import type { ObligationsAnswer, WallIncident, WallView } from '@clockwork/shared';
+import type {
+  ObligationState,
+  ObligationsAnswer,
+  WallIncident,
+  WallObligation,
+  WallView,
+} from '@clockwork/shared';
 import { boardOrder } from '@clockwork/shared/clock';
 import type { Regime } from '@clockwork/shared/rules';
 import type { ClockService } from '../clocks/clockService';
@@ -44,13 +50,54 @@ const setUpProfile = {
   where: AGENT_COPY.where.profile,
 };
 
-/** Real incidents before drills, then by the most urgent open obligation, as the board orders. */
-function byUrgency(a: WallIncident, b: WallIncident): number {
-  const [first] = openObligations(a.obligations);
-  const [second] = openObligations(b.obligations);
-  const drill = Number(a.drill === true) - Number(b.drill === true);
-  if (drill !== 0 || !first || !second) return drill;
-  return boardOrder(first, second);
+interface Ranked {
+  readonly incident: WallIncident;
+  readonly obligation: WallObligation;
+}
+
+// What the cap may never cut while anything less urgent is listed.
+const PRESSING: Readonly<Partial<Record<ObligationState, number>>> = { overdue: 0, due_soon: 1 };
+
+/**
+ * Real incidents before drills; then overdue and due-soon clocks, so the cap
+ * never cuts them for something less urgent; then the board's own order.
+ */
+function byUrgency(a: Ranked, b: Ranked): number {
+  const pressing = (r: Ranked) => PRESSING[r.obligation.state] ?? 2;
+  return (
+    Number(a.incident.drill === true) - Number(b.incident.drill === true) ||
+    pressing(a) - pressing(b) ||
+    boardOrder(a.obligation, b.obligation)
+  );
+}
+
+/**
+ * The open obligations one answer carries, most urgent first, grouped by
+ * incident in the order of each one's most urgent obligation. An incident
+ * the cap leaves nothing of is left out and counted, never listed empty.
+ */
+function capped(incidents: readonly WallIncident[]) {
+  const ranked = incidents
+    .flatMap((incident) =>
+      openObligations(incident.obligations).map((obligation) => ({ incident, obligation })),
+    )
+    .toSorted(byUrgency);
+  const groups = new Map<WallIncident, WallObligation[]>();
+  for (const { incident, obligation } of ranked.slice(0, MAX_OBLIGATIONS)) {
+    const group = groups.get(incident);
+    if (group) group.push(obligation);
+    else if (groups.size < MAX_INCIDENTS) groups.set(incident, [obligation]);
+  }
+  const kept = [...groups].map(([incident, open]) => ({
+    incident,
+    open: open.toSorted(boardOrder),
+  }));
+  const listed = kept.reduce((sum, group) => sum + group.open.length, 0);
+  const withOpen = new Set(ranked.map((r) => r.incident)).size;
+  return {
+    kept,
+    omitted: { incidents: withOpen - kept.length, obligations: ranked.length - listed },
+  };
 }
 
 function wallNaming(wall: WallView): Naming {
@@ -65,11 +112,8 @@ export function listObligations(
   async function across(): Promise<ObligationsAnswer> {
     const [p, wall] = await Promise.all([presenter(), deps.wall.get(null)]);
     const naming = wallNaming(wall);
-    const ranked = wall.incidents.toSorted(byUrgency);
-    let budget = MAX_OBLIGATIONS;
-    const incidents = ranked.slice(0, MAX_INCIDENTS).map((incident) => {
-      const open = openObligations(incident.obligations).slice(0, Math.max(budget, 0));
-      budget -= open.length;
+    const { kept, omitted } = capped(wall.incidents);
+    const incidents = kept.map(({ incident, open }) => {
       return {
         incident: p.incident({
           key: incident.issueKey,
@@ -82,21 +126,24 @@ export function listObligations(
         obligations: open.map((o) => agentObligation(p, incident.issueKey, o, naming)),
       };
     });
-    const truncated = wall.truncated || ranked.length > MAX_INCIDENTS || budget < 0;
-    const [urgent] = ranked;
+    const truncated = wall.truncated || omitted.obligations > 0;
+    const [urgent] = kept;
     const next =
       wall.profile === 'missing'
         ? setUpProfile
         : obligationsNextAction(
             p,
-            urgent?.issueKey ?? '',
-            urgent?.obligations ?? [],
+            urgent?.incident.issueKey ?? '',
+            urgent?.open ?? [],
             deps.regimes,
             naming,
           );
     const notes = [
       ...(wall.profile === 'missing' ? [AGENT_COPY.notes.noProfile] : []),
-      ...(truncated ? [AGENT_COPY.notes.truncated(incidents.length)] : []),
+      ...(omitted.obligations > 0
+        ? [AGENT_COPY.notes.truncated(incidents.length, MAX_OBLIGATIONS, omitted)]
+        : []),
+      ...(wall.truncated ? [AGENT_COPY.notes.wallTruncated] : []),
       ...(wall.degraded.includes('people') ? [AGENT_COPY.notes.peopleUnavailable] : []),
     ];
     return {
@@ -105,6 +152,7 @@ export function listObligations(
       profile: wall.profile,
       incidents,
       truncated,
+      omitted,
     };
   }
 
@@ -145,6 +193,7 @@ export function listObligations(
           },
         ],
         truncated: false,
+        omitted: { incidents: 0, obligations: 0 },
       };
     },
   };

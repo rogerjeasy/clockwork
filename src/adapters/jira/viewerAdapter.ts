@@ -8,8 +8,12 @@ import type { JiraRequest } from './request';
 // GET /rest/api/3/myself (read:jira-user): the caller's profile; only the time
 // zone is read. Jira omits it where the user keeps the site's default.
 const myselfSchema = z.object({ timeZone: z.string().min(1).optional() });
-// GET /rest/api/3/serverInfo (any scope): the site's address.
+// GET /rest/api/3/serverInfo (any scope, anonymous): the site's address, and
+// `serverTimeZone`, the site's default zone, which Jira itself shows a user
+// who keeps it. The other source, application property
+// `jira.default.timezone`, needs Administer Jira and a configuration scope.
 const serverInfoSchema = z.object({ baseUrl: z.url() });
+const siteZoneSchema = z.object({ serverTimeZone: z.string().min(1).optional() });
 
 export interface ViewerAdapterDeps {
   /** `api.asUser().requestJira`: the caller's own profile. */
@@ -29,7 +33,9 @@ export function createViewerAdapter(deps: ViewerAdapterDeps): ViewerPort {
 
   return {
     async timeZone() {
-      return (await read(route`/rest/api/3/myself`, myselfSchema)).timeZone ?? null;
+      const own = (await read(route`/rest/api/3/myself`, myselfSchema)).timeZone;
+      if (own !== undefined) return own;
+      return (await read(route`/rest/api/3/serverInfo`, siteZoneSchema)).serverTimeZone ?? null;
     },
     async siteUrl() {
       // Links are built as `${siteUrl}/browse/KEY`, so a trailing slash is dropped.

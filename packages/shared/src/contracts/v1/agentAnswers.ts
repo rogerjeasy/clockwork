@@ -89,6 +89,8 @@ export const obligationsAnswerSchema = z.object({
     .max(100),
   /** More incidents or obligations qualified than one answer carries; the most urgent were kept. */
   truncated: z.boolean(),
+  /** What the cap left out: open obligations not listed, and incidents with none listed. */
+  omitted: z.object({ incidents: z.int().nonnegative(), obligations: z.int().nonnegative() }),
 });
 export type ObligationsAnswer = z.infer<typeof obligationsAnswerSchema>;
 
