@@ -15,6 +15,7 @@ import {
   fakeJira,
 } from '../../testing/fakes';
 import { createClockService } from './clockService';
+import { US_PROFILE } from '../../testing/usProfile';
 
 // The boards the UI tests and the preview render, produced by the real engine
 // and service so screens are always built against true output. Regenerate with
@@ -219,6 +220,47 @@ async function generate(): Promise<Record<string, Board>> {
       now: '2026-11-14T04:50:00.000Z',
       steps: NORTHWIND_DECISIONS,
       access: VIEWER,
+    }),
+    // US regimes (ADR-41): Northwind Holdings also licensed by NYDFS, a HIPAA
+    // covered entity and covered by CIRCIA, which awaits its final rule.
+    us: await board({
+      awarenessAt: '2026-11-24T14:00:00.000Z',
+      now: '2026-11-24T16:00:00.000Z',
+      profile: US_PROFILE,
+    }),
+    // NYDFS determined; the extortion payment made at 11:30 New York time, recorded at 13:10.
+    usPayment: await board({
+      awarenessAt: '2026-11-24T14:00:00.000Z',
+      now: '2026-11-24T19:00:00.000Z',
+      profile: US_PROFILE,
+      steps: [
+        decide(
+          'us-nydfs-500',
+          'cybersecurity_incident',
+          ['northwind-holdings'],
+          '2026-11-24T15:00:00.000Z',
+        ),
+        decide(
+          'us-hipaa',
+          'breach',
+          ['northwind-holdings'],
+          '2026-11-24T15:30:00.000Z',
+          'acc-daniel',
+        ),
+        {
+          at: '2026-11-24T18:10:00.000Z',
+          by: 'acc-tomasz',
+          act: (clocks, key) =>
+            clocks.recordDecision('INC-412', 'acc-tomasz', {
+              regimeId: 'us-nydfs-500-17c',
+              outcome: 'payment_made',
+              entityIds: ['northwind-holdings'],
+              rationale: 'Payment approved by the board and made by the treasurer.',
+              occurredAt: '2026-11-24T16:30:00.000Z',
+              idempotencyKey: key,
+            }),
+        },
+      ],
     }),
   };
 }

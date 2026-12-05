@@ -481,6 +481,40 @@ export const SCENARIO_META = [
     click: [REGIMES_COPY.openLabel('GDPR'), REGIMES_COPY.showJson],
     readyText: REGIMES_COPY.jsonHelp('2026.10'),
   },
+  // US regimes (ADR-41).
+  {
+    id: 'regimes-us',
+    label: 'Regime library · with the US regimes, CIRCIA awaiting its rule',
+    readyText: COPY.regime.pending,
+  },
+  {
+    id: 'regimes-hipaa',
+    label: 'Regime library · HIPAA: notices by role, the annual log from the year end',
+    click: REGIMES_COPY.openLabel('HIPAA'),
+    readyText: 'Only for an entity where: Sector is any of: HIPAA business associate',
+  },
+  {
+    id: 'regimes-payment',
+    label: 'Regime library · NYDFS extortion payment, a dated event',
+    click: REGIMES_COPY.openLabel('NYDFS ransom'),
+    readyText: REGIMES_COPY.event('When was the payment made?'),
+  },
+  {
+    id: 'regimes-pending',
+    label: 'Regime library · CIRCIA awaiting its final rule',
+    click: REGIMES_COPY.openLabel('CIRCIA'),
+    readyText: REGIMES_COPY.noNotices,
+  },
+  {
+    id: 'panel-us',
+    label: 'Panel · NYDFS, an extortion payment and HIPAA (New York)',
+    readyText: 'NYDFS ransom · Notice of extortion payment',
+  },
+  {
+    id: 'dialog-decision-payment',
+    label: 'Dialog · record an extortion payment and when it was made',
+    readyText: 'When was the payment made?',
+  },
   {
     id: 'regimes-upcoming',
     label: 'Regime library · a regime not yet in force',

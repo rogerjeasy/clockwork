@@ -86,6 +86,43 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
         }
       ]
     },
@@ -268,6 +305,43 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
         }
       ]
     },
@@ -473,6 +547,43 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
         }
       ]
     }
@@ -726,6 +837,43 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
         }
       ],
       "canEdit": true,
@@ -780,6 +928,43 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
         }
       ],
       "canEdit": false,
@@ -1002,6 +1187,43 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
         }
       ],
       "canEdit": true,
@@ -1224,6 +1446,43 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
         }
       ],
       "canEdit": false,
@@ -1446,6 +1705,43 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
         }
       ],
       "canEdit": true,
@@ -1709,6 +2005,43 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
         }
       ],
       "canEdit": true,
@@ -2207,6 +2540,63 @@
               }
             ]
           }
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null,
+          "obligations": 5,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true,
+          "obligations": 0,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
         }
       ]
     },
@@ -2278,6 +2668,63 @@
           "jurisdiction": "UK",
           "effectiveFrom": "2027-03-18",
           "effectiveTo": null,
+          "obligations": 0,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null,
+          "obligations": 5,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true,
           "obligations": 0,
           "here": {
             "appliesTo": [],
@@ -3337,6 +3784,1030 @@
           {
             "entityId": "northwind-payments",
             "effectiveFrom": "2027-03-18"
+          }
+        ]
+      }
+    },
+    "us": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null,
+          "obligations": 3,
+          "here": {
+            "appliesTo": [
+              "northwind-payments"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null,
+          "obligations": 3,
+          "here": {
+            "appliesTo": [
+              "northwind-digital"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [
+              "northwind-payments",
+              "northwind-digital"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [
+              "northwind-holdings"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null,
+          "obligations": 0,
+          "here": {
+            "appliesTo": [],
+            "upcoming": [
+              {
+                "entityId": "northwind-payments",
+                "effectiveFrom": "2027-03-18"
+              }
+            ]
+          }
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null,
+          "obligations": 1,
+          "here": {
+            "appliesTo": [
+              "northwind-holdings"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [
+              "northwind-holdings"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null,
+          "obligations": 5,
+          "here": {
+            "appliesTo": [
+              "northwind-holdings"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true,
+          "obligations": 0,
+          "here": {
+            "appliesTo": [],
+            "upcoming": [
+              {
+                "entityId": "northwind-holdings",
+                "effectiveFrom": "2022-03-15",
+                "pending": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "nydfs": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regime": {
+        "$schema": "../schema/regime.schema.json",
+        "id": "us-nydfs-500",
+        "version": "2026.12",
+        "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+        "short_name": "NYDFS",
+        "jurisdiction": "US",
+        "effective_from": "2023-12-01",
+        "effective_to": null,
+        "citations": [
+          {
+            "id": "nycrr-500-17-a",
+            "ref": "23 NYCRR 500.17(a), as amended 1 Nov 2023 (text fetched 5 Dec 2026)",
+            "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+          },
+          {
+            "id": "nycrr-500-1-g",
+            "ref": "23 NYCRR 500.1(f) and (g): cybersecurity event and cybersecurity incident (fetched 5 Dec 2026)",
+            "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.1"
+          },
+          {
+            "id": "nycrr-500-1-e",
+            "ref": "23 NYCRR 500.1(e): covered entity (fetched 5 Dec 2026)",
+            "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.1"
+          },
+          {
+            "id": "dfs-portal",
+            "ref": "NYDFS, Instructions for Reporting a Cybersecurity Incident pursuant to 23 NYCRR 500.17(a), updated 21 Jul 2026 (fetched 5 Dec 2026)",
+            "url": "https://www.dfs.ny.gov/system/files/documents/2026/07/Reporting-a-Cybersecurity-Incident_2.pdf"
+          },
+          {
+            "id": "amendment-2023",
+            "ref": "Second Amendment to 23 NYCRR 500: the 500.17 notices apply from 1 Dec 2023 (summary, fetched 5 Dec 2026)",
+            "url": "https://www.bakerlaw.com/insights/nydfs-significantly-amends-cybersecurity-regulation/"
+          }
+        ],
+        "applicability": {
+          "fact": "entity.sectorTags",
+          "op": "anyOf",
+          "value": [
+            "nydfs_covered_entity"
+          ]
+        },
+        "trigger": {
+          "decision_kind": "classification",
+          "outcomes": [
+            {
+              "id": "cybersecurity_incident",
+              "label": "Cybersecurity incident (23 NYCRR 500.1(g))",
+              "notifiable": true
+            },
+            {
+              "id": "not_cybersecurity_incident",
+              "label": "Not a cybersecurity incident",
+              "notifiable": false
+            }
+          ],
+          "checklist": {
+            "tests": [
+              {
+                "id": "other_body_notice",
+                "label": "Impacts the entity and requires it to notify a government body, self-regulatory agency or other supervisory body",
+                "citation": "nycrr-500-1-g",
+                "when": {
+                  "fact": "incident.otherBodyNoticeRequired",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              {
+                "id": "material_harm",
+                "label": "Reasonable likelihood of materially harming a material part of normal operations",
+                "citation": "nycrr-500-1-g",
+                "when": {
+                  "fact": "incident.materialOperationalHarmLikely",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              {
+                "id": "ransomware",
+                "label": "Ransomware deployed within a material part of the information systems",
+                "citation": "nycrr-500-1-g",
+                "when": {
+                  "fact": "incident.ransomwareDeployed",
+                  "op": "eq",
+                  "value": true
+                }
+              }
+            ],
+            "rule": {
+              "any": [
+                {
+                  "test": "other_body_notice"
+                },
+                {
+                  "test": "material_harm"
+                },
+                {
+                  "test": "ransomware"
+                }
+              ]
+            },
+            "verdict": {
+              "met": "cybersecurity_incident",
+              "not_met": "not_cybersecurity_incident"
+            },
+            "reading": "A cybersecurity event at the entity, an affiliate or a third-party service provider is a cybersecurity incident when any one test holds. The 72 hours run from the determination recorded here, not from awareness: record it as soon as it is made. Clockwork reads \"requires the covered entity to notify\" as including a notice another regime in this incident already requires, such as DORA, GDPR or SEC Item 1.05.",
+            "notes": [
+              {
+                "text": "Notify as promptly as possible, and in no event later than 72 hours after the determination. Afterwards, promptly give the superintendent any information requested and update it with material changes or new information.",
+                "citation": "nycrr-500-17-a"
+              },
+              {
+                "text": "An extortion payment owes its own notices within 24 hours and 30 days of the payment, whether or not this event is a cybersecurity incident: record it under NYDFS 500.17(c).",
+                "citation": "nycrr-500-17-a"
+              },
+              {
+                "text": "File in the DFS Portal under Cybersecurity, Report a Cybersecurity Incident, and record the emailed receipt number as the reference: it is the only confirmation DFS sends.",
+                "citation": "dfs-portal"
+              }
+            ]
+          }
+        },
+        "obligations": [
+          {
+            "kind": "incident_notice",
+            "label": "Notice of cybersecurity incident",
+            "counterpart": {
+              "regulator": "nydfs"
+            },
+            "owner_role": "compliance",
+            "approvals": [
+              "legal"
+            ],
+            "clocks": [
+              {
+                "id": "from_determination",
+                "label": "72 h from determining a cybersecurity incident occurred",
+                "anchor": {
+                  "event": "decision"
+                },
+                "duration": {
+                  "amount": 72,
+                  "unit": "hours"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": false,
+                "citation": "nycrr-500-17-a"
+              }
+            ],
+            "due": "earliest"
+          }
+        ],
+        "escalation_thresholds": [
+          0.5,
+          0.75,
+          0.9
+        ]
+      },
+      "here": {
+        "appliesTo": [
+          "northwind-holdings"
+        ],
+        "upcoming": []
+      }
+    },
+    "nydfsPayment": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regime": {
+        "$schema": "../schema/regime.schema.json",
+        "id": "us-nydfs-500-17c",
+        "version": "2026.12",
+        "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+        "short_name": "NYDFS ransom",
+        "jurisdiction": "US",
+        "effective_from": "2023-12-01",
+        "effective_to": null,
+        "citations": [
+          {
+            "id": "nycrr-500-17-c",
+            "ref": "23 NYCRR 500.17(c), as amended 1 Nov 2023 (text fetched 5 Dec 2026)",
+            "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+          },
+          {
+            "id": "nycrr-500-1-f",
+            "ref": "23 NYCRR 500.1(f): cybersecurity event (fetched 5 Dec 2026)",
+            "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.1"
+          },
+          {
+            "id": "dfs-portal-payment",
+            "ref": "NYDFS, Instructions for Reporting an Extortion Payment, updated 21 Jul 2026 (fetched 5 Dec 2026)",
+            "url": "https://www.dfs.ny.gov/system/files/documents/2026/07/Reporting-an-Extortion-Payment_1.pdf"
+          },
+          {
+            "id": "amendment-2023",
+            "ref": "Second Amendment to 23 NYCRR 500: the 500.17 notices apply from 1 Dec 2023 (summary, fetched 5 Dec 2026)",
+            "url": "https://www.bakerlaw.com/insights/nydfs-significantly-amends-cybersecurity-regulation/"
+          }
+        ],
+        "applicability": {
+          "fact": "entity.sectorTags",
+          "op": "anyOf",
+          "value": [
+            "nydfs_covered_entity"
+          ]
+        },
+        "trigger": {
+          "decision_kind": "classification",
+          "outcomes": [
+            {
+              "id": "payment_made",
+              "label": "Extortion payment made",
+              "notifiable": true
+            },
+            {
+              "id": "recorded_in_error",
+              "label": "No extortion payment was made (recorded in error)",
+              "notifiable": false
+            }
+          ],
+          "checklist": {
+            "tests": [
+              {
+                "id": "payment",
+                "label": "An extortion payment was made in connection with a cybersecurity event involving the entity",
+                "citation": "nycrr-500-17-c",
+                "when": {
+                  "fact": "incident.extortionPaymentMade",
+                  "op": "eq",
+                  "value": true
+                },
+                "suggests": "payment_made"
+              }
+            ],
+            "reading": "Both clocks run from the payment itself, so record the time it was made, not the time you learned of it; Clockwork refuses a time in the future or before awareness. The notices are owed whatever the event's impact, even if it is not a cybersecurity incident under 500.17(a). Clockwork counts the 30 days as calendar days ending at the time of day of the payment, the earlier reading.",
+            "notes": [
+              {
+                "text": "A cybersecurity event is any act or attempt, successful or not, to gain unauthorised access to, disrupt or misuse an information system or the information on it.",
+                "citation": "nycrr-500-1-f"
+              },
+              {
+                "text": "Within 24 hours of the payment, notice of it; within 30 days, a written description of why it was necessary, the alternatives considered, the diligence to find alternatives and the diligence to comply with applicable rules, including OFAC's.",
+                "citation": "nycrr-500-17-c"
+              },
+              {
+                "text": "File in the DFS Portal under Cybersecurity, Report a Cybersecurity Incident, Begin Extortion Payment Report, giving the date of the payment and any earlier incident notice's receipt number.",
+                "citation": "dfs-portal-payment"
+              }
+            ]
+          },
+          "event": {
+            "label": "When was the payment made?",
+            "citation": "nycrr-500-17-c"
+          }
+        },
+        "obligations": [
+          {
+            "kind": "payment_notice",
+            "label": "Notice of extortion payment",
+            "counterpart": {
+              "regulator": "nydfs"
+            },
+            "owner_role": "compliance",
+            "approvals": [
+              "legal"
+            ],
+            "clocks": [
+              {
+                "id": "from_payment",
+                "label": "24 h from the extortion payment",
+                "anchor": {
+                  "event": "decision"
+                },
+                "duration": {
+                  "amount": 24,
+                  "unit": "hours"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": false,
+                "citation": "nycrr-500-17-c"
+              }
+            ],
+            "due": "earliest"
+          },
+          {
+            "kind": "payment_explanation",
+            "label": "Written explanation of extortion payment",
+            "counterpart": {
+              "regulator": "nydfs"
+            },
+            "owner_role": "compliance",
+            "approvals": [
+              "legal"
+            ],
+            "clocks": [
+              {
+                "id": "from_payment",
+                "label": "30 days from the extortion payment",
+                "anchor": {
+                  "event": "decision"
+                },
+                "duration": {
+                  "amount": 30,
+                  "unit": "calendar_days"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": false,
+                "citation": "nycrr-500-17-c"
+              }
+            ],
+            "due": "earliest"
+          }
+        ],
+        "escalation_thresholds": [
+          0.5,
+          0.75,
+          0.9
+        ]
+      },
+      "here": {
+        "appliesTo": [
+          "northwind-holdings"
+        ],
+        "upcoming": []
+      }
+    },
+    "hipaa": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regime": {
+        "$schema": "../schema/regime.schema.json",
+        "id": "us-hipaa",
+        "version": "2026.12",
+        "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+        "short_name": "HIPAA",
+        "jurisdiction": "US",
+        "effective_from": "2009-09-23",
+        "effective_to": null,
+        "citations": [
+          {
+            "id": "cfr-164-402",
+            "ref": "45 CFR 164.402: breach and unsecured protected health information (eCFR, fetched 5 Dec 2026)",
+            "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.402"
+          },
+          {
+            "id": "cfr-164-404",
+            "ref": "45 CFR 164.404: notification to individuals (eCFR, fetched 5 Dec 2026)",
+            "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.404"
+          },
+          {
+            "id": "cfr-164-406",
+            "ref": "45 CFR 164.406: notification to the media (eCFR, fetched 5 Dec 2026)",
+            "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.406"
+          },
+          {
+            "id": "cfr-164-408-b",
+            "ref": "45 CFR 164.408(b): notice to the Secretary, 500 or more individuals (eCFR, fetched 5 Dec 2026)",
+            "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.408"
+          },
+          {
+            "id": "cfr-164-408-c",
+            "ref": "45 CFR 164.408(c): notice to the Secretary, fewer than 500 individuals (eCFR, fetched 5 Dec 2026)",
+            "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.408"
+          },
+          {
+            "id": "cfr-164-410",
+            "ref": "45 CFR 164.410: notification by a business associate (eCFR, fetched 5 Dec 2026)",
+            "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.410"
+          },
+          {
+            "id": "cfr-164-412",
+            "ref": "45 CFR 164.412: law enforcement delay (eCFR, fetched 5 Dec 2026)",
+            "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.412"
+          },
+          {
+            "id": "cfr-164-400",
+            "ref": "45 CFR 164.400: breaches occurring on or after 23 Sep 2009 (eCFR, fetched 5 Dec 2026)",
+            "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.400"
+          }
+        ],
+        "applicability": {
+          "fact": "entity.sectorTags",
+          "op": "anyOf",
+          "value": [
+            "hipaa_covered_entity",
+            "hipaa_business_associate"
+          ]
+        },
+        "trigger": {
+          "decision_kind": "data_risk",
+          "outcomes": [
+            {
+              "id": "not_breach",
+              "label": "Not a breach of unsecured PHI",
+              "notifiable": false
+            },
+            {
+              "id": "breach",
+              "label": "Breach of unsecured PHI, fewer than 500 individuals",
+              "notifiable": true
+            },
+            {
+              "id": "breach_500",
+              "label": "Breach of unsecured PHI, 500 or more individuals",
+              "notifiable": true
+            },
+            {
+              "id": "breach_500_state",
+              "label": "Breach of unsecured PHI, more than 500 residents of one State or jurisdiction",
+              "notifiable": true
+            }
+          ],
+          "checklist": {
+            "tests": [
+              {
+                "id": "phi",
+                "label": "PHI acquired, accessed, used or disclosed in a manner not permitted: presumed a breach",
+                "citation": "cfr-164-402",
+                "when": {
+                  "fact": "incident.phiAffected",
+                  "op": "eq",
+                  "value": true
+                },
+                "suggests": "breach"
+              },
+              {
+                "id": "secured",
+                "label": "The PHI was unusable, unreadable or indecipherable to unauthorised persons: not unsecured PHI",
+                "citation": "cfr-164-402",
+                "when": {
+                  "fact": "incident.phiSecured",
+                  "op": "eq",
+                  "value": true
+                },
+                "suggests": "not_breach"
+              },
+              {
+                "id": "exception",
+                "label": "One of the three breach exceptions applies",
+                "citation": "cfr-164-402",
+                "when": {
+                  "fact": "incident.hipaaExceptionApplies",
+                  "op": "eq",
+                  "value": true
+                },
+                "suggests": "not_breach"
+              },
+              {
+                "id": "low_probability",
+                "label": "A documented four-factor risk assessment shows a low probability of compromise",
+                "citation": "cfr-164-402",
+                "when": {
+                  "fact": "incident.phiLowProbabilityOfCompromise",
+                  "op": "eq",
+                  "value": true
+                },
+                "suggests": "not_breach"
+              },
+              {
+                "id": "five_hundred",
+                "label": "500 or more individuals affected: HHS is told with the individuals",
+                "citation": "cfr-164-408-b",
+                "when": {
+                  "fact": "incident.individualsAffected",
+                  "op": "gte",
+                  "value": 500
+                },
+                "suggests": "breach_500"
+              },
+              {
+                "id": "one_state",
+                "label": "More than 500 residents of one State or jurisdiction: prominent media outlets there are told",
+                "citation": "cfr-164-406",
+                "when": {
+                  "fact": "incident.residentsOfOneStateMax",
+                  "op": "gt",
+                  "value": 500
+                },
+                "suggests": "breach_500_state"
+              }
+            ],
+            "reading": "Clockwork takes discovery as the incident's awareness time: the first day the breach was known, or would have been with reasonable diligence, to anyone in the workforce other than the person committing it. If the PHI came to light only later, discovery is later than awareness and the deadlines shown are earlier than the law's, never later. The 60 days are an outer limit, counted as calendar days to the time of day of discovery; notice is due without unreasonable delay. Choose the outcome by the counts: 500 or more individuals adds HHS now, more than 500 in one State adds the media; fewer than 500 goes on the annual log.",
+            "notes": [
+              {
+                "text": "The risk assessment weighs at least: the nature and extent of the PHI, including identifiers and the likelihood of re-identification; the unauthorised person who used or received it; whether it was actually acquired or viewed; and how far the risk has been mitigated.",
+                "citation": "cfr-164-402"
+              },
+              {
+                "text": "If a law enforcement official states that a notice would impede a criminal investigation or damage national security, pause the clock with the statement as the reason: for the time a written statement specifies, or no longer than 30 days from an oral statement, documented with the official's identity, unless a written one follows.",
+                "citation": "cfr-164-412"
+              },
+              {
+                "text": "A business associate notifies the covered entity, identifying each individual affected, within the same 60 days; the covered entity gives every other notice.",
+                "citation": "cfr-164-410"
+              }
+            ]
+          }
+        },
+        "obligations": [
+          {
+            "kind": "individuals",
+            "label": "Notice to affected individuals",
+            "counterpart": {
+              "party": "Affected individuals"
+            },
+            "owner_role": "dpo",
+            "approvals": [
+              "legal"
+            ],
+            "applies_to": {
+              "fact": "entity.sectorTags",
+              "op": "anyOf",
+              "value": [
+                "hipaa_covered_entity"
+              ]
+            },
+            "when": [
+              "breach",
+              "breach_500",
+              "breach_500_state"
+            ],
+            "clocks": [
+              {
+                "id": "from_discovery",
+                "label": "60 calendar days from discovery",
+                "anchor": {
+                  "event": "awareness"
+                },
+                "duration": {
+                  "amount": 60,
+                  "unit": "calendar_days"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": true,
+                "citation": "cfr-164-404"
+              }
+            ],
+            "due": "earliest"
+          },
+          {
+            "kind": "hhs",
+            "label": "Notice to the Secretary of HHS",
+            "counterpart": {
+              "regulator": "hhs"
+            },
+            "owner_role": "dpo",
+            "approvals": [
+              "legal"
+            ],
+            "applies_to": {
+              "fact": "entity.sectorTags",
+              "op": "anyOf",
+              "value": [
+                "hipaa_covered_entity"
+              ]
+            },
+            "when": [
+              "breach_500",
+              "breach_500_state"
+            ],
+            "clocks": [
+              {
+                "id": "from_discovery",
+                "label": "With the individual notices: 60 calendar days from discovery",
+                "anchor": {
+                  "event": "awareness"
+                },
+                "duration": {
+                  "amount": 60,
+                  "unit": "calendar_days"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": true,
+                "citation": "cfr-164-408-b"
+              }
+            ],
+            "due": "earliest"
+          },
+          {
+            "kind": "media",
+            "label": "Notice to prominent media outlets",
+            "counterpart": {
+              "party": "Prominent media outlets serving the State or jurisdiction"
+            },
+            "owner_role": "dpo",
+            "approvals": [
+              "legal"
+            ],
+            "applies_to": {
+              "fact": "entity.sectorTags",
+              "op": "anyOf",
+              "value": [
+                "hipaa_covered_entity"
+              ]
+            },
+            "when": [
+              "breach_500_state"
+            ],
+            "clocks": [
+              {
+                "id": "from_discovery",
+                "label": "60 calendar days from discovery",
+                "anchor": {
+                  "event": "awareness"
+                },
+                "duration": {
+                  "amount": 60,
+                  "unit": "calendar_days"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": true,
+                "citation": "cfr-164-406"
+              }
+            ],
+            "due": "earliest"
+          },
+          {
+            "kind": "hhs_annual",
+            "label": "Annual notice to HHS of breaches under 500",
+            "counterpart": {
+              "regulator": "hhs"
+            },
+            "owner_role": "dpo",
+            "approvals": [
+              "legal"
+            ],
+            "applies_to": {
+              "fact": "entity.sectorTags",
+              "op": "anyOf",
+              "value": [
+                "hipaa_covered_entity"
+              ]
+            },
+            "when": [
+              "breach"
+            ],
+            "clocks": [
+              {
+                "id": "after_year_end",
+                "label": "60 days after the end of the calendar year of discovery",
+                "anchor": {
+                  "event": "awareness"
+                },
+                "duration": {
+                  "amount": 60,
+                  "unit": "calendar_days"
+                },
+                "count_from": "year_end",
+                "backstop": false,
+                "mode": "hard",
+                "pausable": true,
+                "citation": "cfr-164-408-c"
+              }
+            ],
+            "due": "earliest"
+          },
+          {
+            "kind": "covered_entity",
+            "label": "Notice to the covered entity",
+            "counterpart": {
+              "party": "The covered entity"
+            },
+            "owner_role": "dpo",
+            "approvals": [
+              "legal"
+            ],
+            "applies_to": {
+              "fact": "entity.sectorTags",
+              "op": "anyOf",
+              "value": [
+                "hipaa_business_associate"
+              ]
+            },
+            "when": [
+              "breach",
+              "breach_500",
+              "breach_500_state"
+            ],
+            "clocks": [
+              {
+                "id": "from_discovery",
+                "label": "60 calendar days from discovery",
+                "anchor": {
+                  "event": "awareness"
+                },
+                "duration": {
+                  "amount": 60,
+                  "unit": "calendar_days"
+                },
+                "backstop": false,
+                "mode": "hard",
+                "pausable": true,
+                "citation": "cfr-164-410"
+              }
+            ],
+            "due": "earliest"
+          }
+        ],
+        "escalation_thresholds": [
+          0.5,
+          0.75,
+          0.9
+        ]
+      },
+      "here": {
+        "appliesTo": [
+          "northwind-holdings"
+        ],
+        "upcoming": []
+      }
+    },
+    "circia": {
+      "profile": true,
+      "entities": [
+        {
+          "id": "northwind-payments",
+          "name": "Northwind Payments Ltd"
+        },
+        {
+          "id": "northwind-digital",
+          "name": "Northwind Digital Services Ltd"
+        },
+        {
+          "id": "northwind-holdings",
+          "name": "Northwind Holdings Inc."
+        }
+      ],
+      "regime": {
+        "$schema": "../schema/regime.schema.json",
+        "id": "us-circia",
+        "version": "2026.12",
+        "name": "US CIRCIA covered cyber incident and ransom payment reports",
+        "short_name": "CIRCIA",
+        "jurisdiction": "US",
+        "effective_from": "2022-03-15",
+        "effective_to": null,
+        "pending": {
+          "text": "Awaiting CISA's final rule. CIRCIA has been law since 15 Mar 2022, but its reporting duties apply only once the final rule takes effect. CISA sent the final rule for OMB review on 1 Oct 2026; it was not in the Federal Register and cisa.gov/circia said reporting is not yet required on 5 Dec 2026. As proposed: a covered cyber incident report to CISA within 72 hours after the entity reasonably believes one occurred, and a ransom payment report within 24 hours after the payment.",
+          "citation": "cisa-status"
+        },
+        "citations": [
+          {
+            "id": "cisa-status",
+            "ref": "CISA, Cyber Incident Reporting for Critical Infrastructure Act of 2022: \"CISA continues to work on the final rule\" (fetched 5 Dec 2026)",
+            "url": "https://www.cisa.gov/topics/cyber-threats-and-advisories/information-sharing/cyber-incident-reporting-critical-infrastructure-act-2022-circia"
+          },
+          {
+            "id": "usc-681b",
+            "ref": "6 U.S.C. 681b(a)(1)–(2): 72-hour covered cyber incident and 24-hour ransom payment reports",
+            "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title6-section681b&num=0&edition=prelim"
+          },
+          {
+            "id": "nprm-2024",
+            "ref": "CISA, CIRCIA Reporting Requirements, proposed rule, 89 FR 23644 (4 Apr 2024)",
+            "url": "https://www.federalregister.gov/documents/2024/04/04/2024-06526/cyber-incident-reporting-for-critical-infrastructure-act-circia-reporting-requirements"
+          },
+          {
+            "id": "omb-review",
+            "ref": "CISA submits the final CIRCIA rule for OMB review, 1 Oct 2026 (fetched 5 Dec 2026)",
+            "url": "https://www.insideprivacy.com/critical-infrastructure/cisa-submits-final-circia-rule-for-omb-review/"
+          }
+        ],
+        "applicability": {
+          "fact": "entity.sectorTags",
+          "op": "anyOf",
+          "value": [
+            "circia_covered_entity"
+          ]
+        },
+        "trigger": {
+          "decision_kind": "classification",
+          "outcomes": [
+            {
+              "id": "covered_cyber_incident",
+              "label": "Covered cyber incident (reasonably believed to have occurred)",
+              "notifiable": true
+            },
+            {
+              "id": "not_covered",
+              "label": "Not a covered cyber incident",
+              "notifiable": false
+            }
+          ]
+        },
+        "obligations": [],
+        "escalation_thresholds": [
+          0.5,
+          0.75,
+          0.9
+        ]
+      },
+      "here": {
+        "appliesTo": [],
+        "upcoming": [
+          {
+            "entityId": "northwind-holdings",
+            "effectiveFrom": "2022-03-15",
+            "pending": true
           }
         ]
       }

@@ -1,7 +1,7 @@
 import Button from '@atlaskit/button/new';
 import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
 import type { Board, ObligationState, PanelDialog } from '@clockwork/shared';
-import { Card, EmptyState, StateLozenge } from '@clockwork/ui-shared';
+import { Card, COPY, EmptyState, StateLozenge } from '@clockwork/ui-shared';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../copy';
 import { DeadlineRunway, LIST_ID } from './DeadlineRunway';
@@ -105,9 +105,11 @@ export function ClockList({
                     {regime.shortName} · {regime.name}
                   </Text>
                   <Text as="p" size="small" color="color.text.subtle">
-                    {regime.reason === 'not_in_force'
-                      ? PANEL_COPY.upcoming.notInForce(regime.effectiveFrom)
-                      : PANEL_COPY.upcoming.notModelled}
+                    {regime.pending
+                      ? COPY.regime.pending
+                      : regime.reason === 'not_in_force'
+                        ? PANEL_COPY.upcoming.notInForce(regime.effectiveFrom)
+                        : PANEL_COPY.upcoming.notModelled}
                   </Text>
                 </Stack>
               </Card>

@@ -45,6 +45,27 @@ describe('RegimeLibrary.list (F1.3 L1, L3)', () => {
   });
 });
 
+describe('RegimeLibrary for a regime awaiting its rule-making (ADR-41)', () => {
+  it('names CIRCIA pending, both in the list and for the entities it will cover', async () => {
+    const profile = {
+      ...DEMO_PROFILE,
+      entities: DEMO_PROFILE.entities.map((entity) =>
+        entity.id === 'northwind-holdings'
+          ? { ...entity, sectorTags: [...entity.sectorTags, 'circia_covered_entity'] }
+          : entity,
+      ),
+    };
+    const circia = (await library(profile).list()).regimes.find((r) => r.id === 'us-circia');
+    expect(circia).toMatchObject({
+      pending: true,
+      here: {
+        appliesTo: [],
+        upcoming: [{ entityId: 'northwind-holdings', effectiveFrom: '2022-03-15', pending: true }],
+      },
+    });
+  });
+});
+
 describe('RegimeLibrary.get (F1.3 L2, L4)', () => {
   it('answers one regime’s rule document and what it does here', async () => {
     const view = await library().get('eu-gdpr');

@@ -31,6 +31,32 @@ describe('summaryLines (DESIGN.md S4)', () => {
     ]);
   });
 
+  it('names a regime awaiting its final rule without a date (ADR-41)', () => {
+    const { impact } = IMPACTS.demo;
+    if (impact === null) throw new Error('the demo impact is resolved');
+    const view = {
+      ...IMPACTS.demo,
+      impact: {
+        ...impact,
+        upcoming: [
+          ...impact.upcoming,
+          {
+            regimeId: 'us-circia',
+            regimeShortName: 'CIRCIA',
+            effectiveFrom: '2022-03-15',
+            entityIds: ['northwind-holdings'],
+            reason: 'not_in_force' as const,
+            pending: true,
+          },
+        ],
+      },
+    };
+    expect(lines(view).at(-1)).toEqual([
+      'Upcoming: FCA/PRA from 2027-03-18, CIRCIA, awaiting its final rule',
+      'entity profile',
+    ]);
+  });
+
   it('says plainly when nothing is recorded yet', () => {
     expect(lines(IMPACTS.nothingRecorded).slice(0, 3)).toEqual([
       ['0 affected services', 'not recorded yet'],

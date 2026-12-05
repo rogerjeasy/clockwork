@@ -74,6 +74,8 @@ export const EVIDENCE_COPY = {
     decision: 'Decision',
     entities: 'Legal entities',
     rationale: 'Rationale',
+    /** When a recorded event happened, as the person stated it (ADR-41). */
+    occurredAt: 'Happened (as stated)',
     ruleVersion: 'Rule version',
     factsHash: 'Facts hash',
     reviewed: 'Facts reviewed',

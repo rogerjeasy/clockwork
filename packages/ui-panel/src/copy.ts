@@ -107,6 +107,12 @@ export const PANEL_COPY = {
       recordedAt: 'Recorded at',
       actingAs: (role: string) => `You, as ${role}`,
       confirm: 'Record decision',
+      /** A decision that records a dated event, such as an extortion payment (ADR-41). */
+      happenedAt: 'Happened at',
+      eventHelp:
+        'In your own time zone. The clocks count from this time, not from when you record it.',
+      eventFuture: 'This time is in the future. Enter when it happened.',
+      eventEarly: 'This time is before awareness of the incident. Check the date.',
     },
     extend: {
       title: 'Record an extension',

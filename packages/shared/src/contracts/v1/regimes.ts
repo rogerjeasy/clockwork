@@ -13,7 +13,16 @@ const id = z.string().min(1).max(200);
 /** What a regime does here (L3): the entities it applies to now, and those it will. */
 export const regimeHereSchema = z.object({
   appliesTo: z.array(id).max(50),
-  upcoming: z.array(z.object({ entityId: id, effectiveFrom: isoDateSchema })).max(50),
+  upcoming: z
+    .array(
+      z.object({
+        entityId: id,
+        effectiveFrom: isoDateSchema,
+        /** Awaiting its rule-making (ADR-41): `effectiveFrom` is the enactment, not a start date. Added after v1 shipped. */
+        pending: z.boolean().optional(),
+      }),
+    )
+    .max(50),
 });
 export type RegimeHere = z.infer<typeof regimeHereSchema>;
 

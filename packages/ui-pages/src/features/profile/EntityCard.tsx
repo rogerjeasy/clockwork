@@ -5,7 +5,7 @@ import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
 import type { EntityReadinessView, ProfileView } from '@clockwork/shared';
 import { CALENDAR_LABELS, sectorTagLabel, type Entity } from '@clockwork/shared/rules';
-import { Card, StatusIcon, usePlatformContext } from '@clockwork/ui-shared';
+import { Card, COPY, StatusIcon, usePlatformContext } from '@clockwork/ui-shared';
 import { SETTINGS_COPY } from '../../copy';
 import { regimeNames } from './model';
 
@@ -95,7 +95,9 @@ export function EntityCard(props: {
                 : [
                     regimeNames(view, applies),
                     ...(readiness?.upcoming ?? []).map((u) =>
-                      C.upcoming(regimeNames(view, [u.regimeId]), u.effectiveFrom),
+                      u.pending
+                        ? COPY.regime.awaiting(regimeNames(view, [u.regimeId]))
+                        : C.upcoming(regimeNames(view, [u.regimeId]), u.effectiveFrom),
                     ),
                   ]
                     .filter((part) => part !== '')

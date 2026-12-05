@@ -3,6 +3,7 @@ import { SETTINGS } from '@clockwork/ui-shared/testing';
 import { describe, expect, it } from 'vitest';
 import { REGIMES_COPY } from '../../copy';
 import {
+  appliesOnly,
   citation,
   clockNotes,
   counterpartText,
@@ -127,5 +128,29 @@ describe('the Regime Library describers (F1.3 L2)', () => {
     expect(thresholds(dora)).toEqual(['50%', '75%', '90%']);
     expect(citation(dora, 'dora-19')?.ref).toMatch(/2022\/2554/);
     expect(citation(dora, 'nope')).toBeNull();
+  });
+});
+
+describe('the US regimes in words (ADR-41)', () => {
+  const hipaa = SETTINGS.regimes.hipaa.regime;
+  const payment = SETTINGS.regimes.nydfsPayment.regime;
+
+  it('counts the annual log from the end of the calendar year', () => {
+    expect(describeClock(obligation(hipaa, 'hhs_annual').clocks[0]!, hipaa)).toBe(
+      '60 calendar days after the end of the calendar year of discovery',
+    );
+  });
+
+  it('counts a payment notice from the payment, not from recording it', () => {
+    expect(describeClock(obligation(payment, 'payment_notice').clocks[0]!, payment)).toBe(
+      '24 hours from when it happened, as recorded',
+    );
+  });
+
+  it('says which entities a notice is for when the rule scopes it', () => {
+    expect(appliesOnly(obligation(hipaa, 'covered_entity'))).toBe(
+      'Only for an entity where: Sector is any of: HIPAA business associate',
+    );
+    expect(appliesOnly(obligation(payment, 'payment_notice'))).toBeNull();
   });
 });

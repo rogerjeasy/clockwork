@@ -4,11 +4,13 @@ import { Stack } from '@atlaskit/primitives/compiled';
 import { RadioGroup } from '@atlaskit/radio';
 import TextArea from '@atlaskit/textarea';
 import type { Board, ClassifyView } from '@clockwork/shared';
+import { formatDual } from '@clockwork/shared/time';
 import { useMutation } from '@clockwork/ui-shared';
 import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../../copy';
 import { DecisionPreview } from '../../classify/DecisionPreview';
+import { EventTimeFields, useEventTime } from './EventTimeFields';
 
 const D = PANEL_COPY.dialog.decision;
 
@@ -43,9 +45,13 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
   // One key for this dialog: a retry after a network failure is the same request.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const { run } = useMutation('v1.decisions.record');
+  const event = useEventTime(board.awareness.at);
 
   const entityName = (id: string) => board.entities.find((entity) => entity.id === id)?.name ?? id;
   const chosen = regime?.outcomes.find((candidate) => candidate.id === outcome);
+  // A dated event (ADR-41) is asked for only with an outcome that owes something.
+  const asksTime = regime?.event !== undefined && chosen?.notifiable === true;
+  const timeOk = !asksTime || (event.at !== null && !event.future && !event.beforeAwareness);
   const actingRole = board.access.roles
     .filter((role) => role === 'compliance' || role === 'legal' || role === 'dpo')
     .map((role) => PANEL_COPY.roles[role])[0];
@@ -65,7 +71,8 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
         chosen !== undefined &&
         entityIds.length > 0 &&
         rationale.trim() !== '' &&
-        rationale.length <= 2000
+        rationale.length <= 2000 &&
+        timeOk
       }
       onClose={props.onClose}
       onConfirm={async () => {
@@ -75,6 +82,7 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
           entityIds: [...entityIds],
           rationale,
           ...(props.factsHash !== undefined && { factsHash: props.factsHash }),
+          ...(asksTime && event.at !== null && { occurredAt: event.at }),
           idempotencyKey,
         });
         if (!envelope.ok) return envelope.error;
@@ -85,6 +93,14 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
         { label: D.regime, value: regime?.regimeName ?? '—' },
         { label: D.outcome, value: chosen?.label ?? '—' },
         { label: D.entities, value: entityIds.map(entityName).join(', ') || '—' },
+        ...(asksTime
+          ? [
+              {
+                label: D.happenedAt,
+                value: event.at === null ? '—' : formatDual(event.at, event.zone),
+              },
+            ]
+          : []),
         {
           label: D.recordedBy,
           value: actingRole ? D.actingAs(actingRole) : PANEL_COPY.dialog.you,
@@ -141,6 +157,9 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
               />
             ))}
           </Fieldset>
+        )}
+        {asksTime && regime.event && (
+          <EventTimeFields question={regime.event.label} value={event} />
         )}
         {props.classify && regime && (
           <DecisionPreview

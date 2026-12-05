@@ -67,6 +67,34 @@ function runningObligation(context: Context, key: string): ObligationView & { du
   return { ...found, dueAt: found.dueAt };
 }
 
+/**
+ * When a recorded event happened (ADR-41), as the person states it: never in
+ * the future beyond device skew (a little ahead is taken as now, as for a
+ * submission, ADR-22) and never before awareness. Undefined for a regime whose
+ * decision is not an event, and for an outcome that owes nothing.
+ */
+function eventTime(
+  context: Context,
+  regime: Context['regimes'][number],
+  input: InputOf<'v1.decisions.record'>,
+): string | undefined {
+  if (!regime.trigger.event) {
+    if (input.occurredAt !== undefined) {
+      throw new ValidationError(`${regime.short_name} decisions do not take a time.`);
+    }
+    return undefined;
+  }
+  const notifiable = regime.trigger.outcomes.find((o) => o.id === input.outcome)?.notifiable;
+  if (!notifiable) return undefined;
+  const stated = toEpochMs(input.occurredAt ?? context.now);
+  const now = toEpochMs(context.now);
+  if (stated > now + SUBMISSION_SKEW_MS) throw new ValidationError('That time is in the future.');
+  if (stated < toEpochMs(context.issue.createdAt)) {
+    throw new ValidationError('That time is before awareness of this incident.');
+  }
+  return fromEpochMs(Math.min(stated, now));
+}
+
 export function decisionChange(
   context: Context,
   accountId: string,
@@ -98,6 +126,7 @@ export function decisionChange(
   if (input.factsHash !== undefined && input.factsHash !== grounds.factsHash) {
     throw new RuleError(FACTS_CHANGED);
   }
+  const occurredAt = eventTime(context, regime, input);
   return {
     kind: 'decision',
     decision: {
@@ -108,6 +137,7 @@ export function decisionChange(
       outcome: input.outcome,
       decidedAt: context.now,
       decidedBy: accountId,
+      ...(occurredAt !== undefined && { occurredAt }),
       ...(grounds.record && {
         basis: { ...grounds.record, reviewed: input.factsHash !== undefined },
       }),

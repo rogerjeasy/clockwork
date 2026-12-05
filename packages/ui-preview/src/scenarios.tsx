@@ -91,9 +91,9 @@ const settings = (
 });
 
 /** The Regime Library, answering each regime by its id. */
-const regimeLibrary = (): ScenarioSetup =>
+const regimeLibrary = (list = SETTINGS.regimes.list): ScenarioSetup =>
   settings('regimes', {
-    'v1.regimes.list': ok(SETTINGS.regimes.list),
+    'v1.regimes.list': ok(list),
     'v1.regimes.get': (payload: unknown) => {
       const { id } = payload as { id: string };
       const details = [
@@ -101,6 +101,10 @@ const regimeLibrary = (): ScenarioSetup =>
         SETTINGS.regimes.gdpr,
         SETTINGS.regimes.sec,
         SETTINGS.regimes.fca,
+        SETTINGS.regimes.nydfs,
+        SETTINGS.regimes.nydfsPayment,
+        SETTINGS.regimes.hipaa,
+        SETTINGS.regimes.circia,
       ];
       return { ok: true, data: details.find((d) => d.regime.id === id) ?? SETTINGS.regimes.dora };
     },
@@ -427,6 +431,17 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'regimes-json': regimeLibrary(),
   'regimes-upcoming': regimeLibrary(),
   'regimes-none': settings('regimes', { 'v1.regimes.list': ok(SETTINGS.regimes.none) }),
+  // US regimes (ADR-41).
+  'regimes-us': regimeLibrary(SETTINGS.regimes.us),
+  'regimes-hipaa': regimeLibrary(SETTINGS.regimes.us),
+  'regimes-payment': regimeLibrary(SETTINGS.regimes.us),
+  'regimes-pending': regimeLibrary(SETTINGS.regimes.us),
+  'panel-us': panel(BOARDS.usPayment, { context: { timezone: 'America/New_York' } }),
+  'dialog-decision-payment': dialog(BOARDS.us, {
+    kind: 'decision',
+    regimeId: 'us-nydfs-500-17c',
+    outcome: 'payment_made',
+  }),
   'wall-demo': page(WALLS.demo, 'jira:globalPage'),
   'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),
   'wall-approval': page(WALLS.demo, 'jira:globalPage'),

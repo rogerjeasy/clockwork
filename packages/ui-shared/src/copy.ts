@@ -48,6 +48,9 @@ export const COPY = {
     awareness: (at: string) => `Starts at awareness, ${at}`,
     decision: (outcome: string, by: string, at: string) =>
       `Starts at the decision “${outcome}” by ${by}, ${at}`,
+    /** A dated event such as an extortion payment: its own time, then who recorded it (ADR-41). */
+    event: (outcome: string, at: string, by: string, recordedAt: string) =>
+      `Starts at “${outcome}”, ${at}, as recorded by ${by} at ${recordedAt}`,
     decisionPending: 'Starts when the decision is recorded',
     submission: (kind: string, at: string) => `Starts at submission of the ${kind}, ${at}`,
     submissionPending: (kind: string) => `Starts when the ${kind} is submitted`,
@@ -61,6 +64,8 @@ export const COPY = {
     weekend: 'weekend',
     timeOfDay: (time: string, zone: string, date: string, at: string) =>
       `Due at ${time} in ${zone} on ${date} → ${at}`,
+    yearEnd: (zone: string, date: string, at: string) =>
+      `End of the calendar year in ${zone}, ${date} → ${at}`,
     source: (ref: string, version: string) => `Source: ${ref} · rules v${version}`,
     extended: (at: string, by: string, reason: string) =>
       `Extended to ${at}, granted by ${by}: ${reason}`,
@@ -82,6 +87,11 @@ export const COPY = {
     amended: 'Amended',
     not_required: 'Not required',
     upcoming: 'Upcoming',
+  },
+  regime: {
+    /** A regime awaiting its rule-making, such as CIRCIA (ADR-41). */
+    pending: 'Awaiting its final rule; starts no clocks yet',
+    awaiting: (name: string) => `${name}, awaiting its final rule`,
   },
   noAccess: {
     title: 'You can’t see this',

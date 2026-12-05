@@ -29,6 +29,7 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       outcome: text,
       decidedAt: text,
       decidedBy: text,
+      occurredAt: text.optional(),
       basis: z
         .object({
           factsHash: text,

@@ -89,6 +89,8 @@ const clockSchema = z.object({
   status: z.enum(['governing', 'superseded', 'awaiting_anchor', 'lapsed']),
   backstop: z.boolean(),
   mode: z.enum(['hard', 'soft']),
+  /** Counted from the end of the anchor's calendar year (45 CFR 164.408(c)). Added after v1 shipped. */
+  fromYearEnd: z.boolean().optional(),
   citation: citationSchema,
 });
 export type BoardClock = z.infer<typeof clockSchema>;
@@ -141,6 +143,8 @@ export const boardObligationSchema = z.object({
       outcomeLabel: shortText,
       decidedAt: utcInstantSchema,
       decidedBy: id,
+      /** When a recorded event happened, as stated (ADR-41). Added after v1 shipped. */
+      occurredAt: utcInstantSchema.optional(),
     })
     .nullable(),
   missedBeforeDowngrade: utcInstantSchema.nullable(),
@@ -225,6 +229,11 @@ const decisionTargetSchema = z.object({
   decisionKind: decisionKindSchema,
   entityIds: z.array(id).min(1),
   outcomes: z.array(z.object({ id, label: shortText, notifiable: z.boolean() })).min(2),
+  /**
+   * The decision records a dated event (ADR-41): the dialog asks when it
+   * happened, with this question. Added after v1 shipped.
+   */
+  event: z.object({ label: shortText }).optional(),
 });
 export type DecisionTarget = z.infer<typeof decisionTargetSchema>;
 
@@ -257,6 +266,11 @@ export const boardSchema = z.object({
         effectiveFrom: shortText,
         entityIds: z.array(id),
         reason: z.enum(['not_in_force', 'not_modelled']),
+        /**
+         * Awaiting its rule-making (ADR-41): no start date is set yet and
+         * `effectiveFrom` is the enactment. Added after v1 shipped.
+         */
+        pending: z.boolean().optional(),
       }),
     )
     .max(50),

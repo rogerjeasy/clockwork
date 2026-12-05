@@ -5,11 +5,11 @@ import { Anchor, Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled'
 import { token } from '@atlaskit/tokens';
 import type { OutputOf } from '@clockwork/shared';
 import type { Regime, RegimeObligation } from '@clockwork/shared/rules';
-import { Card, LoadingSkeleton, QueryBoundary, useQuery } from '@clockwork/ui-shared';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Card, COPY, LoadingSkeleton, QueryBoundary, useQuery } from '@clockwork/ui-shared';
+import { useEffect, useRef, useState } from 'react';
 import { REGIMES_COPY } from '../../copy';
 import {
-  citation,
+  appliesOnly,
   clockNotes,
   counterpartText,
   describeClock,
@@ -18,6 +18,7 @@ import {
   roleNames,
   thresholds,
 } from './describe';
+import { Section, Source } from './RegimeParts';
 import { hereText } from './RegimesPage';
 
 const C = REGIMES_COPY;
@@ -87,11 +88,20 @@ function Rule({ detail }: { readonly detail: Detail }) {
           </Heading>
           <Text as="p" size="small" color="color.text.subtle">
             {`${regime.short_name} · ${regime.jurisdiction} · ${C.columns.version} ${regime.version} · ${
-              regime.effective_to === null
-                ? C.since(regime.effective_from)
-                : C.between(regime.effective_from, regime.effective_to)
+              regime.pending
+                ? COPY.regime.pending
+                : regime.effective_to === null
+                  ? C.since(regime.effective_from)
+                  : C.between(regime.effective_from, regime.effective_to)
             }`}
           </Text>
+          {regime.pending && (
+            <Box xcss={styles.text}>
+              <Text as="p">
+                {regime.pending.text} <Source regime={regime} id={regime.pending.citation} />
+              </Text>
+            </Box>
+          )}
           {hereText(detail.here, detail).map((line) => (
             <Text key={line} as="p">
               {line}
@@ -118,6 +128,14 @@ function Rule({ detail }: { readonly detail: Detail }) {
       </Section>
       <Section title={C.sections.decision}>
         <Text as="p">{C.decidedAs(C.decisionKinds[regime.trigger.decision_kind])}</Text>
+        {regime.trigger.event && (
+          <Box xcss={styles.text}>
+            <Text as="p" size="small">
+              {C.event(regime.trigger.event.label)}{' '}
+              <Source regime={regime} id={regime.trigger.event.citation} />
+            </Text>
+          </Box>
+        )}
         <Box as="ul" xcss={styles.list}>
           {regime.trigger.outcomes.map((outcome) => (
             <Box as="li" key={outcome.id}>
@@ -207,6 +225,7 @@ function Rule({ detail }: { readonly detail: Detail }) {
   );
 }
 
+/** One notice of a regime: to whom, when, who owns and approves it, and its clocks. */
 function Notice({
   regime,
   obligation,
@@ -227,13 +246,16 @@ function Notice({
             requiredWhen(obligation, regime),
             C.notice.owner(roleNames([obligation.owner_role])[0] ?? ''),
             C.notice.approvals(roleNames(obligation.approvals)),
-          ].map((line) => (
-            <Box as="li" key={line} xcss={styles.text}>
-              <Text as="span" size="small">
-                {line}
-              </Text>
-            </Box>
-          ))}
+            appliesOnly(obligation),
+          ]
+            .filter((line) => line !== null)
+            .map((line) => (
+              <Box as="li" key={line} xcss={styles.text}>
+                <Text as="span" size="small">
+                  {line}
+                </Text>
+              </Box>
+            ))}
         </Box>
         <Box as="ul" xcss={styles.list}>
           {obligation.clocks.map((clock) => (
@@ -270,29 +292,6 @@ function Notice({
             )}
           </Box>
         )}
-      </Stack>
-    </Card>
-  );
-}
-
-function Source({ regime, id }: { readonly regime: Regime; readonly id: string }) {
-  const source = citation(regime, id);
-  if (!source) return null;
-  return (
-    <Anchor href={source.url} target="_blank">
-      {source.ref}
-    </Anchor>
-  );
-}
-
-function Section({ title, children }: { readonly title: string; readonly children: ReactNode }) {
-  return (
-    <Card label={title}>
-      <Stack space="space.100">
-        <Heading size="xsmall" as="h3">
-          {title}
-        </Heading>
-        {children}
       </Stack>
     </Card>
   );

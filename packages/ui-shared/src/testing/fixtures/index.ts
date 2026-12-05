@@ -50,6 +50,11 @@ export const BOARDS = {
   submittedUnapproved: parse(raw.submittedUnapproved),
   /** The decided incident, seen by a responder with no Clockwork role. */
   readOnly: parse(raw.readOnly),
+  // US regimes (ADR-41).
+  /** Northwind Holdings also under NYDFS, HIPAA and CIRCIA (pending), nothing decided. */
+  us: parse(raw.us),
+  /** NYDFS and HIPAA decided; an extortion payment made at 11:30 New York time, recorded later. */
+  usPayment: parse(raw.usPayment),
 } as const;
 
 // Impact views produced by the real resolver (src/services/impact/uiFixtures.test.ts).
@@ -198,6 +203,17 @@ export const SETTINGS = {
     sec: output('v1.regimes.get', rawSettings.regimes.sec),
     /** UK FCA/PRA: not yet in force, nothing modelled. */
     fca: output('v1.regimes.get', rawSettings.regimes.fca),
+    // US regimes (ADR-41), for a profile whose US parent they cover.
+    /** Every regime, with NYDFS, HIPAA and CIRCIA covering Northwind Holdings. */
+    us: output('v1.regimes.list', rawSettings.regimes.us),
+    /** NYDFS 500.17(a): a checklist any one limb meets, 72 hours from the determination. */
+    nydfs: output('v1.regimes.get', rawSettings.regimes.nydfs),
+    /** NYDFS 500.17(c): a dated event, the extortion payment, and two notices from it. */
+    nydfsPayment: output('v1.regimes.get', rawSettings.regimes.nydfsPayment),
+    /** HIPAA: notices scoped by role, an annual log counted from the year end, pauses. */
+    hipaa: output('v1.regimes.get', rawSettings.regimes.hipaa),
+    /** CIRCIA: awaiting its final rule, starting no clocks. */
+    circia: output('v1.regimes.get', rawSettings.regimes.circia),
   },
   catalogue: {
     /** The Northwind catalogue, from before the change history, seen by an Account Owner. */
