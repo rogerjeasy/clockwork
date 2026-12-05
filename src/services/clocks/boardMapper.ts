@@ -10,6 +10,7 @@ import {
 import { approvalProgress, type DraftApproval } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
 import type { Evaluation } from '../../domain/evaluate';
+import { blocksClosing } from '../../domain/obligations/closing';
 import type { IncidentRecords } from '../../domain/obligations/records';
 import type { ObligationView } from '../../domain/obligations/view';
 import type { ProjectAccess } from '../../ports/access';
@@ -153,6 +154,7 @@ const KINDS = ['classification', 'materiality', 'data_risk'] as const;
 export function toBoard(source: BoardSource): Board {
   const { profile, evaluation, access } = source;
   const facts: AccessFacts = access;
+  const open = evaluation.obligations.filter(blocksClosing).length;
   return {
     issueKey: source.issue.key,
     generatedAt: source.now,
@@ -187,5 +189,6 @@ export function toBoard(source: BoardSource): Board {
         evidence: allows('evidence.view', facts),
       },
     },
+    ...(source.issue.done === true && open > 0 && { closedWithOpen: { open } }),
   };
 }

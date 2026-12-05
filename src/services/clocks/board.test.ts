@@ -26,11 +26,13 @@ const COMPLIANCE: ProjectAccess = {
   canEditIssues: false,
 };
 
-function service(options: { profile?: boolean; access?: ProjectAccess; names?: 'forbidden' } = {}) {
+function service(
+  options: { profile?: boolean; access?: ProjectAccess; names?: 'forbidden'; done?: boolean } = {},
+) {
   const incidents = createMemoryIncidentStore();
   const clocks = createClockService({
     jira: fakeJira(
-      ISSUE,
+      options.done === undefined ? ISSUE : { ...ISSUE, done: options.done },
       options.names ?? [{ accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' }],
     ),
     incidents,
@@ -67,6 +69,26 @@ describe('getBoard without an entity profile', () => {
       entities: [],
       access: { source: 'none', can: { useDemoProfile: true, recordDecision: false } },
     });
+  });
+});
+
+describe('getBoard for an incident in a Done status (F11 soft guard)', () => {
+  it('says how many obligations are still open, since closing it stopped no clock', async () => {
+    const board = await service({ done: true }).clocks.getBoard('INC-412', 'acc-tomasz');
+    expect(board.closedWithOpen).toEqual({ open: 11 });
+  });
+
+  it('says nothing while the incident is open', async () => {
+    const board = await service({ done: false }).clocks.getBoard('INC-412', 'acc-tomasz');
+    expect(board).not.toHaveProperty('closedWithOpen');
+  });
+
+  it('says nothing when nothing is owed', async () => {
+    const board = await service({ done: true, profile: false }).clocks.getBoard(
+      'INC-412',
+      'acc-tomasz',
+    );
+    expect(board).not.toHaveProperty('closedWithOpen');
   });
 });
 

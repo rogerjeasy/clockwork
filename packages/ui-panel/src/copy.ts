@@ -65,6 +65,12 @@ export const PANEL_COPY = {
     now: 'Now',
     marker: (what: string, at: string) => `${what}, due ${at}. Go to this clock.`,
   },
+  // F11 soft guard: the incident moved to a Done status with obligations still owed.
+  closedWithOpen: {
+    title: 'This incident is closed in Jira, but its obligations are not',
+    body: (open: number) =>
+      `${open === 1 ? '1 regulatory obligation still needs' : `${String(open)} regulatory obligations still need`} a decision or a submission. Closing the incident stops no clock; they keep counting down below.`,
+  },
   degraded: {
     peopleTitle: 'Names are not available to you',
     peopleBody:

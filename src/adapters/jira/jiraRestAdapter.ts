@@ -23,6 +23,8 @@ const issueBodySchema = z.object({
     resolutiondate: z.string().nullable().optional(),
     // Only whether one is set matters; its name and members are never read.
     security: z.object({}).nullable().optional(),
+    // Only the category: whether the incident sits in a Done status (F11 soft guard).
+    status: z.object({ statusCategory: z.object({ key: z.string() }) }).optional(),
   }),
 });
 
@@ -45,7 +47,7 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
       const response = await requestWithRetry(
         () =>
           deps.requestJira(
-            route`/rest/api/3/issue/${issueKey}?fields=summary,created,project,resolutiondate,security`,
+            route`/rest/api/3/issue/${issueKey}?fields=summary,created,project,resolutiondate,security,status`,
           ),
         deps.http,
       );
@@ -64,6 +66,9 @@ export function createJiraRestAdapter(deps: JiraRestAdapterDeps): JiraPort {
         // An unreadable resolution time is treated as still open: duration stays a lower bound.
         resolvedAt: resolved ? toUtcInstant(resolved) : null,
         secured: body.data.fields.security !== null && body.data.fields.security !== undefined,
+        ...(body.data.fields.status && {
+          done: body.data.fields.status.statusCategory.key === 'done',
+        }),
       };
     },
 

@@ -50,6 +50,8 @@ export const BOARDS = {
   submittedUnapproved: parse(raw.submittedUnapproved),
   /** The decided incident, seen by a responder with no Clockwork role. */
   readOnly: parse(raw.readOnly),
+  /** The submitted incident moved to Resolved in Jira while obligations are still owed (F11). */
+  resolvedOpen: parse(raw.resolvedOpen),
 } as const;
 
 // Impact views produced by the real resolver (src/services/impact/uiFixtures.test.ts).
