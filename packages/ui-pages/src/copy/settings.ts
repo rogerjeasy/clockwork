@@ -38,7 +38,7 @@ export const SETTINGS_COPY = {
       title: 'Services, customers and contracts',
       missing:
         'None described yet, so Clockwork cannot say which customers and contracts an incident touches. Describe them, or load the Northwind demo below.',
-      open: 'Open services and customers',
+      open: 'Open services',
       ready: (services: number, customers: number) =>
         `${plural(services, 'service', 'services')} and ${plural(customers, 'customer', 'customers')} described.`,
     },
