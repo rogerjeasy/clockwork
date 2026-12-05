@@ -1,8 +1,8 @@
-import { toUtcInstant } from '@clockwork/shared/time';
+import { addDaysToDate, toEpochMs, toUtcInstant } from '@clockwork/shared/time';
 import { route } from '@forge/api';
 import { z } from 'zod';
 import { IntegrityError, NotFoundError, UpstreamUnavailable } from '../../platform/errors';
-import type { IncidentSearchPort, TrackedIncident } from '../../ports/jira';
+import type { IncidentHistoryPort, IncidentSearchPort, TrackedIncident } from '../../ports/jira';
 import { ensureOk, readJson, requestWithRetry, type RetryOptions } from '../http';
 import { jsonPost, type JiraRequest } from './request';
 
@@ -33,6 +33,7 @@ const pageSchema = z.object({
         created: z.string(),
         project: z.object({ key: z.string().min(1), name: z.string().min(1) }),
         assignee: z.object({ accountId: z.string() }).nullable().optional(),
+        labels: z.array(z.string()).optional(),
       }),
     }),
   ),
@@ -62,7 +63,9 @@ export interface IncidentSearchAdapterDeps {
   readonly http: RetryOptions;
 }
 
-export function createIncidentSearchAdapter(deps: IncidentSearchAdapterDeps): IncidentSearchPort {
+export function createIncidentSearchAdapter(
+  deps: IncidentSearchAdapterDeps,
+): IncidentSearchPort & IncidentHistoryPort {
   async function read<T>(send: () => ReturnType<JiraRequest>, schema: z.ZodType<T>): Promise<T> {
     const response = await requestWithRetry(send, deps.http);
     ensureOk(response);
@@ -79,7 +82,7 @@ export function createIncidentSearchAdapter(deps: IncidentSearchAdapterDeps): In
     do {
       const request = {
         jql,
-        fields: ['summary', 'created', 'project', 'assignee'],
+        fields: ['summary', 'created', 'project', 'assignee', 'labels'],
         maxResults: Math.min(PAGE_SIZE, limit - found.length),
         ...(typeof nextPageToken === 'string' && { nextPageToken }),
       };
@@ -98,6 +101,7 @@ export function createIncidentSearchAdapter(deps: IncidentSearchAdapterDeps): In
           projectName: issue.fields.project.name,
           createdAt,
           assignee: issue.fields.assignee?.accountId ?? null,
+          ...(issue.fields.labels && { labels: issue.fields.labels }),
         });
       }
       nextPageToken = page.nextPageToken;
@@ -105,15 +109,19 @@ export function createIncidentSearchAdapter(deps: IncidentSearchAdapterDeps): In
     return found.slice(0, limit);
   }
 
+  /** The site's incident issue type ids; a JQL naming a type the site lacks is an error. */
+  async function incidentTypeIds(): Promise<string[]> {
+    const types = await read(
+      () => deps.requestJira(route`/rest/api/3/issuetype`),
+      issueTypesSchema,
+    );
+    return types.filter((type) => INCIDENT_TYPES.has(type.name)).map((type) => type.id);
+  }
+
   return {
     async recentIncidents(createdSince, limit, projectKey) {
       const scope = inProject(projectKey);
-      const types = await read(
-        () => deps.requestJira(route`/rest/api/3/issuetype`),
-        issueTypesSchema,
-      );
-      const ids = types.filter((type) => INCIDENT_TYPES.has(type.name)).map((type) => type.id);
-      // A JQL naming an issue type the site lacks is an error, so search by the ids found.
+      const ids = await incidentTypeIds();
       if (ids.length === 0) return [];
       // A date, not an instant: JQL reads times in the app user's zone, and a
       // 90-day window does not need the hours.
@@ -121,6 +129,27 @@ export function createIncidentSearchAdapter(deps: IncidentSearchAdapterDeps): In
         `${scope}issuetype in (${ids.join(', ')}) AND created >= "${createdSince.slice(0, 10)}" ORDER BY created DESC`,
         limit,
       );
+    },
+
+    async createdBetween(start, end, limit) {
+      const ids = await incidentTypeIds();
+      if (ids.length === 0) return { incidents: [], capped: false };
+      // JQL reads dates in the caller's own Jira zone, so search a day wider on
+      // each side and keep the exact instants here.
+      const from = addDaysToDate(start.slice(0, 10), -1);
+      const to = addDaysToDate(end.slice(0, 10), 2);
+      const found = await searchAll(
+        `issuetype in (${ids.join(', ')}) AND created >= "${from}" AND created < "${to}" ORDER BY created DESC`,
+        limit,
+      );
+      return {
+        incidents: found.filter(
+          (incident) =>
+            toEpochMs(incident.createdAt) >= toEpochMs(start) &&
+            toEpochMs(incident.createdAt) < toEpochMs(end),
+        ),
+        capped: found.length >= limit,
+      };
     },
 
     async project(projectKey) {

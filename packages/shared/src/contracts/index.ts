@@ -23,3 +23,4 @@ export * from './v1/record';
 export * from './v1/catalogue';
 export * from './v1/regimes';
 export * from './v1/evidence';
+export * from './v1/portfolio';

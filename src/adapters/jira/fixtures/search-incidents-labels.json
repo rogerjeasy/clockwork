@@ -1,0 +1,44 @@
+{
+  "issues": [
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "10050",
+      "self": "https://example.atlassian.net/rest/api/3/issue/10050",
+      "key": "INC-15",
+      "fields": {
+        "summary": "Created after the period ends",
+        "created": "2026-11-14T06:00:00.000+0100",
+        "project": { "id": "10000", "key": "INC", "name": "Incidents" },
+        "assignee": null,
+        "labels": []
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "10049",
+      "self": "https://example.atlassian.net/rest/api/3/issue/10049",
+      "key": "INC-14",
+      "fields": {
+        "summary": "Tabletop: ransomware at the Irish entity",
+        "created": "2026-11-13T10:00:00.000+0000",
+        "project": { "id": "10000", "key": "INC", "name": "Incidents" },
+        "assignee": null,
+        "labels": ["clockwork-drill"]
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "10048",
+      "self": "https://example.atlassian.net/rest/api/3/issue/10048",
+      "key": "INC-13",
+      "fields": {
+        "summary": "Created before the period starts",
+        "created": "2026-08-16T04:00:00.000+0000",
+        "project": { "id": "10000", "key": "INC", "name": "Incidents" },
+        "assignee": null,
+        "labels": []
+      }
+    }
+  ],
+  "isLast": true
+}

@@ -31,6 +31,7 @@ import { grantRecordAccess } from './v1/record';
 import { getRegime, listRegimes } from './v1/regimes';
 import { exportEvidencePack, getEvidence, syncEvidenceRecord, verifyEvidence } from './v1/evidence';
 import { getWall } from './v1/wall';
+import { getPortfolio } from './v1/portfolio';
 
 /** Every callable, keyed by its versioned name. UI and backend both import this map. */
 export const contracts = {
@@ -73,11 +74,12 @@ export const contracts = {
   [verifyEvidence.key]: verifyEvidence,
   [exportEvidencePack.key]: exportEvidencePack,
   [syncEvidenceRecord.key]: syncEvidenceRecord,
+  [getPortfolio.key]: getPortfolio,
 } as const;
 
 export type Contracts = typeof contracts;
 export type ContractKey = keyof Contracts;
-/** The callables the full-page surfaces' resolver serves: the wall, the Entity Profile and the catalogue. */
+/** The callables the full-page surfaces' resolver serves: the wall, the Entity Profile, the catalogue, the regimes and the portfolio. */
 export type PageContractKey =
   | 'v1.wall.get'
   | 'v1.profile.get'
@@ -89,7 +91,8 @@ export type PageContractKey =
   | 'v1.catalogue.organizations'
   | 'v1.catalogue.history'
   | 'v1.regimes.list'
-  | 'v1.regimes.get';
+  | 'v1.regimes.get'
+  | 'v1.portfolio.get';
 /** The callables the admin page's resolver serves, for Jira admins (F1.1 P1). */
 export type AdminContractKey =
   | 'v2.setup.get'

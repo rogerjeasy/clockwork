@@ -6,6 +6,7 @@ import type { ResponseLike } from '../http';
 import issueTypes from './fixtures/issuetypes.json';
 import page1 from './fixtures/search-incidents-page1.json';
 import page2 from './fixtures/search-incidents-page2.json';
+import labelled from './fixtures/search-incidents-labels.json';
 import project from './fixtures/project.json';
 import { createIncidentSearchAdapter } from './incidentSearchAdapter';
 import type { JiraRequest } from './request';
@@ -54,7 +55,7 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
     expect(requestJira.mock.calls[1]?.[1]?.method).toBe('POST');
     expect(bodyOf(requestJira.mock.calls[1])).toEqual({
       jql: 'issuetype in (10004, 10020) AND created >= "2026-08-16" ORDER BY created DESC',
-      fields: ['summary', 'created', 'project', 'assignee'],
+      fields: ['summary', 'created', 'project', 'assignee', 'labels'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[2])).toMatchObject({ nextPageToken: 'page-2' });
@@ -139,7 +140,7 @@ describe('IncidentSearchAdapter.incidentsByIds', () => {
     await expect(search.incidentsByIds(ids)).resolves.toHaveLength(2);
     expect(bodyOf(requestJira.mock.calls[0])).toEqual({
       jql: `id in (${ids.slice(0, 100).join(', ')})`,
-      fields: ['summary', 'created', 'project', 'assignee'],
+      fields: ['summary', 'created', 'project', 'assignee', 'labels'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[1])).toMatchObject({ jql: 'id in (10100)' });
@@ -157,6 +158,52 @@ describe('IncidentSearchAdapter.incidentsByIds', () => {
     const { search, requestJira } = adapterReturning();
     await expect(search.incidentsByIds(['10042) OR (project = X'])).rejects.toThrow();
     expect(requestJira).not.toHaveBeenCalled();
+  });
+});
+
+describe('IncidentSearchAdapter.createdBetween (F11)', () => {
+  const START = '2026-08-16T04:50:00.000Z';
+  const END = '2026-11-14T04:50:00.000Z';
+
+  it('searches a day wider than the period, keeps the exact instants and reads labels', async () => {
+    const { search, requestJira } = adapterReturning(
+      jsonResponse(200, issueTypes),
+      jsonResponse(200, labelled),
+    );
+    await expect(search.createdBetween(START, END, 500)).resolves.toEqual({
+      incidents: [
+        {
+          id: '10049',
+          key: 'INC-14',
+          summary: 'Tabletop: ransomware at the Irish entity',
+          projectKey: 'INC',
+          projectName: 'Incidents',
+          createdAt: '2026-11-13T10:00:00.000Z',
+          assignee: null,
+          labels: ['clockwork-drill'],
+        },
+      ],
+      capped: false,
+    });
+    expect(bodyOf(requestJira.mock.calls[1])).toEqual({
+      jql: 'issuetype in (10004, 10020) AND created >= "2026-08-15" AND created < "2026-11-16" ORDER BY created DESC',
+      fields: ['summary', 'created', 'project', 'assignee', 'labels'],
+      maxResults: 100,
+    });
+  });
+
+  it('says when the limit cut the search short', async () => {
+    const { search } = adapterReturning(jsonResponse(200, issueTypes), jsonResponse(200, labelled));
+    await expect(search.createdBetween(START, END, 3)).resolves.toMatchObject({ capped: true });
+  });
+
+  it('finds nothing, without searching, on a site with no incident issue type', async () => {
+    const { search, requestJira } = adapterReturning(jsonResponse(200, [issueTypes[1]]));
+    await expect(search.createdBetween(START, END, 500)).resolves.toEqual({
+      incidents: [],
+      capped: false,
+    });
+    expect(requestJira).toHaveBeenCalledTimes(1);
   });
 });
 

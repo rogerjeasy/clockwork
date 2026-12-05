@@ -11,6 +11,8 @@ import {
   type DraftsView,
   contracts,
   type OutputOf,
+  portfolioViewSchema,
+  type PortfolioView,
 } from '@clockwork/shared';
 import raw from './boards.json';
 import rawClassify from './classify.json';
@@ -19,6 +21,7 @@ import rawWalls from './walls.json';
 import rawDrafts from './drafts.json';
 import rawSettings from './settings.json';
 import rawEvidence from './evidence.json';
+import rawPortfolio from './portfolio.json';
 
 // Boards produced by the real engine (src/services/clocks/uiFixtures.test.ts),
 // validated against the contract so a fixture can never drift from it.
@@ -231,4 +234,26 @@ export const EVIDENCE = {
   verified: output('v1.evidence.verify', rawEvidence.verified),
   /** The decision's stored rationale edited after it was recorded: broken at event 3. */
   broken: output('v1.evidence.verify', rawEvidence.broken),
+} as const;
+
+// Portfolios produced by the real service (src/services/portfolio/uiFixtures.test.ts).
+const parsePortfolio = (value: unknown): PortfolioView => portfolioViewSchema.parse(value);
+
+export const PORTFOLIO = {
+  /**
+   * The last 90 days for an Executive: INC-412 (demo) filed on time, INC-398
+   * filed late without approval, INC-301 undecided and overdue, INC-288 not
+   * notifiable; one drill left out.
+   */
+  demo: parsePortfolio(rawPortfolio.demo),
+  /** The same incidents for an Auditor on the INC project only. */
+  projects: parsePortfolio(rawPortfolio.projects),
+  /** More incidents than one report counts. */
+  truncated: parsePortfolio(rawPortfolio.truncated),
+  /** One incident, found not notifiable: nothing filed, nothing approved, nothing triggered. */
+  quiet: parsePortfolio(rawPortfolio.quiet),
+  /** No incident in the period. */
+  empty: parsePortfolio(rawPortfolio.empty),
+  /** A site with no entity profile. */
+  noProfile: parsePortfolio(rawPortfolio.noProfile),
 } as const;
