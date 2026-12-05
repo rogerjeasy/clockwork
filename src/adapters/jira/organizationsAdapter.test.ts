@@ -131,3 +131,22 @@ describe('OrganizationsAdapter.onIssue', () => {
     await expect(adapter.onIssue('INC-1')).rejects.toBeInstanceOf(PermissionError);
   });
 });
+
+describe('OrganizationsAdapter.deleteOrganization (F12)', () => {
+  const noContent = { ...jsonResponse(204, null), ok: true };
+
+  it('deletes an organisation the demo created', async () => {
+    const { adapter, paths } = adapterReturning(noContent);
+    await expect(adapter.deleteOrganization('7')).resolves.toBe('deleted');
+    expect(paths()).toEqual(['/rest/servicedeskapi/organization/7']);
+  });
+
+  it('answers gone for one that no longer exists, and passes on a refusal', async () => {
+    await expect(
+      adapterReturning(jsonResponse(404, {})).adapter.deleteOrganization('7'),
+    ).resolves.toBe('gone');
+    await expect(
+      adapterReturning(jsonResponse(403, {})).adapter.deleteOrganization('7'),
+    ).rejects.toBeInstanceOf(PermissionError);
+  });
+});

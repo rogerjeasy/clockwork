@@ -1,0 +1,12 @@
+{
+  "issues": [
+    {
+      "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+      "id": "10051",
+      "self": "https://example.atlassian.net/rest/api/3/issue/10051",
+      "key": "INC-51",
+      "fields": { "summary": "[Demo] Card authorisation failures, EU" }
+    }
+  ],
+  "isLast": true
+}

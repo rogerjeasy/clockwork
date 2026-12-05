@@ -1,0 +1,137 @@
+import { route, type Route } from '@forge/api';
+import { z } from 'zod';
+import { UpstreamUnavailable } from '../../platform/errors';
+import type { IncidentCreator, IncidentProjectRef } from '../../ports/incidentCreator';
+import { ensureOk, readJson, requestWithRetry, type RetryOptions } from '../http';
+import { jsonPost, jsonPut, type JiraRequest } from './request';
+
+// Jira Service Management incident projects and new incidents (F12; Drill
+// Mode creates its incidents through the same port). The panel's display
+// condition and the tick name the same two work types.
+const INCIDENT_TYPES = new Set(['Incident', '[System] Incident']);
+const PAGE = 50;
+// Twenty pages of service projects is far more than any site holds.
+const MAX_PAGES = 20;
+
+const issueTypeSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  untranslatedName: z.string().optional(),
+  subtask: z.boolean().optional(),
+});
+const pageSchema = z.object({
+  isLast: z.boolean().optional(),
+  values: z.array(
+    z.object({
+      id: z.string().min(1),
+      key: z.string().min(1),
+      name: z.string().min(1),
+      issueTypes: z.array(issueTypeSchema).optional(),
+    }),
+  ),
+});
+const createdSchema = z.object({ id: z.string().min(1), key: z.string().min(1) });
+
+export interface IncidentCreatorDeps {
+  /** As the user for the Setup page; as the app in the seed consumer. */
+  readonly requestJira: JiraRequest;
+  readonly http: RetryOptions;
+}
+
+/** A plain-text description as Atlassian Document Format: one paragraph per blank-line block. */
+export function descriptionAdf(text: string) {
+  const paragraphs = text
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter((block) => block.length > 0);
+  return {
+    type: 'doc',
+    version: 1,
+    content: paragraphs.map((block) => ({
+      type: 'paragraph',
+      content: [{ type: 'text', text: block }],
+    })),
+  };
+}
+
+function parsed<T>(result: z.ZodSafeParseResult<T>): T {
+  if (!result.success)
+    throw new UpstreamUnavailable(undefined, { retryable: false, cause: result.error });
+  return result.data;
+}
+
+export function createIncidentCreator(deps: IncidentCreatorDeps): IncidentCreator {
+  async function page(start: number) {
+    const path: Route = route`/rest/api/3/project/search?typeKey=service_desk&expand=issueTypes&startAt=${start}&maxResults=${PAGE}`;
+    const response = await requestWithRetry(() => deps.requestJira(path), deps.http);
+    ensureOk(response);
+    return parsed(pageSchema.safeParse(await readJson(response)));
+  }
+
+  // Not retried after a 5xx: the issue may exist; the seed finds it again by its label.
+  const post = (fields: Record<string, unknown>) =>
+    requestWithRetry(() => deps.requestJira(route`/rest/api/3/issue`, jsonPost({ fields })), {
+      ...deps.http,
+      idempotent: false,
+    });
+
+  /**
+   * Sets fields past the edit screen where Jira allows it: an app with
+   * Administer Jira may override screen security; anyone else edits as the screen allows.
+   */
+  async function setFields(issueId: string, fields: Record<string, unknown>) {
+    const put = (path: Route) =>
+      requestWithRetry(() => deps.requestJira(path, jsonPut({ fields })), deps.http);
+    const overridden = await put(route`/rest/api/3/issue/${issueId}?overrideScreenSecurity=true`);
+    if (overridden.ok) return;
+    if (overridden.status !== 403 && overridden.status !== 400) ensureOk(overridden);
+    ensureOk(await put(route`/rest/api/3/issue/${issueId}`));
+  }
+
+  return {
+    async incidentProjects() {
+      const found: IncidentProjectRef[] = [];
+      for (let n = 0; n < MAX_PAGES; n += 1) {
+        const body = await page(n * PAGE);
+        for (const project of body.values) {
+          const type = project.issueTypes?.find(
+            (t) =>
+              t.subtask !== true &&
+              (INCIDENT_TYPES.has(t.name) || INCIDENT_TYPES.has(t.untranslatedName ?? '')),
+          );
+          if (type) {
+            found.push({
+              key: project.key,
+              id: project.id,
+              name: project.name,
+              issueTypeId: type.id,
+            });
+          }
+        }
+        if (body.isLast !== false || body.values.length < PAGE) break;
+      }
+      return found.toSorted((a, b) => a.name.localeCompare(b.name));
+    },
+
+    async create(input) {
+      const required = {
+        project: { key: input.projectKey },
+        issuetype: { id: input.issueTypeId },
+        summary: input.summary,
+      };
+      const rest = { description: descriptionAdf(input.description), labels: [...input.labels] };
+      const full = await post({ ...required, ...rest });
+      if (full.status !== 400) {
+        ensureOk(full);
+        return parsed(createdSchema.safeParse(await readJson(full)));
+      }
+      // Jira refuses fields its create screen lacks (a project may leave Labels
+      // off it): create with what the screen must have, then set the rest.
+      const minimal = await post(required);
+      ensureOk(minimal);
+      const created = parsed(createdSchema.safeParse(await readJson(minimal)));
+      await setFields(created.id, rest);
+      return created;
+    },
+  };
+}

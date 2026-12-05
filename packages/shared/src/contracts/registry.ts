@@ -28,6 +28,7 @@ import {
 } from './v1/settings';
 import { getRoles, getSetup, saveRoles } from './v2/settings';
 import { grantRecordAccess } from './v1/record';
+import { createIncidentProject, getSeed, removeSeed, startSeed } from './v1/seed';
 import { getRegime, listRegimes } from './v1/regimes';
 import { exportEvidencePack, getEvidence, syncEvidenceRecord, verifyEvidence } from './v1/evidence';
 import { getWall } from './v1/wall';
@@ -58,6 +59,10 @@ export const contracts = {
   [getRoles.key]: getRoles,
   [saveRoles.key]: saveRoles,
   [grantRecordAccess.key]: grantRecordAccess,
+  [getSeed.key]: getSeed,
+  [startSeed.key]: startSeed,
+  [removeSeed.key]: removeSeed,
+  [createIncidentProject.key]: createIncidentProject,
   [searchPrincipals.key]: searchPrincipals,
   [getProfile.key]: getProfile,
   [reviewProfile.key]: reviewProfile,
@@ -96,7 +101,11 @@ export type AdminContractKey =
   | 'v2.roles.get'
   | 'v2.roles.save'
   | 'v1.roles.searchPrincipals'
-  | 'v1.record.grantAccess';
+  | 'v1.record.grantAccess'
+  | 'v1.seed.get'
+  | 'v1.seed.start'
+  | 'v1.seed.remove'
+  | 'v1.setup.createIncidentProject';
 /** The issue panel's resolver serves the rest. */
 export type PanelContractKey = Exclude<ContractKey, PageContractKey | AdminContractKey>;
 export type InputOf<K extends ContractKey> = z.input<Contracts[K]['input']>;

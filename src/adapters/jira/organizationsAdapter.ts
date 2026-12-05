@@ -166,6 +166,23 @@ export function createOrganizationsAdapter(
       }
     },
 
+    async deleteOrganization(orgId) {
+      // DELETE /rest/servicedeskapi/organization/{id}: Jira admins only; it goes with every link it had.
+      const path = route`/rest/servicedeskapi/organization/${orgId}`;
+      const response = await requestWithRetry(
+        () =>
+          deps.requestJira(path, {
+            method: 'DELETE',
+            headers: { Accept: 'application/json' },
+            body: '',
+          }),
+        deps.http,
+      );
+      if (response.status === 404) return 'gone';
+      ensureOk(response);
+      return 'deleted';
+    },
+
     async addToIssue(issueKey, orgIds) {
       const id = await fieldId();
       if (id === null) return;

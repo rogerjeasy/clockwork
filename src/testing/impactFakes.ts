@@ -32,25 +32,37 @@ export function fakeOrganizations(
 export function createFakeServiceDesk(
   options: {
     /** Which step Jira refuses for the caller. */
-    readonly forbidden?: 'create' | 'addToDesk';
+    readonly forbidden?: 'desk' | 'create' | 'addToDesk' | 'delete';
     readonly noDesk?: boolean;
     readonly issueFieldFails?: boolean;
   } = {},
 ) {
   const orgs = new Map<string, string>();
+  let created = 0;
   const onDesk = new Set<string>();
   const onIssue = new Map<string, string[]>();
   const desk: ServiceDeskPort = {
-    serviceDeskOf: () => Promise.resolve(options.noDesk ? null : '1'),
+    serviceDeskOf: () =>
+      options.forbidden === 'desk'
+        ? Promise.reject(new PermissionError())
+        : Promise.resolve(options.noDesk ? null : '1'),
     ensureOrganizations(names) {
       if (options.forbidden === 'create') return Promise.reject(new PermissionError());
-      for (const name of names) if (!orgs.has(name)) orgs.set(name, String(orgs.size + 1));
+      for (const name of names) if (!orgs.has(name)) orgs.set(name, String((created += 1)));
       return Promise.resolve(new Map(names.map((name) => [name, orgs.get(name) ?? ''])));
     },
     addToServiceDesk(_deskId, orgIds) {
       if (options.forbidden === 'addToDesk') return Promise.reject(new PermissionError());
       for (const id of orgIds) onDesk.add(id);
       return Promise.resolve();
+    },
+    deleteOrganization(orgId) {
+      if (options.forbidden === 'delete') return Promise.reject(new PermissionError());
+      const name = [...orgs.entries()].find(([, id]) => id === orgId)?.[0];
+      if (name === undefined) return Promise.resolve('gone' as const);
+      orgs.delete(name);
+      onDesk.delete(orgId);
+      return Promise.resolve('deleted' as const);
     },
     addToIssue(issueKey, orgIds) {
       if (options.issueFieldFails) return Promise.reject(new Error('field not on screen'));

@@ -10,6 +10,7 @@ import {
   type TemplateReport,
 } from '@clockwork/shared/rules';
 import northwindImpact from '../../../rules/demo/northwind-impact.json';
+import northwindIncidents from '../../../rules/demo/northwind-incidents.json';
 import northwind from '../../../rules/demo/northwind-profile.json';
 import dora from '../../../rules/regimes/eu-dora.json';
 import gdpr from '../../../rules/regimes/eu-gdpr.json';
@@ -21,6 +22,7 @@ import gdprTemplate from '../../../rules/templates/eu-gdpr.json';
 import manualTemplate from '../../../rules/templates/manual.json';
 import nis2Template from '../../../rules/templates/eu-nis2.json';
 import secTemplate from '../../../rules/templates/us-sec-8k.json';
+import { loadStory, type StoryIncident } from '../seed/story';
 
 function nameOf(input: unknown, index: number): string {
   if (
@@ -115,3 +117,6 @@ export const DEMO_LINKS = {
   serviceIds: ['auth-gateway', 'card-vault'],
   namedCustomerId: 'acme',
 } as const;
+
+/** The Northwind demo's incidents (F12): the live Journey A incident and two past ones. */
+export const DEMO_STORY: readonly StoryIncident[] = loadStory(northwindIncidents);

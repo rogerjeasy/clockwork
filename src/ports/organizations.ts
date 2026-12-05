@@ -28,4 +28,9 @@ export interface ServiceDeskPort {
   addToServiceDesk(serviceDeskId: string, orgIds: readonly string[]): Promise<void>;
   /** Adds organisations to the issue's Organizations field, keeping any already there. */
   addToIssue(issueKey: string, orgIds: readonly string[]): Promise<void>;
+  /**
+   * Deletes an organisation the demo created (F12); `gone` when it no longer
+   * exists. Throws PermissionError when the caller may not.
+   */
+  deleteOrganization(orgId: string): Promise<'deleted' | 'gone'>;
 }

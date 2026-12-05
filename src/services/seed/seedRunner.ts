@@ -1,0 +1,74 @@
+import {
+  nextStep,
+  stepFailed,
+  stepFinished,
+  stepStarted,
+  type SeedJob,
+  type StepId,
+} from '../../domain/seed/job';
+import { AppError } from '../../platform/errors';
+import type { StoredSeedJob } from '../../ports/seedJobs';
+import { StepRefused, type SeedDeps, type StepTable } from './deps';
+import { INCIDENT_STEPS } from './incidentSteps';
+import { REMOVE_STEP_RUNS } from './removeSteps';
+import { SITE_STEPS } from './siteSteps';
+
+const TABLES: Readonly<Record<SeedJob['operation'], StepTable>> = {
+  seed: { ...SITE_STEPS, ...INCIDENT_STEPS },
+  remove: REMOVE_STEP_RUNS,
+};
+
+/** What one delivery did. */
+export type StepResult = 'ran' | 'failed' | 'stale';
+
+export interface SeedRunner {
+  /** Runs one step of a job, then queues the next. */
+  run(event: { readonly runId: string; readonly step: StepId }): Promise<StepResult>;
+}
+
+/**
+ * Runs the demo job one step per queue delivery (F12, ADR-38). A delivery
+ * for another run, or for a step that is not next, is stale and does
+ * nothing, so redeliveries are harmless. An outage or rate limit is thrown
+ * for the platform to deliver again; anything else fails the step, and the
+ * person resumes the job from it.
+ */
+export function createSeedRunner(deps: SeedDeps): SeedRunner {
+  async function save(stored: StoredSeedJob, job: SeedJob): Promise<StoredSeedJob | null> {
+    const outcome = await deps.jobs.save(job, stored.version);
+    return outcome === 'saved' ? { job, version: stored.version + 1 } : null;
+  }
+
+  async function fail(stored: StoredSeedJob, step: StepId, error: unknown) {
+    const note = error instanceof StepRefused ? error.note : 'failed';
+    await save(stored, stepFailed(stored.job, step, deps.now(), note));
+  }
+
+  return {
+    async run(event) {
+      const read = await deps.jobs.current();
+      if (read?.job.runId !== event.runId || nextStep(read.job) !== event.step) return 'stale';
+      const begun = await save(read, stepStarted(read.job, event.step, deps.now()));
+      if (begun === null) return 'stale';
+      const work = TABLES[begun.job.operation][event.step];
+      if (!work) {
+        await fail(begun, event.step, null);
+        return 'failed';
+      }
+      let result;
+      try {
+        result = await work(deps, begun.job);
+      } catch (error) {
+        if (error instanceof AppError && error.retryable) throw error;
+        await fail(begun, event.step, error);
+        return 'failed';
+      }
+      const job = stepFinished(begun.job, event.step, result.outcome, deps.now(), result.created);
+      const saved = await save(begun, job);
+      if (saved === null) return 'stale';
+      const next = nextStep(saved.job);
+      if (next !== null) await deps.queue.step(saved.job.runId, next);
+      return 'ran';
+    },
+  };
+}
