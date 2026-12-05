@@ -183,7 +183,7 @@ Facts
 - **One assessment per distinct result**: GDPR's, which reads the same for both entities, shows once, naming both.
 - **Facts list**: known facts with their value (lower bounds read "at least 5") and source ("Derived from the Impact tab", "Entered by …", "Marked unknown by …"); unknown facts fold away, since the cards already ask for the ones that matter.
 - **Fact dialog** (Forge modal): "What do you know?" — a value (yes/no, a number with its unit, a choice or a set), Unknown, or "Use what Clockwork derives" — plus an optional note kept with the evidence.
-- **Record decision…** opens the decision dialog with the regime and the suggested outcome pre-selected, the checklist assessment, "If you confirm now, this starts: Initial notification to Central Bank of Ireland, due …" (only the ticked entities' clocks, each line naming its entity when several are in scope) and the facts hash; a decision on changed facts is refused (ADR-27).
+- **Record decision…** opens the decision dialog with the regime and the suggested outcome pre-selected, the checklist assessment, "If you confirm now, this starts: Initial notification to Central Bank of Ireland, due …" (only the ticked entities' clocks, each line naming its entity when several are in scope) and the facts hash; a decision on changed facts is refused (ADR-27). Where the regime counts from an event the decision records (a ransomware payment, ADR-42), a notifiable outcome adds a date and time field labelled with the law's question, empty until filled; a time in the future or before awareness is refused with the reason under the field, and the record lists the time stated.
 
 ### S4. Tab: Impact (Impact Graph)
 
