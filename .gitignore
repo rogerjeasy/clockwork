@@ -26,3 +26,6 @@ docs/superpowers/
 .DS_Store
 Thumbs.db
 *.log
+
+# Agent worktrees (separate checkouts of this repository).
+.claude/worktrees/

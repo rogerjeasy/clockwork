@@ -71,6 +71,7 @@ export default tseslint.config(
       '**/test-results/**',
       'docs/superpowers/**',
       '.forge/**',
+      '.claude/worktrees/**',
     ],
   },
   js.configs.recommended,
