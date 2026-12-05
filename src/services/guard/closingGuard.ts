@@ -1,5 +1,5 @@
-import { CLOCKWORK_LABELS } from '@clockwork/shared';
 import type { Regime } from '@clockwork/shared/rules';
+import { isDrill } from '../../domain/drill/drill';
 import { evaluate } from '../../domain/evaluate';
 import { blocksClosing } from '../../domain/obligations/closing';
 import {
@@ -87,7 +87,8 @@ export function createClosingGuard(deps: ClosingGuardDeps): ClosingGuard {
       deps.incidents.load(issueId),
       deps.profiles.get(),
     ]);
-    if (issue.labels.includes(CLOCKWORK_LABELS.drill)) return { allowed: true, reason: 'drill' };
+    // A drill by its own chain's record, never by the label anyone can add (ADR-39).
+    if (isDrill(loaded.records)) return { allowed: true, reason: 'drill' };
     if (!profile) return { allowed: true, reason: 'no_profile' };
     const { obligations } = evaluate({
       profile,

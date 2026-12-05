@@ -57,7 +57,7 @@ const panel = (board: Board, platform: FakePlatformOptions = {}): ScenarioSetup 
   },
 });
 
-const failing = (code: 'UPSTREAM_UNAVAILABLE' | 'NOT_FOUND', message: string): ScenarioSetup => ({
+const failing = (code: 'INTERNAL' | 'NOT_FOUND', message: string): ScenarioSetup => ({
   render: () => <PanelApp />,
   platform: {
     handlers: {
@@ -66,7 +66,7 @@ const failing = (code: 'UPSTREAM_UNAVAILABLE' | 'NOT_FOUND', message: string): S
         error: {
           code,
           message,
-          retryable: code === 'UPSTREAM_UNAVAILABLE',
+          retryable: code === 'INTERNAL',
           requestId: '6f1c2a9e-3b7d-4f0a-9c55-0b8e2d71a4c3',
         },
       }),
@@ -439,6 +439,19 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     },
   ),
   'admin-setup-fresh': settings('jira:adminPage', { 'v2.setup.get': ok(SETTINGS.setup.fresh) }),
+  // Seconds after install: Forge SQL is still being prepared, and the page waits it out.
+  'admin-setup-preparing': settings('jira:adminPage', {
+    'v2.setup.get': () => ({
+      ok: false,
+      error: {
+        code: 'UPSTREAM_UNAVAILABLE',
+        message:
+          'Clockwork is finishing its setup on this site. This takes about a minute after it is installed.',
+        retryable: true,
+        requestId: '6f1c2a9e-3b7d-4f0a-9c55-0b8e2d71a4c3',
+      },
+    }),
+  }),
   'admin-setup-demo': settings('jira:adminPage', { 'v2.setup.get': ok(SETTINGS.setup.demo) }),
   'admin-record-ready': settings('jira:adminPage', {
     'v2.setup.get': ok({
@@ -464,6 +477,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'admin-site-no-project': demo(SEED.none, SEED.setup.noProject),
   'admin-site-unavailable': demo(SEED.none, SEED.setup.unavailable),
   'admin-demo-none': demo(SEED.none),
+  'admin-demo-own-profile': demo(SEED.ownProfile),
   'admin-demo-running': demo(SEED.running),
   'admin-demo-done': demo(SEED.done),
   'admin-demo-remove': removeDemo(SEED.done),
@@ -570,8 +584,8 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
       'v1.drills.list': () => ({
         ok: false,
         error: {
-          code: 'UPSTREAM_UNAVAILABLE',
-          message: 'Jira did not respond as expected. Try again in a moment.',
+          code: 'INTERNAL',
+          message: 'Something went wrong in Clockwork. Try again.',
           retryable: true,
           requestId: '6f1c2a9e-3b7d-4f0a-9c55-0b8e2d71a4c3',
         },
@@ -588,10 +602,8 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
       contractId: 'grachten-sla',
     },
   }),
-  'panel-error': failing(
-    'UPSTREAM_UNAVAILABLE',
-    'Jira did not respond as expected. Try again in a moment.',
-  ),
+  // An upstream outage is waited out first (useQuery); an internal error shows at once.
+  'panel-error': failing('INTERNAL', 'Something went wrong in Clockwork. Try again.'),
   'panel-no-access': failing('NOT_FOUND', 'Not found'),
   'dialog-decision': dialog(BOARDS.fresh, { kind: 'decision' }),
   'dialog-submit': dialog(BOARDS.decided, {

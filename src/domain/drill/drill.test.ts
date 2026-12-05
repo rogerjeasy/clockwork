@@ -5,6 +5,7 @@ import {
   drillStopped,
   drillTimeline,
   incidentNow,
+  isDrill,
   type DrillRecord,
   type DrillStart,
 } from './drill';
@@ -19,6 +20,14 @@ const start: DrillStart = {
   by: 'acc-1',
 };
 const running: DrillRecord = { start, end: null };
+
+describe('isDrill', () => {
+  it('is true only when the chain recorded the drill’s start', () => {
+    expect(isDrill({ drill: running })).toBe(true);
+    expect(isDrill({})).toBe(false);
+    expect(isDrill({ drill: undefined })).toBe(false);
+  });
+});
 
 describe('incidentNow', () => {
   it('is the real time for a real incident', () => {

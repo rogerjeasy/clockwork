@@ -1,5 +1,5 @@
 import type { Role } from '@clockwork/shared';
-import { contracts } from '@clockwork/shared';
+import { CLOCKWORK_LABELS, contracts } from '@clockwork/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
 import { PermissionError } from '../../platform/errors';
@@ -8,7 +8,9 @@ import type { TrackedIncident } from '../../ports/jira';
 import { createMemoryProfileStore } from '../../testing/fakes';
 import {
   BATCH,
+  DRILL,
   fakeHistory,
+  LOGIN,
   PORTFOLIO_INCIDENTS,
   PORTFOLIO_NOW,
   portfolioStore,
@@ -77,6 +79,16 @@ describe('the portfolio across incidents (F11)', () => {
       ['INC-301', false],
       ['INC-288', false],
     ]);
+  });
+
+  it('counts a real incident that only carries the drill label: a drill is what its evidence says', async () => {
+    const labelled = tracked(LOGIN.id, LOGIN.key, LOGIN.summary, LOGIN.createdAt, [
+      CLOCKWORK_LABELS.drill,
+    ]);
+    const { portfolio } = await service({ incidents: [labelled, DRILL] });
+    const view = await portfolio.get('acc-ana', { period: 'last_90_days' });
+    expect(view.excluded).toEqual({ drill: 1 });
+    expect(view.incidents.map((i) => i.issueKey)).toEqual(['INC-398']);
   });
 
   it('derives every figure from the evidence, with the incidents behind it', async () => {

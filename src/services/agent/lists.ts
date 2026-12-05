@@ -30,11 +30,7 @@ export interface ObligationLists {
   /** One incident's obligations, or the open ones across every incident the caller can see. */
   listObligations(
     accountId: string,
-    issue: {
-      readonly key: string;
-      readonly summary?: string | undefined;
-      readonly labels?: readonly string[] | undefined;
-    } | null,
+    issue: { readonly key: string; readonly summary?: string | undefined } | null,
   ): Promise<ObligationsAnswer>;
 }
 
@@ -166,7 +162,8 @@ export function listObligations(
       const naming = boardNaming(board);
       const listed = board.obligations.filter((o) => o.state !== 'not_required');
       const ready = board.profile.status === 'configured';
-      const incident = p.incident(issue);
+      // The board carries the drill's mark from the incident's chain (ADR-39).
+      const incident = p.incident({ ...issue, drill: board.drill !== undefined });
       const notes = [
         ...(ready ? [] : [AGENT_COPY.notes.noProfile]),
         ...(board.degraded.includes('people') ? [AGENT_COPY.notes.peopleUnavailable] : []),

@@ -2,7 +2,6 @@ import { createHash, randomUUID } from 'node:crypto';
 import api, { NeedsAuthenticationError } from '@forge/api';
 import { Queue } from '@forge/events';
 import { publish } from '@forge/realtime';
-import sql from '@forge/sql';
 import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
@@ -12,7 +11,6 @@ import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapte
 import type { JiraRequest } from '../adapters/jira/request';
 import { createBoardEvents } from '../adapters/realtime/boardEvents';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
-import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { createSqlRecordStateStore } from '../adapters/sql/recordStateStore';
@@ -35,6 +33,7 @@ import { createEvidenceService } from '../services/evidence/evidenceService';
 import { recordStatusOf } from '../services/evidence/recordService';
 import { withRecordSync } from '../services/evidence/recordTrigger';
 import { createImpactService } from '../services/impact/impactService';
+import { createSqlClient } from './sql';
 
 // The incident services every surface that reads or acts on an incident
 // shares: the issue panel and the Rovo actions (ADR-37). Built once per
@@ -62,7 +61,7 @@ const sha256 = (input: string) => createHash('sha256').update(input).digest('hex
 function build(renderers: Renderers, logger: Logger) {
   const http = { logger };
   const jira = createJiraRestAdapter({ requestJira: asUser, http });
-  const sqlClient = createForgeSqlClient(sql);
+  const sqlClient = createSqlClient();
   const roleMapping = createSqlRoleMappingStore({ client: sqlClient, sha256 });
   const access = createCachedAccess(
     createJiraAccessAdapter({

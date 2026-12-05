@@ -1,5 +1,7 @@
+import { Stack, Text } from '@atlaskit/primitives/compiled';
 import type { ErrorCode } from '@clockwork/shared';
 import type { ReactNode } from 'react';
+import { COPY } from '../copy';
 import type { Query } from '../api/useQuery';
 import { ErrorState } from './ErrorState';
 import { LoadingSkeleton } from './LoadingSkeleton';
@@ -17,6 +19,21 @@ export function QueryBoundary<T>(props: {
   children: (data: T) => ReactNode;
 }) {
   const { query } = props;
+  if (query.status === 'loading' && query.waiting !== undefined) {
+    // A calm wait, not an alarm: the server's own words (such as Clockwork
+    // finishing its setup after install) while the query tries again on its own.
+    return (
+      <Stack space="space.100">
+        {props.loading ?? <LoadingSkeleton />}
+        <div role="status" aria-live="polite">
+          <Text as="p">{query.waiting.message}</Text>
+          <Text as="p" size="small" color="color.text.subtle">
+            {COPY.retrying}
+          </Text>
+        </div>
+      </Stack>
+    );
+  }
   if (query.status === 'loading') return props.loading ?? <LoadingSkeleton />;
   if (query.status === 'success') return props.children(query.data);
   if (NO_ACCESS.has(query.error.code))

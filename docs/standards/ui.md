@@ -25,11 +25,11 @@ Custom UI runs in an iframe whose width Jira decides. The issue panel can be abo
 - `@atlaskit/icon/core/*` ships CommonJS only, and the production bundle hands a default import the whole `exports` object. Wrap every such icon in `coreIcon()` from `ui-shared`; jsdom does not show the problem, the Playwright matrix does.
 - Interactive targets are at least 24 × 24 px (WCAG 2.2 AA); primary actions on compact widths are 44 px tall.
 - Use Atlaskit's layering for popups and modals; no ad-hoc `z-index` values (lint rejects `zIndex` in `cssMap`).
-- Check every screen with Playwright at 360, 768, 1024 and 1440 px, in light and dark. The test asserts that the root's `scrollWidth` is not greater than its `clientWidth` and that no element extends past the viewport. A screen is not done until this passes.
+- Check every screen with Playwright at 360, 768, 1024 and 1440 px, in light and dark. Global and admin pages also run at 280 px: Jira gives a page's iframe 80 px less than its window, so a 360 px phone shows them at 280 px. The test asserts that the root's `scrollWidth` is not greater than its `clientWidth` and that no element extends past the viewport. A screen is not done until this passes.
 
 ## Every data view has every state
 
-Loading (a skeleton, not a lone spinner), empty (with the next action), error (a user-safe message and a retry), degraded (a banner, keep showing what still works) and no access (say who can grant it). The summary strip renders first, from cached state.
+Loading (a skeleton, not a lone spinner), empty (with the next action), error (a user-safe message and a retry; a retryable upstream error is first retried on its own for about a minute, behind the skeleton and the server's message, by `useQuery`), degraded (a banner, keep showing what still works) and no access (say who can grant it). The summary strip renders first, from cached state.
 
 ## Accessibility (WCAG 2.1 AA minimum)
 

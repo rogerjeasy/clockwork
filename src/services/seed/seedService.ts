@@ -1,4 +1,10 @@
-import type { InputOf, OutputOf, SeedView } from '@clockwork/shared';
+import {
+  SEED_OWN_DATA_MESSAGES,
+  type InputOf,
+  type OutputOf,
+  type SeedOwnData,
+  type SeedView,
+} from '@clockwork/shared';
 import { isDemoProfile } from '../profile/demoProfile';
 import {
   beginJob,
@@ -20,10 +26,6 @@ import { isDemoCatalogue } from '../impact/demoCatalogue';
 
 const NO_PROJECT =
   'That project is not a Jira Service Management project with an Incident work type. Reload the page and choose another.';
-const OWN_PROFILE =
-  'This site already has its own entity profile, so the demo would mix with real data. Use the demo on a site of its own.';
-const OWN_CATALOGUE =
-  'This site already describes its own services and customers, so the demo would mix with real data. Use the demo on a site of its own.';
 const BUSY = 'Someone else started or changed the demo at the same moment. Reload the page.';
 
 export interface SeedServiceDeps {
@@ -52,9 +54,22 @@ export interface SeedService {
 
 /** The Northwind demo on the Setup page (F12, ADR-38): starting, removing and following its job. */
 export function createSeedService(deps: SeedServiceDeps): SeedService {
+  /** The site's own data the demo would mix with, if any: the demo goes only where there is none. */
+  async function ownData(): Promise<SeedOwnData | null> {
+    const [profile, catalogue] = await Promise.all([deps.profiles.current(), deps.catalogue.get()]);
+    if (profile !== null && !isDemoProfile(profile.doc, deps.demo.profile)) return 'profile';
+    if (!isDemoCatalogue(catalogue?.catalogue ?? null, deps.demo.catalogue)) return 'catalogue';
+    return null;
+  }
+
   async function view(stored: StoredSeedJob | null): Promise<SeedView> {
     const now = deps.now();
     const job = stored?.job ?? null;
+    // Said before anyone starts the demo, so the page never offers a start the server refuses.
+    const [people, own] = await Promise.all([
+      peopleNamed(deps.jira, [job?.requestedBy ?? null]),
+      ownData(),
+    ]);
     return {
       generatedAt: now,
       status: jobStatus(job, now),
@@ -67,19 +82,14 @@ export function createSeedService(deps: SeedServiceDeps): SeedService {
       incidents: job
         ? job.created.incidents.map(({ role, key, id, present }) => ({ role, key, id, present }))
         : [],
-      people: await peopleNamed(deps.jira, [job?.requestedBy ?? null]),
+      people,
+      ...(own !== null && { ownData: own }),
     };
   }
 
-  /** The demo goes only where it cannot mix with a site's own data. */
   async function refuseOwnData() {
-    const [profile, catalogue] = await Promise.all([deps.profiles.current(), deps.catalogue.get()]);
-    if (profile !== null && !isDemoProfile(profile.doc, deps.demo.profile)) {
-      throw new ValidationError(OWN_PROFILE);
-    }
-    if (!isDemoCatalogue(catalogue?.catalogue ?? null, deps.demo.catalogue)) {
-      throw new ValidationError(OWN_CATALOGUE);
-    }
+    const own = await ownData();
+    if (own !== null) throw new ValidationError(SEED_OWN_DATA_MESSAGES[own]);
   }
 
   /** Saves a new job and queues its first step; a queue that refuses fails the step, to resume at once. */

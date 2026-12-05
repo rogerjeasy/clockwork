@@ -34,10 +34,9 @@ describe('JiraRestAdapter.getIssue', () => {
       createdAt: '2026-11-14T04:44:00.000Z',
       resolvedAt: null,
       secured: false,
-      labels: [],
     });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
-      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate,security,status,labels&properties=clockwork.drill`
+      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate,security,status&properties=clockwork.drill`
         .value,
     );
   });
@@ -51,13 +50,6 @@ describe('JiraRestAdapter.getIssue', () => {
       jsonResponse(200, { ...created, properties: { 'clockwork.drill': 'yes' } }),
     );
     expect(await malformed.adapter.getIssue('INC-7')).not.toHaveProperty('drillId');
-  });
-
-  it('reads the labels, which mark an incident Drill Mode created', async () => {
-    const { adapter } = adapterReturning(
-      jsonResponse(200, { ...created, fields: { ...created.fields, labels: ['clockwork-drill'] } }),
-    );
-    await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ labels: ['clockwork-drill'] });
   });
 
   it('says when the incident has an issue security level, which narrows who may see it', async () => {

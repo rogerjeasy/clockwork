@@ -1,4 +1,9 @@
-import { CLOCKWORK_LABELS, type SeedNote, type SeedView } from '@clockwork/shared';
+import {
+  CLOCKWORK_LABELS,
+  SEED_OWN_DATA_MESSAGES,
+  type SeedNote,
+  type SeedView,
+} from '@clockwork/shared';
 import { list, plural } from './plural';
 
 type StepId = SeedView['steps'][number]['id'];
@@ -30,6 +35,8 @@ export const SEED_COPY = {
     intro: `Loads Northwind, a fictional payments group, so you can try Clockwork end to end: its entity profile, services and customers as JSM organisations, roles for a one-person site, a live DORA incident and two past incidents with a resolved history. Every incident it creates is labelled ${CLOCKWORK_LABELS.demo}, and its evidence and every notice exported from it say it is demo data.`,
     project: 'Load into',
     needsProject: 'Create an incident project first.',
+    /** Shown instead of the start button: the same words the server refuses with. */
+    ownData: SEED_OWN_DATA_MESSAGES,
     start: 'Load the demo',
     resume: 'Resume',
     resumeRemove: 'Resume removing',

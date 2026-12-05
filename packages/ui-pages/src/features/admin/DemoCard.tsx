@@ -13,7 +13,7 @@ import {
   usePlatform,
   useQuery,
 } from '@clockwork/ui-shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SETTINGS_COPY } from '../../copy';
 import { DemoIncidents, ProjectChoice, Steps, type IncidentProjects } from './DemoParts';
 
@@ -29,22 +29,35 @@ const styles = cssMap({
 });
 
 /** The Northwind demo on the Setup page (F12, DESIGN.md S11): load it, follow it, remove it. */
-export function DemoCard(props: { readonly projects: IncidentProjects }) {
+export function DemoCard(props: {
+  readonly projects: IncidentProjects;
+  /** Called once each time a job stops running: the other Setup cards read again. */
+  readonly onSettled: () => void;
+}) {
   const query = useQuery('v1.seed.get', {});
   return (
     <Card label={D.title}>
       <QueryBoundary query={query}>
-        {(view) => <Demo initial={view} projects={props.projects} />}
+        {(view) => <Demo initial={view} projects={props.projects} onSettled={props.onSettled} />}
       </QueryBoundary>
     </Card>
   );
 }
 
-/** The job as it stands: polled while it runs, replaced at once by an action's answer. */
-function useSeedView(initial: SeedView) {
+/**
+ * The job as it stands: polled while it runs, replaced at once by an action's
+ * answer. When a run stops (loaded, removed or failed), `onSettled` runs once.
+ */
+function useSeedView(initial: SeedView, onSettled: () => void) {
   const client = useClient();
   const [view, setView] = useState(initial);
   const running = RUNNING.includes(view.status);
+  const wasRunning = useRef(running);
+  useEffect(() => {
+    // The demo wrote or removed the profile, the catalogue and the roles: the other cards read again.
+    if (wasRunning.current && !running) onSettled();
+    wasRunning.current = running;
+  }, [running, onSettled]);
   useEffect(() => {
     if (!running) return;
     const timer = setInterval(() => {
@@ -59,8 +72,12 @@ function useSeedView(initial: SeedView) {
   return [view, setView] as const;
 }
 
-function Demo(props: { readonly initial: SeedView; readonly projects: IncidentProjects }) {
-  const [view, setView] = useSeedView(props.initial);
+function Demo(props: {
+  readonly initial: SeedView;
+  readonly projects: IncidentProjects;
+  readonly onSettled: () => void;
+}) {
+  const [view, setView] = useSeedView(props.initial, props.onSettled);
   const loaded = view.status === 'done' || view.status === 'attention';
   return (
     <Inline space="space.150" alignBlock="start">
@@ -127,6 +144,7 @@ function Actions(props: {
   const [projectKey, setProjectKey] = useState(view.project?.key ?? props.projects[0]?.key ?? null);
   const stopped = view.status === 'failed' || view.status === 'stalled';
   const canLoad = view.operation !== 'seed' || stopped;
+  const offerLoad = canLoad && view.ownData === undefined;
   const canRemove = view.operation === 'seed' || (view.operation === 'remove' && stopped);
   const error = start.error;
   if (RUNNING.includes(view.status)) return null;
@@ -148,11 +166,19 @@ function Actions(props: {
   };
   return (
     <Stack space="space.150">
-      {canLoad && (
+      {/* A site with its own data is told why before anything is pressed, and offered no start. */}
+      {canLoad && view.ownData !== undefined && (
+        <Box xcss={styles.text}>
+          <Text as="p" weight="medium">
+            {D.ownData[view.ownData]}
+          </Text>
+        </Box>
+      )}
+      {offerLoad && (
         <ProjectChoice projects={props.projects} value={projectKey} onChange={setProjectKey} />
       )}
       <Inline space="space.150" alignBlock="center" shouldWrap>
-        {canLoad && (
+        {offerLoad && (
           <Button
             appearance="primary"
             isDisabled={projectKey === null}

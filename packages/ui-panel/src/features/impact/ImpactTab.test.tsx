@@ -226,7 +226,8 @@ describe('issue panel: the Impact tab (DESIGN.md S4)', () => {
           ? {
               ok: false,
               error: {
-                code: 'UPSTREAM_UNAVAILABLE',
+                // Not an upstream outage, which the tab would wait out on its own first.
+                code: 'INTERNAL',
                 message: 'Jira did not answer.',
                 retryable: true,
                 requestId: 'r1',

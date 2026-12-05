@@ -142,6 +142,9 @@ const REPORT_TYPES: readonly string[] = [
   EVENT_TYPE.draft_approval_withdrawn,
   EVENT_TYPE.approval_requested,
   EVENT_TYPE.approval_request_unposted,
+  // A report leaves drills out by their evidence (ADR-39), not by their label.
+  EVENT_TYPE.drill_started,
+  EVENT_TYPE.drill_ended,
 ];
 
 type EventRow = z.infer<typeof eventRowSchema>;

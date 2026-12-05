@@ -10,6 +10,8 @@ const C = SETTINGS_COPY.setup;
 const styles = cssMap({
   text: { minWidth: '0', overflowWrap: 'anywhere' },
   grow: { flexGrow: 1, minWidth: '0' },
+  // An action never widens its card: a button too long for a phone shrinks to the column.
+  action: { minWidth: '0', maxWidth: '100%' },
 });
 
 /** One item of the setup checklist: its state, what it means, and where to fix it. */
@@ -35,7 +37,7 @@ export function Item(props: {
             <Box xcss={styles.text}>
               <Text as="p">{props.body}</Text>
             </Box>
-            {props.action !== undefined && <Box>{props.action}</Box>}
+            {props.action !== undefined && <Box xcss={styles.action}>{props.action}</Box>}
           </Stack>
         </Box>
       </Inline>

@@ -1,15 +1,14 @@
 import { createHash } from 'node:crypto';
 import api from '@forge/api';
-import sql from '@forge/sql';
 import { createWorkflowAdapter } from '../adapters/jira/workflowAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
-import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { BUILTIN_REGIMES } from '../domain/rules/builtin';
 import { createLogger } from '../platform/logger';
 import { createClosingGuard } from '../services/guard/closingGuard';
 import { createWorkflowValidator } from '../services/guard/workflowValidator';
+import { createSqlClient } from '../composition/sql';
 
 // Composition root for the `jira:workflowValidator` (F11, ADR-40). Jira calls it
 // on every transition an admin added it to; it reads as the app, since the
@@ -26,7 +25,7 @@ function buildGuard() {
   const http = { logger };
   const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
   const asApp: JiraRequest = (path, init) => api.asApp().requestJira(path, init);
-  const client = createForgeSqlClient(sql);
+  const client = createSqlClient();
   return createClosingGuard({
     jira: createWorkflowAdapter({ requestJira: asApp, http }),
     incidents: createSqlIncidentStore({ client, sha256 }),

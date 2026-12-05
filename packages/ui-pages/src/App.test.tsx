@@ -71,6 +71,24 @@ describe('the Obligations wall (DESIGN.md S10, F4.4)', () => {
     expect(within(grid).getAllByRole('row')).toHaveLength(4);
   });
 
+  it('offers the views as pressed buttons with their counts on compact widths, where five tabs do not fit', async () => {
+    open(WALLS.demo);
+    await table(C.wall.views.attention);
+    // jsdom applies no media queries: the button group the phone shows is in the document too.
+    const views = screen.getByRole('group', { name: C.wall.viewChoice });
+    expect(within(views).getByRole('button', { name: 'Needs attention (4)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await userEvent.click(within(views).getByRole('button', { name: 'Due in 24 h (3)' }));
+    const grid = await table(C.wall.views.due24h);
+    expect(within(grid).getAllByRole('row')).toHaveLength(4);
+    expect(screen.getByRole('tab', { name: 'Due in 24 h (3)' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
   it('lists the notices saved and still awaiting an approval (F6.2 R6)', async () => {
     open(WALLS.demo);
     await table(C.wall.views.attention);

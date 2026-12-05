@@ -5,6 +5,8 @@ export const COPY = {
   disclaimer: DISCLAIMER,
   loading: 'Loading',
   retry: 'Try again',
+  /** Beside a retryable error the screen is waiting out (useQuery). */
+  retrying: 'Trying again in a moment…',
   reference: 'Reference',
   sourcePrefix: 'from',
   error: {

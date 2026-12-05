@@ -147,8 +147,15 @@ describe('the Portfolio (F11)', () => {
     expect(await screen.findByText(C.noAccess)).toBeInTheDocument();
   });
 
-  it('offers a retry when Jira cannot be read', async () => {
+  it('waits calmly while Jira cannot be read, trying again on its own', async () => {
     open('UPSTREAM_UNAVAILABLE');
+    expect(await screen.findByText('Jira is unavailable.')).toBeInTheDocument();
+    expect(screen.getByText(COPY.retrying)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: COPY.retry })).toBeNull();
+  });
+
+  it('offers a retry when the report fails in a way waiting will not mend', async () => {
+    open('INTERNAL');
     expect(await screen.findByText('Jira is unavailable.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: COPY.retry })).toBeInTheDocument();
   });

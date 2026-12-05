@@ -14,6 +14,7 @@ import {
 } from '@clockwork/ui-shared';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { REGIMES_COPY } from '../../copy';
+import { KeepDates } from '../KeepDates';
 
 const RegimeDetail = lazy(() =>
   import('./RegimeDetail').then((m) => ({ default: m.RegimeDetail })),
@@ -133,12 +134,17 @@ function Regimes({
       key: 'inForce',
       width: 14,
       label: C.columns.inForce,
-      render: (r) =>
-        r.pending
-          ? COPY.regime.pending
-          : r.effectiveTo === null
-            ? C.since(r.effectiveFrom)
-            : C.between(r.effectiveFrom, r.effectiveTo),
+      render: (r) => (
+        <KeepDates
+          text={
+            r.pending
+              ? COPY.regime.pending
+              : r.effectiveTo === null
+                ? C.since(r.effectiveFrom)
+                : C.between(r.effectiveFrom, r.effectiveTo)
+          }
+        />
+      ),
     },
     {
       key: 'here',

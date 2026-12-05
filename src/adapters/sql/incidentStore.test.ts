@@ -637,6 +637,8 @@ describe('SqlIncidentStore.loadReports (F11)', () => {
     'draft.approval_withdrawn',
     'approval.requested',
     'approval.request_unposted',
+    'drill.started',
+    'drill.ended',
   ];
 
   it('reads only the events a report folds, never a saved notice’s text, in the order asked', async () => {

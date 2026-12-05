@@ -209,7 +209,7 @@ describe('the Services and customers page (F1.2)', () => {
     open(SETTINGS.catalogue.changed, {
       'v1.catalogue.organizations': () => ({
         ok: false as const,
-        error: { code: 'UPSTREAM_UNAVAILABLE', message: 'No', retryable: true, requestId: 'r' },
+        error: { code: 'UPSTREAM_UNAVAILABLE', message: 'No', retryable: false, requestId: 'r' },
       }),
     });
     await userEvent.click(await screen.findByRole('tab', { name: C.tabs.customers(13) }));

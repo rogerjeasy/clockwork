@@ -10,12 +10,14 @@ import {
   DataTable,
   EmptyState,
   QueryBoundary,
+  useClient,
   usePlatform,
   useQuery,
   type DataColumn,
 } from '@clockwork/ui-shared';
 import { useState } from 'react';
 import { SETTINGS_COPY } from '../../copy';
+import { KeepDates } from '../KeepDates';
 import { DemoCard } from './DemoCard';
 import { RecordCard } from './RecordCard';
 import { IncidentProjectItem, RovoItem } from './SiteItems';
@@ -69,6 +71,7 @@ function Setup({
   onRecheck: () => void;
 }) {
   const platform = usePlatform();
+  const client = useClient();
   const shortName = (id: string) => view.regimes.find((r) => r.id === id)?.shortName ?? id;
   const { profile, catalogue } = view;
   const missing = profile.readiness.reduce((sum, r) => sum + r.missing.length, 0);
@@ -81,7 +84,17 @@ function Setup({
       {view.site && (
         <IncidentProjectItem site={view.site} onRecheck={onRecheck} onUpdated={onUpdated} />
       )}
-      {view.site && <DemoCard projects={view.site.incidentProjects} />}
+      {view.site && (
+        <DemoCard
+          projects={view.site.incidentProjects}
+          onSettled={() => {
+            // Read again in place, without the loading state, so the demo card keeps its place.
+            void client.invoke('v2.setup.get', {}).then((envelope) => {
+              if (envelope.ok) onUpdated(envelope.data);
+            });
+          }}
+        />
+      )}
       <Item
         title={C.profile.title}
         ok={profile.status === 'ready'}
@@ -193,11 +206,16 @@ const RULE_COLUMNS: readonly DataColumn<Regime>[] = [
     key: 'inForce',
     width: 26,
     label: C.rules.columns.inForce,
-    render: (r) =>
-      r.pending
-        ? COPY.regime.pending
-        : r.effectiveTo !== null
-          ? C.rules.until(r.effectiveFrom, r.effectiveTo)
-          : C.rules.since(r.effectiveFrom),
+    render: (r) => (
+      <KeepDates
+        text={
+          r.pending
+            ? COPY.regime.pending
+            : r.effectiveTo !== null
+              ? C.rules.until(r.effectiveFrom, r.effectiveTo)
+              : C.rules.since(r.effectiveFrom)
+        }
+      />
+    ),
   },
 ];

@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import api from '@forge/api';
 import { Queue } from '@forge/events';
-import sql from '@forge/sql';
 import { createDrillQueue } from '../adapters/events/drillQueue';
 import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createCommentAdapter } from '../adapters/jira/commentAdapter';
@@ -10,7 +9,6 @@ import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdap
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
-import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlDrillStore } from '../adapters/sql/drillStore';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
@@ -19,6 +17,7 @@ import { createLogger, errorFields } from '../platform/logger';
 import { createDrillWatchdog } from '../services/drill/drillWatchdog';
 import { createTickService } from '../services/escalation/tick';
 import { withRecordSync } from '../services/evidence/recordTrigger';
+import { createSqlClient } from '../composition/sql';
 
 // Composition root for the five-minute tick. It has no user, so Jira is read
 // and written as the app (ARCHITECTURE.md §15: scheduled tick, internal comments).
@@ -28,7 +27,7 @@ const nowIso = () => new Date().toISOString();
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 const asApp: JiraRequest = (path, init) => api.asApp().requestJira(path, init);
 
-const sqlClient = createForgeSqlClient(sql);
+const sqlClient = createSqlClient();
 const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
 const recordQueue = createRecordQueue({
   push: (event) => new Queue({ key: 'regulatory-record' }).push(event),

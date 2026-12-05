@@ -15,6 +15,11 @@ export interface SqlClient {
 export type ForgeSqlApi = Pick<typeof sql, 'prepare'>;
 
 const STORE_UNAVAILABLE = 'Clockwork’s storage did not respond. Try again in a moment.';
+// Forge provisions SQL and runs the on-install migrations in the first minute
+// after install, so a page opened at once finds no store yet. Retryable, so
+// the pages wait and try again on their own (ui-shared useQuery).
+const STORE_PREPARING =
+  'Clockwork is finishing its setup on this site. This takes about a minute after it is installed.';
 const selectResultSchema = z.object({ rows: z.array(z.unknown()) });
 const modifyResultSchema = z.object({ rows: z.object({ affectedRows: z.number() }) });
 
@@ -31,9 +36,19 @@ function codeOf(cause: unknown): { upstreamCode?: string } {
 /**
  * Wraps `@forge/sql`. Every statement is parameterised (one statement per call,
  * as Forge SQL requires); driver messages, which can quote SQL, never reach users.
+ *
+ * `ready` resolves once the schema is current (`migrateOnce`). Forge runs the
+ * migrations on install, on a major upgrade and hourly, so after a minor deploy
+ * that adds a table every caller would fail until the next hourly run; each
+ * statement waits for it first, which costs nothing once it has run.
  */
-export function createForgeSqlClient(api: ForgeSqlApi): SqlClient {
+export function createForgeSqlClient(api: ForgeSqlApi, ready: () => Promise<void>): SqlClient {
   async function run(query: string, params: SqlParam[]): Promise<unknown> {
+    try {
+      await ready();
+    } catch (cause) {
+      throw new UpstreamUnavailable(STORE_PREPARING, { cause, retryable: true, ...codeOf(cause) });
+    }
     try {
       return await api
         .prepare(query)

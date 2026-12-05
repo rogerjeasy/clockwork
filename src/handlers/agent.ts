@@ -44,6 +44,7 @@ const agent = createAgentService({
   drafts: services.drafts,
   evidence: services.evidence,
   library: createRegimeLibrary({ regimes: BUILTIN_REGIMES, profiles, now: nowIso }),
+  incidents,
   viewer: createViewerAdapter({ requestJira: asUser, http }),
   regimes: BUILTIN_REGIMES,
   now: nowIso,
@@ -102,7 +103,7 @@ const defineAction = createActionFactory(
  */
 async function incidentOf(key: string) {
   const issue = await jira.getIssue(key);
-  const found: AgentIssue = { key: issue.key, summary: issue.summary, labels: issue.labels };
+  const found: AgentIssue = { id: issue.id, key: issue.key, summary: issue.summary };
   return { issue: found, issueKey: issue.key, projectKey: issue.projectKey };
 }
 

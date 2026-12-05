@@ -11,7 +11,6 @@ const ISSUE: GuardedIssue = {
   id: '10412',
   key: 'INC-412',
   createdAt: '2026-11-14T01:12:00.000Z',
-  labels: [],
 };
 const NOW = '2026-11-14T10:00:00.000Z';
 const PAYMENTS = 'northwind-payments';
@@ -106,6 +105,20 @@ async function guard(
 
 const check = { issueId: ISSUE.id, toStatusId: DONE };
 
+/** What the drill code records first on a drill's own chain (ADR-39). */
+const DRILL_STARTED: RecordChange = {
+  kind: 'drill_started',
+  drill: {
+    id: 'drill-1',
+    scenario: 'dora-payments-outage',
+    compression: 60,
+    startedAt: ISSUE.createdAt,
+    stopsBy: '2026-11-14T06:00:00.000Z',
+    entityIds: null,
+    by: 'acc-tomasz',
+  },
+};
+
 describe('the workflow guard (F11)', () => {
   it('lets a transition to a status that is not Done through without reading anything else', async () => {
     const calls: string[] = [];
@@ -159,11 +172,21 @@ describe('the workflow guard (F11)', () => {
   });
 
   it('passes a drill: a rehearsal never holds up a workflow', async () => {
+    const { guard: g } = await guard([
+      DRILL_STARTED,
+      decided('eu-dora', 'major', [PAYMENTS], '2026-11-14T01:44:00.000Z'),
+    ]);
+    await expect(g.check(check)).resolves.toEqual({ allowed: true, reason: 'drill' });
+  });
+
+  it('holds a real incident that only carries the drill label: anyone who edits it can add one', async () => {
+    // Jira's issue as it is, label included; the guard must not take the label's word.
+    const labelled = { ...ISSUE, labels: [CLOCKWORK_LABELS.drill] };
     const { guard: g } = await guard(
       [decided('eu-dora', 'major', [PAYMENTS], '2026-11-14T01:44:00.000Z')],
-      { issue: { ...ISSUE, labels: [CLOCKWORK_LABELS.drill] } },
+      { issue: labelled },
     );
-    await expect(g.check(check)).resolves.toEqual({ allowed: true, reason: 'drill' });
+    await expect(g.check(check)).resolves.toMatchObject({ allowed: false });
   });
 
   it('passes when the site has no entity profile, since no clock can run', async () => {

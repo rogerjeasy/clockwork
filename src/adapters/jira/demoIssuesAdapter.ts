@@ -58,11 +58,23 @@ const projectSchema = z.object({
   id: z.union([z.int(), z.string()]).transform(String),
   key: z.string().min(1),
 });
-const projectErrorsSchema = z.object({ errors: z.record(z.string(), z.string()).optional() });
+const projectErrorsSchema = z.object({
+  errorMessages: z.array(z.string()).optional(),
+  errors: z.record(z.string(), z.string()).optional(),
+});
 
-// The IT service management template of a company-managed service project,
-// which brings the `[System] Incident` work type (projects API, template table).
-const ITSM_TEMPLATE = 'com.atlassian.servicedesk:simplified-it-service-management';
+// The IT service management templates of a company-managed service project,
+// which bring the `[System] Incident` work type (projects API, template enum).
+// Sites differ in which they offer: a fresh site refused the plain key ("The
+// project template specified does not exist") and accepted `-operations`, so
+// they are tried in this order, moving on only when Jira says the template
+// does not exist (ADR-38).
+const ITSM_TEMPLATES = [
+  'com.atlassian.servicedesk:simplified-it-service-management-operations',
+  'com.atlassian.servicedesk:simplified-it-service-management',
+  'com.atlassian.servicedesk:simplified-it-service-management-basic',
+] as const;
+const TEMPLATE_MISSING = /template/i;
 // A workflow from new to done takes at most a few steps (Open, In progress, Resolved).
 const MAX_HOPS = 4;
 // An issue a stopped step created is among the app's newest in the project.
@@ -236,27 +248,34 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
 export function createServiceProjectAdapter(deps: DemoIssuesAdapterDeps): ServiceProjectPort {
   return {
     async createItsmProject(input) {
-      const body = {
-        key: input.key,
-        name: input.name,
-        projectTypeKey: 'service_desk',
-        projectTemplateKey: ITSM_TEMPLATE,
-        leadAccountId: input.leadAccountId,
-        assigneeType: 'UNASSIGNED',
-      };
-      const response = await requestWithRetry(
-        () => deps.requestJira(route`/rest/api/3/project`, jsonPost(body)),
-        { ...deps.http, idempotent: false },
-      );
-      if (response.status === 400) {
+      // POST is not idempotent: a template is retried only when Jira refused it
+      // as missing, which created nothing; any other answer ends the attempt.
+      for (const template of ITSM_TEMPLATES) {
+        const body = {
+          key: input.key,
+          name: input.name,
+          projectTypeKey: 'service_desk',
+          projectTemplateKey: template,
+          leadAccountId: input.leadAccountId,
+          assigneeType: 'UNASSIGNED',
+        };
+        const response = await requestWithRetry(
+          () => deps.requestJira(route`/rest/api/3/project`, jsonPost(body)),
+          { ...deps.http, idempotent: false },
+        );
+        if (response.status !== 400) {
+          ensureOk(response);
+          return parsed(projectSchema.safeParse(await readJson(response)));
+        }
         // Jira's own words are not shown: they may name other projects.
-        const { errors = {} } = parsed(projectErrorsSchema.safeParse(await readJson(response)));
+        const refusal = parsed(projectErrorsSchema.safeParse(await readJson(response)));
+        const errors = refusal.errors ?? {};
         if ('projectKey' in errors) throw new ValidationError(KEY_TAKEN(input.key));
         if ('projectName' in errors) throw new ValidationError(NAME_TAKEN);
-        throw new ValidationError(NOT_CREATED);
+        const missing = (refusal.errorMessages ?? []).some((m) => TEMPLATE_MISSING.test(m));
+        if (!missing || Object.keys(errors).length > 0) throw new ValidationError(NOT_CREATED);
       }
-      ensureOk(response);
-      return parsed(projectSchema.safeParse(await readJson(response)));
+      throw new ValidationError(NOT_CREATED);
     },
   };
 }

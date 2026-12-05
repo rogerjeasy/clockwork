@@ -1,5 +1,4 @@
 import {
-  CLOCKWORK_LABELS,
   ROLE_LABELS,
   roleSchema,
   type AgentIncident,
@@ -21,11 +20,11 @@ export interface Presenter {
   readonly zone: string;
   /** An instant for people, in the caller's zone and, when it differs, the regulator's. */
   time(iso: string, regulatorZone?: string | null): AgentTime;
+  /** `drill` comes from the incident's evidence (`isDrill`), never from its labels (ADR-39). */
   incident(issue: {
     readonly key: string;
     readonly summary?: string | undefined;
-    readonly labels?: readonly string[] | undefined;
-    readonly drill?: boolean | undefined;
+    readonly drill: boolean;
   }): AgentIncident;
   /** The fields every answer carries, with the notes that apply to it. */
   base(
@@ -68,7 +67,7 @@ export async function createPresenter(viewer: ViewerPort, now: string): Promise<
     incident: (issue) => ({
       key: issue.key,
       summary: issue.summary ?? '',
-      drill: issue.drill ?? issue.labels?.includes(CLOCKWORK_LABELS.drill) ?? false,
+      drill: issue.drill,
       url: site === null ? null : `${site}/browse/${issue.key}`,
     }),
     base: (nextAction, notes, drill = false) => ({

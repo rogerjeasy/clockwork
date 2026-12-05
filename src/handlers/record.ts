@@ -1,6 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
 import api from '@forge/api';
-import sql from '@forge/sql';
 import { createConfluenceAdapter } from '../adapters/confluence/confluenceAdapter';
 import { recordJobSchema } from '../adapters/events/recordQueue';
 import { createCommentAdapter } from '../adapters/jira/commentAdapter';
@@ -10,7 +9,6 @@ import type { JiraRequest } from '../adapters/jira/request';
 import { createEvidencePdf } from '../adapters/pdf/evidencePdf';
 import { createNoticePdf } from '../adapters/pdf/noticePdf';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
-import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { createSqlRecordStateStore } from '../adapters/sql/recordStateStore';
@@ -22,6 +20,7 @@ import { createLogger, errorFields } from '../platform/logger';
 import type { AccessPort } from '../ports/access';
 import { createRecordService } from '../services/evidence/recordService';
 import { PRODUCER } from '../composition/product';
+import { createSqlClient } from '../composition/sql';
 
 // Composition root for the Confluence record consumer (F7.3). It has no user:
 // Jira and Confluence are read and written as the app (ARCHITECTURE.md §15,
@@ -42,7 +41,7 @@ const systemAccess: AccessPort = {
   holders: () => Promise.resolve([]),
 };
 
-const sqlClient = createForgeSqlClient(sql);
+const sqlClient = createSqlClient();
 const roleMapping = createSqlRoleMappingStore({ client: sqlClient, sha256 });
 const record = createRecordService({
   jira: createJiraRestAdapter({ requestJira: asApp, http }),

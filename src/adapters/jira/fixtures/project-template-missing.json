@@ -1,0 +1,6 @@
+{
+  "errorMessages": [
+    "The project template specified does not exist. Make sure the project template is available in your Jira instance."
+  ],
+  "errors": {}
+}

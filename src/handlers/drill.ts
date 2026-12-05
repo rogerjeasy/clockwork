@@ -1,12 +1,10 @@
 import { createHash } from 'node:crypto';
 import api from '@forge/api';
 import { Queue } from '@forge/events';
-import sql from '@forge/sql';
 import { createDrillQueue, drillJobSchema } from '../adapters/events/drillQueue';
 import { createCommentAdapter } from '../adapters/jira/commentAdapter';
 import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
-import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlDrillStore } from '../adapters/sql/drillStore';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
@@ -15,6 +13,7 @@ import { AppError } from '../platform/errors';
 import { createLogger, errorFields } from '../platform/logger';
 import { createDrillBeat } from '../services/drill/drillBeat';
 import { createEscalator } from '../services/escalation/escalator';
+import { createSqlClient } from '../composition/sql';
 
 // Composition root for the drill queue's consumer (F10, ADR-39). It has no
 // user: the drill's incident is read and commented on as the app, as the tick
@@ -26,7 +25,7 @@ const nowIso = () => new Date().toISOString();
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 const asApp: JiraRequest = (path, init) => api.asApp().requestJira(path, init);
 
-const sqlClient = createForgeSqlClient(sql);
+const sqlClient = createSqlClient();
 const incidents = createSqlIncidentStore({ client: sqlClient, sha256 });
 const beat = createDrillBeat({
   incidents,

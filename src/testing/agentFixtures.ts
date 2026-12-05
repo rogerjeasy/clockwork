@@ -121,6 +121,7 @@ export async function agentSetup(
       profiles: deps.profiles,
       now: deps.now,
     }),
+    incidents: deps.incidents,
     viewer: options.viewer ?? {
       timeZone: () => Promise.resolve('Europe/Berlin'),
       siteUrl: () => Promise.resolve(SITE),

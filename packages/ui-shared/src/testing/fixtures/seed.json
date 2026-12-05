@@ -474,6 +474,19 @@
           "displayName": "Ada Admin"
         }
       ]
+    },
+    "ownProfile": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "status": "none",
+      "operation": null,
+      "requestedBy": null,
+      "requestedAt": null,
+      "finishedAt": null,
+      "project": null,
+      "steps": [],
+      "incidents": [],
+      "people": [],
+      "ownData": "profile"
     }
   },
   "setup": {
