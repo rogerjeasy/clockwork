@@ -109,8 +109,10 @@ export const PANEL_COPY = {
       confirm: 'Record decision',
       eventTime: 'Clocks run from',
       eventFuture: 'This time is in the future. Enter when it happened.',
-      eventBeforeAwareness:
-        'This time is before the incident became known. Check the date and time.',
+      eventBeforeLogged:
+        'This is before the incident was logged in Jira. If that is when it happened, keep it: the clocks run from this time, so the deadline is earlier.',
+      eventLater: (at: string) =>
+        `The clocks already run from ${at}, the earliest time stated. A later time is recorded but does not move them; only an earlier one does.`,
     },
     extend: {
       title: 'Record an extension',

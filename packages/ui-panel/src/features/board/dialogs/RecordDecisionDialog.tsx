@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { PANEL_COPY } from '../../../copy';
 import { DecisionPreview } from '../../classify/DecisionPreview';
 import { toUtc } from './DueTimeFields';
-import { EventTimeFields, type EventTimeProblem } from './EventTimeFields';
+import { EventTimeFields } from './EventTimeFields';
 
 const D = PANEL_COPY.dialog.decision;
 
@@ -28,6 +28,44 @@ export interface RecordDecisionDialogProps {
   readonly classify?: ClassifyView | undefined;
   readonly onClose: () => void;
   readonly onDone: (board: Board, notice: string) => void;
+}
+
+/**
+ * What a stated event time means (ADR-42): before the incident was logged, the
+ * deadline is earlier than the incident suggests; after a time already stated,
+ * the clocks stay where they are, because a later statement never moves them.
+ */
+function eventNotices(
+  board: Board,
+  earliest: string | undefined,
+  occurredAt: string,
+  zone: string,
+): string[] {
+  const at = Date.parse(occurredAt);
+  return [
+    ...(at < Date.parse(board.awareness.at) ? [D.eventBeforeLogged] : []),
+    ...(earliest !== undefined && at > Date.parse(earliest)
+      ? [D.eventLater(formatDual(earliest, zone))]
+      : []),
+  ];
+}
+
+/** The earliest time already stated for the regime and the ticked entities, which their clocks run from. */
+function earliestStated(
+  board: Board,
+  regimeId: string,
+  entityIds: readonly string[],
+): string | undefined {
+  return board.obligations
+    .flatMap((obligation) =>
+      obligation.regime.id === regimeId &&
+      obligation.entityId !== null &&
+      entityIds.includes(obligation.entityId) &&
+      obligation.decision?.occurredAt !== undefined
+        ? [obligation.decision.occurredAt]
+        : [],
+    )
+    .toSorted((a, b) => Date.parse(a) - Date.parse(b))[0];
 }
 
 /** Records a classification, materiality or data-risk decision: the legal anchor of most clocks. */
@@ -57,16 +95,19 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
   // A notifiable outcome of a regime that counts from a stated event asks when it happened (ADR-42).
   const question = chosen?.notifiable === true ? regime?.eventTime : undefined;
   const occurredAt = question ? toUtc(eventDate, eventClock, zone) : null;
-  // The server checks both bounds with its own clock; these say why early.
-  const problem: EventTimeProblem =
-    occurredAt === null
+  // The server refuses a future time with its own clock; this says why early.
+  const future =
+    occurredAt !== null && Date.parse(occurredAt) > platform.now() + SUBMISSION_SKEW_MS;
+  const eventOk = !question || (occurredAt !== null && !future);
+  const earliest = question ? earliestStated(board, regimeId, entityIds) : undefined;
+  const notices = occurredAt === null ? [] : eventNotices(board, earliest, occurredAt, zone);
+  // The clocks would run from the earliest time stated, this one included.
+  const statedAt =
+    occurredAt === null || future
       ? null
-      : Date.parse(occurredAt) > platform.now() + SUBMISSION_SKEW_MS
-        ? 'future'
-        : Date.parse(occurredAt) < Date.parse(board.awareness.at)
-          ? 'before_awareness'
-          : null;
-  const eventOk = !question || (occurredAt !== null && problem === null);
+      : earliest !== undefined && Date.parse(earliest) < Date.parse(occurredAt)
+        ? earliest
+        : occurredAt;
   const actingRole = board.access.roles
     .filter((role) => role === 'compliance' || role === 'legal' || role === 'dpo')
     .map((role) => PANEL_COPY.roles[role])[0];
@@ -183,7 +224,8 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
             time={eventClock}
             onDate={setEventDate}
             onTime={setEventClock}
-            problem={problem}
+            future={future}
+            notices={notices}
           />
         )}
         {props.classify && regime && (
@@ -192,6 +234,7 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
             regimeId={regime.regimeId}
             outcome={outcome}
             entityIds={entityIds}
+            statedAt={statedAt}
           />
         )}
         <Stack space="space.050">

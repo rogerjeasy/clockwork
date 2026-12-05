@@ -49,6 +49,10 @@ export const COPY = {
     decision: (outcome: string, by: string, at: string) =>
       `Starts at the decision “${outcome}” by ${by}, ${at}`,
     decisionPending: 'Starts when the decision is recorded',
+    statedEarliest: (at: string, outcome: string) =>
+      `Starts at ${at}, the earliest time stated for “${outcome}”`,
+    restated: (by: string, at: string) =>
+      `The latest decision, by ${by}, states ${at}. The clock keeps the earliest time stated: a correction to an earlier time moves it, a later time never does, so a deadline is never made later.`,
     statedTime: (at: string, outcome: string, by: string, recorded: string) =>
       `Starts at ${at}, the time stated in the decision “${outcome}” by ${by}, recorded ${recorded}`,
     submission: (kind: string, at: string) => `Starts at submission of the ${kind}, ${at}`,

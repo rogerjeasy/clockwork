@@ -99,10 +99,7 @@ export function decisionChange(
   if (input.factsHash !== undefined && input.factsHash !== grounds.factsHash) {
     throw new RuleError(FACTS_CHANGED);
   }
-  const occurredAt = statedEventTime(regime, input, {
-    now: context.now,
-    awarenessAt: context.issue.createdAt,
-  });
+  const occurredAt = statedEventTime(regime, input, { now: context.now });
   return {
     kind: 'decision',
     decision: {

@@ -84,6 +84,40 @@ describe('recordDecision with a stated event time (ADR-42)', () => {
     });
   });
 
+  it('keeps the earliest stated time, and says a later statement did not move the clock', async () => {
+    const { clocks } = service();
+    const paid = (at: string) =>
+      clocks.recordDecision(
+        'INC-77',
+        'acc-tomasz',
+        decide('au-ransomware', 'payment_made', ['harbour-retail'], at),
+      );
+    await paid('2026-11-18T23:00:00.000Z');
+    const board = await paid('2026-11-19T10:00:00.000Z');
+    expect(board.obligations.find((o) => o.key === REPORT)).toMatchObject({
+      dueAt: '2026-11-21T23:00:00.000Z',
+      decision: { occurredAt: '2026-11-18T23:00:00.000Z', restatedAt: '2026-11-19T10:00:00.000Z' },
+    });
+  });
+
+  it('moves the clock to a corrected, earlier time', async () => {
+    const { clocks } = service();
+    const paid = (at: string) =>
+      clocks.recordDecision(
+        'INC-77',
+        'acc-tomasz',
+        decide('au-ransomware', 'payment_made', ['harbour-retail'], at),
+      );
+    await paid('2026-11-18T23:00:00.000Z');
+    const board = await paid('2026-11-18T10:00:00.000Z');
+    const report = board.obligations.find((o) => o.key === REPORT);
+    expect(report).toMatchObject({
+      dueAt: '2026-11-21T10:00:00.000Z',
+      decision: { occurredAt: '2026-11-18T10:00:00.000Z' },
+    });
+    expect(report?.decision).not.toHaveProperty('restatedAt');
+  });
+
   it('offers the question with the decision, so the dialog can ask it', async () => {
     const board = await service().clocks.getBoard('INC-77', 'acc-tomasz');
     expect(board.decidable.find((t) => t.regimeId === 'au-ransomware')?.eventTime).toEqual({
@@ -112,10 +146,6 @@ describe('recordDecision with a stated event time (ADR-42)', () => {
       decide('au-ransomware', 'payment_made', ['harbour-retail'], '2026-11-20T03:05:00.000Z'),
     ],
     [
-      'a time before the incident became known',
-      decide('au-ransomware', 'payment_made', ['harbour-retail'], '2026-11-17T00:59:00.000Z'),
-    ],
-    [
       'a time with an outcome that starts no clock',
       decide('au-ransomware', 'no_payment', ['harbour-retail'], '2026-11-18T23:00:00.000Z'),
     ],
@@ -127,6 +157,18 @@ describe('recordDecision with a stated event time (ADR-42)', () => {
     await expect(
       service().clocks.recordDecision('INC-77', 'acc-tomasz', input),
     ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('accepts a time before the incident was logged in Jira: it only makes the deadline earlier', async () => {
+    const board = await service().clocks.recordDecision(
+      'INC-77',
+      'acc-tomasz',
+      decide('au-ransomware', 'payment_made', ['harbour-retail'], '2026-11-16T20:00:00.000Z'),
+    );
+    expect(board.obligations.find((o) => o.key === REPORT)).toMatchObject({
+      state: 'overdue',
+      dueAt: '2026-11-19T20:00:00.000Z',
+    });
   });
 
   it('records "no payment" without a time', async () => {

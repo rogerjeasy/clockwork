@@ -60,6 +60,12 @@ export interface ObligationView {
   readonly awaitingDecision: boolean;
   readonly decision: Decision | null;
   /**
+   * The stated event time the clocks run from (ADR-42): the earliest any
+   * decision states, which the latest decision may not repeat. Absent where
+   * the decisions state none.
+   */
+  readonly statedAt?: string;
+  /**
    * The deadline that had already passed, unmet, when a later decision made the
    * obligation not required. A downgrade can end an obligation; it can never
    * hide that a deadline was missed first.

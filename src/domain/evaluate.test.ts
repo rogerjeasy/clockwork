@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { Submission } from './obligations/records';
 import { evaluate, type EvaluateInput, type IncidentRecord } from './evaluate';
 import type { Decision } from './obligations/decisions';
-import { BUILTIN_REGIMES, DEMO_PROFILE } from './rules/builtin';
+import international from '../../rules/golden/international.profile.json';
+import { BUILTIN_REGIMES, DEMO_PROFILE, loadProfile } from './rules/builtin';
 
 /** A submission recorded at the time it was made. */
 const submitted = (id: string, obligationKey: string, submittedAt: string): Submission => ({
@@ -264,6 +265,34 @@ describe('evaluate: after decisions', () => {
       state: 'due_soon',
       escalation: { thresholds: [0.5, 0.75, 0.9], crossed: [0.5, 0.75] },
     });
+  });
+});
+
+describe('evaluate: a stated event time (ADR-42)', () => {
+  const profile = loadProfile(international);
+  const REPORT = 'harbour-retail:au-ransomware:payment_report';
+  const paid = (id: string, decidedAt: string, occurredAt: string): Decision => ({
+    ...decide('au-ransomware', 'harbour-retail', 'payment_made', decidedAt),
+    id,
+    occurredAt,
+  });
+
+  it('names the stated time the clock runs from, not the latest one stated', () => {
+    const decisions = [
+      paid('d1', '2026-11-19T01:00:00.000Z', '2026-11-18T23:00:00.000Z'),
+      paid('d2', '2026-11-19T02:00:00.000Z', '2026-11-19T00:30:00.000Z'),
+    ];
+    const report = byKey(run({ decisions }, '2026-11-19T03:00:00.000Z', profile), REPORT);
+    expect(report).toMatchObject({
+      decision: { id: 'd2', occurredAt: '2026-11-19T00:30:00.000Z' },
+      statedAt: '2026-11-18T23:00:00.000Z',
+      dueAt: '2026-11-21T23:00:00.000Z',
+    });
+  });
+
+  it('names no stated time for a decision that states none', () => {
+    const major = decide('eu-dora', PAYMENTS, 'major', '2026-11-14T01:44:00.000Z');
+    expect(byKey(run({ decisions: [major] }), DORA_INITIAL)).not.toHaveProperty('statedAt');
   });
 });
 

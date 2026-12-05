@@ -8,6 +8,7 @@ import {
   renderWithPlatform,
   type FakeHandlers,
 } from '@clockwork/ui-shared/testing';
+import { formatDual } from '@clockwork/shared/time';
 import { describe, expect, it, vi } from 'vitest';
 import { CLASSIFY_COPY, DRAFTS_COPY, PANEL_COPY } from '../../../copy';
 import AddObligationDialog from './AddObligationDialog';
@@ -19,6 +20,8 @@ import SubmissionDialog from './SubmissionDialog';
 
 const SEC = 'northwind-holdings:us-sec-8k:item_1_05';
 const ok = (data: Board) => ({ ok: true as const, data });
+/** Matches an element whose own text contains the given text. */
+const containing = (text: string) => (content: string) => content.includes(text);
 
 function render(ui: React.ReactElement, handlers: FakeHandlers) {
   return renderWithPlatform(ui, createFakePlatform({ handlers }));
@@ -159,7 +162,7 @@ describe('RecordDecisionDialog', () => {
       expect(within(dialog).getByText('The 72 hours run from this moment.')).toBeVisible();
     });
 
-    it('needs the time, refuses one before awareness or in the future, and sends the one stated', async () => {
+    it('needs the time, refuses one in the future, and sends the one stated', async () => {
       // Awareness was 02:12 CET on 14 November; the dialog opens at 03:00 CET.
       const record = open();
       const dialog = await screen.findByRole('form');
@@ -172,10 +175,6 @@ describe('RecordDecisionDialog', () => {
         '14/11/2026{Enter}',
       );
       const time = within(dialog).getByLabelText(zoneLabel);
-      await userEvent.type(time, '02:00{Enter}');
-      expect(time).toHaveAccessibleDescription(expect.stringContaining(D.eventBeforeAwareness));
-      expect(confirm).toBeDisabled();
-      await userEvent.clear(time);
       await userEvent.type(time, '23:00{Enter}');
       expect(time).toHaveAccessibleDescription(expect.stringContaining(D.eventFuture));
       expect(confirm).toBeDisabled();
@@ -189,6 +188,114 @@ describe('RecordDecisionDialog', () => {
           occurredAt: '2026-11-14T01:30:00.000Z',
         }),
       );
+    });
+
+    it('accepts a time before the incident was logged, saying the deadline is earlier', async () => {
+      const record = open();
+      const dialog = await screen.findByRole('form');
+      await userEvent.click(within(dialog).getByLabelText('Ransomware payment made'));
+      await userEvent.type(within(dialog).getByLabelText(D.rationale), 'Paid before we opened it');
+      await userEvent.type(
+        within(dialog).getByLabelText(PANEL_COPY.dialog.date),
+        '13/11/2026{Enter}',
+      );
+      const time = within(dialog).getByLabelText(zoneLabel);
+      await userEvent.type(time, '22:00{Enter}');
+      expect(time).toHaveAccessibleDescription(expect.stringContaining(D.eventBeforeLogged));
+      expect(time).not.toBeInvalid();
+      await userEvent.click(within(dialog).getByRole('button', { name: D.confirm }));
+      expect(record).toHaveBeenCalledWith(
+        expect.objectContaining({ occurredAt: '2026-11-13T21:00:00.000Z' }),
+      );
+    });
+
+    it('says a later time will not move clocks that already run from an earlier one', async () => {
+      renderWithPlatform(
+        <RecordDecisionDialog
+          board={BOARDS.ransomPaid}
+          regimeId="au-ransomware"
+          onClose={vi.fn()}
+          onDone={vi.fn()}
+        />,
+        createFakePlatform({ now: Date.parse(BOARDS.ransomPaid.generatedAt) }),
+      );
+      const dialog = await screen.findByRole('form');
+      await userEvent.click(within(dialog).getByLabelText('Ransomware payment made'));
+      await userEvent.type(
+        within(dialog).getByLabelText(PANEL_COPY.dialog.date),
+        '19/11/2026{Enter}',
+      );
+      const time = within(dialog).getByLabelText(zoneLabel);
+      await userEvent.type(time, '10:00{Enter}');
+      // The payment report already runs from 23:00 UTC on 18 November (00:00 CET).
+      const earliest = D.eventLater(formatDual('2026-11-18T23:00:00.000Z', 'Europe/Paris'));
+      expect(time).toHaveAccessibleDescription(expect.stringContaining(earliest));
+      await userEvent.clear(time);
+      await userEvent.type(
+        within(dialog).getByLabelText(PANEL_COPY.dialog.date),
+        '{Control>}a{/Control}18/11/2026{Enter}',
+      );
+      await userEvent.type(time, '20:00{Enter}');
+      expect(within(dialog).queryByText(earliest)).toBeNull();
+    });
+
+    it('previews the deadline from the time entered, not from now', async () => {
+      // The classify view was evaluated at 01:44 UTC on 14 November.
+      renderWithPlatform(
+        <RecordDecisionDialog
+          board={BOARDS.international}
+          regimeId="au-ransomware"
+          outcome="payment_made"
+          classify={CLASSIFY.international}
+          onClose={vi.fn()}
+          onDone={vi.fn()}
+        />,
+        createFakePlatform({ now: Date.parse(CLASSIFY.international.generatedAt) }),
+      );
+      const dialog = await screen.findByRole('form');
+      const C = CLASSIFY_COPY;
+      const asd = 'Australian Signals Directorate';
+      const latest = formatDual('2026-11-17T01:44:00.000Z', 'Europe/Paris');
+      expect(
+        within(dialog).getAllByText(
+          containing(C.startStated('Ransomware payment report', asd, 72, latest)),
+        ),
+      ).toHaveLength(2);
+      await userEvent.type(
+        within(dialog).getByLabelText(PANEL_COPY.dialog.date),
+        '13/11/2026{Enter}',
+      );
+      const time = within(dialog).getByLabelText(zoneLabel);
+      await userEvent.type(time, '20:00{Enter}');
+      // 19:00 UTC on 13 November + 72 h: 19:00 UTC on the 16th, still ahead.
+      expect(
+        within(dialog).getAllByText(
+          containing(
+            C.startLine(
+              'Ransomware payment report',
+              asd,
+              formatDual('2026-11-16T19:00:00.000Z', 'Europe/Paris'),
+            ),
+          ),
+        ),
+      ).toHaveLength(2);
+      await userEvent.clear(time);
+      await userEvent.type(
+        within(dialog).getByLabelText(PANEL_COPY.dialog.date),
+        '{Control>}a{/Control}10/11/2026{Enter}',
+      );
+      await userEvent.type(time, '20:00{Enter}');
+      expect(
+        within(dialog).getAllByText(
+          containing(
+            C.startPassed(
+              'Ransomware payment report',
+              asd,
+              formatDual('2026-11-13T19:00:00.000Z', 'Europe/Paris'),
+            ),
+          ),
+        ),
+      ).toHaveLength(2);
     });
 
     it('sends no time with an outcome that starts no clock', async () => {

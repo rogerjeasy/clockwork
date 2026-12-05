@@ -92,6 +92,8 @@ export const CLASSIFY = {
   readOnly: parseClassify(rawClassify.readOnly),
   /** A site with no entity profile. */
   noProfile: parseClassify(rawClassify.noProfile),
+  /** The international profile (ADR-42): a ransomware payment report counts from the time stated. */
+  international: parseClassify(rawClassify.international),
 } as const;
 
 // Walls produced by the real service (src/services/wall/uiFixtures.test.ts).

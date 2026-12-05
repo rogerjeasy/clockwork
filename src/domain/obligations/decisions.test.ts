@@ -97,6 +97,37 @@ describe('resolveDecision', () => {
       status: 'required',
       decision: paid,
       anchorAt: '2026-11-13T22:30:00.000Z',
+      statedAt: '2026-11-13T22:30:00.000Z',
+    });
+  });
+
+  it('moves the anchor to an earlier time a later decision states: a correction', () => {
+    const first = decision('d1', 'payment_made', '2026-11-14T09:00:00.000Z', {
+      occurredAt: '2026-11-13T23:00:00.000Z',
+    });
+    const corrected = decision('d2', 'payment_made', '2026-11-14T11:00:00.000Z', {
+      occurredAt: '2026-11-13T10:00:00.000Z',
+    });
+    expect(resolve([first, corrected], ['payment_made'])).toEqual({
+      status: 'required',
+      decision: corrected,
+      anchorAt: '2026-11-13T10:00:00.000Z',
+      statedAt: '2026-11-13T10:00:00.000Z',
+    });
+  });
+
+  it('keeps the earliest stated time across a "no payment" in between: a payment cannot un-happen', () => {
+    const paid = decision('d1', 'payment_made', '2026-11-14T09:00:00.000Z', {
+      occurredAt: '2026-11-14T08:00:00.000Z',
+    });
+    const retracted = decision('d2', 'no_payment', '2026-11-14T10:00:00.000Z');
+    const paidAgain = decision('d3', 'payment_made', '2026-11-17T07:00:00.000Z', {
+      occurredAt: '2026-11-17T06:00:00.000Z',
+    });
+    expect(resolve([paid, retracted, paidAgain], ['payment_made'])).toMatchObject({
+      decision: paidAgain,
+      anchorAt: '2026-11-14T08:00:00.000Z',
+      statedAt: '2026-11-14T08:00:00.000Z',
     });
   });
 

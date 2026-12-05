@@ -29,6 +29,9 @@ function anchorLine(clock: BoardClock, obligation: BoardObligation, ctx: Explain
       const { decision } = obligation;
       if (anchor.at === null || decision === null) return T.decisionPending;
       const by = ctx.nameOf(decision.decidedBy);
+      if (decision.restatedAt !== undefined) {
+        return T.statedEarliest(formatDual(anchor.at, ctx.zone), decision.outcomeLabel);
+      }
       return decision.occurredAt === undefined
         ? T.decision(decision.outcomeLabel, by, formatDual(anchor.at, ctx.zone))
         : T.statedTime(
@@ -43,6 +46,18 @@ function anchorLine(clock: BoardClock, obligation: BoardObligation, ctx: Explain
         ? T.submissionPending(humanise(anchor.of))
         : T.submission(humanise(anchor.of), formatDual(anchor.at, ctx.zone));
   }
+}
+
+/** A later time the latest decision stated, which the clock does not run from (ADR-42). */
+function restatedLines(clock: BoardClock, obligation: BoardObligation, ctx: ExplainContext) {
+  const { decision } = obligation;
+  if (clock.anchor.event !== 'decision' || decision?.restatedAt === undefined) return [];
+  return [
+    {
+      kind: 'note' as const,
+      text: T.restated(ctx.nameOf(decision.decidedBy), formatDual(decision.restatedAt, ctx.zone)),
+    },
+  ];
 }
 
 function stepLine(step: DerivationStep, ctx: ExplainContext): string {
@@ -102,6 +117,7 @@ export function explainObligation(
   const lines = obligation.clocks.flatMap((clock): ExplanationLine[] => [
     { kind: 'clock', text: `${clock.label ?? T.clock}: ${T.status[clock.status]}` },
     { kind: 'anchor', text: anchorLine(clock, obligation, ctx) },
+    ...restatedLines(clock, obligation, ctx),
     ...clock.steps.map((step): ExplanationLine => ({ kind: 'step', text: stepLine(step, ctx) })),
     {
       kind: 'source',

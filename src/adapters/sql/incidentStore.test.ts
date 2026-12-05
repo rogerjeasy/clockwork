@@ -417,6 +417,18 @@ describe('SqlIncidentStore.load', () => {
       },
     ],
     ['a row without the stored shape', { seq: 1 }],
+    [
+      'a stated event time that is not an instant',
+      {
+        seq: '1',
+        type: 'decision.recorded',
+        payload_json: canonicalJson({
+          ...decision,
+          decision: { ...record, occurredAt: 'yesterday evening' },
+        }),
+        hash: 'a'.repeat(64),
+      },
+    ],
   ])('refuses to show records from %s', async (_label, row) => {
     await expect(store(scripted([row]).client).load('10042')).rejects.toBeInstanceOf(
       IntegrityError,

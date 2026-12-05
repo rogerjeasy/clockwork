@@ -237,6 +237,8 @@ export function ruleObligation(ctx: RuleContext): ObligationView {
     decisionKind: regime.trigger.decision_kind,
     awaitingDecision: resolution.status === 'undecided',
     decision: resolution.status === 'undecided' ? null : resolution.decision,
+    ...(resolution.status === 'required' &&
+      resolution.statedAt !== undefined && { statedAt: resolution.statedAt }),
     missedBeforeDowngrade: missed?.dueAt ?? null,
     state: derived.state,
     timing: derived.timing,

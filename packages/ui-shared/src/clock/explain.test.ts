@@ -113,6 +113,25 @@ describe('explainObligation', () => {
     );
   });
 
+  it('says a later time stated did not move the clock, and why (ADR-42)', () => {
+    const restated: BoardObligation = {
+      ...base,
+      decision: {
+        ...base.decision!,
+        outcomeLabel: 'Ransomware payment made',
+        occurredAt: '2026-11-13T22:00:00.000Z',
+        restatedAt: '2026-11-14T00:30:00.000Z',
+      },
+      clocks: [
+        { ...base.clocks[0]!, anchor: { event: 'decision', at: '2026-11-13T22:00:00.000Z' } },
+      ],
+    };
+    expect(texts(explainObligation(restated, ctx)).slice(1, 3)).toEqual([
+      'Starts at 2026-11-13 22:00 GMT (22:00 UTC), the earliest time stated for “Ransomware payment made”',
+      'The latest decision, by Tomasz Nowak, states 2026-11-14 00:30 GMT (00:30 UTC). The clock keeps the earliest time stated: a correction to an earlier time moves it, a later time never does, so a deadline is never made later.',
+    ]);
+  });
+
   it('walks business days, naming every day skipped', () => {
     const sec: BoardObligation = {
       ...base,

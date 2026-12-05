@@ -140,8 +140,17 @@ export const boardObligationSchema = z.object({
       outcome: id,
       outcomeLabel: shortText,
       decidedAt: utcInstantSchema,
-      /** When the decided event happened, as stated, for a regime that asks (ADR-42). */
+      /**
+       * The stated time the clocks run from, for a regime that asks when the
+       * event happened (ADR-42): the earliest any decision on the incident
+       * states, which can be an earlier decision's.
+       */
       occurredAt: utcInstantSchema.optional(),
+      /**
+       * A later time this decision stated, which did not move the clocks: a
+       * later statement never makes a deadline later (ADR-42).
+       */
+      restatedAt: utcInstantSchema.optional(),
       decidedBy: id,
     })
     .nullable(),
