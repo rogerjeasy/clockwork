@@ -137,6 +137,8 @@ function Incidents({ view }: { view: WallView }) {
     regimeId: regimeId === ALL ? null : regimeId,
     projectKey: null,
     mine: null,
+    // A project's incidents at a glance: drills stay on the global page's wall (F10).
+    drills: false,
   });
   const summaries = incidentSummaries(rows).filter((s) => worst === ALL || s.worst === worst);
   const regimes = [

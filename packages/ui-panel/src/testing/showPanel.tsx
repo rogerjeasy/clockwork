@@ -1,6 +1,7 @@
 import type { Board } from '@clockwork/shared';
 import type { ModalRequest } from '@clockwork/ui-shared';
 import {
+  boardClock,
   createFakePlatform,
   renderWithPlatform,
   type FakeHandlers,
@@ -19,7 +20,7 @@ export function showPanel(board: Board, handlers: FakeHandlers = {}, accountId?:
     'v1.clocks.getBoard': () => ({ ok: true, data: board }),
     ...handlers,
   };
-  const now = Date.parse(board.generatedAt);
+  const now = boardClock(board);
   const opened: ModalRequest[] = [];
   const closed: unknown[] = [];
   const openModal = (request: ModalRequest) => {

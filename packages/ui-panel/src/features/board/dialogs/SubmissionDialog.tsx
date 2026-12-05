@@ -55,7 +55,9 @@ export default function SubmissionDialog(props: {
   if (!obligation) return null;
   const sentAt = toUtc(date, time, zone);
   // The server checks both bounds with its own clock (ADR-22); these say why early.
-  const future = sentAt !== null && Date.parse(sentAt) > platform.now() + SUBMISSION_SKEW_MS;
+  // A drill's clock runs faster, and so does the skew it allows (ADR-39).
+  const skew = SUBMISSION_SKEW_MS * (props.board.drill?.compression ?? 1);
+  const future = sentAt !== null && Date.parse(sentAt) > platform.now() + skew;
   const beforeStart =
     sentAt !== null &&
     Date.parse(sentAt) < Date.parse(earliestSubmission(obligation, props.board.awareness.at));

@@ -5,7 +5,13 @@ import type {
   WallObligation,
   WallView,
 } from '@clockwork/shared';
-import { approvalNeeds, boardOrder, liveState, type Timing } from '@clockwork/shared/clock';
+import {
+  approvalNeeds,
+  boardOrder,
+  liveState,
+  virtualEpochMs,
+  type Timing,
+} from '@clockwork/shared/clock';
 
 interface RowBase {
   /** Unique across the wall: the incident and the obligation, or the incident's decision. */
@@ -90,6 +96,17 @@ function decisionRow(
   };
 }
 
+/**
+ * The time an incident's clocks read at `now` (epoch ms): a drill's virtual
+ * time, or the real time for a real incident (ADR-39).
+ */
+export function incidentClock(incident: WallIncident, now: number): number {
+  return incident.drill ? virtualEpochMs(incident.drill, now) : now;
+}
+
+const isoAt = (incident: WallIncident, now: number) =>
+  new Date(incidentClock(incident, now)).toISOString();
+
 /** One obligation as a row of its own, its state re-derived at `nowIso`. */
 function obligationRow(
   incident: WallIncident,
@@ -119,9 +136,9 @@ const inBoardOrder = (rows: readonly WallRow[]) =>
 
 /** Every open obligation across incidents at `now` (epoch ms), in board order (DESIGN.md S2). */
 export function wallRows(view: WallView, now: number): WallRow[] {
-  const nowIso = new Date(now).toISOString();
   return inBoardOrder(
     view.incidents.flatMap((incident): WallRow[] => {
+      const nowIso = isoAt(incident, now);
       const undecided = incident.obligations
         .filter((o) => o.awaitingDecision)
         .map((o) => ({ ...o, live: liveState(o, nowIso) }));
@@ -139,12 +156,11 @@ export function wallRows(view: WallView, now: number): WallRow[] {
  * often drafted and put to its approvers while the decision is being made.
  */
 export function approvalRows(view: WallView, now: number): WallRow[] {
-  const nowIso = new Date(now).toISOString();
   return inBoardOrder(
     view.incidents.flatMap((incident) =>
       incident.obligations
         .filter((o) => awaitingApproval(o) !== null)
-        .map((o) => obligationRow(incident, o, nowIso)),
+        .map((o) => obligationRow(incident, o, isoAt(incident, now))),
     ),
   );
 }
@@ -158,7 +174,7 @@ export function inView(row: WallRow, view: WallViewId, now: number): boolean {
       return ATTENTION.has(row.state) && (row.kind === 'obligation' || row.dueAt !== null);
     case 'due24h': {
       if (row.dueAt === null || row.state === 'overdue') return false;
-      const left = Date.parse(row.dueAt) - now;
+      const left = Date.parse(row.dueAt) - incidentClock(row.incident, now);
       return left > 0 && left <= DAY_MS;
     }
     case 'undecided':
@@ -191,10 +207,13 @@ export interface WallFilter {
   readonly projectKey: string | null;
   /** An account id: keep what it owns or decided. */
   readonly mine: string | null;
+  /** True for drills only; real incidents otherwise, so a drill never mixes with them (F10). */
+  readonly drills: boolean;
 }
 
 export function filterRows(rows: readonly WallRow[], filter: WallFilter): WallRow[] {
   return rows.filter((row) => {
+    if ((row.incident.drill !== undefined) !== filter.drills) return false;
     if (filter.projectKey !== null && row.incident.project.key !== filter.projectKey) return false;
     if (filter.regimeId !== null) {
       const regimes = row.kind === 'decision' ? row.regimeIds : [row.obligation.regime.id];

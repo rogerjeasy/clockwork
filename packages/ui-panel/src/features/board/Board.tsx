@@ -6,6 +6,7 @@ import {
 } from '@clockwork/shared';
 import {
   DegradedBanner,
+  DrillBanner,
   LoadingSkeleton,
   useNow,
   usePlatform,
@@ -73,6 +74,7 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
 
   return (
     <Stack space="space.200">
+      {board.drill && <DrillBanner drill={board.drill} zone={zone} />}
       {board.degraded.includes('people') && (
         <DegradedBanner
           title={PANEL_COPY.degraded.peopleTitle}

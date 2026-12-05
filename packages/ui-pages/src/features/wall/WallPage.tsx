@@ -71,16 +71,18 @@ function Wall({ view }: { view: WallView }) {
   const [regimeId, setRegimeId] = useState(ALL);
   const [projectKey, setProjectKey] = useState(ALL);
   const [mine, setMine] = useState(false);
+  const [drills, setDrills] = useState(false);
 
   const filter = {
     regimeId: regimeId === ALL ? null : regimeId,
     projectKey: projectKey === ALL ? null : projectKey,
     mine: mine ? (accountId ?? null) : null,
+    drills,
   };
   const rows = filterRows(wallRows(view, now), filter);
   const approvals = filterRows(approvalRows(view, now), filter);
   const counts = countViews(rows, now, approvals);
-  const filtered = regimeId !== ALL || projectKey !== ALL || mine;
+  const filtered = regimeId !== ALL || projectKey !== ALL || mine || drills;
   const regimes = uniqueBy(
     view.incidents.flatMap((i) =>
       i.obligations.map((o) => ({ id: o.regime.id, label: o.regime.shortName })),
@@ -117,6 +119,17 @@ function Wall({ view }: { view: WallView }) {
             }}
           >
             {C.filters.mine}
+          </Button>
+        )}
+        {view.incidents.some((incident) => incident.drill) && (
+          <Button
+            isSelected={drills}
+            aria-pressed={drills}
+            onClick={() => {
+              setDrills(!drills);
+            }}
+          >
+            {C.filters.drills}
           </Button>
         )}
       </Inline>

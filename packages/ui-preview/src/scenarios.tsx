@@ -2,6 +2,7 @@ import type {
   Board,
   ClassifyView,
   DraftsView,
+  DrillsView,
   EvidenceView,
   ImpactView,
   InputOf,
@@ -18,9 +19,11 @@ import {
   PageShell,
 } from '@clockwork/ui-shared';
 import {
+  boardClock,
   BOARDS,
   CLASSIFY,
   DRAFTS,
+  DRILLS,
   EVIDENCE,
   IMPACTS,
   SETTINGS,
@@ -45,7 +48,7 @@ interface ScenarioSetup {
 const panel = (board: Board, platform: FakePlatformOptions = {}): ScenarioSetup => ({
   render: () => <PanelApp />,
   platform: {
-    now: Date.parse(board.generatedAt),
+    now: boardClock(board),
     handlers: { 'v1.clocks.getBoard': () => ({ ok: true, data: board }) },
     ...platform,
   },
@@ -120,6 +123,26 @@ const page = (
       ...(view.project && { projectKey: view.project.key }),
     },
     handlers: { 'v1.wall.get': () => ({ ok: true, data: view }) },
+  },
+});
+
+/** The global page's Drills subpage (F10). */
+const drills = (view: DrillsView, platform: FakePlatformOptions = {}): ScenarioSetup => ({
+  render: () => <PagesApp />,
+  platform: {
+    now: Date.parse(view.generatedAt),
+    route: 'drills',
+    context: { moduleType: 'jira:globalPage', accountId: 'acc-maya', timezone: 'Europe/Dublin' },
+    handlers: {
+      'v1.drills.list': ok(view),
+      // A PDF the browser really downloads; its text is beside the point here.
+      'v1.drills.exportReport': ok({
+        filename: 'drill-report-INC-900.pdf',
+        mediaType: 'application/pdf' as const,
+        base64: btoa('%PDF-1.7\n%%EOF\n'),
+      }),
+    },
+    ...platform,
   },
 });
 
@@ -210,7 +233,7 @@ const dialog = (
 ): ScenarioSetup => ({
   render: () => <PanelApp />,
   platform: {
-    now: Date.parse(board.generatedAt),
+    now: boardClock(board),
     context: { modal: { v: 1, dialog: request, board, ...views } },
     handlers,
   },
@@ -434,6 +457,28 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'wall-not-configured': page(WALLS.noProfile, 'jira:globalPage'),
   'project-demo': page(WALLS.project, 'jira:projectPage'),
   'project-not-ready': page(WALLS.projectNotReady, 'jira:projectPage'),
+  'panel-drill': panel(BOARDS.drill),
+  'wall-drills': page(WALLS.withDrill, 'jira:globalPage'),
+  'drills-list': drills(DRILLS.list),
+  'drills-report': drills(DRILLS.list),
+  'drills-empty': drills(DRILLS.empty),
+  'drills-no-access': drills(DRILLS.noAccess),
+  'drills-names-unavailable': drills({ ...DRILLS.list, people: [] }),
+  'drills-not-configured': drills(DRILLS.noProfile),
+  'drills-loading': drills(DRILLS.list, { delayMs: Infinity }),
+  'drills-error': drills(DRILLS.list, {
+    handlers: {
+      'v1.drills.list': () => ({
+        ok: false,
+        error: {
+          code: 'UPSTREAM_UNAVAILABLE',
+          message: 'Jira did not respond as expected. Try again in a moment.',
+          retryable: true,
+          requestId: '6f1c2a9e-3b7d-4f0a-9c55-0b8e2d71a4c3',
+        },
+      }),
+    },
+  }),
   'dialog-services': dialog(BOARDS.decided, { kind: 'services' }, { impact: IMPACTS.demo }),
   'dialog-track': dialog(BOARDS.decided, {
     kind: 'manual',

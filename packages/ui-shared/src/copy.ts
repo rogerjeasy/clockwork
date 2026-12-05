@@ -83,6 +83,14 @@ export const COPY = {
     not_required: 'Not required',
     upcoming: 'Upcoming',
   },
+  drill: {
+    banner: (scenario: string) => `DRILL · ${scenario}`,
+    running: (compression: number) =>
+      `A Clockwork tabletop exercise. Its clocks run at ${String(compression)}× real time; nothing here is owed to anyone.`,
+    ended:
+      'This drill has ended: its clocks stand still. The report is on the Clockwork global page, under Drills.',
+    stopsAt: 'Stops at the latest',
+  },
   noAccess: {
     title: 'You can’t see this',
     body: 'Clockwork shows only what Jira lets you see. Ask your Jira admin or this project’s admin for access.',

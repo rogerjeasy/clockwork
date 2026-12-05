@@ -40,4 +40,7 @@ export { counterpartName, obligationTitle } from './clock/obligationText';
 export { CriticalityLozenge } from './impact/CriticalityLozenge';
 export { Card, type CardProps } from './layout/Card';
 export { DataTable, type DataColumn, type DataTableProps } from './table/DataTable';
+export { DrillTime } from './drill/DrillTime';
+export { DrillBanner, DrillLozenge } from './drill/DrillMarks';
 export { useLiveView, type LiveView } from './api/useLiveView';
+export { download, fileUrl, type ServerFile } from './api/download';

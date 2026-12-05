@@ -1,7 +1,13 @@
 // Plain data about each scenario, importable from Playwright (Node) without
 // loading React components or CSS. scenarios.tsx adds how each one renders.
 import { COPY } from '@clockwork/ui-shared/copy';
-import { CATALOGUE_COPY, PAGES_COPY, REGIMES_COPY, SETTINGS_COPY } from '@clockwork/ui-pages/copy';
+import {
+  CATALOGUE_COPY,
+  DRILLS_COPY,
+  PAGES_COPY,
+  REGIMES_COPY,
+  SETTINGS_COPY,
+} from '@clockwork/ui-pages/copy';
 import {
   CLASSIFY_COPY,
   DRAFTS_COPY,
@@ -331,6 +337,50 @@ export const SCENARIO_META = [
     label: 'Project page · no incident issue type, no catalogue',
     readyText: PAGES_COPY.readiness.items.issue_types.missing,
   },
+  {
+    id: 'panel-drill',
+    label: 'Panel · a drill at 60×, on its virtual clock',
+    readyText: COPY.drill.banner('DORA payments outage'),
+  },
+  {
+    id: 'wall-drills',
+    label: 'Global page · the wall showing drills only',
+    click: PAGES_COPY.filters.drills,
+    readyText: 'INC-900',
+  },
+  {
+    id: 'drills-list',
+    label: 'Drills · one running, one ended',
+    readyText: 'INC-901',
+  },
+  {
+    id: 'drills-report',
+    label: 'Drills · the report of an ended drill',
+    click: DRILLS_COPY.report.openLabel('INC-900'),
+    readyText: DRILLS_COPY.report.pdf,
+  },
+  {
+    id: 'drills-empty',
+    label: 'Drills · none yet',
+    readyText: DRILLS_COPY.past.empty.title,
+  },
+  {
+    id: 'drills-no-access',
+    label: 'Drills · read by someone who cannot start one',
+    readyText: DRILLS_COPY.start.noAccess.title,
+  },
+  {
+    id: 'drills-names-unavailable',
+    label: 'Drills · degraded: names unavailable',
+    readyText: DRILLS_COPY.namesUnavailable.title,
+  },
+  {
+    id: 'drills-not-configured',
+    label: 'Drills · no entity profile',
+    readyText: DRILLS_COPY.notConfigured.title,
+  },
+  { id: 'drills-loading', label: 'Drills · loading', readyText: DRILLS_COPY.title },
+  { id: 'drills-error', label: 'Drills · Jira unavailable', readyText: COPY.error.title },
   {
     id: 'admin-setup-fresh',
     label: 'Admin page · setup of a fresh site',
