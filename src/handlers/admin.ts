@@ -3,23 +3,29 @@ import { contracts, type AdminContractKey } from '@clockwork/shared';
 import api from '@forge/api';
 import { Queue } from '@forge/events';
 import Resolver from '@forge/resolver';
-import sql from '@forge/sql';
+import sql, { migrationRunner } from '@forge/sql';
 import { createConfluenceAdapter } from '../adapters/confluence/confluenceAdapter';
 import { createRecordQueue } from '../adapters/events/recordQueue';
+import { createSeedQueue } from '../adapters/events/seedQueue';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
+import { createServiceProjectAdapter } from '../adapters/jira/demoIssuesAdapter';
 import { createJiraDirectoryAdapter } from '../adapters/jira/directoryAdapter';
+import { createIncidentCreator } from '../adapters/jira/incidentCreator';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
 import { createForgeSqlClient } from '../adapters/sql/client';
+import { migrateOnce } from '../adapters/sql/migrations';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { createSqlRecordStateStore } from '../adapters/sql/recordStateStore';
 import { createSqlRoleMappingStore } from '../adapters/sql/roleMappingStore';
-import { BUILTIN_REGIMES } from '../domain/rules/builtin';
+import { createSqlSeedJobStore } from '../adapters/sql/seedJobStore';
+import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../domain/rules/builtin';
 import { createAuthorizer } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { createLogger } from '../platform/logger';
 import { createRecordSpace } from '../services/evidence/recordSpace';
+import { createSeedService } from '../services/seed/seedService';
 import { createRolesService } from '../services/settings/rolesService';
 import { createSetupService } from '../services/settings/setupService';
 
@@ -53,13 +59,36 @@ const recordSpace = createRecordSpace({
   roleMapping: async () => (await mapping.current())?.doc ?? null,
   now: nowIso,
 });
+const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
+const catalogue = createSqlCatalogueStore({ client: sqlClient, sha256 });
+// The incident projects the admin can see (F12), read as the admin.
+const creator = createIncidentCreator({ requestJira: asUser, http });
 const setup = createSetupService({
-  profiles: createSqlProfileStore({ client: sqlClient, sha256 }),
+  profiles,
   mapping,
-  catalogue: createSqlCatalogueStore({ client: sqlClient, sha256 }),
+  catalogue,
   regimes: BUILTIN_REGIMES,
   now: nowIso,
   record: () => recordSpace.siteView(),
+  incidentProjects: () => creator.incidentProjects(),
+});
+// The Northwind demo (F12, ADR-38): the job is started here, as the admin, and
+// its steps run in the seed consumer as the app.
+const seed = createSeedService({
+  jobs: createSqlSeedJobStore({
+    client: sqlClient,
+    now: nowIso,
+    ready: migrateOnce(migrationRunner),
+  }),
+  queue: createSeedQueue({ push: (event) => new Queue({ key: 'seed' }).push(event) }),
+  incidentProjects: () => creator.incidentProjects(),
+  profiles,
+  catalogue,
+  demo: { profile: DEMO_PROFILE, catalogue: DEMO_CATALOGUE },
+  jira: createJiraRestAdapter({ requestJira: asUser, http }),
+  serviceProjects: createServiceProjectAdapter({ requestJira: asUser, http }),
+  setup,
+  now: nowIso,
 });
 const roles = createRolesService({
   mapping,
@@ -151,6 +180,31 @@ const handlers = {
       await recordSpace.grantAccess(caller.accountId);
       return setup.get();
     },
+  }),
+  'v1.seed.get': defineHandler({
+    contract: contracts['v1.seed.get'],
+    capability: 'settings.manage',
+    scope: site,
+    run: () => seed.get(),
+  }),
+  'v1.seed.start': defineHandler({
+    contract: contracts['v1.seed.start'],
+    capability: 'settings.manage',
+    scope: site,
+    run: ({ input, caller }) => seed.start(caller.accountId, input),
+  }),
+  'v1.seed.remove': defineHandler({
+    contract: contracts['v1.seed.remove'],
+    capability: 'settings.manage',
+    scope: site,
+    run: ({ input, caller }) => seed.remove(caller.accountId, input),
+  }),
+  // Jira creates the project as the admin, who becomes its lead; a retry finds it by its key.
+  'v1.setup.createIncidentProject': defineHandler({
+    contract: contracts['v1.setup.createIncidentProject'],
+    capability: 'settings.manage',
+    scope: site,
+    run: ({ input, caller }) => seed.createIncidentProject(caller.accountId, input),
   }),
 } satisfies Record<AdminContractKey, unknown>;
 

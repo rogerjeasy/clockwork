@@ -15,6 +15,8 @@ export interface ExportContext {
   /** The regulator's zone, for times; UTC when unknown. */
   readonly zone: string;
   readonly exportedAt: string;
+  /** True for a notice from a demo incident (F12): the file says it is not a real filing. */
+  readonly demo?: boolean;
   /** The roles the rule requires and the approvals of this version (F6 A6). */
   readonly approval: {
     readonly required: readonly Role[];
@@ -169,6 +171,7 @@ export function noticeDocument(input: {
 export function noticeJson(doc: NoticeDocument) {
   return {
     format: 'clockwork.notice.v1',
+    ...(doc.demo === true && { demo: NOTICE_COPY.demo }),
     template: { regime: doc.regime, version: doc.templateVersion, report: doc.report.id },
     incident: doc.issueKey,
     obligation: doc.obligationTitle,

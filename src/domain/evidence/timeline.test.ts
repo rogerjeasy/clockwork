@@ -561,6 +561,26 @@ describe('timelineEntry', () => {
       details: [{ kind: 'text', label: 'Covers', text: 'Events 1 to 12' }],
     });
   });
+
+  it('says plainly that a demo incident is demo data, who loaded it and what it is (F12)', () => {
+    const entry = describe1(
+      {
+        kind: 'demo_marked',
+        demo: { story: 'northwind', role: 'history_major', requestedBy: 'acc-admin', at: AT },
+      },
+      'demo.marked',
+      'acc-app',
+    );
+    expect(entry).toMatchObject({
+      category: 'other',
+      title: 'Demo data: this incident was created by the Northwind demo',
+      details: [
+        { kind: 'text', label: 'Demo incident', text: 'A past incident: DORA major, reported' },
+        { kind: 'people', label: 'Demo loaded by', accountIds: ['acc-admin'] },
+        { kind: 'text', label: 'Note' },
+      ],
+    });
+  });
 });
 
 describe('recordedData', () => {

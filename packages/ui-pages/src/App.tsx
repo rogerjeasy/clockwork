@@ -1,4 +1,10 @@
-import { LoadingSkeleton, PageShell, usePlatformContext, useRoute } from '@clockwork/ui-shared';
+import {
+  ErrorBoundary,
+  LoadingSkeleton,
+  PageShell,
+  usePlatformContext,
+  useRoute,
+} from '@clockwork/ui-shared';
 import { lazy, Suspense } from 'react';
 
 // One page renders per module, so each loads on its own (docs/standards/ui.md, "Performance").
@@ -27,6 +33,8 @@ const PortfolioPage = lazy(() =>
 const AdminPage = lazy(() =>
   import('./features/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
 );
+// Loaded only inside the Forge modal the Setup page opens.
+const SetupDialog = lazy(() => import('./features/admin/SetupDialog'));
 
 const loading = (
   <PageShell density="comfortable">
@@ -50,9 +58,19 @@ function GlobalPage() {
 /**
  * Clockwork's full pages. Forge loads this one resource for the project page,
  * the global page and the admin page; the module type says which (F4.4 D7).
+ * It loads it into a modal too, for the Setup page's dialog (F12).
  */
 export function App() {
-  const { moduleType } = usePlatformContext();
+  const { moduleType, modal } = usePlatformContext();
+  if (modal !== undefined) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<LoadingSkeleton lines={4} />}>
+          <SetupDialog modal={modal} />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
   return (
     <Suspense fallback={loading}>
       {moduleType === 'jira:projectPage' ? (

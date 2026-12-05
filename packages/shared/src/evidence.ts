@@ -71,6 +71,7 @@ export const EVIDENCE_COPY = {
       `Approval requested: ${obligation}, version ${String(version)}`,
     unposted: 'Approval request not posted',
     pack: 'Evidence pack exported',
+    demo: 'Demo data: this incident was created by the Northwind demo',
     unknown: (type: string) => `Recorded: ${type}`,
   },
   detail: {
@@ -115,6 +116,15 @@ export const EVIDENCE_COPY = {
     roles: 'Roles asked for',
     unposted: 'Jira refused the comment, so nobody was asked.',
     covers: 'Covers',
+    demoRole: 'Demo incident',
+    requestedBy: 'Demo loaded by',
+    demoNote:
+      'Fictional. Events the demo recorded carry the time the demo ran, not a real timeline; anything people record here later is theirs.',
+  },
+  demoRole: {
+    live: 'The live incident for the walkthrough',
+    history_major: 'A past incident: DORA major, reported',
+    history_minor: 'A past incident: not reportable',
   },
   derived: 'Back to the derived value',
   unknownEntry: 'Marked unknown',
@@ -178,6 +188,9 @@ export const EVIDENCE_COPY = {
     decided: (by: string) => `Decided by ${by}`,
     facts: 'Facts it rested on',
     hash: (hash: string) => `Hash ${hash}`,
+    demoBanner:
+      'DEMO DATA. This incident is fictional: it was created by Clockwork’s Northwind demo. Nothing here is a real incident, decision or filing.',
+    demoFooter: (footer: string) => `Demo data, not a legal record. ${footer}`,
     approximated:
       'Some characters are written without accents or as "?" in this PDF; evidence-log.json has the exact text.',
   },

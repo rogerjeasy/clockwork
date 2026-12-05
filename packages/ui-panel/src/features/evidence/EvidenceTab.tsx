@@ -1,4 +1,5 @@
 import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
+import SectionMessage from '@atlaskit/section-message';
 import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import {
@@ -46,6 +47,11 @@ export default function EvidenceTab(props: EvidenceTabProps) {
             view.people.find((p) => p.accountId === accountId)?.displayName ?? accountId;
           return (
             <Stack space="space.200">
+              {view.demo && (
+                <SectionMessage appearance="warning" title={C.demo.title} headingLevel="h3">
+                  <Text as="p">{C.demo.body}</Text>
+                </SectionMessage>
+              )}
               {view.degraded.includes('people') && (
                 <DegradedBanner title={C.degraded.peopleTitle} body={C.degraded.peopleBody} />
               )}

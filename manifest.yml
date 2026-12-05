@@ -83,6 +83,10 @@ modules:
       queue: regulatory-record
       # Async events 2.x: the consumer is a plain function that receives the event.
       function: record
+    # The Northwind demo (F12, ADR-38): one step of the job per event, one at a time.
+    - key: cw-seed-consumer
+      queue: seed
+      function: seed
   scheduledTrigger:
     - key: cw-migrate-hourly
       function: migrations
@@ -163,6 +167,10 @@ modules:
     # Builds the record's PDF and pack and writes the Confluence page.
     - key: record
       handler: handlers/record.handler
+      timeoutSeconds: 300
+    # Loads or removes the Northwind demo, one step per event (F12).
+    - key: seed
+      handler: handlers/seed.handler
       timeoutSeconds: 300
     - key: agent-obligations
       handler: handlers/agent.listObligations
@@ -308,21 +316,29 @@ permissions:
     # GET /rest/api/3/mypermissions for the caller's admin permissions (access adapter);
     # GET /rest/api/3/issuetype and POST /rest/api/3/search/jql for the tick's incidents,
     # and as the user for the pages across incidents; GET /rest/api/3/project/{key} for a
-    # project page's name and issue types (incident search adapter).
+    # project page's name and issue types (incident search adapter);
+    # GET /rest/api/3/project/search?typeKey=service_desk&expand=issueTypes for the incident
+    # projects, and GET /rest/api/3/issue/{id}/transitions (incident creator, demo issues adapter, F12).
     - read:jira-work
     # POST /rest/api/3/issue/{id}/comment for internal escalation comments (comment adapter);
-    # PUT /rest/api/3/issue/{key} to name the demo customer in the Organizations field (organizations adapter).
+    # PUT /rest/api/3/issue/{key} to name the demo customer in the Organizations field (organizations adapter);
+    # POST /rest/api/3/issue to create the demo's incidents (incident creator), and POST
+    # /rest/api/3/issue/{id}/transitions and DELETE /rest/api/3/issue/{id} to resolve and remove
+    # them (demo issues adapter, F12).
     - write:jira-work
-    # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter).
+    # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter);
+    # GET /rest/api/3/myself, as the app, for the account the demo records as (demo issues adapter).
     - read:jira-user
     # GET/POST /rest/servicedeskapi/organization and POST /rest/servicedeskapi/servicedesk/{id}/organization:
-    # the demo seed creates its customers as JSM organisations (organizations adapter, F3 design D11).
+    # the demo seed creates its customers as JSM organisations (organizations adapter, F3 design D11);
+    # DELETE /rest/servicedeskapi/organization/{id} removes the ones it created (F12).
     # Reading the incident's Organizations field needs only read:jira-work.
     - manage:servicedesk-customer
     # GET /rest/servicedeskapi/servicedesk to find the incident project's service desk (organizations adapter).
     - read:servicedesk-request
     # GET /rest/api/3/role for the Roles page's project roles (directory adapter), and, as the app,
-    # GET /rest/api/3/group/member for who holds a role mapped to a group (access adapter, F1.1 P3).
+    # GET /rest/api/3/group/member for who holds a role mapped to a group (access adapter, F1.1 P3);
+    # POST /rest/api/3/project, as the Jira admin, to create an incident project (service project adapter, F12).
     - manage:jira-configuration
     # Confluence, as the app, for the Regulatory Record (F7.3, ADR-36). Clockwork must be
     # connected to Confluence on the site (app.compatibility below); without it every call

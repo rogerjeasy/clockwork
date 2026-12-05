@@ -252,6 +252,11 @@ export const SCENARIO_META = [
     readyText: 'Submitted: DORA · Initial notification, Northwind Payments Ltd',
   },
   {
+    id: 'evidence-demo',
+    label: 'Panel · Evidence tab of a Northwind demo incident',
+    readyText: EVIDENCE_TAB_COPY.demo.body,
+  },
+  {
     id: 'evidence-expanded',
     label: 'Panel · Evidence tab, an event expanded to its details and recorded data',
     click: EVIDENCE_TAB_COPY.showDetails,
@@ -376,6 +381,51 @@ export const SCENARIO_META = [
     id: 'admin-record-not-connected',
     label: 'Admin page · Confluence not connected',
     readyText: SETTINGS_COPY.setup.record.notConnected,
+  },
+  {
+    id: 'admin-site-no-project',
+    label: 'Admin page · no incident project yet, create one',
+    readyText: SETTINGS_COPY.setup.site.none,
+  },
+  {
+    id: 'admin-site-unavailable',
+    label: 'Admin page · Jira would not list its projects',
+    readyText: SETTINGS_COPY.setup.site.unavailable,
+  },
+  {
+    id: 'admin-demo-none',
+    label: 'Admin page · the Northwind demo, not loaded',
+    readyText: SETTINGS_COPY.setup.demo.start,
+  },
+  {
+    id: 'admin-demo-running',
+    label: 'Admin page · the Northwind demo loading, step by step',
+    readyText: SETTINGS_COPY.setup.demo.status.running,
+  },
+  {
+    id: 'admin-demo-done',
+    label: 'Admin page · the Northwind demo loaded, its incidents linked',
+    readyText: SETTINGS_COPY.setup.demo.status.done,
+  },
+  {
+    id: 'admin-demo-remove',
+    label: 'Admin page · removing the demo, confirmed in a Forge modal',
+    readyText: SETTINGS_COPY.setup.demo.keptHeading,
+  },
+  {
+    id: 'admin-demo-attention',
+    label: 'Admin page · the demo loaded with steps that need a person',
+    readyText: SETTINGS_COPY.setup.demo.notes.no_service_desk,
+  },
+  {
+    id: 'admin-demo-failed',
+    label: 'Admin page · the demo stopped at a step, to resume',
+    readyText: SETTINGS_COPY.setup.demo.status.failed,
+  },
+  {
+    id: 'admin-demo-removed',
+    label: 'Admin page · the demo removed, the profile kept',
+    readyText: SETTINGS_COPY.setup.demo.profileKept,
   },
   {
     id: 'admin-roles',

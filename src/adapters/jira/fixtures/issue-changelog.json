@@ -1,0 +1,29 @@
+{
+  "self": "https://example.atlassian.net/rest/api/3/issue/10051/changelog?maxResults=100&startAt=0",
+  "maxResults": 100,
+  "startAt": 0,
+  "total": 2,
+  "isLast": true,
+  "values": [
+    {
+      "id": "10301",
+      "author": {
+        "accountId": "712020:4a1c-app-clockwork",
+        "accountType": "app",
+        "displayName": "Clockwork"
+      },
+      "created": "2026-12-05T10:00:12.000+0000",
+      "items": [{ "field": "status", "fromString": "Open", "toString": "Work in progress" }]
+    },
+    {
+      "id": "10302",
+      "author": {
+        "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+        "accountType": "app",
+        "displayName": "Automation for Jira"
+      },
+      "created": "2026-12-05T10:00:13.000+0000",
+      "items": [{ "field": "priority", "fromString": "Medium", "toString": "High" }]
+    }
+  ]
+}

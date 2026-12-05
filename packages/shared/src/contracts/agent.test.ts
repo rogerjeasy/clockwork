@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { contracts } from './registry';
+import { contracts } from './all';
+import { uiContracts } from './registry';
 import { agentObligationId, parseAgentObligationId } from './v1/agent';
 
 const ID = 'INC-412/northwind-payments:eu-dora:initial';
@@ -44,5 +45,17 @@ describe('v1.agent inputs', () => {
     const input = contracts['v1.agent.explainRegime'].input;
     expect(input.parse({ regimeId: ' DORA ' })).toEqual({ regimeId: 'DORA' });
     expect(input.safeParse({ regimeId: '' }).success).toBe(false);
+  });
+});
+
+describe('the UI contract map', () => {
+  it('holds every callable but the Rovo and MCP ones, which no surface invokes', () => {
+    const all = Object.keys(contracts);
+    const ui = Object.keys(uiContracts);
+    expect(ui.some((key) => key.startsWith('v1.agent.'))).toBe(false);
+    expect(all.filter((key) => !ui.includes(key)).every((key) => key.startsWith('v1.agent.'))).toBe(
+      true,
+    );
+    expect(all.length).toBeGreaterThan(ui.length);
   });
 });

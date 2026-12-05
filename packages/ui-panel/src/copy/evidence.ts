@@ -57,6 +57,10 @@ export const EVIDENCE_TAB_COPY = {
     notConnectedTitle: 'Confluence record unavailable',
     notConnected: `${EVIDENCE_COPY.record.notConnected} The evidence here and in the pack is complete either way.`,
   },
+  demo: {
+    title: EVIDENCE_COPY.title.demo,
+    body: EVIDENCE_COPY.report.demoBanner,
+  },
   degraded: {
     peopleTitle: 'Names unavailable',
     peopleBody: 'Jira did not return people’s names, so the record shows account ids.',

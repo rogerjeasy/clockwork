@@ -4,6 +4,7 @@ import { boardSchema, filedDraftSchema } from './board';
 import { classifyViewSchema, incidentFactPathSchema } from './classify';
 import { draftsViewSchema } from './drafts';
 import { impactViewSchema } from './impact';
+import { seedViewSchema } from './seed';
 
 const obligationKey = z.string().min(1).max(512);
 
@@ -89,6 +90,21 @@ export const panelModalResultSchema = z.object({
   notice: z.string().min(1).max(500),
 });
 export type PanelModalResult = z.infer<typeof panelModalResultSchema>;
+
+/**
+ * What the Setup page passes to its Forge modal (F12): the dialog, and the
+ * demo as the person saw it, so the dialog lists what goes and what stays.
+ */
+export const setupModalContextSchema = z.object({
+  v: z.literal(1),
+  dialog: z.object({ kind: z.literal('removeDemo') }),
+  seed: seedViewSchema,
+});
+export type SetupModalContext = z.infer<typeof setupModalContextSchema>;
+
+/** What the remove dialog hands back once removing has started; a cancel returns nothing. */
+export const seedModalResultSchema = z.object({ seed: seedViewSchema });
+export type SeedModalResult = z.infer<typeof seedModalResultSchema>;
 
 /** What the affected-services dialog hands back when it saved. */
 export const impactModalResultSchema = z.object({

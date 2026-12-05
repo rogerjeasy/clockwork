@@ -7,6 +7,7 @@ import {
 } from '@clockwork/shared';
 import { allows } from '../../domain/access/policy';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
+import { demoMarkOf } from '../../domain/evidence/demo';
 import { recordedData } from '../../domain/evidence/recordedData';
 import { timelineEntry } from '../../domain/evidence/timeline';
 import { IntegrityError, PermissionError, UpstreamUnavailable } from '../../platform/errors';
@@ -103,6 +104,7 @@ export function createEvidenceService(deps: EvidenceServiceDeps): EvidenceServic
         };
       });
       const last = events.at(-1);
+      const mark = demoMarkOf(events);
       const [people, record] = await Promise.all([
         namesOf(deps.jira, accountsIn(entries)),
         issue.secured === true
@@ -122,6 +124,7 @@ export function createEvidenceService(deps: EvidenceServiceDeps): EvidenceServic
         degraded: people === null ? ['people'] : [],
         can: { exportPack: allows('evidence.export', access) },
         ...(record && { record }),
+        ...(mark && { demo: { requestedBy: mark.requestedBy, at: mark.at } }),
       };
     },
 

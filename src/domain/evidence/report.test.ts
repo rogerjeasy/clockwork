@@ -119,6 +119,13 @@ function input(overrides: Partial<ReportInput> = {}): ReportInput {
 }
 
 describe('evidenceReport', () => {
+  it('heads and footers every page of a demo incident’s record as demo data (F12)', () => {
+    const report = evidenceReport(input({ demo: true }));
+    expect(report.banner).toMatch(/^DEMO DATA\./);
+    expect(report.footer).toBe(`Demo data, not a legal record. ${evidenceReport(input()).footer}`);
+    expect(evidenceReport(input()).banner).toBeNull();
+  });
+
   it('heads the record with the incident, when it was generated, by whom, and the chain', () => {
     const report = evidenceReport(input());
     expect(report.title).toBe('Evidence record · INC-412');

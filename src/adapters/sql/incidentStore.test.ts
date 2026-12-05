@@ -392,6 +392,25 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.requests).toEqual([{ ...requested.request, notified: false }]);
   });
 
+  it('says whether the demo seed made the incident, from its chain (F12)', async () => {
+    const mark = {
+      kind: 'demo_marked',
+      demo: {
+        story: 'northwind',
+        role: 'live',
+        requestedBy: 'acc-admin',
+        at: '2026-12-05T10:00:00.000Z',
+      },
+    };
+    const { client } = scripted([
+      { seq: '1', type: 'demo.marked', payload_json: canonicalJson(mark), hash: 'a'.repeat(64) },
+    ]);
+    await expect(store(client).load('10042')).resolves.toMatchObject({ demo: true });
+    await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({
+      demo: false,
+    });
+  });
+
   it('has no affected services until someone records them', async () => {
     await expect(store(scripted([]).client).load('10042')).resolves.toMatchObject({
       affected: null,

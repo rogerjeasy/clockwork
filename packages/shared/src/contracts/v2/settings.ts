@@ -50,6 +50,17 @@ export const recordSiteSchema = z.object({
 });
 export type RecordSiteView = z.infer<typeof recordSiteSchema>;
 
+/**
+ * The site's readiness for incidents (F12): the Jira Service Management
+ * projects with an Incident work type, where Clockwork's panel and clocks run.
+ */
+export const siteSchema = z.object({
+  /** `unavailable`: Jira would not list projects just now; the rest of the page still works. */
+  projects: z.enum(['read', 'unavailable']),
+  incidentProjects: z.array(z.object({ key: id, name: text, id, issueTypeId: id })).max(50),
+});
+export type SiteView = z.infer<typeof siteSchema>;
+
 export const setupViewSchema = z.object({
   generatedAt: utcInstantSchema,
   profile: z.object({
@@ -67,6 +78,8 @@ export const setupViewSchema = z.object({
   regimes: z.array(regimeSummarySchema).max(100),
   /** The Confluence record (F7.3). Added after v2 shipped. */
   record: recordSiteSchema.optional(),
+  /** Where incidents live on this site (F12). Added after v2 shipped. */
+  site: siteSchema.optional(),
 });
 export type SetupView = z.infer<typeof setupViewSchema>;
 

@@ -119,6 +119,23 @@ describe('EvidenceService.get (F7.1)', () => {
     expect(view.can).toEqual({ exportPack: true });
   });
 
+  it('says a demo incident is demo data, and who loaded the demo (F12)', async () => {
+    const harness = await filed();
+    expect((await evidence(harness).service.get('INC-412', 'acc-tomasz')).demo).toBeUndefined();
+    const at = '2026-11-14T01:00:00.000Z';
+    await harness.record({
+      kind: 'demo_marked',
+      demo: { story: 'northwind', role: 'live', requestedBy: 'acc-tomasz', at },
+    });
+    const { service, reports } = evidence(harness);
+    expect((await service.get('INC-412', 'acc-tomasz')).demo).toEqual({
+      requestedBy: 'acc-tomasz',
+      at,
+    });
+    await service.exportPack('INC-412', 'acc-tomasz', { idempotencyKey: key() });
+    expect(reports.at(-1)?.banner).toMatch(/^DEMO DATA\./);
+  });
+
   it('says where the Confluence record stands, for the head it reads', async () => {
     const harness = await filed();
     const recordStatus = vi.fn(() =>

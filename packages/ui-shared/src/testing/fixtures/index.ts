@@ -20,6 +20,7 @@ import rawImpacts from './impacts.json';
 import rawWalls from './walls.json';
 import rawDrafts from './drafts.json';
 import rawSettings from './settings.json';
+import rawSeed from './seed.json';
 import rawEvidence from './evidence.json';
 import rawPortfolio from './portfolio.json';
 
@@ -247,6 +248,32 @@ export const SETTINGS = {
 } as const;
 
 // Evidence views produced by the real service (src/services/evidence/uiFixtures.test.ts).
+// The Northwind demo on the Setup page (src/services/seed/uiFixtures.test.ts).
+export const SEED = {
+  /** Never loaded. */
+  none: output('v1.seed.get', rawSeed.seed.none),
+  /** Just started. */
+  queued: output('v1.seed.get', rawSeed.seed.queued),
+  /** Four steps done, the live incident next. */
+  running: output('v1.seed.get', rawSeed.seed.running),
+  /** Loaded, every step done. */
+  done: output('v1.seed.get', rawSeed.seed.done),
+  /** Loaded on a project with no service desk and no Confluence. */
+  attention: output('v1.seed.get', rawSeed.seed.attention),
+  /** Stopped at the roles step. */
+  failed: output('v1.seed.get', rawSeed.seed.failed),
+  /** Removed again; the profile stays. */
+  removed: output('v1.seed.get', rawSeed.seed.removed),
+  setup: {
+    /** A fresh site with no incident project. */
+    noProject: output('v2.setup.get', rawSeed.setup.noProject),
+    /** A fresh site with the INC incident project. */
+    project: output('v2.setup.get', rawSeed.setup.project),
+    /** Jira would not list its projects. */
+    unavailable: output('v2.setup.get', rawSeed.setup.unavailable),
+  },
+};
+
 export const EVIDENCE = {
   /** INC-412 from awareness to the DORA initial notification filed at 05:40, as Tomasz sees it. */
   full: output('v1.evidence.get', rawEvidence.full),

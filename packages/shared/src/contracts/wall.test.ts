@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SAMPLE_WALL } from '../testing/sampleWall';
-import { contracts } from './registry';
+import { contracts } from './all';
 
 const get = contracts['v1.wall.get'];
 

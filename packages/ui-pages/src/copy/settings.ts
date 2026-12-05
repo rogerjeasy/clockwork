@@ -1,4 +1,5 @@
 import { list, plural } from './plural';
+import { SEED_COPY } from './seed';
 import { EVIDENCE_COPY, ROLE_LABELS, type MappableRole } from '@clockwork/shared';
 
 /** Copy for the site-wide settings: Setup, Roles and the Entity profile (F1.1, DESIGN.md §7). */
@@ -8,12 +9,13 @@ export const SETTINGS_COPY = {
     tabs: { setup: 'Setup', roles: 'Roles' },
   },
   setup: {
+    ...SEED_COPY,
     intro:
       'What Clockwork can do on this site, and what it still needs. Each item says where to fix it.',
     profile: {
       title: 'Entity profile',
       missing:
-        'No entity profile yet, so no regulatory clock runs. Describe your legal entities, or load the Northwind demo from any incident’s Clockwork panel.',
+        'No entity profile yet, so no regulatory clock runs. Describe your legal entities, or load the Northwind demo below.',
       incomplete: (missing: number) =>
         `${plural(missing, 'regulator', 'regulators')} still to name, so those notices have no addressee.`,
       ready: (entities: number, regimes: readonly string[]) =>
@@ -35,7 +37,7 @@ export const SETTINGS_COPY = {
     catalogue: {
       title: 'Services, customers and contracts',
       missing:
-        'None described yet, so Clockwork cannot say which customers and contracts an incident touches. Describe them, or load the Northwind demo from an incident’s Impact tab.',
+        'None described yet, so Clockwork cannot say which customers and contracts an incident touches. Describe them, or load the Northwind demo below.',
       open: 'Open services and customers',
       ready: (services: number, customers: number) =>
         `${plural(services, 'service', 'services')} and ${plural(customers, 'customer', 'customers')} described.`,

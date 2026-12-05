@@ -49,6 +49,8 @@ export interface IncidentSnapshot {
   readonly access: ProjectAccess;
   readonly stored: StoredCatalogue | null;
   readonly organizations: OrganizationsOnIncident;
+  /** True for an incident the demo seed made (F12, ADR-38). */
+  readonly demo?: boolean;
 }
 
 export interface IncidentReader {
@@ -92,6 +94,7 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
         access,
         stored,
         organizations,
+        demo: loaded.demo === true,
       };
     },
 

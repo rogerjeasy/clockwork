@@ -1,0 +1,79 @@
+{
+  "self": "https://example.atlassian.net/rest/api/3/project/search?maxResults=50&startAt=0&typeKey=service_desk&expand=issueTypes",
+  "maxResults": 50,
+  "startAt": 0,
+  "total": 3,
+  "isLast": true,
+  "values": [
+    {
+      "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+      "self": "https://example.atlassian.net/rest/api/3/project/10000",
+      "id": "10000",
+      "key": "INC",
+      "name": "Incidents",
+      "issueTypes": [
+        {
+          "self": "https://example.atlassian.net/rest/api/3/issuetype/10001",
+          "id": "10001",
+          "name": "[System] Service request",
+          "subtask": false,
+          "hierarchyLevel": 0
+        },
+        {
+          "self": "https://example.atlassian.net/rest/api/3/issuetype/10004",
+          "id": "10004",
+          "name": "[System] Incident",
+          "subtask": false,
+          "hierarchyLevel": 0
+        }
+      ],
+      "projectTypeKey": "service_desk",
+      "simplified": false,
+      "style": "classic",
+      "isPrivate": false,
+      "properties": {}
+    },
+    {
+      "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+      "self": "https://example.atlassian.net/rest/api/3/project/10010",
+      "id": "10010",
+      "key": "HR",
+      "name": "HR help",
+      "issueTypes": [
+        {
+          "self": "https://example.atlassian.net/rest/api/3/issuetype/10020",
+          "id": "10020",
+          "name": "Ask a question",
+          "subtask": false,
+          "hierarchyLevel": 0
+        }
+      ],
+      "projectTypeKey": "service_desk",
+      "simplified": true,
+      "style": "next-gen",
+      "isPrivate": false,
+      "properties": {}
+    },
+    {
+      "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+      "self": "https://example.atlassian.net/rest/api/3/project/10020",
+      "id": "10020",
+      "key": "ITOPS",
+      "name": "IT operations",
+      "issueTypes": [
+        {
+          "self": "https://example.atlassian.net/rest/api/3/issuetype/10030",
+          "id": "10030",
+          "name": "Incident",
+          "subtask": false,
+          "hierarchyLevel": 0
+        }
+      ],
+      "projectTypeKey": "service_desk",
+      "simplified": true,
+      "style": "next-gen",
+      "isPrivate": false,
+      "properties": {}
+    }
+  ]
+}

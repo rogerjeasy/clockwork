@@ -1,0 +1,42 @@
+{
+  "expand": "transitions",
+  "transitions": [
+    {
+      "id": "11",
+      "name": "Investigate",
+      "to": {
+        "self": "https://example.atlassian.net/rest/api/3/status/10003",
+        "name": "Work in progress",
+        "id": "10003",
+        "statusCategory": {
+          "id": 4,
+          "key": "indeterminate",
+          "colorName": "yellow",
+          "name": "In Progress"
+        }
+      },
+      "hasScreen": false,
+      "isGlobal": false,
+      "isInitial": false,
+      "isAvailable": true,
+      "isConditional": false,
+      "isLooped": false
+    },
+    {
+      "id": "761",
+      "name": "Resolve",
+      "to": {
+        "self": "https://example.atlassian.net/rest/api/3/status/10004",
+        "name": "Resolved",
+        "id": "10004",
+        "statusCategory": { "id": 3, "key": "done", "colorName": "green", "name": "Done" }
+      },
+      "hasScreen": true,
+      "isGlobal": false,
+      "isInitial": false,
+      "isAvailable": true,
+      "isConditional": false,
+      "isLooped": false
+    }
+  ]
+}

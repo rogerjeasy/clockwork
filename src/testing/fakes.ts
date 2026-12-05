@@ -50,6 +50,7 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
       requests: requestsOf(changes),
       head:
         changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
+      demo: changes.some((change) => change.kind === 'demo_marked'),
     };
   };
   return {

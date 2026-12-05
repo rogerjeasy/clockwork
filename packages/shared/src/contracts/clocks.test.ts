@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contracts } from './registry';
+import { contracts } from './all';
 import { SAMPLE_BOARD } from '../testing/sampleBoard';
 
 const KEY = '5f0c6a8e-3b7d-4c2a-9e1f-2d4b6a8c0e1f';

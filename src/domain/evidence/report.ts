@@ -51,11 +51,15 @@ export interface ReportInput {
   readonly zone: string;
   readonly nameOf: (accountId: string) => string;
   readonly context: TimelineContext;
+  /** True for an incident the demo seed created (F12): every surface says it is demo data. */
+  readonly demo?: boolean;
 }
 
 export interface EvidenceReport {
   readonly title: string;
   readonly issueKey: string;
+  /** Shown above everything else; set only for demo data (F12, ADR-38). */
+  readonly banner: string | null;
   /** When the record was generated, as UTC ISO-8601, for the file's own dates. */
   readonly generatedAt: string;
   readonly meta: readonly (readonly [string, string])[];
@@ -159,9 +163,11 @@ export function evidenceReport(input: ReportInput): EvidenceReport {
   const at = (iso: string) => formatDual(iso, input.zone);
   const { chain } = input;
   const headHash = chain.status === 'valid' ? chain.headHash : null;
+  const footer = headHash === null ? verification(chain) : R.footer(headHash);
   return {
     title: R.title(input.issue.key),
     issueKey: input.issue.key,
+    banner: input.demo === true ? R.demoBanner : null,
     generatedAt: input.generatedAt,
     meta: [
       [
@@ -191,6 +197,6 @@ export function evidenceReport(input: ReportInput): EvidenceReport {
       lines: entry.details.map((detail) => detailText(detail, input, at)),
       hash: entry.hash,
     })),
-    footer: headHash === null ? verification(chain) : R.footer(headHash),
+    footer: input.demo === true ? R.demoFooter(footer) : footer,
   };
 }

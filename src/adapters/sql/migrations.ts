@@ -104,6 +104,18 @@ export const MIGRATIONS: readonly Migration[] = [
       updated_at VARCHAR(32) NOT NULL
     )`,
   },
+  // The Northwind demo's job (F12, ADR-38): one row, its steps and what it
+  // created, written compare-and-set on `version` by the resolver and the
+  // seed consumer.
+  {
+    name: 'v007_seed_job',
+    statement: `CREATE TABLE IF NOT EXISTS seed_job (
+      id VARCHAR(64) NOT NULL PRIMARY KEY,
+      doc_json MEDIUMTEXT NOT NULL,
+      version INT NOT NULL,
+      updated_at VARCHAR(32) NOT NULL
+    )`,
+  },
 ];
 
 /** The part of `@forge/sql`'s migration runner this module uses. */
@@ -116,4 +128,24 @@ export interface MigrationRunnerLike {
 export function runMigrations(runner: MigrationRunnerLike): Promise<string[]> {
   for (const { name, statement } of MIGRATIONS) runner.enqueue(name, statement);
   return runner.run();
+}
+
+/**
+ * Runs the migrations once per process, before the first use of a table
+ * shipped in a minor version (the seed job, F12): the hourly trigger would
+ * otherwise apply it up to an hour after the deploy. A failure is retried on
+ * the next call.
+ */
+export function migrateOnce(runner: MigrationRunnerLike): () => Promise<void> {
+  let done: Promise<void> | null = null;
+  return () => {
+    done ??= runMigrations(runner).then(
+      () => undefined,
+      (error: unknown) => {
+        done = null;
+        throw error;
+      },
+    );
+    return done;
+  };
 }

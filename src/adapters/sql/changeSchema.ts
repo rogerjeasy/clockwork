@@ -222,6 +222,15 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
     pack: z.object({ id: text, coversSeq: z.int().nonnegative(), by: text, at: text }),
   }),
   z.object({
+    kind: z.literal('demo_marked'),
+    demo: z.object({
+      story: z.literal('northwind'),
+      role: z.enum(['live', 'history_major', 'history_minor']),
+      requestedBy: text,
+      at: text,
+    }),
+  }),
+  z.object({
     kind: z.literal('impact_services'),
     services: z.array(z.object({ id: text, name: text })),
     reason: text.nullable(),

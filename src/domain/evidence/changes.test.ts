@@ -164,6 +164,21 @@ describe('foldChanges', () => {
     expect(records).toEqual(foldChanges([]));
   });
 
+  it('keeps the demo mark out of the records: it says what the incident is, not what happened', () => {
+    const records = foldChanges([
+      {
+        kind: 'demo_marked',
+        demo: {
+          story: 'northwind',
+          role: 'live',
+          requestedBy: 'acc-admin',
+          at: '2026-12-05T10:00:00.000Z',
+        },
+      },
+    ]);
+    expect(records).toEqual(foldChanges([]));
+  });
+
   it('pauses and resumes every HIPAA notice together in one event each (164.412, ADR-41)', () => {
     const individuals = {
       ...pause,
@@ -214,6 +229,7 @@ describe('EVENT_TYPE', () => {
       approval_requested: 'approval.requested',
       approval_request_unposted: 'approval.request_unposted',
       pack_exported: 'evidence.pack_exported',
+      demo_marked: 'demo.marked',
     });
   });
 });

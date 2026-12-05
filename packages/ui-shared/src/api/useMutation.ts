@@ -1,8 +1,8 @@
-import type { ContractKey, Envelope, ErrorBody, InputOf, OutputOf } from '@clockwork/shared';
+import type { UiContractKey, Envelope, ErrorBody, InputOf, OutputOf } from '@clockwork/shared';
 import { useCallback, useState } from 'react';
 import { useClient } from '../platform/PlatformProvider';
 
-export interface Mutation<K extends ContractKey> {
+export interface Mutation<K extends UiContractKey> {
   /** Runs the callable; the caller supplies the idempotency key so a retry reuses it. */
   readonly run: (input: InputOf<K>) => Promise<Envelope<OutputOf<K>>>;
   readonly pending: boolean;
@@ -10,7 +10,7 @@ export interface Mutation<K extends ContractKey> {
 }
 
 /** Calls one mutating callable and tracks whether it is running and how it failed. */
-export function useMutation<K extends ContractKey>(key: K): Mutation<K> {
+export function useMutation<K extends UiContractKey>(key: K): Mutation<K> {
   const client = useClient();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ErrorBody | null>(null);

@@ -37,6 +37,8 @@ export interface LoadedIncident {
   readonly requests: readonly ApprovalRequestRecord[];
   /** Null for an incident with no events yet. */
   readonly head: ChainHead | null;
+  /** True for an incident the demo seed made (F12): every file from it says it is demo data. */
+  readonly demo?: boolean;
 }
 
 /**

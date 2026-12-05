@@ -105,7 +105,25 @@ export type RecordChange =
       /** The incident's evidence left Clockwork as a pack (F7 P4): who took the record, and when. */
       readonly kind: 'pack_exported';
       readonly pack: EvidencePackExport;
+    }
+  | {
+      /**
+       * The first event of an incident the demo seed created (F12, ADR-38): its
+       * whole record is demo data, in the chain itself, so taking a Jira label
+       * off can never make a fictional incident read as a real one.
+       */
+      readonly kind: 'demo_marked';
+      readonly demo: DemoMark;
     };
+
+/** Which demo incident this is, and who asked for the demo (F12). */
+export interface DemoMark {
+  readonly story: 'northwind';
+  readonly role: 'live' | 'history_major' | 'history_minor';
+  /** The Jira admin who loaded the demo. */
+  readonly requestedBy: string;
+  readonly at: string;
+}
 
 /** An evidence pack taken out of Clockwork (F7 P4), recorded once the pack is built. */
 export interface EvidencePackExport {
@@ -134,6 +152,7 @@ export const EVENT_TYPE = {
   approval_requested: 'approval.requested',
   approval_request_unposted: 'approval.request_unposted',
   pack_exported: 'evidence.pack_exported',
+  demo_marked: 'demo.marked',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -180,6 +199,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'approval_requested':
       case 'approval_request_unposted':
       case 'pack_exported':
+      case 'demo_marked':
         break;
     }
   }

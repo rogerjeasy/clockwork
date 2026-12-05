@@ -1,0 +1,1067 @@
+{
+  "seed": {
+    "none": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "status": "none",
+      "operation": null,
+      "requestedBy": null,
+      "requestedAt": null,
+      "finishedAt": null,
+      "project": null,
+      "steps": [],
+      "incidents": [],
+      "people": []
+    },
+    "queued": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "status": "queued",
+      "operation": "seed",
+      "requestedBy": "acc-admin",
+      "requestedAt": "2026-12-05T10:00:00.000Z",
+      "finishedAt": null,
+      "project": {
+        "key": "INC",
+        "name": "Incidents"
+      },
+      "steps": [
+        {
+          "id": "profile",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "catalogue",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "organizations",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "roles",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "live",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "history",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "record",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        }
+      ],
+      "incidents": [],
+      "people": [
+        {
+          "accountId": "acc-admin",
+          "displayName": "Ada Admin"
+        }
+      ]
+    },
+    "running": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "status": "running",
+      "operation": "seed",
+      "requestedBy": "acc-admin",
+      "requestedAt": "2026-12-05T10:00:00.000Z",
+      "finishedAt": null,
+      "project": {
+        "key": "INC",
+        "name": "Incidents"
+      },
+      "steps": [
+        {
+          "id": "profile",
+          "status": "done",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "catalogue",
+          "status": "done",
+          "note": null,
+          "count": 4,
+          "detail": null
+        },
+        {
+          "id": "organizations",
+          "status": "done",
+          "note": null,
+          "count": 12,
+          "detail": null
+        },
+        {
+          "id": "roles",
+          "status": "done",
+          "note": null,
+          "count": 3,
+          "detail": null
+        },
+        {
+          "id": "live",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "history",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "record",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        }
+      ],
+      "incidents": [],
+      "people": [
+        {
+          "accountId": "acc-admin",
+          "displayName": "Ada Admin"
+        }
+      ]
+    },
+    "done": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "status": "done",
+      "operation": "seed",
+      "requestedBy": "acc-admin",
+      "requestedAt": "2026-12-05T10:00:00.000Z",
+      "finishedAt": "2026-12-05T10:00:00.000Z",
+      "project": {
+        "key": "INC",
+        "name": "Incidents"
+      },
+      "steps": [
+        {
+          "id": "profile",
+          "status": "done",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "catalogue",
+          "status": "done",
+          "note": null,
+          "count": 4,
+          "detail": null
+        },
+        {
+          "id": "organizations",
+          "status": "done",
+          "note": null,
+          "count": 12,
+          "detail": null
+        },
+        {
+          "id": "roles",
+          "status": "done",
+          "note": null,
+          "count": 3,
+          "detail": null
+        },
+        {
+          "id": "live",
+          "status": "done",
+          "note": null,
+          "count": 1,
+          "detail": null
+        },
+        {
+          "id": "history",
+          "status": "done",
+          "note": null,
+          "count": 2,
+          "detail": null
+        },
+        {
+          "id": "record",
+          "status": "done",
+          "note": null,
+          "count": null,
+          "detail": null
+        }
+      ],
+      "incidents": [
+        {
+          "role": "live",
+          "key": "INC-51",
+          "id": "10051",
+          "present": true
+        },
+        {
+          "role": "history_major",
+          "key": "INC-52",
+          "id": "10052",
+          "present": true
+        },
+        {
+          "role": "history_minor",
+          "key": "INC-53",
+          "id": "10053",
+          "present": true
+        }
+      ],
+      "people": [
+        {
+          "accountId": "acc-admin",
+          "displayName": "Ada Admin"
+        }
+      ]
+    },
+    "attention": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "status": "attention",
+      "operation": "seed",
+      "requestedBy": "acc-admin",
+      "requestedAt": "2026-12-05T10:00:00.000Z",
+      "finishedAt": "2026-12-05T10:00:00.000Z",
+      "project": {
+        "key": "INC",
+        "name": "Incidents"
+      },
+      "steps": [
+        {
+          "id": "profile",
+          "status": "done",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "catalogue",
+          "status": "done",
+          "note": null,
+          "count": 4,
+          "detail": null
+        },
+        {
+          "id": "organizations",
+          "status": "attention",
+          "note": "no_service_desk",
+          "count": 0,
+          "detail": null
+        },
+        {
+          "id": "roles",
+          "status": "done",
+          "note": null,
+          "count": 3,
+          "detail": null
+        },
+        {
+          "id": "live",
+          "status": "done",
+          "note": null,
+          "count": 1,
+          "detail": null
+        },
+        {
+          "id": "history",
+          "status": "done",
+          "note": null,
+          "count": 2,
+          "detail": null
+        },
+        {
+          "id": "record",
+          "status": "attention",
+          "note": "not_connected",
+          "count": null,
+          "detail": null
+        }
+      ],
+      "incidents": [
+        {
+          "role": "live",
+          "key": "INC-51",
+          "id": "10051",
+          "present": true
+        },
+        {
+          "role": "history_major",
+          "key": "INC-52",
+          "id": "10052",
+          "present": true
+        },
+        {
+          "role": "history_minor",
+          "key": "INC-53",
+          "id": "10053",
+          "present": true
+        }
+      ],
+      "people": [
+        {
+          "accountId": "acc-admin",
+          "displayName": "Ada Admin"
+        }
+      ]
+    },
+    "failed": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "status": "failed",
+      "operation": "seed",
+      "requestedBy": "acc-admin",
+      "requestedAt": "2026-12-05T10:00:00.000Z",
+      "finishedAt": "2026-12-05T10:00:00.000Z",
+      "project": {
+        "key": "INC",
+        "name": "Incidents"
+      },
+      "steps": [
+        {
+          "id": "profile",
+          "status": "done",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "catalogue",
+          "status": "done",
+          "note": null,
+          "count": 4,
+          "detail": null
+        },
+        {
+          "id": "organizations",
+          "status": "done",
+          "note": null,
+          "count": 12,
+          "detail": null
+        },
+        {
+          "id": "roles",
+          "status": "done",
+          "note": null,
+          "count": 3,
+          "detail": null
+        },
+        {
+          "id": "live",
+          "status": "failed",
+          "note": "required_field",
+          "count": null,
+          "detail": "Impact is required. Urgency is required."
+        },
+        {
+          "id": "history",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        },
+        {
+          "id": "record",
+          "status": "pending",
+          "note": null,
+          "count": null,
+          "detail": null
+        }
+      ],
+      "incidents": [],
+      "people": [
+        {
+          "accountId": "acc-admin",
+          "displayName": "Ada Admin"
+        }
+      ]
+    },
+    "removed": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "status": "removed",
+      "operation": "remove",
+      "requestedBy": "acc-admin",
+      "requestedAt": "2026-12-05T10:00:00.000Z",
+      "finishedAt": "2026-12-05T10:00:00.000Z",
+      "project": {
+        "key": "INC",
+        "name": "Incidents"
+      },
+      "steps": [
+        {
+          "id": "issues",
+          "status": "done",
+          "note": null,
+          "count": 3,
+          "detail": null
+        },
+        {
+          "id": "records",
+          "status": "skipped",
+          "note": null,
+          "count": 0,
+          "detail": null
+        },
+        {
+          "id": "organizations",
+          "status": "done",
+          "note": null,
+          "count": 12,
+          "detail": null
+        },
+        {
+          "id": "catalogue",
+          "status": "done",
+          "note": null,
+          "count": 4,
+          "detail": null
+        },
+        {
+          "id": "roles",
+          "status": "done",
+          "note": null,
+          "count": 1,
+          "detail": null
+        }
+      ],
+      "incidents": [
+        {
+          "role": "live",
+          "key": "INC-51",
+          "id": "10051",
+          "present": false
+        },
+        {
+          "role": "history_major",
+          "key": "INC-52",
+          "id": "10052",
+          "present": false
+        },
+        {
+          "role": "history_minor",
+          "key": "INC-53",
+          "id": "10053",
+          "present": false
+        }
+      ],
+      "people": [
+        {
+          "accountId": "acc-admin",
+          "displayName": "Ada Admin"
+        }
+      ]
+    }
+  },
+  "setup": {
+    "noProject": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "profile": {
+        "status": "missing",
+        "entities": [],
+        "readiness": [],
+        "changed": null
+      },
+      "roles": [
+        {
+          "role": "compliance",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "legal",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "dpo",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "account",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "executive",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "auditor",
+          "holding": "nobody",
+          "mapped": 0
+        }
+      ],
+      "catalogue": null,
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null
+        }
+      ],
+      "site": {
+        "projects": "read",
+        "incidentProjects": []
+      }
+    },
+    "project": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "profile": {
+        "status": "missing",
+        "entities": [],
+        "readiness": [],
+        "changed": null
+      },
+      "roles": [
+        {
+          "role": "compliance",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "legal",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "dpo",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "account",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "executive",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "auditor",
+          "holding": "nobody",
+          "mapped": 0
+        }
+      ],
+      "catalogue": null,
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null
+        }
+      ],
+      "site": {
+        "projects": "read",
+        "incidentProjects": [
+          {
+            "key": "INC",
+            "id": "10000",
+            "name": "Incidents",
+            "issueTypeId": "10004"
+          }
+        ]
+      }
+    },
+    "unavailable": {
+      "generatedAt": "2026-12-05T10:00:00.000Z",
+      "profile": {
+        "status": "missing",
+        "entities": [],
+        "readiness": [],
+        "changed": null
+      },
+      "roles": [
+        {
+          "role": "compliance",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "legal",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "dpo",
+          "holding": "project_admins",
+          "mapped": 0
+        },
+        {
+          "role": "account",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "executive",
+          "holding": "nobody",
+          "mapped": 0
+        },
+        {
+          "role": "auditor",
+          "holding": "nobody",
+          "mapped": 0
+        }
+      ],
+      "catalogue": null,
+      "regimes": [
+        {
+          "id": "eu-dora",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2025-01-17",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-nis2",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2024-10-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "eu-gdpr",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR",
+          "version": "2026.10",
+          "jurisdiction": "EU",
+          "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-sec-8k",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC",
+          "version": "2026.10",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-fca-pra",
+          "name": "UK FCA and PRA operational incident reporting",
+          "shortName": "FCA/PRA",
+          "version": "2027.03",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2027-03-18",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-nydfs-500-17c",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2023-12-01",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-hipaa",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2009-09-23",
+          "effectiveTo": null
+        },
+        {
+          "id": "us-circia",
+          "name": "US CIRCIA covered cyber incident and ransom payment reports",
+          "shortName": "CIRCIA",
+          "version": "2026.12",
+          "jurisdiction": "US",
+          "effectiveFrom": "2022-03-15",
+          "effectiveTo": null,
+          "pending": true
+        },
+        {
+          "id": "uk-nis-oes",
+          "name": "UK NIS Regulations: operator of essential services incident notification",
+          "shortName": "UK NIS OES",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-nis-rdsp",
+          "name": "UK NIS Regulations: relevant digital service provider incident notification",
+          "shortName": "UK NIS RDSP",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2018-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "ca-osfi",
+          "name": "OSFI technology and cyber security incident reporting",
+          "shortName": "OSFI",
+          "version": "2026.12",
+          "jurisdiction": "CA",
+          "effectiveFrom": "2021-08-13",
+          "effectiveTo": null
+        },
+        {
+          "id": "sg-mas",
+          "name": "MAS technology risk management incident notification",
+          "shortName": "MAS",
+          "version": "2026.12",
+          "jurisdiction": "SG",
+          "effectiveFrom": "2024-05-10",
+          "effectiveTo": null
+        },
+        {
+          "id": "in-cert-in",
+          "name": "CERT-In cyber incident reporting",
+          "shortName": "CERT-In",
+          "version": "2026.12",
+          "jurisdiction": "IN",
+          "effectiveFrom": "2022-06-27",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-soci",
+          "name": "SOCI Act cyber security incident reporting",
+          "shortName": "SOCI",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2022-07-08",
+          "effectiveTo": null
+        },
+        {
+          "id": "au-ransomware",
+          "name": "Cyber Security Act ransomware payment reporting",
+          "shortName": "AU Ransom",
+          "version": "2026.12",
+          "jurisdiction": "AU",
+          "effectiveFrom": "2025-05-29",
+          "effectiveTo": null
+        }
+      ],
+      "site": {
+        "projects": "unavailable",
+        "incidentProjects": []
+      }
+    }
+  }
+}

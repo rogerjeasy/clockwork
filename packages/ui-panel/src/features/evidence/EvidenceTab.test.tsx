@@ -41,6 +41,8 @@ describe('issue panel: the Evidence tab (DESIGN.md S8)', () => {
 
   it('lists every event oldest first, with when, what, who and its hash', async () => {
     const { region } = await openEvidence();
+    // The region is there while the record loads; the list follows it.
+    await within(region).findByRole('list', { name: C.region });
     const items = entries(region);
     expect(items).toHaveLength(EVIDENCE.full.entries.length);
     const decision = items[2];
@@ -208,6 +210,14 @@ describe('issue panel: the Evidence tab (DESIGN.md S8)', () => {
   it('offers no export to someone who may only read the record', async () => {
     const { region } = await openEvidence({ ...EVIDENCE.full, can: { exportPack: false } });
     expect(within(region).queryByRole('button', { name: C.pack.button })).not.toBeInTheDocument();
+  });
+
+  it('says a Northwind demo incident is demo data, not a legal record (F12)', async () => {
+    const { region } = await openEvidence({
+      ...EVIDENCE.full,
+      demo: { requestedBy: 'acc-ana', at: EVIDENCE.full.generatedAt },
+    });
+    expect(within(region).getByText(C.demo.body)).toBeVisible();
   });
 
   it('links the Confluence record once it is up to date (F7 C7)', async () => {

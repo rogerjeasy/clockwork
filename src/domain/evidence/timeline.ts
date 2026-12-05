@@ -310,6 +310,16 @@ function describe(change: RecordChange, context: TimelineContext): Described {
         title: C.title.pack,
         details: [text(C.detail.covers, C.covers(change.pack.coversSeq))],
       };
+    case 'demo_marked':
+      return {
+        category: 'other',
+        title: C.title.demo,
+        details: [
+          text(C.detail.demoRole, C.demoRole[change.demo.role]),
+          people(C.detail.requestedBy, [change.demo.requestedBy]),
+          text(C.detail.note, C.detail.demoNote),
+        ],
+      };
   }
 }
 

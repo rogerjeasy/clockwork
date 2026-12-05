@@ -231,6 +231,7 @@ describe('ConfluenceAdapter pages (F7 C3)', () => {
       decisions: [],
       timeline: [],
       footer: 'Nothing recorded yet.',
+      banner: null,
     };
     const adf = recordPageAdf(report);
     const { confluence, requestConfluence } = adapter(

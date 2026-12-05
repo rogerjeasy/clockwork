@@ -1,9 +1,9 @@
-import type { ContractKey, ErrorBody, InputOf, OutputOf } from '@clockwork/shared';
+import type { UiContractKey, ErrorBody, InputOf, OutputOf } from '@clockwork/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useClient } from '../platform/PlatformProvider';
 import { useQuery, type Query } from './useQuery';
 
-export interface LiveView<K extends ContractKey> {
+export interface LiveView<K extends UiContractKey> {
   /** The first load, for the loading, error and no-access states. */
   readonly query: Query<OutputOf<K>>;
   /** The newest view: an action's answer or a refresh, else the first load; null while loading. */
@@ -23,7 +23,7 @@ export interface LiveView<K extends ContractKey> {
  * screen while a newer one is fetched, and a view older than the one shown is
  * dropped, whatever order answers arrive in.
  */
-export function useLiveView<K extends ContractKey>(
+export function useLiveView<K extends UiContractKey>(
   key: K,
   input: InputOf<K>,
   liveVersion: number,

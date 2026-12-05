@@ -29,22 +29,19 @@ import {
 import { getRoles, getSetup, saveRoles } from './v2/settings';
 import { grantRecordAccess } from './v1/record';
 import { listRegimes } from './v1/regimes';
+import { createIncidentProject, getSeed, removeSeed, startSeed } from './v1/seed';
 import { getRegime } from './v2/regimes';
 import { exportEvidencePack, getEvidence, syncEvidenceRecord, verifyEvidence } from './v1/evidence';
 import { getWall } from './v1/wall';
+import type { contracts } from './all';
 import { getPortfolio } from './v1/portfolio';
-import {
-  agentClassificationStatus,
-  agentDraftNotification,
-  agentEvidencePack,
-  agentImpactSummary,
-  agentWhatChanged,
-  explainAgentRegime,
-  listAgentObligations,
-} from './v1/agent';
 
-/** Every callable, keyed by its versioned name. UI and backend both import this map. */
-export const contracts = {
+/**
+ * The callables a Custom UI surface invokes. The UI client validates answers
+ * against this map, so the Rovo and MCP schemas, which no surface calls, stay
+ * out of the UI bundles.
+ */
+export const uiContracts = {
   [getBoard.key]: getBoard,
   [recordDecision.key]: recordDecision,
   [pauseClock.key]: pauseClock,
@@ -69,6 +66,10 @@ export const contracts = {
   [getRoles.key]: getRoles,
   [saveRoles.key]: saveRoles,
   [grantRecordAccess.key]: grantRecordAccess,
+  [getSeed.key]: getSeed,
+  [startSeed.key]: startSeed,
+  [removeSeed.key]: removeSeed,
+  [createIncidentProject.key]: createIncidentProject,
   [searchPrincipals.key]: searchPrincipals,
   [getProfile.key]: getProfile,
   [reviewProfile.key]: reviewProfile,
@@ -85,13 +86,6 @@ export const contracts = {
   [exportEvidencePack.key]: exportEvidencePack,
   [syncEvidenceRecord.key]: syncEvidenceRecord,
   [getPortfolio.key]: getPortfolio,
-  [listAgentObligations.key]: listAgentObligations,
-  [explainAgentRegime.key]: explainAgentRegime,
-  [agentClassificationStatus.key]: agentClassificationStatus,
-  [agentImpactSummary.key]: agentImpactSummary,
-  [agentWhatChanged.key]: agentWhatChanged,
-  [agentDraftNotification.key]: agentDraftNotification,
-  [agentEvidencePack.key]: agentEvidencePack,
 } as const;
 
 export type Contracts = typeof contracts;
@@ -116,9 +110,15 @@ export type AdminContractKey =
   | 'v2.roles.get'
   | 'v2.roles.save'
   | 'v1.roles.searchPrincipals'
-  | 'v1.record.grantAccess';
+  | 'v1.record.grantAccess'
+  | 'v1.seed.get'
+  | 'v1.seed.start'
+  | 'v1.seed.remove'
+  | 'v1.setup.createIncidentProject';
 /** The Rovo actions and MCP tools (F8, F9): each its own function, called with the action invocation shape. */
 export type AgentContractKey = Extract<ContractKey, `v1.agent.${string}`>;
+/** The callables a Custom UI surface may invoke. */
+export type UiContractKey = keyof typeof uiContracts;
 /** The issue panel's resolver serves the rest. */
 export type PanelContractKey = Exclude<
   ContractKey,

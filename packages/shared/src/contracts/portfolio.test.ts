@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLOCKWORK_LABELS } from '../labels';
-import { contracts } from './registry';
+import { contracts } from './all';
 
 const get = contracts['v1.portfolio.get'];
 

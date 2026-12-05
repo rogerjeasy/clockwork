@@ -13,6 +13,7 @@ export {
   EVIDENCE,
   IMPACTS,
   PORTFOLIO,
+  SEED,
   SETTINGS,
   WALLS,
 } from './fixtures';
