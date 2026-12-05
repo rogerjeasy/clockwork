@@ -38,6 +38,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-11-14T03:55:00.000Z",
+        "drill": false,
         "decisions": [],
         "obligations": [
           {
@@ -421,6 +422,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "drill": false,
         "decisions": [
           {
             "regimeId": "eu-dora",
@@ -798,6 +800,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-11-11T08:30:00.000Z",
+        "drill": false,
         "decisions": [
           {
             "regimeId": "eu-dora",
@@ -969,6 +972,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-10-20T10:00:00.000Z",
+        "drill": false,
         "decisions": [],
         "obligations": [
           {
@@ -1403,6 +1407,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-11-14T03:55:00.000Z",
+        "drill": false,
         "decisions": [],
         "obligations": [
           {
@@ -1786,6 +1791,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "drill": false,
         "decisions": [
           {
             "regimeId": "eu-dora",
@@ -2163,6 +2169,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-11-11T08:30:00.000Z",
+        "drill": false,
         "decisions": [
           {
             "regimeId": "eu-dora",
@@ -2334,6 +2341,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-10-20T10:00:00.000Z",
+        "drill": false,
         "decisions": [],
         "obligations": [
           {
@@ -2857,6 +2865,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-11-14T03:55:00.000Z",
+        "drill": false,
         "decisions": [],
         "obligations": [
           {
@@ -3240,6 +3249,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "drill": false,
         "decisions": [
           {
             "regimeId": "eu-dora",
@@ -3617,6 +3627,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-11-11T08:30:00.000Z",
+        "drill": false,
         "decisions": [
           {
             "regimeId": "eu-dora",
@@ -3788,6 +3799,7 @@
           "name": "Incidents"
         },
         "awarenessAt": "2026-10-20T10:00:00.000Z",
+        "drill": false,
         "decisions": [],
         "obligations": [
           {

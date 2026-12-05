@@ -33,6 +33,7 @@ const pageSchema = z.object({
         created: z.string(),
         project: z.object({ key: z.string().min(1), name: z.string().min(1) }),
         assignee: z.object({ accountId: z.string() }).nullable().optional(),
+        labels: z.array(z.string()).optional(),
       }),
     }),
   ),
@@ -79,7 +80,7 @@ export function createIncidentSearchAdapter(deps: IncidentSearchAdapterDeps): In
     do {
       const request = {
         jql,
-        fields: ['summary', 'created', 'project', 'assignee'],
+        fields: ['summary', 'created', 'project', 'assignee', 'labels'],
         maxResults: Math.min(PAGE_SIZE, limit - found.length),
         ...(typeof nextPageToken === 'string' && { nextPageToken }),
       };
@@ -98,6 +99,7 @@ export function createIncidentSearchAdapter(deps: IncidentSearchAdapterDeps): In
           projectName: issue.fields.project.name,
           createdAt,
           assignee: issue.fields.assignee?.accountId ?? null,
+          labels: issue.fields.labels ?? [],
         });
       }
       nextPageToken = page.nextPageToken;

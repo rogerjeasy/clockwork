@@ -44,6 +44,7 @@ import { createImpactService } from '../services/impact/impactService';
 
 // Composition root for the issue panel: dependencies are built once per
 // function instance and injected, so nothing below this file touches Forge directly.
+// The Rovo actions (handlers/agent.ts) read through the same services.
 const logger = createLogger();
 const http = { logger };
 const asUser = (
@@ -53,10 +54,10 @@ const asUser = (
 const nowIso = () => new Date().toISOString();
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 
-const jira = createJiraRestAdapter({ requestJira: asUser, http });
+export const jira = createJiraRestAdapter({ requestJira: asUser, http });
 const sqlClient = createForgeSqlClient(sql);
 const roleMapping = createSqlRoleMappingStore({ client: sqlClient, sha256 });
-const access = createCachedAccess(
+export const access = createCachedAccess(
   createJiraAccessAdapter({
     requestJira: asUser,
     // ARCHITECTURE.md §15: who is in a mapped project role or group, which a caller may not read.
@@ -71,14 +72,14 @@ const recordQueue = createRecordQueue({
 });
 const recordState = createSqlRecordStateStore({ client: sqlClient, now: nowIso });
 // Every change that lands schedules the incident's Confluence record (F7 C4).
-const incidents = withRecordSync(
+export const incidents = withRecordSync(
   createSqlIncidentStore({ client: sqlClient, sha256 }),
   recordQueue,
   logger,
 );
-const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
+export const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
 const events = createBoardEvents({ publish, logger });
-const catalogue = createSqlCatalogueStore({ client: sqlClient, sha256 });
+export const catalogue = createSqlCatalogueStore({ client: sqlClient, sha256 });
 const organizations = createOrganizationsAdapter({
   requestJira: asUser,
   http,
@@ -86,7 +87,7 @@ const organizations = createOrganizationsAdapter({
   // The Organizations field id is site configuration; an hour keeps a panel open to one request.
   fieldTtlMs: 60 * 60_000,
 });
-const classification = createClassifyService({
+export const classification = createClassifyService({
   jira,
   incidents,
   profiles,
@@ -98,7 +99,7 @@ const classification = createClassifyService({
   sha256,
   events,
 });
-const clocks = createClockService({
+export const clocks = createClockService({
   jira,
   incidents,
   profiles,
@@ -112,7 +113,7 @@ const clocks = createClockService({
   sha256,
   events,
 });
-const impact = createImpactService({
+export const impact = createImpactService({
   jira,
   incidents,
   profiles,
@@ -130,7 +131,7 @@ const impact = createImpactService({
 const PRODUCER = 'Clockwork for Jira Service Management';
 const noticeRenderer = createNoticePdf({ producer: PRODUCER });
 
-const drafts = createDraftService({
+export const drafts = createDraftService({
   jira,
   incidents,
   profiles,
@@ -151,7 +152,7 @@ const drafts = createDraftService({
   }),
 });
 
-const evidence = createEvidenceService({
+export const evidence = createEvidenceService({
   jira,
   incidents,
   profiles,

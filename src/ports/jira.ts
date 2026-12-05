@@ -14,6 +14,8 @@ export interface JiraIssue {
    * where it was not read. Clockwork then keeps no Confluence record (F7 C10).
    */
   readonly secured?: boolean | undefined;
+  /** The issue's Jira labels; absent where they were not read. */
+  readonly labels?: readonly string[] | undefined;
 }
 
 /** A Jira user as shown on the board. */

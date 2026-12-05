@@ -1,0 +1,194 @@
+import { randomUUID } from 'node:crypto';
+import { contracts, parseAgentObligationId, type ObligationTargetInput } from '@clockwork/shared';
+import api from '@forge/api';
+import { z } from 'zod';
+import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
+import type { JiraRequest } from '../adapters/jira/request';
+import { createViewerAdapter } from '../adapters/jira/viewerAdapter';
+import { allows, type Capability } from '../domain/access/policy';
+import { BUILTIN_REGIMES } from '../domain/rules/builtin';
+import { createActionFactory } from '../platform/actionInvocation';
+import { createAuthorizer, type Policy } from '../platform/capabilities';
+import { createHandlerFactory } from '../platform/defineHandler';
+import { ValidationError } from '../platform/errors';
+import { createLogger } from '../platform/logger';
+import type { RequestContext } from '../platform/requestContext';
+import {
+  createAgentService,
+  type AgentIssue,
+  type NoticeTarget,
+} from '../services/agent/agentService';
+import { AGENT_COPY } from '../services/agent/copy';
+import { createRegimeLibrary } from '../services/regimes/regimeLibrary';
+import { createWallService } from '../services/wall/wallService';
+import {
+  access,
+  catalogue,
+  classification,
+  clocks,
+  drafts,
+  evidence,
+  impact,
+  incidents,
+  jira,
+  profiles,
+} from './panel';
+
+// Composition root for the Rovo agent's actions and the MCP server's tools
+// (F8, F9, ADR-37). They read through the panel's services, as the invoking
+// user, so an answer can never say what the panel would not show that user.
+const logger = createLogger();
+const http = { logger };
+const asUser: JiraRequest = (path, init) => api.asUser().requestJira(path, init);
+const nowIso = () => new Date().toISOString();
+
+const agent = createAgentService({
+  clocks,
+  wall: createWallService({
+    search: createIncidentSearchAdapter({ requestJira: asUser, http }),
+    incidents,
+    profiles,
+    catalogue,
+    jira,
+    regimes: BUILTIN_REGIMES,
+    now: nowIso,
+  }),
+  classification,
+  impact,
+  drafts,
+  evidence,
+  library: createRegimeLibrary({ regimes: BUILTIN_REGIMES, profiles, now: nowIso }),
+  viewer: createViewerAdapter({ requestJira: asUser, http }),
+  regimes: BUILTIN_REGIMES,
+  now: nowIso,
+});
+
+const projectScope = z.object({ projectKey: z.string() });
+
+/** The role policy the panel enforces, for the incident's project. */
+const byRole =
+  (capability: Capability): Policy =>
+  async (caller, scope) => {
+    const { projectKey } = projectScope.parse(scope);
+    return allows(capability, await access.forProject({ accountId: caller.accountId, projectKey }));
+  };
+const allow = () => Promise.resolve(true);
+const deny = () => Promise.resolve(false);
+
+const defineAction = createActionFactory(
+  createHandlerFactory({
+    logger,
+    authorizer: createAuthorizer({
+      // Enforced by Jira: the incident is read as the user in scope, and the
+      // wall searches as the user (F4.4 D4).
+      'incident.view': allow,
+      // The Regime Library is open to everyone on the site (F1.1 P1).
+      'settings.view': allow,
+      // The services check each obligation's own regime as well (F5 D6).
+      'draft.view': byRole('draft.view'),
+      'evidence.view': byRole('evidence.view'),
+      // Every action reads; none decides, edits, approves or files (ADR-37).
+      'decision.record': deny,
+      'clock.pauseExtend': deny,
+      'obligation.addManual': deny,
+      'submission.record': deny,
+      'profile.useDemo': deny,
+      'impact.edit': deny,
+      'facts.enter': deny,
+      'draft.edit': deny,
+      'draft.approve': deny,
+      'evidence.export': deny,
+      'settings.manage': deny,
+      'profile.edit': deny,
+      'catalogue.edit': deny,
+    }),
+    newRequestId: randomUUID,
+    now: () => performance.now(),
+  }),
+);
+
+/**
+ * api.md step 4: the incident key comes from the model, so the incident is
+ * read as the caller before anything uses it. Jira answers 404 for an
+ * incident they cannot browse, which the handler reports as NOT_FOUND.
+ */
+async function incidentOf(key: string) {
+  const issue = await jira.getIssue(key);
+  const found: AgentIssue = { key: issue.key, summary: issue.summary, labels: issue.labels };
+  return { issue: found, projectKey: issue.projectKey };
+}
+
+/** The incident a payload names, else the one the user is viewing. */
+async function named(ctx: RequestContext, key: string | undefined) {
+  const chosen = key ?? ctx.currentIssue();
+  if (chosen === null) throw new ValidationError(AGENT_COPY.errors.noIncident);
+  return await incidentOf(chosen);
+}
+
+/** A notice by its id (which names its incident) or by the kind of notice. */
+async function noticeScope(ctx: RequestContext, input: ObligationTargetInput) {
+  const parsed =
+    input.obligationId === undefined ? null : parseAgentObligationId(input.obligationId);
+  const incident = await named(ctx, parsed?.issueKey ?? input.incidentKey);
+  const target: NoticeTarget = parsed
+    ? { obligationKey: parsed.obligationKey }
+    : { kind: input.kind ?? '', regimeRef: input.regimeId };
+  return { ...incident, target };
+}
+
+const incidentScope = (ctx: RequestContext, input: { readonly incidentKey?: string | undefined }) =>
+  named(ctx, input.incidentKey);
+
+export const listObligations = defineAction({
+  contract: contracts['v1.agent.listObligations'],
+  capability: 'incident.view',
+  // Unlike the others, no key means every incident, even with one in view.
+  scope: async (_ctx, input) =>
+    input.incidentKey === undefined ? { issue: null } : await incidentOf(input.incidentKey),
+  run: ({ scope, caller }) => agent.listObligations(caller.accountId, scope.issue),
+});
+
+export const explainRegime = defineAction({
+  contract: contracts['v1.agent.explainRegime'],
+  capability: 'settings.view',
+  scope: async (_ctx, input) => ({
+    incident: input.incidentKey === undefined ? null : await incidentOf(input.incidentKey),
+  }),
+  run: ({ scope, caller, input }) =>
+    agent.explainRegime(caller.accountId, input.regimeId, scope.incident?.issue ?? null),
+});
+
+export const classificationStatus = defineAction({
+  contract: contracts['v1.agent.classificationStatus'],
+  capability: 'incident.view',
+  scope: incidentScope,
+  run: ({ scope, caller }) => agent.classificationStatus(caller.accountId, scope.issue),
+});
+
+export const impactSummary = defineAction({
+  contract: contracts['v1.agent.impactSummary'],
+  capability: 'incident.view',
+  scope: incidentScope,
+  run: ({ scope, caller }) => agent.impactSummary(caller.accountId, scope.issue),
+});
+
+export const whatChanged = defineAction({
+  contract: contracts['v1.agent.whatChanged'],
+  capability: 'draft.view',
+  scope: noticeScope,
+  run: ({ scope, caller }) => agent.whatChanged(caller.accountId, scope.issue, scope.target),
+});
+
+export const draftNotification = defineAction({
+  contract: contracts['v1.agent.draftNotification'],
+  capability: 'draft.view',
+  scope: noticeScope,
+  run: ({ scope, caller }) => agent.draftNotification(caller.accountId, scope.issue, scope.target),
+});
+
+export const evidencePack = defineAction({
+  contract: contracts['v1.agent.evidencePack'],
+  capability: 'evidence.view',
+  scope: incidentScope,
+  run: ({ scope, caller }) => agent.evidencePack(caller.accountId, scope.issue),
+});

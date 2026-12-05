@@ -85,6 +85,16 @@ const dora = (view: Awaited<ReturnType<ReturnType<typeof setup>['service']['get'
   view.incidents[0]?.obligations.find((o) => o.key === 'northwind-payments:eu-dora:initial');
 
 describe('WallService.get (F4.4)', () => {
+  it('marks an incident Drill Mode created, by its Jira label', async () => {
+    const drill = { ...incident(10050, 'INC-50'), labels: ['clockwork-drill'] };
+    const { service } = setup({ found: [drill, incident(10042, 'INC-412')] });
+    const view = await service.get(null);
+    expect(view.incidents.map((i) => [i.issueKey, i.drill])).toEqual([
+      ['INC-50', true],
+      ['INC-412', false],
+    ]);
+  });
+
   it('shows each incident Jira found for the caller, with its open obligations', async () => {
     const { service, record } = setup();
     await record(incident(10042, 'INC-412'), decision('major'));

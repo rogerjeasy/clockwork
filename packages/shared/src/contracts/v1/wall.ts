@@ -41,6 +41,8 @@ export const wallIncidentSchema = z.object({
   summary: z.string().max(1000),
   project: z.object({ key: id, name: shortText }),
   awarenessAt: utcInstantSchema,
+  /** Created by Drill Mode (Jira label `clockwork-drill`). Added after v1 shipped. */
+  drill: z.boolean().optional(),
   /**
    * The latest decision per regime and set of legal entities, negative outcomes
    * included ("NIS2: Not a significant incident"), oldest first.

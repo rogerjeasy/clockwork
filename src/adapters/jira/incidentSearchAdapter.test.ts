@@ -38,6 +38,7 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
         projectName: 'Incidents',
         createdAt: '2026-11-15T08:00:00.000Z',
         assignee: 'acc-priya',
+        labels: ['clockwork-drill'],
       },
       {
         id: '10042',
@@ -47,6 +48,7 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
         projectName: 'Incidents',
         createdAt: '2026-11-14T04:44:00.000Z',
         assignee: null,
+        labels: [],
       },
     ]);
     expect(requestJira.mock.calls[0]?.[0].value).toBe(route`/rest/api/3/issuetype`.value);
@@ -54,7 +56,7 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
     expect(requestJira.mock.calls[1]?.[1]?.method).toBe('POST');
     expect(bodyOf(requestJira.mock.calls[1])).toEqual({
       jql: 'issuetype in (10004, 10020) AND created >= "2026-08-16" ORDER BY created DESC',
-      fields: ['summary', 'created', 'project', 'assignee'],
+      fields: ['summary', 'created', 'project', 'assignee', 'labels'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[2])).toMatchObject({ nextPageToken: 'page-2' });
@@ -139,7 +141,7 @@ describe('IncidentSearchAdapter.incidentsByIds', () => {
     await expect(search.incidentsByIds(ids)).resolves.toHaveLength(2);
     expect(bodyOf(requestJira.mock.calls[0])).toEqual({
       jql: `id in (${ids.slice(0, 100).join(', ')})`,
-      fields: ['summary', 'created', 'project', 'assignee'],
+      fields: ['summary', 'created', 'project', 'assignee', 'labels'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[1])).toMatchObject({ jql: 'id in (10100)' });

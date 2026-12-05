@@ -1,0 +1,227 @@
+import {
+  DISCLAIMER,
+  type BoardObligation,
+  type ClassificationAnswer,
+  type DraftAnswer,
+  type EvidenceAnswer,
+  type ImpactAnswer,
+  type RegimeAnswer,
+  type WhatChangedAnswer,
+} from '@clockwork/shared';
+import type { Regime } from '@clockwork/shared/rules';
+import { allows } from '../../domain/access/policy';
+import { NotFoundError } from '../../platform/errors';
+import type { JiraIssue } from '../../ports/jira';
+import type { ViewerPort } from '../../ports/viewer';
+import type { ClassifyService } from '../classify/classifyService';
+import type { ClockService } from '../clocks/clockService';
+import type { DraftService } from '../drafts/draftService';
+import type { EvidenceService } from '../evidence/evidenceService';
+import type { ImpactService } from '../impact/impactService';
+import type { RegimeLibrary } from '../regimes/regimeLibrary';
+import type { WallService } from '../wall/wallService';
+import { classificationNextAction, factsSummary, regimeStanding } from './classification';
+import { AGENT_COPY } from './copy';
+import { evidenceFacts, evidenceNextAction } from './evidence';
+import { impactFacts, impactNextAction } from './impact';
+import { listObligations, type ObligationLists } from './lists';
+import {
+  changeFacts,
+  changesNextAction,
+  draftFacts,
+  draftNextAction,
+  resolveNotice,
+} from './notices';
+import { boardNaming } from './obligations';
+import { createPresenter, rolesAdmittedBy, type Presenter } from './present';
+import { findRegime, regimeFacts } from './regime';
+
+export interface AgentServiceDeps {
+  readonly clocks: Pick<ClockService, 'getBoard'>;
+  readonly wall: WallService;
+  readonly classification: Pick<ClassifyService, 'get'>;
+  readonly impact: Pick<ImpactService, 'get'>;
+  readonly drafts: Pick<DraftService, 'get' | 'changes'>;
+  readonly evidence: Pick<EvidenceService, 'get' | 'verify'>;
+  readonly library: Pick<RegimeLibrary, 'get'>;
+  readonly viewer: ViewerPort;
+  readonly regimes: readonly Regime[];
+  readonly now: () => string;
+}
+
+/** The incident an answer is about, as the handler read it as the caller. */
+export type AgentIssue = Pick<JiraIssue, 'key' | 'summary' | 'labels'>;
+
+/** Which notice: its key from an obligation id, or the kind (and regime) of notice. */
+export type NoticeTarget =
+  | { readonly obligationKey: string }
+  | { readonly kind: string; readonly regimeRef?: string | undefined };
+
+/**
+ * The Rovo agent's and MCP tools' answers (F8, F9). Each reads the same
+ * services as the incident panel and the pages, so the agent can never say
+ * what the UI would not, and none of them changes anything.
+ */
+export interface AgentService extends ObligationLists {
+  explainRegime(
+    accountId: string,
+    regimeRef: string,
+    issue: AgentIssue | null,
+  ): Promise<RegimeAnswer>;
+  classificationStatus(accountId: string, issue: AgentIssue): Promise<ClassificationAnswer>;
+  impactSummary(accountId: string, issue: AgentIssue): Promise<ImpactAnswer>;
+  whatChanged(
+    accountId: string,
+    issue: AgentIssue,
+    target: NoticeTarget,
+  ): Promise<WhatChangedAnswer>;
+  draftNotification(
+    accountId: string,
+    issue: AgentIssue,
+    target: NoticeTarget,
+  ): Promise<DraftAnswer>;
+  evidencePack(accountId: string, issue: AgentIssue): Promise<EvidenceAnswer>;
+}
+
+const DISCLAIMER_TEXT = `${DISCLAIMER} ${AGENT_COPY.disclaimerSuffix}`;
+
+export function createAgentService(deps: AgentServiceDeps): AgentService {
+  const presenter = () => createPresenter(deps.viewer, deps.now());
+
+  /** The board and the notice on it a target names. */
+  async function notice(accountId: string, issue: AgentIssue, target: NoticeTarget) {
+    const board = await deps.clocks.getBoard(issue.key, accountId);
+    const found: BoardObligation | undefined =
+      'obligationKey' in target
+        ? board.obligations.find((o) => o.key === target.obligationKey)
+        : resolveNotice(issue.key, board.obligations, target, deps.regimes);
+    if (!found) {
+      throw new NotFoundError(AGENT_COPY.errors.unknownObligation(issue.key));
+    }
+    return { board, obligation: found, naming: boardNaming(board) };
+  }
+
+  async function standing(p: Presenter, accountId: string, regime: Regime, issue: AgentIssue) {
+    const view = await deps.classification.get(issue.key, accountId);
+    const own = view.regimes.find((r) => r.regimeId === regime.id);
+    return {
+      answer: { incident: p.incident(issue), standing: own ? regimeStanding(p, view, own) : null },
+      // About this regime when it applies to the incident; else what the incident needs next.
+      next: classificationNextAction(own ? { ...view, regimes: [own] } : view),
+    };
+  }
+
+  return {
+    ...listObligations(deps, presenter),
+
+    async explainRegime(accountId, regimeRef, issue) {
+      const regime = findRegime(deps.regimes, regimeRef);
+      if (!regime) {
+        const known = deps.regimes.map((r) => `${r.short_name} (${r.id})`).join(', ');
+        throw new NotFoundError(AGENT_COPY.errors.unknownRegime(regimeRef, known));
+      }
+      const [p, got] = await Promise.all([presenter(), deps.library.get(regime.id)]);
+      const incident = issue && (await standing(p, accountId, regime, issue));
+      const next = incident?.next ?? {
+        action: AGENT_COPY.next.checkIncidents(regime.short_name),
+        owner: AGENT_COPY.owner.anyOf(
+          rolesAdmittedBy((f) => allows('decision.record', f, regime.trigger.decision_kind)),
+        ),
+        where: AGENT_COPY.where.wall,
+      };
+      const notes = got.profile ? [] : [AGENT_COPY.notes.noProfile];
+      return {
+        ...p.base(next, notes, incident?.answer.incident.drill),
+        ...regimeFacts(got),
+        incident: incident?.answer ?? null,
+        disclaimer: DISCLAIMER_TEXT,
+      };
+    },
+
+    async classificationStatus(accountId, issue) {
+      const [p, view] = await Promise.all([
+        presenter(),
+        deps.classification.get(issue.key, accountId),
+      ]);
+      const incident = p.incident(issue);
+      const notes = view.regimes.length === 0 ? [AGENT_COPY.notes.noProfile] : [];
+      return {
+        ...p.base(classificationNextAction(view), notes, incident.drill),
+        incident,
+        regimes: view.regimes.map((regime) => regimeStanding(p, view, regime)),
+        facts: factsSummary(view),
+        disclaimer: DISCLAIMER_TEXT,
+      };
+    },
+
+    async impactSummary(accountId, issue) {
+      const [p, view] = await Promise.all([presenter(), deps.impact.get(issue.key, accountId)]);
+      const incident = p.incident(issue);
+      const notes = view.impact ? [] : [AGENT_COPY.notes.noProfile];
+      return {
+        ...p.base(impactNextAction(view), notes, incident.drill),
+        incident,
+        ...impactFacts(p, view),
+      };
+    },
+
+    async whatChanged(accountId, issue, target) {
+      const [p, found] = await Promise.all([presenter(), notice(accountId, issue, target)]);
+      const { obligation, naming } = found;
+      const changes = await deps.drafts.changes(issue.key, accountId, obligation.key);
+      const facts = changeFacts(p, issue.key, changes, obligation);
+      const notes = [
+        ...(facts.since === null ? [AGENT_COPY.notes.noBaseline] : []),
+        ...(facts.currentVersion === null ? [AGENT_COPY.notes.notSaved] : []),
+      ];
+      const incident = p.incident(issue);
+      return {
+        ...p.base(
+          changesNextAction(p, issue.key, facts, obligation, deps.regimes, naming),
+          notes,
+          incident.drill,
+        ),
+        incident,
+        ...facts,
+      };
+    },
+
+    async draftNotification(accountId, issue, target) {
+      const [p, found] = await Promise.all([presenter(), notice(accountId, issue, target)]);
+      const { obligation, naming } = found;
+      // Reads the Drafts tab's view: the service refuses a notice the caller may not draft.
+      const view = await deps.drafts.get(issue.key, accountId, obligation.key);
+      const selected = view.selected;
+      if (!selected) throw new NotFoundError(AGENT_COPY.errors.unknownObligation(issue.key));
+      const facts = draftFacts(p, issue.key, view, selected, obligation, naming);
+      const notes = [
+        ...(facts.saved === null ? [AGENT_COPY.notes.notSaved] : []),
+        AGENT_COPY.notes.nothingSaved,
+      ];
+      const incident = p.incident(issue);
+      return {
+        ...p.base(
+          draftNextAction(p, issue.key, facts, obligation, deps.regimes, naming),
+          notes,
+          incident.drill,
+        ),
+        incident,
+        ...facts,
+      };
+    },
+
+    async evidencePack(accountId, issue) {
+      const [p, view, check] = await Promise.all([
+        presenter(),
+        deps.evidence.get(issue.key, accountId),
+        deps.evidence.verify(issue.key, accountId),
+      ]);
+      const incident = p.incident(issue);
+      return {
+        ...p.base(evidenceNextAction(issue.key, check), [], incident.drill),
+        incident,
+        ...evidenceFacts(p, issue.key, view, check),
+      };
+    },
+  };
+}

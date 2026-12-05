@@ -8,6 +8,7 @@ import { maskFindings, scanForRedaction } from '../../domain/drafts/redaction';
 import type { DraftVersion } from '../../domain/drafts/draft';
 import { fillReport } from '../../domain/drafts/fill';
 import { latestDraft } from '../../domain/drafts/stored';
+import { filedBaseline } from '../../domain/drafts/filedBaseline';
 import { contentHash, diffFields } from '../../domain/drafts/versions';
 import { evaluate } from '../../domain/evaluate';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
@@ -39,6 +40,7 @@ import {
   requestComment,
   requestable,
 } from './approvalRequest';
+import { noticeChanges, type NoticeChanges } from './changes';
 import { selectedView, wireValue } from './draftView';
 import { exportable, exportDocument, noticeFile, type Notice } from './noticeFile';
 import { draftSourcesFor } from './sources';
@@ -62,6 +64,8 @@ export interface DraftService {
     accountId: string,
     input: InputOf<'v1.drafts.compare'>,
   ): Promise<OutputOf<'v1.drafts.compare'>>;
+  /** What changed in a notice since filed text, for the agent (F8); reads only. */
+  changes(issueKey: string, accountId: string, obligationKey: string): Promise<NoticeChanges>;
   /** Approves the latest saved version in one role, as evidence (F6 A1–A4). */
   approve(
     issueKey: string,
@@ -322,6 +326,25 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
           after: wireValue(change.after),
         })),
       };
+    },
+
+    async changes(issueKey, accountId, obligationKey) {
+      const snapshot = await reader.read(issueKey, accountId);
+      const notice = noticeOf(snapshot, obligationKey);
+      const { fields, versions } = composed(snapshot, notice);
+      const baseline = filedBaseline(
+        notice.obligation,
+        obligationsOf(snapshot),
+        snapshot.records.submissions,
+        snapshot.drafts,
+      );
+      // The earlier notice's text goes only to someone who may read that notice too.
+      if (baseline && !mayDraft(snapshot, baseline.obligation)) throw new PermissionError();
+      return noticeChanges({
+        fields,
+        baseline,
+        currentVersion: versions.at(-1)?.version ?? null,
+      });
     },
 
     approve(issueKey, accountId, input) {

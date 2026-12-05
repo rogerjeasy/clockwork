@@ -16,8 +16,12 @@ export interface HandlerRequest {
 export interface HandlerDefinition<C extends Contract<string, z.ZodType, z.ZodType>, S> {
   readonly contract: C;
   readonly capability: Capability;
-  /** Derives the resources this call acts on from the context, never from the payload. */
-  readonly scope: (context: RequestContext) => S;
+  /**
+   * Derives the resources this call acts on from the context. Only an action
+   * whose payload names an incident reads it from the input, and then checks
+   * the caller can see it as the user before it is used (docs/standards/api.md, step 4).
+   */
+  readonly scope: (context: RequestContext, input: z.output<C['input']>) => S | Promise<S>;
   readonly run: (args: {
     input: z.output<C['input']>;
     scope: S;
@@ -87,7 +91,7 @@ export function createHandlerFactory(deps: HandlerDeps) {
         if (payloadTooLarge(payload)) throw new ValidationError('The request is too large.');
         const input = contract.input.safeParse(payload ?? {});
         if (!input.success) throw new ValidationError(undefined, { cause: input.error });
-        const scope = definition.scope(ctx);
+        const scope = await definition.scope(ctx, input.data as z.output<C['input']>);
         issueKey = issueKeyOf(scope);
         if (!(await deps.authorizer.can(definition.capability, caller, scope)))
           throw new PermissionError();

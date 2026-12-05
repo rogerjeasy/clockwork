@@ -1,4 +1,9 @@
-import type { WallIncident, WallObligation, WallView } from '@clockwork/shared';
+import {
+  DRILL_LABEL,
+  type WallIncident,
+  type WallObligation,
+  type WallView,
+} from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { approvalProgress } from '../../domain/drafts/approvals';
 import { evaluate } from '../../domain/evaluate';
@@ -84,6 +89,7 @@ export function createWallService(deps: WallDeps): WallService {
       summary: incident.summary,
       project: { key: incident.projectKey, name: incident.projectName },
       awarenessAt: incident.createdAt,
+      drill: incident.labels?.includes(DRILL_LABEL) ?? false,
       decisions: decisionsOf(loaded),
       obligations: evaluation.obligations
         .filter(

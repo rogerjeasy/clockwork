@@ -1,0 +1,13 @@
+{
+  "baseUrl": "https://your-domain.atlassian.net/",
+  "buildDate": "2026-11-26T22:20:59.000+0000",
+  "buildNumber": 100300,
+  "deploymentType": "Cloud",
+  "displayUrl": "https://your-domain.atlassian.net",
+  "scmInfo": "1f51473f5c7b75c1a69a0090f4832cdc5053702a",
+  "serverTime": "2026-12-05T13:10:09.000+0000",
+  "serverTimeZone": "Etc/UTC",
+  "serverTitle": "Jira",
+  "version": "1001.0.0-SNAPSHOT",
+  "versionNumbers": [1001, 0, 0]
+}
