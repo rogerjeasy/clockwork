@@ -563,6 +563,55 @@ describe('SqlIncidentStore.loadMany', () => {
   });
 });
 
+describe('SqlIncidentStore.loadReports (F11)', () => {
+  const row = (issueId: string, seq: number) => ({
+    issue_id: issueId,
+    seq: String(seq),
+    type: 'decision.recorded',
+    payload_json: canonicalJson(decision),
+    hash: String(seq).repeat(64).slice(0, 64),
+  });
+  const REPORT_TYPES = [
+    'decision.recorded',
+    'clock.paused',
+    'clock.resumed',
+    'clock.extended',
+    'obligation.added',
+    'obligation.submitted',
+    'draft.approved',
+    'draft.approval_withdrawn',
+    'approval.requested',
+    'approval.request_unposted',
+  ];
+
+  it('reads only the events a report folds, never a saved notice’s text, in the order asked', async () => {
+    const { client, calls } = scripted([row('10042', 1), row('10050', 1)]);
+    const [first, second, third] = await store(client).loadReports(['10042', '10050', '10077']);
+    expect(first?.records.decisions).toEqual([record]);
+    expect(second?.records.decisions).toEqual([record]);
+    expect(third).toEqual({
+      records: expect.objectContaining({ decisions: [] }) as unknown,
+      approvals: [],
+      requests: [],
+    });
+    expect(calls).toEqual([
+      {
+        query: `SELECT issue_id, seq, type, payload_json, hash FROM incident_event WHERE issue_id IN (?, ?, ?) AND type IN (${REPORT_TYPES.map(() => '?').join(', ')}) ORDER BY issue_id, seq`,
+        params: ['10042', '10050', '10077', ...REPORT_TYPES],
+      },
+    ]);
+    expect(calls[0]?.params).not.toContain('draft.saved');
+  });
+
+  it('reads in chunks of 50 incidents, and asks nothing for none', async () => {
+    const ids = Array.from({ length: 60 }, (_, i) => String(10_000 + i));
+    const { client, calls } = scripted([], []);
+    await expect(store(client).loadReports(ids)).resolves.toHaveLength(60);
+    expect(calls.map((call) => call.params.length - REPORT_TYPES.length)).toEqual([50, 10]);
+    expect(await store(scripted().client).loadReports([])).toEqual([]);
+  });
+});
+
 describe('SqlIncidentStore.activeSince', () => {
   it('lists incidents with events since an instant, most recently active first', async () => {
     const { client, calls } = scripted([{ issue_id: '10043' }, { issue_id: '10042' }]);

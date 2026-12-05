@@ -36,7 +36,7 @@ describe('JiraRestAdapter.getIssue', () => {
       secured: false,
     });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
-      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate,security`
+      route`/rest/api/3/issue/${'INC-7'}?fields=summary,created,project,resolutiondate,security,status`
         .value,
     );
   });
@@ -49,6 +49,16 @@ describe('JiraRestAdapter.getIssue', () => {
       }),
     );
     await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ secured: true });
+  });
+
+  it('says whether the incident sits in a Done status (F11 soft guard)', async () => {
+    const status = (key: string) => ({ name: 'Any', statusCategory: { id: 3, key } });
+    const { adapter } = adapterReturning(
+      jsonResponse(200, { ...created, fields: { ...created.fields, status: status('done') } }),
+      jsonResponse(200, { ...created, fields: { ...created.fields, status: status('new') } }),
+    );
+    await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ done: true });
+    await expect(adapter.getIssue('INC-7')).resolves.toMatchObject({ done: false });
   });
 
   it('reads when the incident was resolved, in UTC, so its duration stops there', async () => {

@@ -24,3 +24,4 @@ export * from './v1/catalogue';
 export * from './v1/regimes';
 export * from './v2/regimes';
 export * from './v1/evidence';
+export * from './v1/portfolio';

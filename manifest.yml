@@ -38,6 +38,9 @@ modules:
           route: catalogue
         - title: Regime library
           route: regimes
+        # F11: figures across incidents for Compliance, Executives and Auditors (ADR-40).
+        - title: Portfolio
+          route: portfolio
   # Jira settings → Apps (F1.1 P1): Setup and role mapping, for Jira admins, as
   # tabs on one page, because the page Manage apps opens as "Get started" and
   # "Configure" cannot have subpages.
@@ -50,6 +53,17 @@ modules:
       icon: resource:icons;clock.svg
       useAsGetStarted: true
       useAsConfig: true
+  # The workflow guard (F11, ADR-40): an admin adds it to the transitions into a
+  # Done status. It blocks closing an incident while Clockwork obligations are
+  # open, and lets the transition through whenever Clockwork cannot read its data.
+  jira:workflowValidator:
+    - key: cw-no-close-with-open-obligations
+      name: Clockwork – no open regulatory obligations
+      description: Blocks moving an incident to a Done status while Clockwork regulatory obligations are still open.
+      function: validator-obligations
+      projectTypes:
+        - company-managed
+        - team-managed
   # Forge SQL: the evidence log and the entity profile. Adding it forced a major version.
   sql:
     - key: main
@@ -85,6 +99,8 @@ modules:
       handler: handlers/pages.handler
     - key: resolver-admin
       handler: handlers/admin.handler
+    - key: validator-obligations
+      handler: handlers/validator.run
     - key: migrations
       handler: handlers/migrations.run
     - key: tick

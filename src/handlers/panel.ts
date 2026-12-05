@@ -205,6 +205,8 @@ const defineHandler = createHandlerFactory({
     'catalogue.edit': () => Promise.resolve(false),
     'evidence.view': byRole('evidence.view'),
     'evidence.export': byRole('evidence.export'),
+    // Across incidents, on the global page (F11).
+    'portfolio.view': () => Promise.resolve(false),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),

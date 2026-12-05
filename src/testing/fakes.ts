@@ -63,6 +63,14 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
     loadMany(issueIds) {
       return Promise.resolve(issueIds.map(loaded));
     },
+    loadReports(issueIds) {
+      return Promise.resolve(
+        issueIds.map((issueId) => {
+          const { records, approvals, requests } = loaded(issueId);
+          return { records, approvals, requests };
+        }),
+      );
+    },
     chain(issueId) {
       // Hashed for real, as the SQL store writes them, so verification can be tested end to end.
       let last: EvidenceEvent | null = null;

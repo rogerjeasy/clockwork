@@ -294,5 +294,11 @@ export const boardSchema = z.object({
       evidence: z.boolean().optional(),
     }),
   }),
+  /**
+   * Present when the incident sits in a Done status while obligations that
+   * keep it from closing are still open (F11 soft guard): closing it in Jira
+   * stops no clock. Added after v1 shipped.
+   */
+  closedWithOpen: z.object({ open: z.int().positive() }).optional(),
 });
 export type Board = z.infer<typeof boardSchema>;

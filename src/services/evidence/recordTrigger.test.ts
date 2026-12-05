@@ -59,6 +59,7 @@ describe('withRecordSync (F7 C4)', () => {
     await expect(store.load('10412')).resolves.toMatchObject({ head: { seq: 1 } });
     await expect(store.chain('10412')).resolves.toHaveLength(1);
     await expect(store.loadMany(['10412'])).resolves.toHaveLength(1);
+    await expect(store.loadReports(['10412'])).resolves.toHaveLength(1);
     await expect(store.findApplied('k1')).resolves.toMatchObject({ issueId: '10412' });
     await expect(store.activeSince('2026-01-01T00:00:00.000Z', 5)).resolves.toEqual(['10412']);
   });

@@ -19,7 +19,8 @@ export type Capability =
   | 'profile.edit'
   | 'catalogue.edit'
   | 'evidence.view'
-  | 'evidence.export';
+  | 'evidence.export'
+  | 'portfolio.view';
 
 /** What the access check knows about a caller on one project. */
 export interface AccessFacts {
@@ -69,6 +70,10 @@ const ANY_SUBMITTER: readonly Role[] = [
 // The evidence record and its pack go to those who answer to a supervisor or
 // audit them (DESIGN.md §4, F7 V1); the Account Owner keeps the customer notices.
 const EVIDENCE_READERS: readonly Role[] = ['compliance', 'legal', 'dpo', 'executive', 'auditor'];
+
+// The portfolio reports how the organisation meets its deadlines (F11, ADR-40):
+// to those who own compliance, answer to the board or audit it.
+const PORTFOLIO_READERS: readonly Role[] = ['compliance', 'executive', 'auditor'];
 
 const holdsAny = (facts: AccessFacts, roles: readonly Role[]) =>
   facts.roles.some((role) => roles.includes(role));
@@ -125,6 +130,9 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
     case 'evidence.view':
     case 'evidence.export':
       return holdsAny(facts, EVIDENCE_READERS);
+    case 'portfolio.view':
+      // Jira admins too: they set Clockwork up and check that it works.
+      return facts.jiraAdmin || holdsAny(facts, PORTFOLIO_READERS);
     case 'catalogue.edit':
       // Site-wide like the profile: services are compliance work, customers and
       // their contract clauses the Account Owner's (F1.2 C2).

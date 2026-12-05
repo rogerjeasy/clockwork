@@ -6,4 +6,13 @@ export {
   type FakePlatformOptions,
 } from './fakePlatform';
 export { renderWithPlatform } from './render';
-export { BOARDS, CLASSIFY, DRAFTS, EVIDENCE, IMPACTS, SETTINGS, WALLS } from './fixtures';
+export {
+  BOARDS,
+  CLASSIFY,
+  DRAFTS,
+  EVIDENCE,
+  IMPACTS,
+  PORTFOLIO,
+  SETTINGS,
+  WALLS,
+} from './fixtures';

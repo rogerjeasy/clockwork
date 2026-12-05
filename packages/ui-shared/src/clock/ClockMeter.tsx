@@ -52,6 +52,30 @@ const segment = cssMap({
 
 const track = cssMap({ root: { width: '100%', minWidth: '0' } });
 
+/**
+ * Ten token-coloured segments, `filled` of them in the tone: the one bar for a
+ * clock's elapsed time and for a share on the portfolio (F11). Decorative: the
+ * caller states the value in words or through its own accessible role.
+ */
+export function SegmentBar(props: { filled: number; tone: Tone }) {
+  return (
+    <Inline space="space.025">
+      {Array.from({ length: SEGMENTS }, (_, index) => (
+        <Box
+          key={index}
+          xcss={cx(segment.root, index < props.filled ? segment[props.tone] : segment.empty)}
+        />
+      ))}
+    </Inline>
+  );
+}
+
+/** How many of the ten segments a share of a whole fills: none for nothing, at least one for anything. */
+export function shareSegments(part: number, whole: number): number {
+  if (part <= 0 || whole <= 0) return 0;
+  return Math.max(1, Math.min(SEGMENTS, Math.round((part / whole) * SEGMENTS)));
+}
+
 /** How much of a clock has elapsed, in the state's colour. */
 export function ClockProgress(props: {
   startedAt: string;
@@ -71,14 +95,7 @@ export function ClockProgress(props: {
       aria-valuenow={(filled / SEGMENTS) * 100}
       aria-valuetext={COPY.progress((filled / SEGMENTS) * 100)}
     >
-      <Inline space="space.025">
-        {Array.from({ length: SEGMENTS }, (_, index) => (
-          <Box
-            key={index}
-            xcss={cx(segment.root, index < filled ? segment[props.tone] : segment.empty)}
-          />
-        ))}
-      </Inline>
+      <SegmentBar filled={filled} tone={props.tone} />
     </Box>
   );
 }

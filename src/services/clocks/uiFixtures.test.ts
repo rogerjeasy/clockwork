@@ -60,6 +60,8 @@ async function board(options: {
   readonly profile?: boolean | EntityProfile;
   readonly access?: ProjectAccess;
   readonly names?: 'forbidden';
+  /** The incident sits in a Done status (F11 soft guard). */
+  readonly done?: boolean;
 }): Promise<Board> {
   let now = options.awarenessAt;
   let ids = 0;
@@ -78,7 +80,13 @@ async function board(options: {
     });
   const clocks = createClockService({
     jira: fakeJira(
-      { id: '10412', key: 'INC-412', projectKey: 'INC', createdAt: options.awarenessAt },
+      {
+        id: '10412',
+        key: 'INC-412',
+        projectKey: 'INC',
+        createdAt: options.awarenessAt,
+        ...(options.done === true && { done: true }),
+      },
       options.names ?? PEOPLE,
     ),
     incidents,
@@ -248,6 +256,13 @@ async function generate(): Promise<Record<string, Board>> {
           '2026-11-18T23:00:00.000Z',
         ),
       ],
+    }),
+    // Moved to Resolved in Jira with DORA filed and the rest still owed (F11).
+    resolvedOpen: await board({
+      awarenessAt,
+      now: '2026-11-14T06:10:00.000Z',
+      steps: [...NORTHWIND_DECISIONS, APPROVED_NOTICE, fileInitial(true)],
+      done: true,
     }),
   };
 }

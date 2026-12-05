@@ -12,11 +12,14 @@ const NO_ACCESS: ReadonlySet<ErrorCode> = new Set(['UNAUTHENTICATED', 'PERMISSIO
 export function QueryBoundary<T>(props: {
   query: Query<T>;
   loading?: ReactNode;
+  /** Who grants access to this screen, when it is more than Jira's own permissions. */
+  noAccessBody?: string;
   children: (data: T) => ReactNode;
 }) {
   const { query } = props;
   if (query.status === 'loading') return props.loading ?? <LoadingSkeleton />;
   if (query.status === 'success') return props.children(query.data);
-  if (NO_ACCESS.has(query.error.code)) return <NoAccess />;
+  if (NO_ACCESS.has(query.error.code))
+    return <NoAccess {...(props.noAccessBody !== undefined && { body: props.noAccessBody })} />;
   return <ErrorState error={query.error} onRetry={query.retry} />;
 }

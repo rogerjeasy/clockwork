@@ -25,7 +25,11 @@ const styles = cssMap({
 });
 
 /** The incident's key as a link to it, with its summary. */
-export function IncidentCell({ incident }: { incident: WallRow['incident'] }) {
+export function IncidentCell({
+  incident,
+}: {
+  incident: Pick<WallRow['incident'], 'issueKey' | 'summary'>;
+}) {
   const platform = usePlatform();
   const { siteUrl } = usePlatformContext();
   const path = `/browse/${incident.issueKey}`;

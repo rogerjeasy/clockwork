@@ -1,0 +1,36 @@
+{
+  "self": "https://example.atlassian.net/rest/api/3/project/search?expand=issueTypes&maxResults=50&startAt=0",
+  "maxResults": 50,
+  "startAt": 0,
+  "total": 3,
+  "isLast": true,
+  "values": [
+    {
+      "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+      "id": "10000",
+      "key": "INC",
+      "name": "Incidents",
+      "projectTypeKey": "service_desk",
+      "issueTypes": [
+        { "id": "10004", "name": "[System] Incident", "subtask": false },
+        { "id": "10005", "name": "[System] Service request", "subtask": false }
+      ]
+    },
+    {
+      "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+      "id": "10001",
+      "key": "HR",
+      "name": "People",
+      "projectTypeKey": "business",
+      "issueTypes": [{ "id": "10001", "name": "Task", "subtask": false }]
+    },
+    {
+      "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+      "id": "10002",
+      "key": "OPS",
+      "name": "Operations",
+      "projectTypeKey": "software",
+      "issueTypes": [{ "id": "10020", "name": "Incident", "subtask": false }]
+    }
+  ]
+}
