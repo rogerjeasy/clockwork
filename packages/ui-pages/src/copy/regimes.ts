@@ -24,6 +24,9 @@ export const REGIMES_COPY = {
   here: {
     applies: (entities: readonly string[]) => `Applies to ${list(entities)}`,
     upcoming: (entities: readonly string[], date: string) => `From ${date} for ${list(entities)}`,
+    /** A regime awaiting its rule-making (ADR-41): no date to give yet. */
+    pending: (entities: readonly string[]) =>
+      `Once its final rule takes effect, for ${list(entities)}`,
     none: 'Does not apply to your entities',
     noProfile: 'No entity profile yet',
   },
@@ -63,6 +66,7 @@ export const REGIMES_COPY = {
       roles.length === 0 ? 'No approval required' : `Approved by ${list(roles)}`,
     when: (outcomes: readonly string[]) => `Required when the outcome is ${list(outcomes)}`,
     whenNotifiable: 'Required whenever a notice is owed',
+    only: (condition: string) => `Only for an entity where: ${condition}`,
   },
   clock: {
     hours: (n: number) => plural(n, 'hour', 'hours'),
@@ -72,6 +76,8 @@ export const REGIMES_COPY = {
     months: (n: number) => plural(n, 'month', 'months'),
     awareness: 'from awareness of the incident',
     decision: 'from the decision',
+    /** HIPAA's annual log, 45 CFR 164.408(c). */
+    yearEnd: 'after the end of the calendar year of discovery',
     statedTime: (event: string) => `from the time stated in the decision: ${event}`,
     submission: (notice: string) => `from filing the ${notice}`,
     at: (time: string) => `, due at ${time} in the regulator’s time zone`,

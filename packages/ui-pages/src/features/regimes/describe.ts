@@ -100,20 +100,32 @@ export function describeClock(clock: RegimeClock, regime: Regime): string {
         : unit === 'business_days'
           ? C.clock.businessDays(amount, CALENDAR_LABELS[calendar ?? 'weekends'])
           : C.clock.months(amount);
-  const { anchor } = clock;
-  const stated = regime.trigger.event_time;
-  const from =
-    anchor.event === 'awareness'
-      ? C.clock.awareness
-      : anchor.event === 'decision'
-        ? stated
-          ? C.clock.statedTime(lowerFirst(stated.label))
-          : C.clock.decision
-        : C.clock.submission(
-            regime.obligations.find((o) => o.kind === anchor.of)?.label.toLowerCase() ?? anchor.of,
-          );
   const at = clock.due_time_of_day === undefined ? '' : C.clock.at(clock.due_time_of_day);
-  return `${span} ${from}${at}`;
+  return `${span} ${clockFrom(clock, regime)}${at}`;
+}
+
+/** What a clock counts from, in words: an anchor, a dated event, or the year's end (ADR-41). */
+function clockFrom(clock: RegimeClock, regime: Regime): string {
+  const { anchor } = clock;
+  if (clock.count_from === 'year_end') return C.clock.yearEnd;
+  if (anchor.event === 'awareness') return C.clock.awareness;
+  if (anchor.event === 'decision') {
+    const stated = regime.trigger.event_time;
+    return stated ? C.clock.statedTime(lowerFirst(stated.label)) : C.clock.decision;
+  }
+  return C.clock.submission(
+    regime.obligations.find((o) => o.kind === anchor.of)?.label.toLowerCase() ?? anchor.of,
+  );
+}
+
+/** The entities a notice is limited to, when the rule scopes it by entity facts (ADR-41). */
+export function appliesOnly(obligation: RegimeObligation): string | null {
+  if (obligation.applies_to === undefined) return null;
+  return C.notice.only(
+    describePredicate(obligation.applies_to)
+      .map((line) => line.text)
+      .join(' '),
+  );
 }
 
 /** Notes that qualify a clock: a backstop, a soft target, a pause. */

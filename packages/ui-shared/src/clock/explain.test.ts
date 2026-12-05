@@ -262,4 +262,37 @@ describe('explainObligation', () => {
       'The deadline 2026-11-14 05:44 GMT (05:44 UTC) had passed unmet before the obligation was downgraded',
     ]);
   });
+  it('counts from the end of the calendar year (45 CFR 164.408(c))', () => {
+    const annual: BoardObligation = {
+      ...base,
+      clocks: [
+        {
+          ...base.clocks[0]!,
+          label: '60 days after the end of the calendar year',
+          anchor: { event: 'awareness', at: '2026-06-10T14:00:00.000Z' },
+          fromYearEnd: true,
+          steps: [
+            {
+              kind: 'set_time_of_day',
+              date: '2026-12-31',
+              time: '23:59:59',
+              zone: 'America/New_York',
+              at: '2027-01-01T04:59:59.000Z',
+            },
+            {
+              kind: 'add_calendar_days',
+              days: 60,
+              zone: 'America/New_York',
+              at: '2027-03-02T04:59:59.000Z',
+            },
+          ],
+        },
+      ],
+    };
+    const lines = texts(explainObligation({ ...annual, decision: null }, { ...ctx, zone: 'UTC' }));
+    expect(lines.slice(2, 4)).toEqual([
+      'End of the calendar year in America/New_York, Thu 2026-12-31 → 2027-01-01 04:59 UTC',
+      '+ 60 calendar days in America/New_York → 2027-03-02 04:59 UTC',
+    ]);
+  });
 });

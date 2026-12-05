@@ -89,6 +89,13 @@ const clockSchema = z.object({
   status: z.enum(['governing', 'superseded', 'awaiting_anchor', 'lapsed']),
   backstop: z.boolean(),
   mode: z.enum(['hard', 'soft']),
+  /** Counted from the end of the anchor's calendar year (45 CFR 164.408(c)). Added after v1 shipped. */
+  fromYearEnd: z.boolean().optional(),
+  /**
+   * How long a pause on an oral law-enforcement statement lasts at most
+   * (45 CFR 164.412(b)); present only where the rule sets it. Added after v1 shipped.
+   */
+  oralPauseLimitDays: z.int().positive().max(365).optional(),
   citation: citationSchema,
 });
 export type BoardClock = z.infer<typeof clockSchema>;
@@ -183,7 +190,16 @@ export const boardObligationSchema = z.object({
       })
       .nullable(),
     pausedMs: z.number().nonnegative(),
-    activePause: z.object({ pausedAt: utcInstantSchema, reason: shortText }).nullable(),
+    activePause: z
+      .object({
+        pausedAt: utcInstantSchema,
+        reason: shortText,
+        /** The law-enforcement statement it rests on (ADR-41). Added after v1 shipped. */
+        statement: z.enum(['oral', 'written']).optional(),
+        /** When it ends by itself; null when only a resume ends it. Added after v1 shipped. */
+        endsAt: utcInstantSchema.nullable().optional(),
+      })
+      .nullable(),
   }),
   relief: z
     .object({
@@ -273,6 +289,11 @@ export const boardSchema = z.object({
         effectiveFrom: shortText,
         entityIds: z.array(id),
         reason: z.enum(['not_in_force', 'not_modelled']),
+        /**
+         * Awaiting its rule-making (ADR-41): no start date is set yet and
+         * `effectiveFrom` is the enactment. Added after v1 shipped.
+         */
+        pending: z.boolean().optional(),
       }),
     )
     .max(50),

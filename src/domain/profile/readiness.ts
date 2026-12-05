@@ -1,5 +1,5 @@
 import type { Entity, Regime } from '@clockwork/shared/rules';
-import { applicability } from '../evaluate';
+import { applicability, obligationsOf } from '../evaluate';
 
 // Readiness (PRODUCT F1, F1.1 P10): what the profile makes Clockwork do for an
 // entity, and what it still lacks to do it. Evaluated with the same
@@ -16,18 +16,27 @@ export interface EntityReadiness {
   /** Regimes in force for the entity whose clocks Clockwork runs. */
   readonly applies: readonly string[];
   /** Regimes that apply but start no clocks yet: not in force, or not modelled. */
-  readonly upcoming: readonly { readonly regimeId: string; readonly effectiveFrom: string }[];
+  readonly upcoming: readonly {
+    readonly regimeId: string;
+    readonly effectiveFrom: string;
+    /** Awaiting its rule-making (ADR-41): `effectiveFrom` is the enactment. */
+    readonly pending?: boolean;
+  }[];
   /** The regulators the applying regimes report to, and whether the entity names each. */
   readonly regulators: readonly (RegulatorSlot & { readonly set: boolean })[];
   /** Keys of the regulators still to name; a notice to them has no addressee. */
   readonly missing: readonly string[];
 }
 
-/** The regulators these regimes' obligations report to, each key once, in rule order. */
-export function regulatorSlots(regimes: readonly Regime[]): RegulatorSlot[] {
+/**
+ * The regulators these regimes' obligations report to, each key once, in rule
+ * order; with an entity, only the obligations that fall on it (ADR-41).
+ */
+export function regulatorSlots(regimes: readonly Regime[], entity?: Entity): RegulatorSlot[] {
   const slots = new Map<string, string[]>();
   for (const regime of regimes) {
-    for (const obligation of regime.obligations) {
+    const obligations = entity ? obligationsOf(regime, entity) : regime.obligations;
+    for (const obligation of obligations) {
       if (!('regulator' in obligation.counterpart)) continue;
       const ids = slots.get(obligation.counterpart.regulator) ?? [];
       if (!ids.includes(regime.id)) ids.push(regime.id);
@@ -44,15 +53,19 @@ export function entityReadiness(
   now: string,
 ): EntityReadiness {
   const applying: Regime[] = [];
-  const upcoming: { regimeId: string; effectiveFrom: string }[] = [];
+  const upcoming: { regimeId: string; effectiveFrom: string; pending?: boolean }[] = [];
   for (const regime of regimes) {
     const status = applicability(regime, entity, now);
     if (status === 'in_force') applying.push(regime);
     else if (status !== 'out_of_scope') {
-      upcoming.push({ regimeId: regime.id, effectiveFrom: regime.effective_from });
+      upcoming.push({
+        regimeId: regime.id,
+        effectiveFrom: regime.effective_from,
+        ...(regime.pending && { pending: true }),
+      });
     }
   }
-  const regulators = regulatorSlots(applying).map((slot) => ({
+  const regulators = regulatorSlots(applying, entity).map((slot) => ({
     ...slot,
     set: Object.hasOwn(entity.regulators, slot.key),
   }));

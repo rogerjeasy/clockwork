@@ -137,6 +137,55 @@ describe('timelineEntry', () => {
     expect(entry.details).toEqual([{ kind: 'text', label: 'Decision', text: 'Materiality' }]);
   });
 
+  it('describes a law-enforcement pause with its statement, its period and the notices paused with it', () => {
+    const entry = describe1(
+      {
+        kind: 'pause',
+        pause: {
+          id: 'p1',
+          obligationKey: DORA,
+          pausedAt: AT,
+          resumedAt: null,
+          reason: 'FBI request',
+          statement: 'written',
+          until: '2026-12-14T01:44:00.000Z',
+        },
+        also: [
+          {
+            id: 'p2',
+            obligationKey: 'np:us-hipaa:hhs',
+            pausedAt: AT,
+            resumedAt: null,
+            reason: 'FBI request',
+          },
+        ],
+      },
+      'clock.paused',
+    );
+    expect(entry.details).toEqual([
+      { kind: 'instant', label: 'Paused at', at: AT },
+      { kind: 'text', label: 'Reason', text: 'FBI request' },
+      { kind: 'text', label: 'Law-enforcement statement', text: 'Written' },
+      { kind: 'instant', label: 'Until', at: '2026-12-14T01:44:00.000Z' },
+      { kind: 'text', label: 'Also paused', text: 'np:us-hipaa:hhs' },
+    ]);
+    const resumed = describe1(
+      {
+        kind: 'resume',
+        pauseId: 'p1',
+        obligationKey: DORA,
+        resumedAt: AT,
+        also: [{ pauseId: 'p2', obligationKey: 'np:us-hipaa:hhs' }],
+      },
+      'clock.resumed',
+    );
+    expect(resumed.details).toContainEqual({
+      kind: 'text',
+      label: 'Also resumed',
+      text: 'np:us-hipaa:hhs',
+    });
+  });
+
   it('marks a reviewed basis as reviewed, and an outcome the regime does not name by its id', () => {
     const entry = describe1({
       kind: 'decision',

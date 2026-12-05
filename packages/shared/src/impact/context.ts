@@ -69,6 +69,8 @@ const upcomingSchema = z.object({
   effectiveFrom: isoDateSchema,
   entityIds: z.array(id),
   reason: z.enum(['not_in_force', 'not_modelled']),
+  /** Awaiting its rule-making (ADR-41): `effectiveFrom` is the enactment, not a start date. Added after v1 shipped. */
+  pending: z.boolean().optional(),
 });
 
 /** Something Clockwork could not establish, shown with its next action, never hidden. */

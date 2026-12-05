@@ -259,6 +259,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -281,6 +282,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -390,6 +392,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -476,6 +479,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -560,6 +564,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -652,6 +657,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -736,6 +742,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -830,6 +837,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -925,6 +933,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -1009,6 +1018,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -1101,6 +1111,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -1186,6 +1197,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"
@@ -1463,6 +1475,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -1491,6 +1504,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -1615,6 +1629,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -1707,6 +1722,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -1797,6 +1813,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -1895,6 +1912,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -1985,6 +2003,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -2085,6 +2104,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -2186,6 +2206,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -2276,6 +2297,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -2374,6 +2396,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -2459,6 +2482,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"
@@ -2800,6 +2824,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -2828,6 +2853,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -2954,6 +2980,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -3046,6 +3073,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -3136,6 +3164,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -3234,6 +3263,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -3324,6 +3354,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -3424,6 +3455,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -3525,6 +3557,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -3615,6 +3648,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -3713,6 +3747,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -3798,6 +3833,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"
@@ -4177,6 +4213,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -4199,6 +4236,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -4290,6 +4328,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -4376,6 +4415,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -4460,6 +4500,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -4557,6 +4598,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -4641,6 +4683,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -4740,6 +4783,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -4840,6 +4884,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -4924,6 +4969,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -5021,6 +5067,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -5112,6 +5159,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"
@@ -5526,6 +5574,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -5548,6 +5597,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -5649,6 +5699,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -5741,6 +5792,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -5825,6 +5877,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -5917,6 +5970,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -6001,6 +6055,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -6095,6 +6150,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -6190,6 +6246,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -6274,6 +6331,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -6366,6 +6424,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -6451,6 +6510,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"
@@ -6721,6 +6781,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -6749,6 +6810,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -6873,6 +6935,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -6965,6 +7028,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -7055,6 +7119,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -7153,6 +7218,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -7243,6 +7309,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -7343,6 +7410,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -7444,6 +7512,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -7534,6 +7603,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -7632,6 +7702,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -7717,6 +7788,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"
@@ -8115,6 +8187,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -8143,6 +8216,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -8280,6 +8354,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -8382,6 +8457,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -8472,6 +8548,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -8570,6 +8647,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -8660,6 +8738,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -8760,6 +8839,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -8861,6 +8941,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -8951,6 +9032,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -9049,6 +9131,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -9134,6 +9217,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"
@@ -9475,6 +9559,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -9503,6 +9588,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -9636,6 +9722,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -9738,6 +9825,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -9828,6 +9916,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -9926,6 +10015,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -10016,6 +10106,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -10116,6 +10207,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -10217,6 +10309,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -10307,6 +10400,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -10405,6 +10499,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -10490,6 +10585,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"
@@ -10831,6 +10927,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -10859,6 +10956,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -10983,6 +11081,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -11075,6 +11174,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -11165,6 +11265,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -11263,6 +11364,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -11353,6 +11455,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -11453,6 +11556,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -11554,6 +11658,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -11644,6 +11749,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -11742,6 +11848,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -11827,6 +11934,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"
@@ -11951,6 +12059,3965 @@
         "useDemoProfile": false,
         "draft": false,
         "evidence": false
+      }
+    }
+  },
+  "us": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-24T16:00:00.000Z",
+    "awareness": {
+      "at": "2026-11-24T14:00:00.000Z",
+      "source": "created"
+    },
+    "profile": {
+      "status": "configured",
+      "name": "Northwind group (demo)"
+    },
+    "entities": [
+      {
+        "id": "northwind-payments",
+        "name": "Northwind Payments Ltd"
+      },
+      {
+        "id": "northwind-digital",
+        "name": "Northwind Digital Services Ltd"
+      },
+      {
+        "id": "northwind-holdings",
+        "name": "Northwind Holdings Inc."
+      }
+    ],
+    "people": [],
+    "degraded": [],
+    "decidable": [
+      {
+        "regimeId": "eu-dora",
+        "regimeName": "DORA major ICT-related incident reporting",
+        "regimeShortName": "DORA",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "outcomes": [
+          {
+            "id": "major",
+            "label": "Major ICT-related incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_major",
+            "label": "Not a major ICT-related incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-nis2",
+        "regimeName": "NIS2 significant incident reporting",
+        "regimeShortName": "NIS2",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "significant",
+            "label": "Significant incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_significant",
+            "label": "Not a significant incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-gdpr",
+        "regimeName": "GDPR personal data breach notification",
+        "regimeShortName": "GDPR",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-payments",
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true
+          }
+        ]
+      },
+      {
+        "regimeId": "us-sec-8k",
+        "regimeName": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+        "regimeShortName": "SEC",
+        "decisionKind": "materiality",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "material",
+            "label": "Material cybersecurity incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_material",
+            "label": "Not material",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "us-nydfs-500",
+        "regimeName": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+        "regimeShortName": "NYDFS",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "cybersecurity_incident",
+            "label": "Cybersecurity incident (23 NYCRR 500.1(g))",
+            "notifiable": true
+          },
+          {
+            "id": "not_cybersecurity_incident",
+            "label": "Not a cybersecurity incident",
+            "notifiable": false
+          }
+        ],
+        "eventTime": {
+          "label": "When you determined that a cybersecurity incident had occurred",
+          "help": "The 72 hours run from the determination (500.17(a)(1)), not from when you record it here. If it was made earlier, enter that time."
+        }
+      },
+      {
+        "regimeId": "us-nydfs-500-17c",
+        "regimeName": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+        "regimeShortName": "NYDFS ransom",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "payment_made",
+            "label": "Extortion payment made",
+            "notifiable": true
+          },
+          {
+            "id": "recorded_in_error",
+            "label": "No extortion payment was made (recorded in error)",
+            "notifiable": false
+          }
+        ],
+        "eventTime": {
+          "label": "When the extortion payment was made",
+          "help": "In your own time zone. Both notices count from the payment, not from when you record it here."
+        }
+      },
+      {
+        "regimeId": "us-hipaa",
+        "regimeName": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+        "regimeShortName": "HIPAA",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "not_breach",
+            "label": "Not a breach of unsecured PHI",
+            "notifiable": false
+          },
+          {
+            "id": "breach",
+            "label": "Breach of unsecured PHI, fewer than 500 individuals",
+            "notifiable": true
+          },
+          {
+            "id": "breach_500",
+            "label": "Breach of unsecured PHI, 500 or more individuals",
+            "notifiable": true
+          },
+          {
+            "id": "breach_500_state",
+            "label": "Breach of unsecured PHI, more than 500 residents of one State or jurisdiction",
+            "notifiable": true
+          }
+        ]
+      }
+    ],
+    "decisionsNeeded": [
+      {
+        "regimeId": "eu-dora",
+        "regimeName": "DORA major ICT-related incident reporting",
+        "regimeShortName": "DORA",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "outcomes": [
+          {
+            "id": "major",
+            "label": "Major ICT-related incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_major",
+            "label": "Not a major ICT-related incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-nis2",
+        "regimeName": "NIS2 significant incident reporting",
+        "regimeShortName": "NIS2",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "significant",
+            "label": "Significant incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_significant",
+            "label": "Not a significant incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-gdpr",
+        "regimeName": "GDPR personal data breach notification",
+        "regimeShortName": "GDPR",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-payments",
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true
+          }
+        ]
+      },
+      {
+        "regimeId": "us-sec-8k",
+        "regimeName": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+        "regimeShortName": "SEC",
+        "decisionKind": "materiality",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "material",
+            "label": "Material cybersecurity incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_material",
+            "label": "Not material",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "us-nydfs-500",
+        "regimeName": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+        "regimeShortName": "NYDFS",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "cybersecurity_incident",
+            "label": "Cybersecurity incident (23 NYCRR 500.1(g))",
+            "notifiable": true
+          },
+          {
+            "id": "not_cybersecurity_incident",
+            "label": "Not a cybersecurity incident",
+            "notifiable": false
+          }
+        ],
+        "eventTime": {
+          "label": "When you determined that a cybersecurity incident had occurred",
+          "help": "The 72 hours run from the determination (500.17(a)(1)), not from when you record it here. If it was made earlier, enter that time."
+        }
+      },
+      {
+        "regimeId": "us-hipaa",
+        "regimeName": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+        "regimeShortName": "HIPAA",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "not_breach",
+            "label": "Not a breach of unsecured PHI",
+            "notifiable": false
+          },
+          {
+            "id": "breach",
+            "label": "Breach of unsecured PHI, fewer than 500 individuals",
+            "notifiable": true
+          },
+          {
+            "id": "breach_500",
+            "label": "Breach of unsecured PHI, 500 or more individuals",
+            "notifiable": true
+          },
+          {
+            "id": "breach_500_state",
+            "label": "Breach of unsecured PHI, more than 500 residents of one State or jurisdiction",
+            "notifiable": true
+          }
+        ]
+      }
+    ],
+    "obligations": [
+      {
+        "key": "northwind-payments:eu-dora:initial",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "initial",
+        "label": "Initial notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-25T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_classification",
+            "label": "4 h from classification",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 4,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          },
+          {
+            "id": "from_awareness",
+            "label": "24 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 24,
+              "unit": "hours"
+            },
+            "backstop": true,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(2)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": "2026-11-25T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 24,
+                "at": "2026-11-25T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-25T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-dora:intermediate",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "intermediate",
+        "label": "Intermediate report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "initial",
+        "clocks": [
+          {
+            "id": "from_initial",
+            "label": "72 h from the initial notification",
+            "anchor": {
+              "event": "submission",
+              "of": "initial",
+              "at": null
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-dora:final",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "final",
+        "label": "Final report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal",
+          "compliance"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "intermediate",
+        "clocks": [
+          {
+            "id": "from_intermediate",
+            "label": "1 month from the intermediate report",
+            "anchor": {
+              "event": "submission",
+              "of": "intermediate",
+              "at": null
+            },
+            "duration": {
+              "amount": 1,
+              "unit": "months"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:supervisory_authority",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "supervisory_authority",
+        "label": "Supervisory authority notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-27T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": "2026-11-27T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-27T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-27T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:data_subjects",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "data_subjects",
+        "label": "Communication to data subjects",
+        "counterpart": {
+          "kind": "party",
+          "name": "Affected data subjects"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "soft",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "target",
+            "label": "Target: 48 h from the high-risk decision (no statutory period)",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 48,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "soft",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 34(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-nis2:early_warning",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-nis2",
+          "version": "2026.10",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2"
+        },
+        "kind": "early_warning",
+        "label": "Early warning",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-25T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "24 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 24,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            "dueAt": "2026-11-25T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 24,
+                "at": "2026-11-25T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-25T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-nis2:notification",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-nis2",
+          "version": "2026.10",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2"
+        },
+        "kind": "notification",
+        "label": "Incident notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-27T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            "dueAt": "2026-11-27T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-27T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-27T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-nis2:final",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-nis2",
+          "version": "2026.10",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2"
+        },
+        "kind": "final",
+        "label": "Final report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "notification",
+        "clocks": [
+          {
+            "id": "from_notification",
+            "label": "1 month from the incident notification",
+            "anchor": {
+              "event": "submission",
+              "of": "notification",
+              "at": null
+            },
+            "duration": {
+              "amount": 1,
+              "unit": "months"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:supervisory_authority",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "supervisory_authority",
+        "label": "Supervisory authority notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-27T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": "2026-11-27T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-27T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-27T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:data_subjects",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "data_subjects",
+        "label": "Communication to data subjects",
+        "counterpart": {
+          "kind": "party",
+          "name": "Affected data subjects"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "soft",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "target",
+            "label": "Target: 48 h from the high-risk decision (no statutory period)",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 48,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "soft",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 34(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-sec-8k:item_1_05",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-sec-8k",
+          "version": "2026.10",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC"
+        },
+        "kind": "item_1_05",
+        "label": "Form 8-K Item 1.05",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "materiality",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_materiality",
+            "label": "4 business days from the materiality determination",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 4,
+              "unit": "business_days",
+              "calendar": "us-federal"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Form 8-K General Instruction B.1",
+              "url": "https://www.sec.gov/files/form8-k.pdf"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-nydfs-500:incident_notice",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-nydfs-500",
+          "version": "2026.12",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS"
+        },
+        "kind": "incident_notice",
+        "label": "Notice of cybersecurity incident",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "New York State Department of Financial Services",
+          "shortName": "NYDFS",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_determination",
+            "label": "72 h from determining a cybersecurity incident occurred",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "23 NYCRR 500.17(a), as amended 1 Nov 2023 (text fetched 5 Dec 2026)",
+              "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-hipaa:individuals",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-hipaa",
+          "version": "2026.12",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA"
+        },
+        "kind": "individuals",
+        "label": "Notice to affected individuals",
+        "counterpart": {
+          "kind": "party",
+          "name": "Affected individuals"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2027-01-23T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": true,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_discovery",
+            "label": "60 calendar days from discovery",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 60,
+              "unit": "calendar_days"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": true,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "45 CFR 164.404: notification to individuals (eCFR, fetched 5 Dec 2026)",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.404"
+            },
+            "dueAt": "2027-01-23T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_calendar_days",
+                "days": 60,
+                "zone": "America/New_York",
+                "at": "2027-01-23T14:00:00.000Z"
+              }
+            ],
+            "status": "governing",
+            "oralPauseLimitDays": 30
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_discovery",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2027-01-23T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-hipaa:hhs",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-hipaa",
+          "version": "2026.12",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA"
+        },
+        "kind": "hhs",
+        "label": "Notice to the Secretary of HHS",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "U.S. Department of Health and Human Services, Office for Civil Rights",
+          "shortName": "HHS OCR",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2027-01-23T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": true,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_discovery",
+            "label": "With the individual notices: 60 calendar days from discovery",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 60,
+              "unit": "calendar_days"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": true,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "45 CFR 164.408(b): notice to the Secretary, 500 or more individuals (eCFR, fetched 5 Dec 2026)",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.408"
+            },
+            "dueAt": "2027-01-23T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_calendar_days",
+                "days": 60,
+                "zone": "America/New_York",
+                "at": "2027-01-23T14:00:00.000Z"
+              }
+            ],
+            "status": "governing",
+            "oralPauseLimitDays": 30
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_discovery",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2027-01-23T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-hipaa:media",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-hipaa",
+          "version": "2026.12",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA"
+        },
+        "kind": "media",
+        "label": "Notice to prominent media outlets",
+        "counterpart": {
+          "kind": "party",
+          "name": "Prominent media outlets serving the State or jurisdiction"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2027-01-23T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": true,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_discovery",
+            "label": "60 calendar days from discovery",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 60,
+              "unit": "calendar_days"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": true,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "45 CFR 164.406: notification to the media (eCFR, fetched 5 Dec 2026)",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.406"
+            },
+            "dueAt": "2027-01-23T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_calendar_days",
+                "days": 60,
+                "zone": "America/New_York",
+                "at": "2027-01-23T14:00:00.000Z"
+              }
+            ],
+            "status": "governing",
+            "oralPauseLimitDays": 30
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_discovery",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2027-01-23T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-hipaa:hhs_annual",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-hipaa",
+          "version": "2026.12",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA"
+        },
+        "kind": "hhs_annual",
+        "label": "Annual notice to HHS of breaches under 500",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "U.S. Department of Health and Human Services, Office for Civil Rights",
+          "shortName": "HHS OCR",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2027-03-02T04:59:59.000Z",
+        "mode": "hard",
+        "pausable": true,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "after_year_end",
+            "label": "60 days after the end of the calendar year of discovery",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 60,
+              "unit": "calendar_days"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": true,
+            "fromYearEnd": true,
+            "citation": {
+              "ref": "45 CFR 164.408(c): notice to the Secretary, fewer than 500 individuals (eCFR, fetched 5 Dec 2026)",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.408"
+            },
+            "dueAt": "2027-03-02T04:59:59.000Z",
+            "steps": [
+              {
+                "kind": "set_time_of_day",
+                "date": "2026-12-31",
+                "time": "23:59:59",
+                "zone": "America/New_York",
+                "at": "2027-01-01T04:59:59.000Z"
+              },
+              {
+                "kind": "add_calendar_days",
+                "days": 60,
+                "zone": "America/New_York",
+                "at": "2027-03-02T04:59:59.000Z"
+              }
+            ],
+            "status": "governing",
+            "oralPauseLimitDays": 30
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "after_year_end",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2027-03-02T04:59:59.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      }
+    ],
+    "upcoming": [
+      {
+        "regimeId": "uk-fca-pra",
+        "name": "UK FCA and PRA operational incident reporting",
+        "shortName": "FCA/PRA",
+        "effectiveFrom": "2027-03-18",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "reason": "not_in_force"
+      },
+      {
+        "regimeId": "us-circia",
+        "name": "US CIRCIA covered cyber incident and ransom payment reports",
+        "shortName": "CIRCIA",
+        "effectiveFrom": "2022-03-15",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "reason": "not_in_force",
+        "pending": true
+      }
+    ],
+    "access": {
+      "roles": [
+        "compliance",
+        "legal",
+        "dpo"
+      ],
+      "source": "project_admin",
+      "decisionKinds": [
+        "classification",
+        "materiality",
+        "data_risk"
+      ],
+      "can": {
+        "recordDecision": true,
+        "pauseExtend": true,
+        "addManual": true,
+        "useDemoProfile": false,
+        "draft": true,
+        "evidence": true
+      }
+    }
+  },
+  "usPayment": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-24T19:00:00.000Z",
+    "awareness": {
+      "at": "2026-11-24T14:00:00.000Z",
+      "source": "created"
+    },
+    "profile": {
+      "status": "configured",
+      "name": "Northwind group (demo)"
+    },
+    "entities": [
+      {
+        "id": "northwind-payments",
+        "name": "Northwind Payments Ltd"
+      },
+      {
+        "id": "northwind-digital",
+        "name": "Northwind Digital Services Ltd"
+      },
+      {
+        "id": "northwind-holdings",
+        "name": "Northwind Holdings Inc."
+      }
+    ],
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      },
+      {
+        "accountId": "acc-daniel",
+        "displayName": "Daniel Byrne"
+      }
+    ],
+    "degraded": [],
+    "decidable": [
+      {
+        "regimeId": "eu-dora",
+        "regimeName": "DORA major ICT-related incident reporting",
+        "regimeShortName": "DORA",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "outcomes": [
+          {
+            "id": "major",
+            "label": "Major ICT-related incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_major",
+            "label": "Not a major ICT-related incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-nis2",
+        "regimeName": "NIS2 significant incident reporting",
+        "regimeShortName": "NIS2",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "significant",
+            "label": "Significant incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_significant",
+            "label": "Not a significant incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-gdpr",
+        "regimeName": "GDPR personal data breach notification",
+        "regimeShortName": "GDPR",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-payments",
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true
+          }
+        ]
+      },
+      {
+        "regimeId": "us-sec-8k",
+        "regimeName": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+        "regimeShortName": "SEC",
+        "decisionKind": "materiality",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "material",
+            "label": "Material cybersecurity incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_material",
+            "label": "Not material",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "us-nydfs-500",
+        "regimeName": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+        "regimeShortName": "NYDFS",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "cybersecurity_incident",
+            "label": "Cybersecurity incident (23 NYCRR 500.1(g))",
+            "notifiable": true
+          },
+          {
+            "id": "not_cybersecurity_incident",
+            "label": "Not a cybersecurity incident",
+            "notifiable": false
+          }
+        ],
+        "eventTime": {
+          "label": "When you determined that a cybersecurity incident had occurred",
+          "help": "The 72 hours run from the determination (500.17(a)(1)), not from when you record it here. If it was made earlier, enter that time."
+        }
+      },
+      {
+        "regimeId": "us-nydfs-500-17c",
+        "regimeName": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+        "regimeShortName": "NYDFS ransom",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "payment_made",
+            "label": "Extortion payment made",
+            "notifiable": true
+          },
+          {
+            "id": "recorded_in_error",
+            "label": "No extortion payment was made (recorded in error)",
+            "notifiable": false
+          }
+        ],
+        "eventTime": {
+          "label": "When the extortion payment was made",
+          "help": "In your own time zone. Both notices count from the payment, not from when you record it here."
+        }
+      },
+      {
+        "regimeId": "us-hipaa",
+        "regimeName": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+        "regimeShortName": "HIPAA",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "not_breach",
+            "label": "Not a breach of unsecured PHI",
+            "notifiable": false
+          },
+          {
+            "id": "breach",
+            "label": "Breach of unsecured PHI, fewer than 500 individuals",
+            "notifiable": true
+          },
+          {
+            "id": "breach_500",
+            "label": "Breach of unsecured PHI, 500 or more individuals",
+            "notifiable": true
+          },
+          {
+            "id": "breach_500_state",
+            "label": "Breach of unsecured PHI, more than 500 residents of one State or jurisdiction",
+            "notifiable": true
+          }
+        ]
+      }
+    ],
+    "decisionsNeeded": [
+      {
+        "regimeId": "eu-dora",
+        "regimeName": "DORA major ICT-related incident reporting",
+        "regimeShortName": "DORA",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "outcomes": [
+          {
+            "id": "major",
+            "label": "Major ICT-related incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_major",
+            "label": "Not a major ICT-related incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-nis2",
+        "regimeName": "NIS2 significant incident reporting",
+        "regimeShortName": "NIS2",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "significant",
+            "label": "Significant incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_significant",
+            "label": "Not a significant incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-gdpr",
+        "regimeName": "GDPR personal data breach notification",
+        "regimeShortName": "GDPR",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-payments",
+          "northwind-digital"
+        ],
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true
+          }
+        ]
+      },
+      {
+        "regimeId": "us-sec-8k",
+        "regimeName": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+        "regimeShortName": "SEC",
+        "decisionKind": "materiality",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "outcomes": [
+          {
+            "id": "material",
+            "label": "Material cybersecurity incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_material",
+            "label": "Not material",
+            "notifiable": false
+          }
+        ]
+      }
+    ],
+    "obligations": [
+      {
+        "key": "northwind-payments:eu-dora:initial",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "initial",
+        "label": "Initial notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-25T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_classification",
+            "label": "4 h from classification",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 4,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          },
+          {
+            "id": "from_awareness",
+            "label": "24 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 24,
+              "unit": "hours"
+            },
+            "backstop": true,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(2)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": "2026-11-25T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 24,
+                "at": "2026-11-25T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-25T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-dora:intermediate",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "intermediate",
+        "label": "Intermediate report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "initial",
+        "clocks": [
+          {
+            "id": "from_initial",
+            "label": "72 h from the initial notification",
+            "anchor": {
+              "event": "submission",
+              "of": "initial",
+              "at": null
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-dora:final",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "final",
+        "label": "Final report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal",
+          "compliance"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "intermediate",
+        "clocks": [
+          {
+            "id": "from_intermediate",
+            "label": "1 month from the intermediate report",
+            "anchor": {
+              "event": "submission",
+              "of": "intermediate",
+              "at": null
+            },
+            "duration": {
+              "amount": 1,
+              "unit": "months"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:supervisory_authority",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "supervisory_authority",
+        "label": "Supervisory authority notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-27T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": "2026-11-27T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-27T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-27T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:data_subjects",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "data_subjects",
+        "label": "Communication to data subjects",
+        "counterpart": {
+          "kind": "party",
+          "name": "Affected data subjects"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "soft",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "target",
+            "label": "Target: 48 h from the high-risk decision (no statutory period)",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 48,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "soft",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 34(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-nis2:early_warning",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-nis2",
+          "version": "2026.10",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2"
+        },
+        "kind": "early_warning",
+        "label": "Early warning",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-25T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "24 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 24,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            "dueAt": "2026-11-25T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 24,
+                "at": "2026-11-25T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-25T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-nis2:notification",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-nis2",
+          "version": "2026.10",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2"
+        },
+        "kind": "notification",
+        "label": "Incident notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-27T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            "dueAt": "2026-11-27T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-27T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-27T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-nis2:final",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-nis2",
+          "version": "2026.10",
+          "name": "NIS2 significant incident reporting",
+          "shortName": "NIS2"
+        },
+        "kind": "final",
+        "label": "Final report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "National Cyber Security Centre",
+          "shortName": "NCSC-IE",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "notification",
+        "clocks": [
+          {
+            "id": "from_notification",
+            "label": "1 month from the incident notification",
+            "anchor": {
+              "event": "submission",
+              "of": "notification",
+              "at": null
+            },
+            "duration": {
+              "amount": 1,
+              "unit": "months"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:supervisory_authority",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "supervisory_authority",
+        "label": "Supervisory authority notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2026-11-27T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": "2026-11-27T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-27T14:00:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2026-11-27T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:data_subjects",
+        "entityId": "northwind-digital",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "data_subjects",
+        "label": "Communication to data subjects",
+        "counterpart": {
+          "kind": "party",
+          "name": "Affected data subjects"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "soft",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "target",
+            "label": "Target: 48 h from the high-risk decision (no statutory period)",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 48,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "soft",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 34(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-sec-8k:item_1_05",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-sec-8k",
+          "version": "2026.10",
+          "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+          "shortName": "SEC"
+        },
+        "kind": "item_1_05",
+        "label": "Form 8-K Item 1.05",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "U.S. Securities and Exchange Commission",
+          "shortName": "SEC",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "materiality",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_materiality",
+            "label": "4 business days from the materiality determination",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 4,
+              "unit": "business_days",
+              "calendar": "us-federal"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "Form 8-K General Instruction B.1",
+              "url": "https://www.sec.gov/files/form8-k.pdf"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-nydfs-500:incident_notice",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-nydfs-500",
+          "version": "2026.12",
+          "name": "NYDFS 23 NYCRR 500.17(a) cybersecurity incident notice",
+          "shortName": "NYDFS"
+        },
+        "kind": "incident_notice",
+        "label": "Notice of cybersecurity incident",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "New York State Department of Financial Services",
+          "shortName": "NYDFS",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-2",
+          "outcome": "cybersecurity_incident",
+          "outcomeLabel": "Cybersecurity incident (23 NYCRR 500.1(g))",
+          "decidedAt": "2026-11-24T15:00:00.000Z",
+          "occurredAt": "2026-11-24T14:40:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:40:00.000Z",
+        "dueAt": "2026-11-27T14:40:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_determination",
+            "label": "72 h from determining a cybersecurity incident occurred",
+            "anchor": {
+              "event": "decision",
+              "at": "2026-11-24T14:40:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "23 NYCRR 500.17(a), as amended 1 Nov 2023 (text fetched 5 Dec 2026)",
+              "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+            },
+            "dueAt": "2026-11-27T14:40:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-27T14:40:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_determination",
+            "startedAt": "2026-11-24T14:40:00.000Z",
+            "dueAt": "2026-11-27T14:40:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-holdings:us-nydfs-500-17c:payment_notice",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-nydfs-500-17c",
+          "version": "2026.12",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom"
+        },
+        "kind": "payment_notice",
+        "label": "Notice of extortion payment",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "New York State Department of Financial Services",
+          "shortName": "NYDFS",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-6",
+          "outcome": "payment_made",
+          "outcomeLabel": "Extortion payment made",
+          "decidedAt": "2026-11-24T18:10:00.000Z",
+          "occurredAt": "2026-11-24T16:30:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-24T16:30:00.000Z",
+        "dueAt": "2026-11-25T16:30:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_payment",
+            "label": "24 h from the extortion payment",
+            "anchor": {
+              "event": "decision",
+              "at": "2026-11-24T16:30:00.000Z"
+            },
+            "duration": {
+              "amount": 24,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "23 NYCRR 500.17(c), as amended 1 Nov 2023 (text fetched 5 Dec 2026)",
+              "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+            },
+            "dueAt": "2026-11-25T16:30:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 24,
+                "at": "2026-11-25T16:30:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_payment",
+            "startedAt": "2026-11-24T16:30:00.000Z",
+            "dueAt": "2026-11-25T16:30:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-holdings:us-nydfs-500-17c:payment_explanation",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-nydfs-500-17c",
+          "version": "2026.12",
+          "name": "NYDFS 23 NYCRR 500.17(c) extortion payment notice and explanation",
+          "shortName": "NYDFS ransom"
+        },
+        "kind": "payment_explanation",
+        "label": "Written explanation of extortion payment",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "New York State Department of Financial Services",
+          "shortName": "NYDFS",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-6",
+          "outcome": "payment_made",
+          "outcomeLabel": "Extortion payment made",
+          "decidedAt": "2026-11-24T18:10:00.000Z",
+          "occurredAt": "2026-11-24T16:30:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-24T16:30:00.000Z",
+        "dueAt": "2026-12-24T16:30:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_payment",
+            "label": "30 days from the extortion payment",
+            "anchor": {
+              "event": "decision",
+              "at": "2026-11-24T16:30:00.000Z"
+            },
+            "duration": {
+              "amount": 30,
+              "unit": "calendar_days"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "23 NYCRR 500.17(c), as amended 1 Nov 2023 (text fetched 5 Dec 2026)",
+              "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17"
+            },
+            "dueAt": "2026-12-24T16:30:00.000Z",
+            "steps": [
+              {
+                "kind": "add_calendar_days",
+                "days": 30,
+                "zone": "America/New_York",
+                "at": "2026-12-24T16:30:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_payment",
+            "startedAt": "2026-11-24T16:30:00.000Z",
+            "dueAt": "2026-12-24T16:30:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-holdings:us-hipaa:individuals",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-hipaa",
+          "version": "2026.12",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA"
+        },
+        "kind": "individuals",
+        "label": "Notice to affected individuals",
+        "counterpart": {
+          "kind": "party",
+          "name": "Affected individuals"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "breach",
+          "outcomeLabel": "Breach of unsecured PHI, fewer than 500 individuals",
+          "decidedAt": "2026-11-24T15:30:00.000Z",
+          "decidedBy": "acc-daniel"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2027-01-23T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": true,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_discovery",
+            "label": "60 calendar days from discovery",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 60,
+              "unit": "calendar_days"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": true,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "45 CFR 164.404: notification to individuals (eCFR, fetched 5 Dec 2026)",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.404"
+            },
+            "dueAt": "2027-01-23T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_calendar_days",
+                "days": 60,
+                "zone": "America/New_York",
+                "at": "2027-01-23T14:00:00.000Z"
+              }
+            ],
+            "status": "governing",
+            "oralPauseLimitDays": 30
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_discovery",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2027-01-23T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-holdings:us-hipaa:hhs",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-hipaa",
+          "version": "2026.12",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA"
+        },
+        "kind": "hhs",
+        "label": "Notice to the Secretary of HHS",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "U.S. Department of Health and Human Services, Office for Civil Rights",
+          "shortName": "HHS OCR",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "breach",
+          "outcomeLabel": "Breach of unsecured PHI, fewer than 500 individuals",
+          "decidedAt": "2026-11-24T15:30:00.000Z",
+          "decidedBy": "acc-daniel"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "not_required",
+        "timing": null,
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2027-01-23T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": true,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_discovery",
+            "label": "With the individual notices: 60 calendar days from discovery",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 60,
+              "unit": "calendar_days"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": true,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "45 CFR 164.408(b): notice to the Secretary, 500 or more individuals (eCFR, fetched 5 Dec 2026)",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.408"
+            },
+            "dueAt": "2027-01-23T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_calendar_days",
+                "days": 60,
+                "zone": "America/New_York",
+                "at": "2027-01-23T14:00:00.000Z"
+              }
+            ],
+            "status": "governing",
+            "oralPauseLimitDays": 30
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_discovery",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2027-01-23T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-hipaa:media",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-hipaa",
+          "version": "2026.12",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA"
+        },
+        "kind": "media",
+        "label": "Notice to prominent media outlets",
+        "counterpart": {
+          "kind": "party",
+          "name": "Prominent media outlets serving the State or jurisdiction"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "breach",
+          "outcomeLabel": "Breach of unsecured PHI, fewer than 500 individuals",
+          "decidedAt": "2026-11-24T15:30:00.000Z",
+          "decidedBy": "acc-daniel"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "not_required",
+        "timing": null,
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2027-01-23T14:00:00.000Z",
+        "mode": "hard",
+        "pausable": true,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_discovery",
+            "label": "60 calendar days from discovery",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 60,
+              "unit": "calendar_days"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": true,
+            "fromYearEnd": false,
+            "citation": {
+              "ref": "45 CFR 164.406: notification to the media (eCFR, fetched 5 Dec 2026)",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.406"
+            },
+            "dueAt": "2027-01-23T14:00:00.000Z",
+            "steps": [
+              {
+                "kind": "add_calendar_days",
+                "days": 60,
+                "zone": "America/New_York",
+                "at": "2027-01-23T14:00:00.000Z"
+              }
+            ],
+            "status": "governing",
+            "oralPauseLimitDays": 30
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_discovery",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2027-01-23T14:00:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-holdings:us-hipaa:hhs_annual",
+        "entityId": "northwind-holdings",
+        "regime": {
+          "id": "us-hipaa",
+          "version": "2026.12",
+          "name": "HIPAA Breach Notification Rule (45 CFR 164.400–414)",
+          "shortName": "HIPAA"
+        },
+        "kind": "hhs_annual",
+        "label": "Annual notice to HHS of breaches under 500",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "U.S. Department of Health and Human Services, Office for Civil Rights",
+          "shortName": "HHS OCR",
+          "zone": "America/New_York"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "breach",
+          "outcomeLabel": "Breach of unsecured PHI, fewer than 500 individuals",
+          "decidedAt": "2026-11-24T15:30:00.000Z",
+          "decidedBy": "acc-daniel"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-24T14:00:00.000Z",
+        "dueAt": "2027-03-02T04:59:59.000Z",
+        "mode": "hard",
+        "pausable": true,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "after_year_end",
+            "label": "60 days after the end of the calendar year of discovery",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-24T14:00:00.000Z"
+            },
+            "duration": {
+              "amount": 60,
+              "unit": "calendar_days"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": true,
+            "fromYearEnd": true,
+            "citation": {
+              "ref": "45 CFR 164.408(c): notice to the Secretary, fewer than 500 individuals (eCFR, fetched 5 Dec 2026)",
+              "url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.408"
+            },
+            "dueAt": "2027-03-02T04:59:59.000Z",
+            "steps": [
+              {
+                "kind": "set_time_of_day",
+                "date": "2026-12-31",
+                "time": "23:59:59",
+                "zone": "America/New_York",
+                "at": "2027-01-01T04:59:59.000Z"
+              },
+              {
+                "kind": "add_calendar_days",
+                "days": 60,
+                "zone": "America/New_York",
+                "at": "2027-03-02T04:59:59.000Z"
+              }
+            ],
+            "status": "governing",
+            "oralPauseLimitDays": 30
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "after_year_end",
+            "startedAt": "2026-11-24T14:00:00.000Z",
+            "dueAt": "2027-03-02T04:59:59.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      }
+    ],
+    "upcoming": [
+      {
+        "regimeId": "uk-fca-pra",
+        "name": "UK FCA and PRA operational incident reporting",
+        "shortName": "FCA/PRA",
+        "effectiveFrom": "2027-03-18",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "reason": "not_in_force"
+      },
+      {
+        "regimeId": "us-circia",
+        "name": "US CIRCIA covered cyber incident and ransom payment reports",
+        "shortName": "CIRCIA",
+        "effectiveFrom": "2022-03-15",
+        "entityIds": [
+          "northwind-holdings"
+        ],
+        "reason": "not_in_force",
+        "pending": true
+      }
+    ],
+    "access": {
+      "roles": [
+        "compliance",
+        "legal",
+        "dpo"
+      ],
+      "source": "project_admin",
+      "decisionKinds": [
+        "classification",
+        "materiality",
+        "data_risk"
+      ],
+      "can": {
+        "recordDecision": true,
+        "pauseExtend": true,
+        "addManual": true,
+        "useDemoProfile": false,
+        "draft": true,
+        "evidence": true
       }
     }
   },
@@ -12364,6 +16431,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "SI 2018/506 reg. 11(3)(b) (72 hours after the operator is aware)",
               "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
@@ -12458,6 +16526,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "SI 2018/506 reg. 12(6) (72 hours after the provider is first aware)",
               "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/12"
@@ -12552,6 +16621,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "OSFI Advisory, Reporting Requirements: \"within 24 hours, or sooner if possible\"",
               "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
@@ -12645,6 +16715,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "OSFI Advisory, Subsequent Reporting Requirements",
               "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
@@ -12727,6 +16798,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "MAS Notice FSM-N05 para. 7: \"not later than 1 hour, upon the discovery of a relevant incident\"",
               "url": "https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/trpd/notice-fsm-n05/mas-notice-fsm-n05.pdf"
@@ -12823,6 +16895,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "MAS Circular MAS/TCRS/2025/08 on financial institution incident reporting (16 Dec 2025) paras. 5, 6, 8 and 13",
               "url": "https://www.mas.gov.sg/-/media/mas/regulations-and-financial-stability/regulatory-and-supervisory-framework/risk-management/trs-circulars/mas-tcrs-2025-08-circular-on-financial-institution-incident-reporting.pdf"
@@ -12917,6 +16990,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "MAS Notice FSM-N05 para. 8: root cause and impact analysis report within 14 days of discovery",
               "url": "https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/trpd/notice-fsm-n05/mas-notice-fsm-n05.pdf"
@@ -13012,6 +17086,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CERT-In Directions No. 20(3)/2022-CERT-In of 28 Apr 2022 under s.70B(6) of the IT Act 2000, direction (ii): \"within 6 hours of noticing such incidents or being brought to notice about such incidents\" (retrieved 5 Dec 2026)",
               "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
@@ -13106,6 +17181,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Security of Critical Infrastructure Act 2018 (Cth) s.30BC(1): critical cyber security incidents, 12 hours (Compilation No. 9, retrieved 5 Dec 2026)",
               "url": "https://www.legislation.gov.au/C2018A00029/latest/text"
@@ -13200,6 +17276,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "SOCI Act 2018 s.30BD(1): other cyber security incidents, 72 hours",
               "url": "https://www.legislation.gov.au/C2018A00029/latest/text"
@@ -13294,6 +17371,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Cyber Security Act 2024 (Cth) s.27(1): \"within 72 hours of making the ransomware payment or becoming aware that the ransomware payment has been made\"",
               "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
@@ -13378,6 +17456,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Cyber Security Act 2024 (Cth) s.27(1): \"within 72 hours of making the ransomware payment or becoming aware that the ransomware payment has been made\"",
               "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
@@ -13852,6 +17931,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "SI 2018/506 reg. 11(3)(b) (72 hours after the operator is aware)",
               "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"
@@ -13951,6 +18031,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "SI 2018/506 reg. 12(6) (72 hours after the provider is first aware)",
               "url": "https://www.legislation.gov.uk/uksi/2018/506/regulation/12"
@@ -14050,6 +18131,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "OSFI Advisory, Reporting Requirements: \"within 24 hours, or sooner if possible\"",
               "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
@@ -14148,6 +18230,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "OSFI Advisory, Subsequent Reporting Requirements",
               "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
@@ -14230,6 +18313,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "MAS Notice FSM-N05 para. 7: \"not later than 1 hour, upon the discovery of a relevant incident\"",
               "url": "https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/trpd/notice-fsm-n05/mas-notice-fsm-n05.pdf"
@@ -14329,6 +18413,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "MAS Circular MAS/TCRS/2025/08 on financial institution incident reporting (16 Dec 2025) paras. 5, 6, 8 and 13",
               "url": "https://www.mas.gov.sg/-/media/mas/regulations-and-financial-stability/regulatory-and-supervisory-framework/risk-management/trs-circulars/mas-tcrs-2025-08-circular-on-financial-institution-incident-reporting.pdf"
@@ -14428,6 +18513,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "MAS Notice FSM-N05 para. 8: root cause and impact analysis report within 14 days of discovery",
               "url": "https://www.mas.gov.sg/-/media/mas-media-library/regulation/notices/trpd/notice-fsm-n05/mas-notice-fsm-n05.pdf"
@@ -14523,6 +18609,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CERT-In Directions No. 20(3)/2022-CERT-In of 28 Apr 2022 under s.70B(6) of the IT Act 2000, direction (ii): \"within 6 hours of noticing such incidents or being brought to notice about such incidents\" (retrieved 5 Dec 2026)",
               "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
@@ -14622,6 +18709,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Security of Critical Infrastructure Act 2018 (Cth) s.30BC(1): critical cyber security incidents, 12 hours (Compilation No. 9, retrieved 5 Dec 2026)",
               "url": "https://www.legislation.gov.au/C2018A00029/latest/text"
@@ -14721,6 +18809,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "SOCI Act 2018 s.30BD(1): other cyber security incidents, 72 hours",
               "url": "https://www.legislation.gov.au/C2018A00029/latest/text"
@@ -14820,6 +18909,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Cyber Security Act 2024 (Cth) s.27(1): \"within 72 hours of making the ransomware payment or becoming aware that the ransomware payment has been made\"",
               "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
@@ -14911,6 +19001,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Cyber Security Act 2024 (Cth) s.27(1): \"within 72 hours of making the ransomware payment or becoming aware that the ransomware payment has been made\"",
               "url": "https://www.legislation.gov.au/C2024A00098/latest/text"
@@ -15191,6 +19282,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -15219,6 +19311,7 @@
             "backstop": true,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(2)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -15356,6 +19449,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -15458,6 +19552,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
@@ -15548,6 +19643,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -15646,6 +19742,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -15736,6 +19833,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(a)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -15836,6 +19934,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -15937,6 +20036,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Directive (EU) 2022/2555 Art. 23(4)(d)",
               "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
@@ -16027,6 +20127,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 33(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -16125,6 +20226,7 @@
             "backstop": false,
             "mode": "soft",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Regulation (EU) 2016/679 Art. 34(1)",
               "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
@@ -16210,6 +20312,7 @@
             "backstop": false,
             "mode": "hard",
             "pausable": false,
+            "fromYearEnd": false,
             "citation": {
               "ref": "Form 8-K General Instruction B.1",
               "url": "https://www.sec.gov/files/form8-k.pdf"

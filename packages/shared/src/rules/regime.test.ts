@@ -217,3 +217,86 @@ describe('parseRegime', () => {
     );
   });
 });
+
+// ADR-41: what the US regimes need from a rule document.
+describe('parseRegime: US regime features (ADR-41)', () => {
+  function firstClock(regime: ReturnType<typeof dora>) {
+    const clock = regime.obligations[0]?.clocks[0];
+    if (!clock) throw new Error('sample has no clock');
+    return clock;
+  }
+
+  it('counts a day duration from the end of the anchor’s calendar year (45 CFR 164.408(c))', () => {
+    const regime = dora();
+    const clock = firstClock(regime);
+    clock.duration = { amount: 60, unit: 'calendar_days' };
+    clock.count_from = 'year_end';
+    expect(issuesOf(regime)).toEqual([]);
+  });
+
+  it('refuses to count hours from a year end, which no law does', () => {
+    const regime = dora();
+    firstClock(regime).count_from = 'year_end';
+    expect(issuesOf(regime)).toContain(
+      'Counting from the year end applies to day and month durations',
+    );
+  });
+
+  it('limits how long an oral law-enforcement statement pauses a clock (45 CFR 164.412(b))', () => {
+    const regime = dora();
+    const clock = firstClock(regime);
+    clock.oral_pause_limit_days = 30;
+    expect(issuesOf(regime)).toContain('An oral pause limit needs a pausable clock');
+    clock.pausable = true;
+    expect(issuesOf(regime)).toEqual([]);
+  });
+
+  it('accepts an event time that owes nothing until it is stated, such as an extortion payment (ADR-41)', () => {
+    const regime = dora();
+    regime.trigger.event_time = {
+      label: 'When was the payment made?',
+      citation: 'art19',
+      owes_nothing_until_stated: true,
+    };
+    expect(issuesOf(regime)).toEqual([]);
+  });
+
+  it('accepts a regime awaiting its rule-making, with no obligations', () => {
+    const regime = dora();
+    regime.obligations = [];
+    regime.pending = {
+      text: 'Takes effect with the final rule, not yet published.',
+      citation: 'art19',
+    };
+    expect(issuesOf(regime)).toEqual([]);
+  });
+
+  it('rejects obligations on a regime awaiting its rule-making: they could never run', () => {
+    const regime = dora();
+    regime.pending = { text: 'Takes effect with the final rule.', citation: 'art19' };
+    expect(issuesOf(regime)).toContain('A regime awaiting its rule-making has no obligations');
+  });
+
+  it('rejects a pending note citing an unknown citation', () => {
+    const regime = dora();
+    regime.obligations = [];
+    regime.pending = { text: 'Takes effect with the final rule.', citation: 'nowhere' };
+    expect(issuesOf(regime)).toContain('Unknown citation "nowhere"');
+  });
+
+  it('scopes an obligation to the entities whose role the law names (45 CFR 164.410)', () => {
+    const regime = dora();
+    const first = regime.obligations[0];
+    if (first) first.applies_to = { fact: 'entity.sectorTags', op: 'anyOf', value: ['emi'] };
+    expect(issuesOf(regime)).toEqual([]);
+  });
+
+  it('refuses to scope an obligation by an incident fact', () => {
+    const regime = dora();
+    const first = regime.obligations[0];
+    if (first) first.applies_to = { fact: 'incident.personalDataAffected', op: 'eq', value: true };
+    expect(issuesOf(regime)).toContain(
+      'Obligation "initial" may be scoped by entity facts only, not incident.personalDataAffected',
+    );
+  });
+});

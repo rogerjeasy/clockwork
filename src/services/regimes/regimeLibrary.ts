@@ -24,13 +24,17 @@ export interface RegimeLibrary {
 export function createRegimeLibrary(deps: RegimeLibraryDeps): RegimeLibrary {
   function here(regime: Regime, profile: EntityProfile | null, now: string): RegimeHere {
     const appliesTo: string[] = [];
-    const upcoming: { entityId: string; effectiveFrom: string }[] = [];
+    const upcoming: RegimeHere['upcoming'] = [];
     for (const entity of profile?.entities ?? []) {
       const status = applicability(regime, entity, now);
       // In force with no notice modelled yet still applies; the detail says no notice is modelled.
       if (status === 'in_force' || status === 'not_modelled') appliesTo.push(entity.id);
       else if (status === 'not_in_force') {
-        upcoming.push({ entityId: entity.id, effectiveFrom: regime.effective_from });
+        upcoming.push({
+          entityId: entity.id,
+          effectiveFrom: regime.effective_from,
+          ...(regime.pending && { pending: true }),
+        });
       }
     }
     return { appliesTo, upcoming };

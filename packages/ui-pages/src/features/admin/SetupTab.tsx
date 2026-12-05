@@ -6,6 +6,7 @@ import { token } from '@atlaskit/tokens';
 import type { SetupView } from '@clockwork/shared';
 import {
   Card,
+  COPY,
   DataTable,
   EmptyState,
   QueryBoundary,
@@ -176,8 +177,10 @@ const RULE_COLUMNS: readonly DataColumn<Regime>[] = [
     width: 26,
     label: C.rules.columns.inForce,
     render: (r) =>
-      r.effectiveTo !== null
-        ? C.rules.until(r.effectiveFrom, r.effectiveTo)
-        : C.rules.since(r.effectiveFrom),
+      r.pending
+        ? COPY.regime.pending
+        : r.effectiveTo !== null
+          ? C.rules.until(r.effectiveFrom, r.effectiveTo)
+          : C.rules.since(r.effectiveFrom),
   },
 ];

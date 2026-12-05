@@ -93,9 +93,9 @@ const settings = (
 });
 
 /** The Regime Library, answering each regime by its id. */
-const regimeLibrary = (): ScenarioSetup =>
+const regimeLibrary = (list = SETTINGS.regimes.list): ScenarioSetup =>
   settings('regimes', {
-    'v1.regimes.list': ok(SETTINGS.regimes.list),
+    'v1.regimes.list': ok(list),
     'v2.regimes.get': (payload: unknown) => {
       const { id } = payload as { id: string };
       const details: Record<string, typeof SETTINGS.regimes.dora> = {
@@ -105,6 +105,11 @@ const regimeLibrary = (): ScenarioSetup =>
         'uk-fca-pra': SETTINGS.regimes.fca,
         'au-soci': SETTINGS.regimes.soci,
         'au-ransomware': SETTINGS.regimes.ransomware,
+        // US regimes (ADR-41).
+        'us-nydfs-500': SETTINGS.regimes.nydfs,
+        'us-nydfs-500-17c': SETTINGS.regimes.nydfsPayment,
+        'us-hipaa': SETTINGS.regimes.hipaa,
+        'us-circia': SETTINGS.regimes.circia,
       };
       return { ok: true, data: details[id] ?? SETTINGS.regimes.dora };
     },
@@ -471,6 +476,21 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'portfolio-empty': portfolio(PORTFOLIO.empty),
   'portfolio-not-configured': portfolio(PORTFOLIO.noProfile),
   'portfolio-no-access': portfolio('PERMISSION'),
+  // US regimes (ADR-41).
+  'regimes-us': regimeLibrary(SETTINGS.regimes.us),
+  'regimes-hipaa': regimeLibrary(SETTINGS.regimes.us),
+  'regimes-payment': regimeLibrary(SETTINGS.regimes.us),
+  'regimes-pending': regimeLibrary(SETTINGS.regimes.us),
+  'panel-us': panel(BOARDS.usPayment, { context: { timezone: 'America/New_York' } }),
+  'dialog-decision-payment': dialog(BOARDS.us, {
+    kind: 'decision',
+    regimeId: 'us-nydfs-500-17c',
+    outcome: 'payment_made',
+  }),
+  'dialog-pause-hipaa': dialog(BOARDS.usPayment, {
+    kind: 'pause',
+    obligationKey: 'northwind-holdings:us-hipaa:individuals',
+  }),
   'wall-demo': page(WALLS.demo, 'jira:globalPage'),
   'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),
   'wall-approval': page(WALLS.demo, 'jira:globalPage'),

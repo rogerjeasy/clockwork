@@ -9,7 +9,7 @@ import {
 } from '../../domain/access/policy';
 import { approvalProgress, type DraftApproval } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
-import type { Evaluation } from '../../domain/evaluate';
+import type { AwaitingEvent, Evaluation } from '../../domain/evaluate';
 import { blocksClosing } from '../../domain/obligations/closing';
 import type { IncidentRecords } from '../../domain/obligations/records';
 import type { ObligationView } from '../../domain/obligations/view';
@@ -103,8 +103,9 @@ function toObligation(
       window: view.escalation.window,
     },
     decision: decisionOf(rest, source.regimes, statedAt),
-    clocks: view.clocks.map((clock) => ({
+    clocks: view.clocks.map(({ oralPauseLimitDays, ...clock }) => ({
       ...clock,
+      ...(oralPauseLimitDays !== null && { oralPauseLimitDays }),
       anchor:
         clock.anchor.event === 'decision'
           ? { event: 'decision', at: clock.anchor.at }
@@ -117,6 +118,10 @@ function toObligation(
       activePause: view.adjustments.activePause && {
         pausedAt: view.adjustments.activePause.pausedAt,
         reason: view.adjustments.activePause.reason,
+        ...(view.adjustments.activePause.statement && {
+          statement: view.adjustments.activePause.statement,
+          endsAt: view.adjustments.activePause.endsAt,
+        }),
       },
     },
     relief: view.relief && {
@@ -127,19 +132,25 @@ function toObligation(
   };
 }
 
-/** Regimes and entities matching `include`, as decision targets, in regime order. */
+/**
+ * Regimes and entities matching `include`, as decision targets, in regime
+ * order. `awaiting` adds the entities of regimes that owe nothing until their
+ * event is recorded (ADR-41), which can still have it recorded.
+ */
 function decisionTargets(
   regimes: readonly Regime[],
   obligations: readonly ObligationView[],
   include: (obligation: ObligationView) => boolean,
+  awaiting: readonly AwaitingEvent[] = [],
 ): DecisionTarget[] {
   return regimes.flatMap((regime) => {
     const entityIds = [
-      ...new Set(
-        obligations.flatMap((o) =>
+      ...new Set([
+        ...obligations.flatMap((o) =>
           o.regime.id === regime.id && o.entityId !== null && include(o) ? [o.entityId] : [],
         ),
-      ),
+        ...awaiting.flatMap((a) => (a.regimeId === regime.id ? a.entityIds : [])),
+      ]),
     ];
     if (entityIds.length === 0) return [];
     return [
@@ -176,7 +187,12 @@ export function toBoard(source: BoardSource): Board {
     entities: (profile?.entities ?? []).map((entity) => ({ id: entity.id, name: entity.name })),
     people: [...source.people],
     degraded: [...source.degraded],
-    decidable: decisionTargets(source.regimes, evaluation.obligations, () => true),
+    decidable: decisionTargets(
+      source.regimes,
+      evaluation.obligations,
+      () => true,
+      evaluation.awaitingEvent,
+    ),
     decisionsNeeded: decisionTargets(
       source.regimes,
       evaluation.obligations,

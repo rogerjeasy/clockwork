@@ -60,7 +60,7 @@ function restatedLines(clock: BoardClock, obligation: BoardObligation, ctx: Expl
   ];
 }
 
-function stepLine(step: DerivationStep, ctx: ExplainContext): string {
+function stepLine(step: DerivationStep, ctx: ExplainContext, yearEnd: boolean): string {
   switch (step.kind) {
     case 'add_hours':
       return T.hours(step.hours, formatDual(step.at, ctx.zone));
@@ -76,6 +76,10 @@ function stepLine(step: DerivationStep, ctx: ExplainContext): string {
         step.reason.kind === 'weekend' ? T.weekend : step.reason.name,
       );
     case 'set_time_of_day':
+      // A clock counted from the year end starts with the year's last second.
+      if (yearEnd) {
+        return T.yearEnd(step.zone, formatPlainDate(step.date), formatDual(step.at, ctx.zone));
+      }
       return T.timeOfDay(
         step.time,
         step.zone,
@@ -118,7 +122,10 @@ export function explainObligation(
     { kind: 'clock', text: `${clock.label ?? T.clock}: ${T.status[clock.status]}` },
     { kind: 'anchor', text: anchorLine(clock, obligation, ctx) },
     ...restatedLines(clock, obligation, ctx),
-    ...clock.steps.map((step): ExplanationLine => ({ kind: 'step', text: stepLine(step, ctx) })),
+    ...clock.steps.map((step, index): ExplanationLine => ({
+      kind: 'step',
+      text: stepLine(step, ctx, clock.fromYearEnd === true && index === 0),
+    })),
     {
       kind: 'source',
       text: T.source(clock.citation.ref, obligation.regime.version),

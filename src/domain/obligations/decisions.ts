@@ -75,5 +75,5 @@ export function resolveDecision(
     if (!requiredOutcomes.includes(decision.outcome)) break;
     first = decision;
   }
-  return { status: 'required', decision: latest, anchorAt: first.decidedAt };
+  return { status: 'required', decision: latest, anchorAt: first.occurredAt ?? first.decidedAt };
 }

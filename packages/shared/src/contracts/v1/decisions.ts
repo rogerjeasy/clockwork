@@ -7,7 +7,8 @@ import { idempotencyKeySchema, reasonSchema } from './mutations';
 /**
  * Records a classification, materiality or data-risk decision: the legal
  * anchor of most clocks. The decision time is the server's clock at recording,
- * never a client value, so an anchor cannot be backdated.
+ * never a client value, so an anchor cannot be backdated. The one exception
+ * is the time of a recorded event such as an extortion payment (ADR-41).
  */
 export const recordDecision = defineContract({
   version: 'v1',

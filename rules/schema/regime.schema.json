@@ -36,6 +36,25 @@
         "null"
       ]
     },
+    "pending": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "citation": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        }
+      },
+      "required": [
+        "text",
+        "citation"
+      ],
+      "additionalProperties": false
+    },
     "citations": {
       "minItems": 1,
       "type": "array",
@@ -212,6 +231,10 @@
             "citation": {
               "type": "string",
               "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "owes_nothing_until_stated": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
@@ -294,6 +317,9 @@
                 "auditor"
               ]
             }
+          },
+          "applies_to": {
+            "$ref": "#/$defs/__schema0"
           },
           "when": {
             "minItems": 1,
@@ -401,6 +427,10 @@
                   "type": "string",
                   "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
                 },
+                "count_from": {
+                  "type": "string",
+                  "const": "year_end"
+                },
                 "backstop": {
                   "default": false,
                   "type": "boolean"
@@ -416,6 +446,11 @@
                 "pausable": {
                   "default": false,
                   "type": "boolean"
+                },
+                "oral_pause_limit_days": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 365
                 },
                 "citation": {
                   "type": "string",
@@ -554,6 +589,15 @@
                     "incident.customerVendorHarm",
                     "incident.competitivenessHarm",
                     "incident.litigationOrInvestigationLikely",
+                    "incident.otherBodyNoticeRequired",
+                    "incident.materialOperationalHarmLikely",
+                    "incident.ransomwareDeployed",
+                    "incident.extortionPaymentMade",
+                    "incident.phiAffected",
+                    "incident.phiSecured",
+                    "incident.hipaaExceptionApplies",
+                    "incident.phiLowProbabilityOfCompromise",
+                    "incident.residentsOfOneStateMax",
                     "incident.usersAffected",
                     "incident.geographicArea",
                     "incident.ukUserHoursLost",
@@ -646,6 +690,15 @@
                     "incident.customerVendorHarm",
                     "incident.competitivenessHarm",
                     "incident.litigationOrInvestigationLikely",
+                    "incident.otherBodyNoticeRequired",
+                    "incident.materialOperationalHarmLikely",
+                    "incident.ransomwareDeployed",
+                    "incident.extortionPaymentMade",
+                    "incident.phiAffected",
+                    "incident.phiSecured",
+                    "incident.hipaaExceptionApplies",
+                    "incident.phiLowProbabilityOfCompromise",
+                    "incident.residentsOfOneStateMax",
                     "incident.usersAffected",
                     "incident.geographicArea",
                     "incident.ukUserHoursLost",
@@ -733,6 +786,15 @@
                     "incident.customerVendorHarm",
                     "incident.competitivenessHarm",
                     "incident.litigationOrInvestigationLikely",
+                    "incident.otherBodyNoticeRequired",
+                    "incident.materialOperationalHarmLikely",
+                    "incident.ransomwareDeployed",
+                    "incident.extortionPaymentMade",
+                    "incident.phiAffected",
+                    "incident.phiSecured",
+                    "incident.hipaaExceptionApplies",
+                    "incident.phiLowProbabilityOfCompromise",
+                    "incident.residentsOfOneStateMax",
                     "incident.usersAffected",
                     "incident.geographicArea",
                     "incident.ukUserHoursLost",

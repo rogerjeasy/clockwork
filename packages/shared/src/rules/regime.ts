@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isoDateSchema, roleSchema } from '../schemas';
 import { calendarIdSchema, duplicates, slugSchema as slug } from './common';
-import { checkChecklist, checklistSchema } from './checklist';
+import { checkChecklist, checklistSchema, predicateFacts } from './checklist';
 import { predicateSchema } from './predicate';
 
 // The regime rule document (ARCHITECTURE.md §7.1). Keys are snake_case because
@@ -37,6 +37,12 @@ const clockSchema = z.strictObject({
   /** Local time of day the deadline falls at, for day-based durations. */
   due_time_of_day: timeOfDay.optional(),
   /**
+   * `year_end` counts from the end of the calendar year the anchor falls in,
+   * as an annual log is due "60 days after the end of each calendar year"
+   * (45 CFR 164.408(c)); absent, it counts from the anchor itself.
+   */
+  count_from: z.literal('year_end').optional(),
+  /**
    * Runs before the decision and governs only if the decision is recorded
    * before it elapses; otherwise it lapses (CDR (EU) 2025/301 Art. 5(2)).
    */
@@ -44,6 +50,12 @@ const clockSchema = z.strictObject({
   /** `soft` clocks have a target, not a statutory deadline, and never go overdue. */
   mode: z.enum(['hard', 'soft']).default('hard'),
   pausable: z.boolean().default(false),
+  /**
+   * The days an oral law-enforcement statement pauses the clock at most,
+   * unless a written one follows (45 CFR 164.412(b): 30). Absent, a pause
+   * lasts until resumed.
+   */
+  oral_pause_limit_days: z.int().positive().max(365).optional(),
   citation: slug,
 });
 
@@ -64,6 +76,13 @@ const obligationSchema = z.strictObject({
   ]),
   owner_role: roleSchema,
   approvals: z.array(roleSchema),
+  /**
+   * The entities the obligation falls on, by entity facts: a HIPAA business
+   * associate notifies the covered entity, which notifies everyone else
+   * (45 CFR 164.410). Absent, every entity the regime applies to owes it; an
+   * entity whose facts cannot settle it owes it too (fail closed).
+   */
+  applies_to: predicateSchema.optional(),
   /** Outcomes that make this obligation required; defaults to every notifiable outcome. */
   when: z.array(slug).min(1).optional(),
   clocks: z.array(clockSchema).min(1),
@@ -89,6 +108,12 @@ const triggerSchema = z.strictObject({
       label: z.string().min(1).max(200),
       help: z.string().min(1).max(500).optional(),
       citation: slug,
+      /**
+       * The event may never happen, such as an extortion payment (ADR-41):
+       * until a decision states it for an entity, the regime owes and asks
+       * nothing there, though the event can still be recorded.
+       */
+      owes_nothing_until_stated: z.literal(true).optional(),
     })
     .optional(),
 });
@@ -105,6 +130,12 @@ const regimeShape = z.strictObject({
   jurisdiction: z.string().min(2).max(8),
   effective_from: isoDate,
   effective_to: isoDate.nullable(),
+  /**
+   * The law is enacted but its duties start only with a rule not yet made, so
+   * no date can be given (CIRCIA, ADR-41): the regime is upcoming whatever
+   * `effective_from` says, and `text` says what it awaits, with its source.
+   */
+  pending: z.strictObject({ text: z.string().min(1).max(1000), citation: slug }).optional(),
   citations: z.array(citationSchema).min(1),
   applicability: predicateSchema,
   trigger: triggerSchema,
@@ -134,6 +165,12 @@ function checkClock(
   }
   if (clock.duration.unit === 'business_days' && clock.duration.calendar === undefined) {
     issue('Business-day durations need a calendar');
+  }
+  if (clock.count_from === 'year_end' && clock.duration.unit === 'hours') {
+    issue('Counting from the year end applies to day and month durations');
+  }
+  if (clock.oral_pause_limit_days !== undefined && !clock.pausable) {
+    issue('An oral pause limit needs a pausable clock');
   }
   // A backstop runs before the decision, so only an awareness anchor makes sense.
   if (clock.backstop && clock.anchor.event !== 'awareness') {
@@ -179,7 +216,19 @@ function crossCheck(regime: Shape, ctx: z.RefinementCtx): void {
   }
   for (const kind of duplicates(kinds)) issue(`Duplicate obligation kind "${kind}"`);
   for (const id of duplicates(citationIds)) issue(`Duplicate citation "${id}"`);
+  const pendingCitation = regime.pending?.citation;
+  if (pendingCitation !== undefined && !citations.has(pendingCitation)) {
+    issue(`Unknown citation "${pendingCitation}"`);
+  }
+  if (regime.pending && regime.obligations.length > 0) {
+    issue('A regime awaiting its rule-making has no obligations');
+  }
   for (const obligation of regime.obligations) {
+    // An obligation's scope picks entities, as a checklist test's does.
+    for (const fact of obligation.applies_to ? predicateFacts(obligation.applies_to) : []) {
+      if (!fact.startsWith('entity.'))
+        issue(`Obligation "${obligation.kind}" may be scoped by entity facts only, not ${fact}`);
+    }
     for (const id of obligation.when ?? []) {
       if (!outcomes.has(id)) issue(`Unknown outcome "${id}"`);
     }

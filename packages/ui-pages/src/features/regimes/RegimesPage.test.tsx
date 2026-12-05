@@ -7,6 +7,7 @@ import {
   SETTINGS,
   type FakeHandlers,
 } from '@clockwork/ui-shared/testing';
+import { COPY } from '@clockwork/ui-shared';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../App';
 import { REGIMES_COPY } from '../../copy';
@@ -21,6 +22,10 @@ const DETAILS = {
   'uk-fca-pra': SETTINGS.regimes.fca,
   'au-soci': SETTINGS.regimes.soci,
   'au-ransomware': SETTINGS.regimes.ransomware,
+  'us-nydfs-500': SETTINGS.regimes.nydfs,
+  'us-nydfs-500-17c': SETTINGS.regimes.nydfsPayment,
+  'us-hipaa': SETTINGS.regimes.hipaa,
+  'us-circia': SETTINGS.regimes.circia,
 } as Record<string, OutputOf<'v2.regimes.get'>>;
 
 function open(
@@ -152,5 +157,47 @@ describe('the Regime Library (F1.3)', () => {
         /^4 business days \(US federal holidays\) from the decision, due at 17:30 in the regulator’s time zone/,
       ),
     ).toBeVisible();
+  });
+
+  describe('the US regimes (ADR-41)', () => {
+    it('lists CIRCIA as awaiting its final rule, with no start date', async () => {
+      open(SETTINGS.regimes.us);
+      const table = await screen.findByRole('table', { name: C.title });
+      expect(within(table).getByText(COPY.regime.pending)).toBeVisible();
+      expect(within(table).getByText(C.here.pending(['Northwind Holdings Inc.']))).toBeVisible();
+    });
+
+    it('says what CIRCIA awaits, with its source', async () => {
+      open(SETTINGS.regimes.us);
+      await view('CIRCIA');
+      expect(await screen.findByText(/Awaiting CISA's final rule/)).toBeVisible();
+      expect(screen.getByText(C.noNotices)).toBeVisible();
+    });
+
+    it('asks when the extortion payment was made and counts from it', async () => {
+      open(SETTINGS.regimes.us);
+      await view('NYDFS ransom');
+      expect(
+        await screen.findByText(C.eventTime('When the extortion payment was made')),
+      ).toBeVisible();
+      expect(
+        screen.getByText(
+          /^24 hours from the time stated in the decision: when the extortion payment/,
+        ),
+      ).toBeVisible();
+    });
+
+    it('scopes HIPAA notices by role and counts the annual log from the year end', async () => {
+      open(SETTINGS.regimes.us);
+      await view('HIPAA');
+      expect(
+        await screen.findByText(
+          'Only for an entity where: Sector is any of: HIPAA business associate',
+        ),
+      ).toBeVisible();
+      expect(
+        screen.getByText(/^60 calendar days after the end of the calendar year of discovery/),
+      ).toBeVisible();
+    });
   });
 });

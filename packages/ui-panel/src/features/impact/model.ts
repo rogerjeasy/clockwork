@@ -5,6 +5,7 @@ import {
   type ImpactGap,
 } from '@clockwork/shared/impact';
 import { formatDual } from '@clockwork/shared/time';
+import { COPY } from '@clockwork/ui-shared';
 import { IMPACT_COPY } from '../../copy';
 
 const C = IMPACT_COPY;
@@ -102,7 +103,11 @@ export function summaryLines(view: ImpactView, reading: ReadingContext): Summary
     });
   }
   if (impact.upcoming.length > 0) {
-    const items = impact.upcoming.map((r) => C.upcomingItem(r.regimeShortName, r.effectiveFrom));
+    const items = impact.upcoming.map((r) =>
+      r.pending
+        ? COPY.regime.awaiting(r.regimeShortName)
+        : C.upcomingItem(r.regimeShortName, r.effectiveFrom),
+    );
     lines.push({ key: 'upcoming', text: C.upcoming(items.join(', ')), source: C.source.profile });
   }
   return lines;

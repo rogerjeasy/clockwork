@@ -11,6 +11,9 @@ export const SECTOR_TAG_GROUPS = {
   data: 'Personal data (GDPR)',
   securities: 'US securities (SEC)',
   uk: 'UK financial services',
+  us_nydfs: 'New York financial services (NYDFS)',
+  us_health: 'US health information (HIPAA)',
+  us_critical: 'US critical infrastructure (CIRCIA)',
   // International regimes (ADR-42).
   uk_nis: 'UK network and information systems (NIS Regulations 2018)',
   canada: 'Canadian financial institutions (OSFI)',
@@ -70,6 +73,22 @@ export const SECTOR_TAGS: readonly SectorTag[] = [
   { id: 'sec_registrant', label: 'SEC registrant (files Form 8-K)', group: 'securities' },
   { id: 'uk_fca_regulated', label: 'FCA-regulated firm', group: 'uk' },
   { id: 'uk_pra_regulated', label: 'PRA-regulated firm', group: 'uk' },
+  {
+    id: 'nydfs_covered_entity',
+    label: 'Licensed under the NY Banking, Insurance or Financial Services Law (23 NYCRR 500)',
+    group: 'us_nydfs',
+  },
+  {
+    id: 'hipaa_covered_entity',
+    label: 'HIPAA covered entity (health plan, clearinghouse or provider)',
+    group: 'us_health',
+  },
+  { id: 'hipaa_business_associate', label: 'HIPAA business associate', group: 'us_health' },
+  {
+    id: 'circia_covered_entity',
+    label: 'Critical infrastructure entity covered by CIRCIA',
+    group: 'us_critical',
+  },
   // International regimes (ADR-42).
   { id: 'uk_nis_oes', label: 'Operator of essential services', group: 'uk_nis' },
   {

@@ -20,10 +20,9 @@ import {
   extensionChange,
   manualChange,
   type ContractClause,
-  pauseChange,
-  resumeChange,
   submissionChange,
 } from './rules';
+import { pauseChange, resumeChange } from './pauseRules';
 
 export interface ClockServiceDeps {
   readonly jira: JiraPort;

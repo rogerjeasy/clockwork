@@ -25,6 +25,15 @@ const goldenSchema = z.strictObject({
         name: z.string(),
         /** Replaces the entity's sector tags, to test exclusions such as CDR 2025/301 Art. 5(5). */
         sectorTags: z.array(z.string()).optional(),
+        /** Replaces the entity's zone, to test an entity and a regulator in different zones. */
+        zone: z.string().optional(),
+        /** Adds regulators to the entity's profile, by key. */
+        regulators: z
+          .record(
+            z.string(),
+            z.strictObject({ name: z.string(), shortName: z.string(), zone: z.string() }),
+          )
+          .optional(),
         awarenessAt: z.string(),
         decisions: z.array(
           z.strictObject({
@@ -36,6 +45,18 @@ const goldenSchema = z.strictObject({
         ),
         submissions: z
           .array(z.strictObject({ kind: z.string(), submittedAt: z.string() }))
+          .default([]),
+        /** Pauses such as a HIPAA law-enforcement delay (45 CFR 164.412). */
+        pauses: z
+          .array(
+            z.strictObject({
+              kind: z.string(),
+              pausedAt: z.string(),
+              resumedAt: z.string().nullable(),
+              statement: z.enum(['oral', 'written']).optional(),
+              until: z.string().optional(),
+            }),
+          )
           .default([]),
         now: z.string(),
         expect: z.record(
@@ -79,8 +100,13 @@ for (const golden of goldens) {
       const profile = {
         ...base,
         entities: base.entities.map((entity) =>
-          entity.id === golden.entity && scenario.sectorTags
-            ? { ...entity, sectorTags: scenario.sectorTags }
+          entity.id === golden.entity
+            ? {
+                ...entity,
+                sectorTags: scenario.sectorTags ?? entity.sectorTags,
+                zone: scenario.zone ?? entity.zone,
+                regulators: { ...entity.regulators, ...scenario.regulators },
+              }
             : entity,
         ),
       };
@@ -110,13 +136,26 @@ for (const golden of goldens) {
             channel: 'portal' as const,
             reference: null,
           })),
-          pauses: [],
+          pauses: scenario.pauses.map((pause, index) => ({
+            id: `p${String(index)}`,
+            obligationKey: obligationKey(golden.entity, regime.id, pause.kind),
+            pausedAt: pause.pausedAt,
+            resumedAt: pause.resumedAt,
+            reason: 'golden',
+            statement: pause.statement,
+            until: pause.until,
+          })),
           extensions: [],
           manualObligations: [],
         },
       });
       for (const [kind, expected] of Object.entries(scenario.expect)) {
         const obligation = result.obligations.find((candidate) => candidate.kind === kind);
+        // `absent`: the entity owes nothing of this kind (an unrecorded event, another role).
+        if (expected.state === 'absent') {
+          expect(obligation, `obligation ${kind}`).toBeUndefined();
+          continue;
+        }
         expect(obligation, `obligation ${kind}`).toBeDefined();
         const actual: Record<string, unknown> = { state: obligation?.state };
         if (expected.dueAt !== undefined) actual['dueAt'] = obligation?.dueAt;
