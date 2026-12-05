@@ -229,6 +229,23 @@ describe('RecordService.syncIncident (F7.3)', () => {
     expect(confluence.pages).toEqual([]);
   });
 
+  it('keeps no record of an incident stamped as a drill before its drill has started', async () => {
+    const harness = await filed();
+    const jira = harness.deps.jira;
+    const { service, confluence } = record({
+      ...harness,
+      deps: {
+        ...harness.deps,
+        jira: {
+          ...jira,
+          getIssue: async (key: string) => ({ ...(await jira.getIssue(key)), drillId: 'drill-1' }),
+        },
+      },
+    });
+    await expect(service.syncIncident(ISSUE.id)).resolves.toBe('drill');
+    expect(confluence.pages).toEqual([]);
+  });
+
   it('withdraws a page written before the incident got a security level, even when it is current', async () => {
     const harness = await filed();
     const { service, confluence, state } = record(harness);

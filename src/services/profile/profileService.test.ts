@@ -149,6 +149,27 @@ describe('ProfileService.review (F1.1 P7)', () => {
     expect(review.readiness[0]?.applies).toEqual(['eu-dora']);
   });
 
+  it('never warns about or blocks an edit over a drill (ADR-39)', async () => {
+    const started = incident(901);
+    const stamped = { ...incident(902), drillId: 'drill-2' };
+    const { service, record } = setup({ found: [started, stamped] });
+    await record(started, {
+      kind: 'drill_started',
+      drill: {
+        id: 'drill-1',
+        scenario: 'dora-payments-outage',
+        compression: 60,
+        startedAt: started.createdAt,
+        stopsBy: '2026-11-14T03:00:00.000Z',
+        entityIds: null,
+        by: 'acc-maya',
+      },
+    });
+    const review = await service.review({ profile: noGdpr, expectedVersion: 0 });
+    expect(review.effects).toEqual([]);
+    expect(review.reasonRequired).toBe(false);
+  });
+
   it('counts a draft or a submission as a record, as a decision is', async () => {
     const draft: RecordChange = {
       kind: 'draft',

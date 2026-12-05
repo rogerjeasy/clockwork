@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DRILL_COMPRESSIONS,
+  realEpochMs,
   realSpanMs,
   virtualEpochMs,
   virtualInstant,
@@ -34,6 +35,18 @@ describe('virtual time', () => {
 
   it('never runs backwards before the start', () => {
     expect(virtualInstant(timeline, '2026-11-14T00:00:00.000Z')).toBe('2026-11-14T01:00:00.000Z');
+  });
+
+  it('finds the real instant the drill’s clock read a time, while it runs', () => {
+    expect(realEpochMs(timeline, at('2026-11-14T05:00:00.000Z'))).toBe(
+      at('2026-11-14T01:04:00.000Z'),
+    );
+    expect(realEpochMs(timeline, at('2026-11-14T01:00:00.000Z'))).toBe(
+      at('2026-11-14T01:00:00.000Z'),
+    );
+    // Before the start, and from the stop on, the clock stands still: no one real instant.
+    expect(realEpochMs(timeline, at('2026-11-14T00:59:00.000Z'))).toBeNull();
+    expect(realEpochMs(timeline, at('2026-11-17T19:00:00.000Z'))).toBeNull();
   });
 
   it('converts spans both ways', () => {

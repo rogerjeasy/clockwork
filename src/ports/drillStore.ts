@@ -76,8 +76,25 @@ export interface DrillStorePort {
   list(limit: number): Promise<readonly StoredDrill[]>;
   /** How many drills are running. */
   running(): Promise<readonly StoredDrill[]>;
-  /** The drill's incident exists: it is running. */
+  /**
+   * Leases the creation of a starting drill's incident to one caller: true when
+   * no incident is recorded and no lease was taken since `staleBefore`.
+   */
+  leaseStart(id: string, at: string, staleBefore: string): Promise<boolean>;
+  /**
+   * Records the incident Jira created for a starting drill, right after it was
+   * created. The first recorded stays: answers with the drill's incident, which
+   * may be another's; null when the drill is gone.
+   */
+  recordIssue(id: string, issue: DrillIssue): Promise<DrillIssue | null>;
+  /** The drill's recorded incident is set up: it is running. Only a starting drill moves. */
   attachIssue(id: string, issue: DrillIssue, run: DrillRun): Promise<void>;
+  /** Drills still starting that were asked for before `createdBefore`. */
+  starting(createdBefore: string): Promise<readonly StoredDrill[]>;
+  /** Closes a starting drill that never got an incident. */
+  abandon(id: string): Promise<void>;
+  /** Counts one more restart of a drill's beat; false once `max` were counted. */
+  countRestart(id: string, max: number): Promise<boolean>;
   /**
    * Claims beat `beat` of a running drill, which follows `beat - 1`. False when
    * another delivery claimed it first or the drill no longer runs.

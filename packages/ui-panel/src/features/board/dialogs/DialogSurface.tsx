@@ -75,7 +75,11 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
   }
   const { dialog, board, impact, classify, drafts } = context.data;
   // A drill's dialogs read its virtual clock, as its board does (ADR-39).
-  return <DrillTime drill={board.drill}>{chosen()}</DrillTime>;
+  return (
+    <DrillTime drill={board.drill} generatedAt={board.generatedAt}>
+      {chosen()}
+    </DrillTime>
+  );
 
   function chosen() {
     switch (dialog.kind) {

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryDrillStore, createRecordingDrillQueue } from '../../testing/drillFakes';
 import { CALLER, drillWorld, startInput } from '../../testing/drillWorld';
 import { segmentText } from '../../testing/comments';
-import { createDrillWatchdog } from './drillWatchdog';
 
 async function running() {
   const world = drillWorld();
@@ -22,6 +20,36 @@ describe('drill beat (F10, ADR-39)', () => {
     });
     expect(world.posted[0]?.[0]?.map(segmentText).join('')).toContain('DRILL');
     expect(world.queue.pushed.at(-1)).toEqual({ drillId: 'drill-1', beat: 2, delaySeconds: 15 });
+  });
+
+  it('wakes when the next threshold is crossed, sooner than its slowest beat', async () => {
+    const world = await running();
+    // 17 min 55 s at 60×: DORA's backstop reaches 75% five drill minutes later, five real seconds.
+    world.clock.set('2026-11-14T01:17:55.000Z');
+    await world.beat.beat({ drillId: 'drill-1', beat: 1 });
+    expect(world.queue.pushed.at(-1)).toEqual({ drillId: 'drill-1', beat: 2, delaySeconds: 5 });
+  });
+
+  it('tries once more when scheduling the next beat fails', async () => {
+    const world = await running();
+    const push = world.queue.beat.bind(world.queue);
+    let failures = 1;
+    world.queue.beat = (...args) =>
+      failures-- > 0 ? Promise.reject(new Error('queue down')) : push(...args);
+    world.clock.set('2026-11-14T01:01:00.000Z');
+    await world.beat.beat({ drillId: 'drill-1', beat: 1 });
+    expect(world.queue.pushed.at(-1)).toMatchObject({ drillId: 'drill-1', beat: 2 });
+  });
+
+  it('keeps retrying a drill that fails to conclude only for a while past its time limit', async () => {
+    const world = await running();
+    world.drills.finish = () => Promise.reject(new Error('sql down'));
+    world.clock.set('2026-11-14T02:31:00.000Z');
+    await expect(world.beat.beat({ drillId: 'drill-1', beat: 1 })).rejects.toThrow('sql down');
+    expect(world.queue.pushed.at(-1)).toEqual({ drillId: 'drill-1', beat: 2, delaySeconds: 15 });
+    world.clock.set('2026-11-14T02:36:00.000Z');
+    await expect(world.beat.beat({ drillId: 'drill-1', beat: 2 })).rejects.toThrow('sql down');
+    expect(world.queue.pushed.map((pushed) => pushed.beat)).toEqual([1, 2]);
   });
 
   it('drops a repeated delivery, and a beat of a drill that is gone', async () => {
@@ -115,35 +143,5 @@ describe('drill beat (F10, ADR-39)', () => {
     expect(await world.drills.get('drill-1')).toMatchObject({
       end: { reason: 'ended', endedAt: '2026-11-14T01:10:00.000Z' },
     });
-  });
-});
-
-describe('drill watchdog', () => {
-  it('restarts only running drills whose last beat is stale', async () => {
-    const drills = createMemoryDrillStore();
-    const queue = createRecordingDrillQueue();
-    const base = {
-      scenario: 'sec-materiality',
-      projectKey: 'INC',
-      entityId: null,
-      compression: 60,
-      startedBy: 'acc-maya',
-      requestHash: 'h',
-    };
-    for (const [id, createdAt] of [
-      ['stale', '2026-11-14T01:00:00.000Z'],
-      ['fresh', '2026-11-14T01:09:00.000Z'],
-    ] as const) {
-      await drills.reserve({ ...base, id, createdAt, idempotencyKey: id });
-      await drills.attachIssue(
-        id,
-        { id, key: 'INC-1', summary: 's' },
-        { startedAt: createdAt, stopsBy: createdAt },
-      );
-    }
-    await drills.claimBeat('stale', 1, '2026-11-14T01:05:00.000Z');
-    const watchdog = createDrillWatchdog({ drills, queue, now: () => '2026-11-14T01:10:00.000Z' });
-    await expect(watchdog.restartStale()).resolves.toBe(1);
-    expect(queue.pushed).toEqual([{ drillId: 'stale', beat: 2, delaySeconds: 0 }]);
   });
 });

@@ -1,3 +1,4 @@
+import type { EntityProfile } from '@clockwork/shared/rules';
 import {
   DRILL_COMPRESSIONS,
   DEFAULT_DRILL_COMPRESSION,
@@ -41,6 +42,12 @@ const LISTED = 100;
 // Access is asked per project: a site with more incident projects offers the first 50.
 const PROJECTS = 50;
 const NOT_ENDED = 'This drill has not ended yet, so it has no report.';
+
+/** The report's zone: the exercised entity's, else the first entity's (ADR-39). */
+function reportZone(profile: EntityProfile | null, entityId: string | null): string {
+  const entities = profile?.entities ?? [];
+  return (entities.find((entity) => entity.id === entityId) ?? entities[0])?.zone ?? 'UTC';
+}
 
 /** Drill Mode (F10, ADR-39): the Drills page's reads and actions. */
 export function createDrillService(deps: DrillServiceDeps): DrillService {
@@ -160,7 +167,7 @@ export function createDrillService(deps: DrillServiceDeps): DrillService {
         endedAt: virtualInstant(timeline, end.endedAt),
         endReason: end.reason,
         report,
-        zone: profile?.entities[0]?.zone ?? 'UTC',
+        zone: reportZone(profile, drill.entityId),
       });
       const { bytes } = await deps.renderer.reportPdf(document);
       return {

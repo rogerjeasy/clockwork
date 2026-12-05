@@ -1,3 +1,4 @@
+import { thresholdCrossedAt } from '../escalation/escalations';
 import type { DrillReport, DrillResult } from '@clockwork/shared';
 import { toEpochMs } from '@clockwork/shared/time';
 import type { DraftApproval } from '../drafts/approvals';
@@ -77,16 +78,19 @@ export function drillReport(input: DrillReportInput): DrillReport {
         spans.length === 0 ? null : Math.round(spans.reduce((a, b) => a + b, 0) / spans.length),
       longestMs: spans.length === 0 ? null : Math.max(...spans),
     },
-    escalations: input.events.flatMap(({ change, at }) =>
-      change?.kind === 'escalation'
-        ? [
-            {
-              title: titles.get(change.obligationKey) ?? change.obligationKey,
-              threshold: change.threshold,
-              at,
-            },
-          ]
-        : [],
-    ),
+    // When each threshold was crossed, which a beat may notice a little later.
+    escalations: input.events
+      .flatMap(({ change }) =>
+        change?.kind === 'escalation'
+          ? [
+              {
+                title: titles.get(change.obligationKey) ?? change.obligationKey,
+                threshold: change.threshold,
+                at: thresholdCrossedAt(change, change.threshold),
+              },
+            ]
+          : [],
+      )
+      .toSorted((a, b) => a.at.localeCompare(b.at)),
   };
 }

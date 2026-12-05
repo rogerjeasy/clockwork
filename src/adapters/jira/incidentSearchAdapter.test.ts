@@ -55,6 +55,7 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
     expect(bodyOf(requestJira.mock.calls[1])).toEqual({
       jql: 'issuetype in (10004, 10020) AND created >= "2026-08-16" ORDER BY created DESC',
       fields: ['summary', 'created', 'project', 'assignee'],
+      properties: ['clockwork.drill'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[2])).toMatchObject({ nextPageToken: 'page-2' });
@@ -140,9 +141,21 @@ describe('IncidentSearchAdapter.incidentsByIds', () => {
     expect(bodyOf(requestJira.mock.calls[0])).toEqual({
       jql: `id in (${ids.slice(0, 100).join(', ')})`,
       fields: ['summary', 'created', 'project', 'assignee'],
+      properties: ['clockwork.drill'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[1])).toMatchObject({ jql: 'id in (10100)' });
+  });
+
+  it('reads the drill stamped on a drill’s incident (ADR-39)', async () => {
+    const [first, ...rest] = page2.issues;
+    const stamped = { ...first, properties: { 'clockwork.drill': { drillId: 'drill-1' } } };
+    const { search } = adapterReturning(
+      jsonResponse(200, { ...page2, issues: [stamped, ...rest] }),
+    );
+    const found = await search.incidentsByIds(page2.issues.map((issue) => issue.id));
+    expect(found[0]).toMatchObject({ drillId: 'drill-1' });
+    expect(found.slice(1).some((issue) => 'drillId' in issue)).toBe(false);
   });
 
   it('limits the ids to one project when asked', async () => {

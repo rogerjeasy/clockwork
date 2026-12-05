@@ -116,6 +116,8 @@ export const MIGRATIONS: readonly Migration[] = [
       report_json MEDIUMTEXT NULL,
       beat INT NOT NULL,
       beat_at VARCHAR(32) NULL,
+      issue_id VARCHAR(32) NULL,
+      restarts INT NOT NULL DEFAULT 0,
       created_at VARCHAR(32) NOT NULL,
       idempotency_key VARCHAR(64) NOT NULL,
       request_hash CHAR(64) NOT NULL,

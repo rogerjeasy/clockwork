@@ -68,17 +68,7 @@ export function createSqlDrillStore(deps: { readonly client: SqlClient }): Drill
     return row === undefined ? null : toDrill(row);
   }
 
-  async function writeDoc(id: string, update: (drill: StoredDrill) => StoredDrill) {
-    const found = await one(`SELECT ${COLUMNS} FROM drill WHERE id = ?`, id);
-    if (!found) return;
-    const next = update(found.drill);
-    await client.modify(
-      'UPDATE drill SET doc_json = ?, status = ? WHERE id = ?',
-      docJson(next),
-      next.status,
-      id,
-    );
-  }
+  const byId = (id: string) => one(`SELECT ${COLUMNS} FROM drill WHERE id = ?`, id);
 
   return {
     async reserve(drill) {
@@ -103,7 +93,7 @@ export function createSqlDrillStore(deps: { readonly client: SqlClient }): Drill
     },
 
     async get(id) {
-      return (await one(`SELECT ${COLUMNS} FROM drill WHERE id = ?`, id))?.drill ?? null;
+      return (await byId(id))?.drill ?? null;
     },
 
     async list(limit) {
@@ -118,8 +108,64 @@ export function createSqlDrillStore(deps: { readonly client: SqlClient }): Drill
       return rows.map((row) => toDrill(row).drill);
     },
 
-    attachIssue(id, issue: DrillIssue, run: DrillRun) {
-      return writeDoc(id, (drill) => ({ ...drill, status: 'running', issue, run }));
+    async leaseStart(id, at, staleBefore) {
+      // `beat_at` is free while a drill starts; its beats claim it once it runs.
+      const { affectedRows } = await client.modify(
+        "UPDATE drill SET beat_at = ? WHERE id = ? AND status = 'starting' AND issue_id IS NULL AND (beat_at IS NULL OR beat_at < ?)",
+        at,
+        id,
+        staleBefore,
+      );
+      return affectedRows === 1;
+    },
+
+    async recordIssue(id, issue: DrillIssue) {
+      const found = await byId(id);
+      if (!found) return null;
+      // Compare-and-set on the column: of two incidents created for one drill, one is its.
+      const { affectedRows } = await client.modify(
+        "UPDATE drill SET issue_id = ?, doc_json = ? WHERE id = ? AND status = 'starting' AND issue_id IS NULL",
+        issue.id,
+        docJson({ ...found.drill, issue }),
+        id,
+      );
+      if (affectedRows === 1) return issue;
+      return (await byId(id))?.drill.issue ?? null;
+    },
+
+    async attachIssue(id, issue: DrillIssue, run: DrillRun) {
+      const found = await byId(id);
+      if (!found) return;
+      await client.modify(
+        "UPDATE drill SET doc_json = ?, status = 'running' WHERE id = ? AND status = 'starting' AND issue_id = ?",
+        docJson({ ...found.drill, issue, run }),
+        id,
+        issue.id,
+      );
+    },
+
+    async starting(createdBefore) {
+      const rows = await client.select(
+        `SELECT ${COLUMNS} FROM drill WHERE status = 'starting' AND created_at < ?`,
+        createdBefore,
+      );
+      return rows.map((row) => toDrill(row).drill);
+    },
+
+    async abandon(id) {
+      await client.modify(
+        "UPDATE drill SET status = 'ended' WHERE id = ? AND status = 'starting' AND issue_id IS NULL",
+        id,
+      );
+    },
+
+    async countRestart(id, max) {
+      const { affectedRows } = await client.modify(
+        'UPDATE drill SET restarts = restarts + 1 WHERE id = ? AND restarts < ?',
+        id,
+        max,
+      );
+      return affectedRows === 1;
     },
 
     async claimBeat(id, beat, at) {
@@ -134,7 +180,7 @@ export function createSqlDrillStore(deps: { readonly client: SqlClient }): Drill
     },
 
     async finish(id, end, report) {
-      const found = await one(`SELECT ${COLUMNS} FROM drill WHERE id = ?`, id);
+      const found = await byId(id);
       if (!found) return;
       await client.modify(
         "UPDATE drill SET status = 'ended', doc_json = ?, report_json = ? WHERE id = ?",

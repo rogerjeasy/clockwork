@@ -32,6 +32,38 @@ describe('DrillTime (F10)', () => {
     expect(screen.getByText('2026-11-14T11:00:00.000Z')).toBeInTheDocument();
   });
 
+  it('corrects a device clock that is clearly off, from when the server evaluated the board', () => {
+    // The device reads 01:09; the server evaluated the board at 11:00 virtual, 01:10 real.
+    const platform = createFakePlatform({ now: Date.parse('2026-11-14T01:09:00.000Z') });
+    renderWithPlatform(
+      <DrillTime drill={DRILL} generatedAt="2026-11-14T11:00:00.000Z">
+        <Now />
+      </DrillTime>,
+      platform,
+    );
+    expect(screen.getByText('2026-11-14T11:00:00.000Z')).toBeInTheDocument();
+  });
+
+  it('leaves a gap of network latency alone, and an ended drill’s clock standing still', () => {
+    const platform = createFakePlatform({ now: Date.parse('2026-11-14T01:10:01.000Z') });
+    const { unmount } = renderWithPlatform(
+      <DrillTime drill={DRILL} generatedAt="2026-11-14T11:00:00.000Z">
+        <Now />
+      </DrillTime>,
+      platform,
+    );
+    // One real second at 60× is one virtual minute: not corrected.
+    expect(screen.getByText('2026-11-14T11:01:00.000Z')).toBeInTheDocument();
+    unmount();
+    renderWithPlatform(
+      <DrillTime drill={DRILL} generatedAt="2026-11-17T19:00:00.000Z">
+        <Now />
+      </DrillTime>,
+      platform,
+    );
+    expect(screen.getByText('2026-11-14T11:01:00.000Z')).toBeInTheDocument();
+  });
+
   it('leaves a real incident on real time', () => {
     const platform = createFakePlatform({ now: Date.parse('2026-11-14T01:10:00.000Z') });
     renderWithPlatform(

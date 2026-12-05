@@ -200,8 +200,12 @@ export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStor
       if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('limit');
       // `at` holds UTC ISO-8601 strings of one format, so text order is time order.
       const rows = await client.select(
-        `SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? GROUP BY issue_id ORDER BY last_at DESC LIMIT ${String(limit)}`,
+        `SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? AND issue_id NOT IN (SELECT issue_id FROM incident_event WHERE type = ?) GROUP BY issue_id ORDER BY last_at DESC LIMIT ${String(limit)}`,
         since,
+        // A drill's events carry its virtual time, hours ahead of real time; they
+        // would push real incidents out of the limit (ADR-39). Drills are found by
+        // their own register, and the wall's recent search, instead.
+        EVENT_TYPE.drill_started,
       );
       return rows.map((row) => {
         const parsed = activeRowSchema.safeParse(row);

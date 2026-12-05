@@ -5,8 +5,11 @@ import sql from '@forge/sql';
 import { createDrillQueue } from '../adapters/events/drillQueue';
 import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createCommentAdapter } from '../adapters/jira/commentAdapter';
+import { createDrillIncidentFinder } from '../adapters/jira/drillIncidentFinder';
 import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
+import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
+import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
 import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlDrillStore } from '../adapters/sql/drillStore';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
@@ -26,6 +29,7 @@ const sha256 = (input: string) => createHash('sha256').update(input).digest('hex
 const asApp: JiraRequest = (path, init) => api.asApp().requestJira(path, init);
 
 const sqlClient = createForgeSqlClient(sql);
+const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
 const recordQueue = createRecordQueue({
   push: (event) => new Queue({ key: 'regulatory-record' }).push(event),
 });
@@ -37,25 +41,48 @@ const tick = createTickService({
     recordQueue,
     logger,
   ),
-  profiles: createSqlProfileStore({ client: sqlClient, sha256 }),
+  profiles,
   comments: createCommentAdapter({ requestJira: asApp, http }),
   regimes: BUILTIN_REGIMES,
   now: nowIso,
   sha256,
 });
 
-// Drill Mode (ADR-39): a running drill whose beat chain broke is restarted here.
+// Drill Mode (ADR-39): a running drill whose beat chain broke is restarted
+// here, and a start left half-way is finished or closed. ARCHITECTURE.md §15:
+// the drill's incident is found by its stamp and read as the app.
 const watchdog = createDrillWatchdog({
+  incidents: createSqlIncidentStore({ client: sqlClient, sha256 }),
   drills: createSqlDrillStore({ client: sqlClient }),
+  profiles,
+  regimes: BUILTIN_REGIMES,
+  sha256,
+  jira: createJiraRestAdapter({ requestJira: asApp, http }),
+  finder: createDrillIncidentFinder({ requestJira: asApp, http }),
+  catalogue: createSqlCatalogueStore({ client: sqlClient, sha256 }),
   queue: createDrillQueue({ push: (event) => new Queue({ key: 'drill' }).push(event) }),
   now: nowIso,
 });
 
 async function restartDrills(): Promise<void> {
   try {
-    const restarted = await watchdog.restartStale();
-    if (restarted > 0)
-      logger.warn('tick.drills_restarted', { component: 'tick', incidents: restarted });
+    const report = await watchdog.restartStale();
+    const { restarted, adopted, abandoned } = report;
+    if (restarted + adopted + abandoned > 0)
+      logger.warn('tick.drills_recovered', {
+        component: 'tick',
+        incidents: restarted + adopted + abandoned,
+        outcome: `restarted:${String(restarted)} adopted:${String(adopted)} abandoned:${String(abandoned)}`,
+      });
+    // Left alone from now on: its report waits for someone to end it on the Drills page.
+    for (const issueKey of report.exhausted)
+      logger.error('tick.drill_exhausted', { component: 'tick', issueKey, outcome: 'gave_up' });
+    for (const failure of report.failures)
+      logger.error('tick.drill_failed', {
+        component: 'tick',
+        outcome: 'error',
+        ...errorFields(failure.error),
+      });
   } catch (error) {
     logger.error('tick.drills_failed', {
       component: 'tick',

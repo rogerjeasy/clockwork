@@ -114,6 +114,13 @@ export function drillScenarioTitle(id: string): string {
 /** The Jira label every drill incident carries, so people and JQL can tell drills apart. */
 export const DRILL_LABEL = 'clockwork-drill';
 
+/**
+ * The issue property stamped on a drill's incident as Jira creates it,
+ * `{ drillId }`: until its `drill_started` is recorded, it is what tells the
+ * incident apart from a real one (ADR-39).
+ */
+export const DRILL_PROPERTY = 'clockwork.drill';
+
 /** The Jira incident a drill creates: its summary and plain-text description. */
 export function drillIncident(
   scenario: DrillScenario,

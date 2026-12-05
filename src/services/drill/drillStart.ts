@@ -1,40 +1,27 @@
-import {
-  DEFAULT_DRILL_COMPRESSION,
-  DRILL_COMPRESSIONS,
-  virtualInstant,
-} from '@clockwork/shared/clock';
+import { DEFAULT_DRILL_COMPRESSION, DRILL_COMPRESSIONS } from '@clockwork/shared/clock';
 import type { DrillSummary } from '@clockwork/shared';
 import type { EntityProfile } from '@clockwork/shared/rules';
-import { addHours } from '@clockwork/shared/time';
+import { toEpochMs } from '@clockwork/shared/time';
 import { allows } from '../../domain/access/policy';
 import {
   DRILL_LABEL,
+  DRILL_PROPERTY,
   drillIncident,
   drillScenario,
   type DrillScenario,
 } from '../../domain/drill/scenarios';
 import { canonicalJson } from '../../domain/evidence/chain';
-import { NotFoundError, PermissionError, ValidationError } from '../../platform/errors';
-import type { AccessPort } from '../../ports/access';
-import type { DrillQueuePort } from '../../ports/drillQueue';
-import type { DrillStorePort, StoredDrill } from '../../ports/drillStore';
-import type { ImpactCataloguePort } from '../../ports/impactCatalogue';
-import type { IncidentCreator, IncidentProject } from '../../ports/incidentCreator';
-import type { JiraPort } from '../../ports/jira';
-import { validateFact } from '../classify/factRules';
 import {
-  drillSummary,
-  isLive,
-  recordOnce,
-  startOf,
-  type LedgerDeps,
-  type LiveDrill,
-} from './ledger';
-
-/** How long a drill may run in real time before it stops on its own (ADR-39). */
-export const MAX_DRILL_HOURS = 1.5;
-/** The drill queue's beat: how often a running drill's clocks are evaluated. */
-export const BEAT_SECONDS = 15;
+  NotFoundError,
+  PermissionError,
+  UpstreamUnavailable,
+  ValidationError,
+} from '../../platform/errors';
+import type { AccessPort } from '../../ports/access';
+import type { DrillIssue, StoredDrill } from '../../ports/drillStore';
+import type { IncidentCreator, IncidentProject } from '../../ports/incidentCreator';
+import { knownIncident, setUpDrill, START_LEASE_MS, type DrillOpenDeps } from './drillOpen';
+import { drillSummary, isLive } from './ledger';
 
 /** What starting a drill takes: the Drills page, or Rovo's `cw-simulate`, which may leave all but the scenario out. */
 export interface DrillStartInput {
@@ -50,17 +37,11 @@ export interface DrillCaller {
   readonly accountId: string;
 }
 
-export interface DrillStartDeps extends LedgerDeps {
+export interface DrillStartDeps extends DrillOpenDeps {
   /** Acts as the caller, so Jira's Create issues permission applies. */
   readonly creator: IncidentCreator;
-  /** Acts as the caller: reads the created incident's Created time. */
-  readonly jira: Pick<JiraPort, 'getIssue'>;
   readonly access: Pick<AccessPort, 'forProject'>;
-  readonly catalogue: Pick<ImpactCataloguePort, 'get'>;
-  readonly queue: DrillQueuePort;
-  readonly drills: DrillStorePort;
   readonly newId: () => string;
-  readonly now: () => string;
 }
 
 const COPY = {
@@ -72,6 +53,8 @@ const COPY = {
   permission: 'Only Compliance Owners and Jira admins can run drills in this project.',
   keyReused:
     'This request was already used to start a different drill. Reopen the form and try again.',
+  starting: 'This drill is still starting. Try again in a moment.',
+  abandoned: 'This drill could not start. Reopen the form to start a new one.',
 } as const;
 
 function checkInput(input: DrillStartInput, profile: EntityProfile | null) {
@@ -108,12 +91,22 @@ export function createDrillStarter(deps: DrillStartDeps) {
       : new PermissionError(COPY.permission);
   }
 
-  async function openIncident(
+  /**
+   * The drill's incident: the one it has, or a new one. Only the caller holding
+   * the start's lease creates it, stamped with the drill's id as Jira creates
+   * it, and records it at once; a retry adopts it by that stamp (ADR-39).
+   */
+  async function incidentFor(
     drill: StoredDrill,
     scenario: DrillScenario,
     project: IncidentProject,
-  ): Promise<LiveDrill> {
-    if (isLive(drill)) return drill;
+  ): Promise<DrillIssue> {
+    const known = await knownIncident(deps, drill);
+    if (known) return known;
+    const now = deps.now();
+    const staleBefore = new Date(toEpochMs(now) - START_LEASE_MS).toISOString();
+    if (!(await deps.drills.leaseStart(drill.id, now, staleBefore)))
+      throw new UpstreamUnavailable(COPY.starting);
     const { summary, description } = drillIncident(scenario, drill.compression);
     const created = await deps.creator.create({
       projectKey: project.key,
@@ -121,64 +114,10 @@ export function createDrillStarter(deps: DrillStartDeps) {
       summary,
       description,
       labels: [DRILL_LABEL],
+      properties: [{ key: DRILL_PROPERTY, value: { drillId: drill.id } }],
     });
-    // Awareness is the incident's Created time, so it is also where the drill's time begins.
-    const { createdAt } = await deps.jira.getIssue(created.key);
     const issue = { id: created.id, key: created.key, summary };
-    const run = { startedAt: createdAt, stopsBy: addHours(createdAt, MAX_DRILL_HOURS) };
-    await deps.drills.attachIssue(drill.id, issue, run);
-    return { ...drill, status: 'running', issue, run };
-  }
-
-  async function recordSetting(drill: LiveDrill, scenario: DrillScenario, profile: EntityProfile) {
-    const start = startOf(drill);
-    const by = drill.startedBy;
-    const timeline = { ...drill.run, compression: drill.compression, stopsAt: drill.run.stopsBy };
-    const at = () => virtualInstant(timeline, deps.now());
-    await recordOnce(deps, drill.issue, `${drill.id}|start`, () => ({
-      change: { kind: 'drill_started', drill: start },
-      actor: by,
-      at: start.startedAt,
-    }));
-    // What the team knows at the start, entered as anyone would enter it.
-    for (const [index, fact] of scenario.facts.entries()) {
-      const entry = validateFact(
-        {
-          path: fact.path,
-          entityId: null,
-          entry: {
-            kind: 'value',
-            value: typeof fact.value === 'object' ? [...fact.value] : fact.value,
-          },
-          note: null,
-          idempotencyKey: drill.id,
-        },
-        profile,
-      );
-      await recordOnce(deps, drill.issue, `${drill.id}|fact|${String(index)}`, () => ({
-        change: {
-          kind: 'fact',
-          fact: { path: fact.path, entityId: null, entry, note: null, by, at: at() },
-        },
-        actor: by,
-        at: at(),
-      }));
-    }
-    const catalogue = (await deps.catalogue.get())?.catalogue.services ?? [];
-    const services = catalogue.filter((service) => scenario.services.includes(service.id));
-    if (services.length > 0) {
-      await recordOnce(deps, drill.issue, `${drill.id}|services`, () => ({
-        change: {
-          kind: 'impact_services',
-          services: services.map(({ id, name }) => ({ id, name })),
-          reason: null,
-          by,
-          at: at(),
-        },
-        actor: by,
-        at: at(),
-      }));
-    }
+    return (await deps.drills.recordIssue(drill.id, issue)) ?? issue;
   }
 
   return {
@@ -218,12 +157,9 @@ export function createDrillStarter(deps: DrillStartDeps) {
               beat: 0,
               beatAt: null,
             };
-      const drill = await openIncident(stored, scenario, project);
-      if (drill.status === 'running') {
-        await recordSetting(drill, scenario, profile);
-        // Beat 1 follows beat 0; a repeat is dropped by the compare-and-set.
-        if (drill.beat === 0) await deps.queue.beat(drill.id, 1, BEAT_SECONDS);
-      }
+      if (stored.status === 'ended' && !isLive(stored)) throw new ValidationError(COPY.abandoned);
+      const issue = isLive(stored) ? stored.issue : await incidentFor(stored, scenario, project);
+      const drill = await setUpDrill(deps, stored, issue, scenario, profile);
       return drillSummary(drill);
     },
   };

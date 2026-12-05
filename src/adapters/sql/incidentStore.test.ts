@@ -565,16 +565,17 @@ describe('SqlIncidentStore.loadMany', () => {
 });
 
 describe('SqlIncidentStore.activeSince', () => {
-  it('lists incidents with events since an instant, most recently active first', async () => {
+  it('lists real incidents with events since an instant, most recently active first', async () => {
     const { client, calls } = scripted([{ issue_id: '10043' }, { issue_id: '10042' }]);
     await expect(store(client).activeSince('2026-05-18T04:50:00.000Z', 500)).resolves.toEqual([
       '10043',
       '10042',
     ]);
+    // A drill's events carry its virtual time, hours ahead: left out, they would take the top slots.
     expect(calls[0]).toEqual({
       query:
-        'SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? GROUP BY issue_id ORDER BY last_at DESC LIMIT 500',
-      params: ['2026-05-18T04:50:00.000Z'],
+        'SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? AND issue_id NOT IN (SELECT issue_id FROM incident_event WHERE type = ?) GROUP BY issue_id ORDER BY last_at DESC LIMIT 500',
+      params: ['2026-05-18T04:50:00.000Z', 'drill.started'],
     });
   });
 

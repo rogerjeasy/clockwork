@@ -37,6 +37,18 @@ export function virtualInstant(timeline: DrillTimeline, realIso: string): string
   return fromEpochMs(virtualEpochMs(timeline, toEpochMs(realIso)));
 }
 
+/**
+ * The real instant (epoch ms) the drill's clock read `virtualMs`, or null
+ * outside the span it runs: before the start, or from the stop on, the clock
+ * stands still, so no one real instant matches.
+ */
+export function realEpochMs(timeline: DrillTimeline, virtualMs: number): number | null {
+  const start = toEpochMs(timeline.startedAt);
+  const stop = toEpochMs(timeline.stopsAt);
+  if (virtualMs < start || virtualMs >= virtualEpochMs(timeline, stop)) return null;
+  return start + (virtualMs - start) / timeline.compression;
+}
+
 /** A span of real time as the drill's clocks count it. */
 export function virtualSpanMs(timeline: Pick<DrillTimeline, 'compression'>, realMs: number) {
   return realMs * timeline.compression;

@@ -5,7 +5,13 @@ import type { RecordChange } from '../evidence/changes';
 import type { Regime } from '@clockwork/shared/rules';
 import type { Decision } from '../obligations/decisions';
 import type { Extension, Pause } from '../obligations/records';
-import { escalationsDue, firedEscalations, type Escalation } from './escalations';
+import {
+  escalationsDue,
+  firedEscalations,
+  nextCrossing,
+  thresholdCrossedAt,
+  type Escalation,
+} from './escalations';
 
 const AWARE = '2026-11-14T01:12:00.000Z';
 const DORA = 'northwind-payments:eu-dora:initial';
@@ -230,5 +236,37 @@ describe('escalationsDue', () => {
       LONG_AGO,
     ).filter((escalation) => escalation.obligation.key === GDPR);
     expect(after.map((escalation) => escalation.threshold)).toEqual([0.75]);
+  });
+});
+
+describe('thresholdCrossedAt', () => {
+  it('places a threshold on its window, and the deadline at 1', () => {
+    const window = { clockId: 'c', startedAt: AWARE, dueAt: '2026-11-14T05:12:00.000Z' };
+    expect(thresholdCrossedAt(window, 0.5)).toBe('2026-11-14T03:12:00.000Z');
+    expect(thresholdCrossedAt(window, 1)).toBe('2026-11-14T05:12:00.000Z');
+  });
+});
+
+describe('nextCrossing', () => {
+  it('finds the next threshold or deadline any clock crosses after now', () => {
+    // DORA's initial notice runs 01:44 to 05:44: half its time is used at 03:44.
+    const now = '2026-11-14T03:00:00.000Z';
+    const next = nextCrossing(at(now).obligations, now);
+    expect(next).not.toBeNull();
+    expect(next && next <= '2026-11-14T03:44:00.000Z').toBe(true);
+    expect(next && next > now).toBe(true);
+  });
+
+  it('reaches the DORA deadline once every earlier threshold has passed', () => {
+    const now = '2026-11-14T05:30:00.000Z';
+    const dora = at(now).obligations.filter((o) => o.key === DORA);
+    expect(nextCrossing(dora, now)).toBe('2026-11-14T05:44:00.000Z');
+  });
+
+  it('has nothing to wait for once every clock is past its deadline or closed', () => {
+    const now = '2026-11-20T00:00:00.000Z';
+    const dora = at(now).obligations.filter((o) => o.key === DORA);
+    expect(nextCrossing(dora, now)).toBeNull();
+    expect(nextCrossing([], now)).toBeNull();
   });
 });

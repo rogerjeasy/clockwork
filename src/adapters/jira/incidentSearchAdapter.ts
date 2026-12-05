@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { IntegrityError, NotFoundError, UpstreamUnavailable } from '../../platform/errors';
 import type { IncidentSearchPort, TrackedIncident } from '../../ports/jira';
 import { ensureOk, readJson, requestWithRetry, type RetryOptions } from '../http';
+import { DRILL_PROPERTY, drillStampOf, issuePropertiesSchema } from './drillStamp';
 import { jsonPost, type JiraRequest } from './request';
 
 // The issue types the panel shows on (manifest.yml, displayConditions). JSM
@@ -34,6 +35,7 @@ const pageSchema = z.object({
         project: z.object({ key: z.string().min(1), name: z.string().min(1) }),
         assignee: z.object({ accountId: z.string() }).nullable().optional(),
       }),
+      properties: issuePropertiesSchema,
     }),
   ),
   nextPageToken: z.string().nullish(),
@@ -80,6 +82,8 @@ export function createIncidentSearchAdapter(deps: IncidentSearchAdapterDeps): In
       const request = {
         jql,
         fields: ['summary', 'created', 'project', 'assignee'],
+        // A drill's incident is told apart from a real one by its stamp (ADR-39).
+        properties: [DRILL_PROPERTY],
         maxResults: Math.min(PAGE_SIZE, limit - found.length),
         ...(typeof nextPageToken === 'string' && { nextPageToken }),
       };
@@ -98,6 +102,7 @@ export function createIncidentSearchAdapter(deps: IncidentSearchAdapterDeps): In
           projectName: issue.fields.project.name,
           createdAt,
           assignee: issue.fields.assignee?.accountId ?? null,
+          ...drillStampOf(issue.properties),
         });
       }
       nextPageToken = page.nextPageToken;

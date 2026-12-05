@@ -15,6 +15,7 @@ import { createMemoryCatalogueStore } from './impactFakes';
 import { createEscalator } from '../services/escalation/escalator';
 import { createDrillBeat } from '../services/drill/drillBeat';
 import { createDrillService } from '../services/drill/drillService';
+import { createDrillWatchdog } from '../services/drill/drillWatchdog';
 
 // One drill world for the service tests: a clock the test moves, Jira, the
 // stores and the queue in memory.
@@ -68,7 +69,10 @@ export function drillWorld(initial: ProjectAccess = COMPLIANCE, options: DrillWo
       Promise.resolve({ bytes: new Uint8Array([37, 80, 68, 70]), approximated: false }),
     ),
   };
+  const catalogue = createMemoryCatalogueStore(options.catalogue === false ? null : DEMO_CATALOGUE);
   let ids = 0;
+  // Jira's answer to reading an issue; a test may make it fail.
+  const jiraGetIssue = vi.fn((key: string) => Promise.resolve(creator.issue(key)));
   const shared = {
     incidents,
     drills,
@@ -81,8 +85,9 @@ export function drillWorld(initial: ProjectAccess = COMPLIANCE, options: DrillWo
   const service = createDrillService({
     ...shared,
     creator,
+    finder: creator.finder,
     jira: {
-      getIssue: (key) => Promise.resolve(creator.issue(key)),
+      getIssue: (key) => jiraGetIssue(key),
       getUsers: () =>
         Promise.resolve(
           options.names === false ? [] : [{ accountId: 'acc-maya', displayName: 'Maya Chen' }],
@@ -90,7 +95,7 @@ export function drillWorld(initial: ProjectAccess = COMPLIANCE, options: DrillWo
     },
     search: creator.search,
     access: { ...fixedAccess(access), forProject: () => Promise.resolve(access) },
-    catalogue: createMemoryCatalogueStore(options.catalogue === false ? null : DEMO_CATALOGUE),
+    catalogue,
     renderer,
     newId: () => `drill-${String((ids += 1))}`,
   });
@@ -99,10 +104,31 @@ export function drillWorld(initial: ProjectAccess = COMPLIANCE, options: DrillWo
     search: creator.search,
     escalator: createEscalator({ incidents, comments, regimes: BUILTIN_REGIMES, sha256 }),
   });
+  const watchdog = createDrillWatchdog({
+    ...shared,
+    finder: creator.finder,
+    jira: { getIssue: (key) => jiraGetIssue(key) },
+    catalogue,
+  });
   const setAccess = (next: ProjectAccess) => {
     access = next;
   };
-  return { clock, incidents, drills, queue, creator, posted, renderer, service, beat, setAccess };
+  return {
+    clock,
+    incidents,
+    drills,
+    queue,
+    creator,
+    posted,
+    renderer,
+    service,
+    beat,
+    watchdog,
+    setAccess,
+    jiraGetIssue,
+    shared,
+    profiles,
+  };
 }
 
 export const CALLER = { accountId: 'acc-maya' };

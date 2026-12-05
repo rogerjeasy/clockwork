@@ -100,7 +100,7 @@ function Panel() {
           const board = updated?.board ?? data;
           return (
             // A drill's panel runs on its virtual clock (F10, ADR-39).
-            <DrillTime drill={board.drill}>
+            <DrillTime drill={board.drill} generatedAt={board.generatedAt}>
               <Board
                 board={board}
                 notice={updated?.notice ?? null}

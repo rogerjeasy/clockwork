@@ -14,6 +14,12 @@ export interface JiraIssue {
    * where it was not read. Clockwork then keeps no Confluence record (F7 C10).
    */
   readonly secured?: boolean | undefined;
+  /**
+   * The drill that created the incident, stamped on it at creation (issue
+   * property `clockwork.drill`, ADR-39); absent on a real incident. Until its
+   * `drill_started` is recorded, this is what keeps it from being treated as real.
+   */
+  readonly drillId?: string | undefined;
 }
 
 /** A Jira user as shown on the board. */

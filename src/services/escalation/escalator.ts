@@ -50,6 +50,9 @@ export function createEscalator(deps: EscalatorDeps): Escalator {
     async escalate(incident, profile, since, realNow, timeline) {
       const chased: Chase[] = [];
       let now = realNow;
+      // Stamped as a drill when Jira created it: not real even before its
+      // drill has started on the chain (ADR-39).
+      if (timeline === 'real' && incident.drillId !== undefined) return 0;
       try {
         for (let step = 0; step < MAX_STEPS; step += 1) {
           const loaded = await deps.incidents.load(incident.id);

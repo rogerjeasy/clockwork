@@ -205,4 +205,19 @@ describe('drillService.end and exportReport', () => {
       expect.objectContaining({ title: 'DRILL report · INC-900' }),
     );
   });
+
+  it('writes the PDF’s times in the zone of the entity the drill exercised', async () => {
+    const world = drillWorld();
+    await world.service.start({ ...startInput, entityId: 'northwind-holdings' }, CALLER);
+    await world.service.end(
+      { drillId: 'drill-1', idempotencyKey: startInput.idempotencyKey },
+      CALLER,
+    );
+    await world.service.exportReport({ drillId: 'drill-1', format: 'pdf' }, CALLER);
+    expect(world.renderer.reportPdf).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        meta: expect.arrayContaining([expect.arrayContaining([expect.stringContaining('EST')])]),
+      }),
+    );
+  });
 });

@@ -94,6 +94,7 @@ export function createIncidentCreator(deps: IncidentCreatorDeps): IncidentCreato
           description: adf(input.description),
           labels: [...input.labels],
         },
+        ...(input.properties && { properties: [...input.properties] }),
       };
       const response = await requestWithRetry(
         () => deps.requestJira(route`/rest/api/3/issue`, jsonPost(payload)),

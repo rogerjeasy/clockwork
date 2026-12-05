@@ -24,6 +24,7 @@ async function unchained(world: ReturnType<typeof drillWorld>) {
     description: '',
     labels: [],
   });
+  await world.drills.recordIssue('drill-1', { id: '30000', key: 'INC-900', summary: 'DRILL' });
   await world.drills.attachIssue(
     'drill-1',
     { id: '30000', key: 'INC-900', summary: 'DRILL' },

@@ -89,7 +89,9 @@ export async function profileEffects(
   const loaded = await deps.incidents.loadMany(shown.map((incident) => incident.id));
   const effects = shown.flatMap((incident, index) => {
     const records = loaded[index];
-    return records ? incidentEffects(incident, records, profiles, deps, now) : [];
+    // A drill, started or only stamped, never warns about or blocks a real edit (ADR-39).
+    const drill = incident.drillId !== undefined || records?.records.drill !== undefined;
+    return records && !drill ? incidentEffects(incident, records, profiles, deps, now) : [];
   });
   return {
     effects: effects.slice(0, MAX_EFFECTS),

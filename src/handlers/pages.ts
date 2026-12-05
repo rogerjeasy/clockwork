@@ -7,6 +7,7 @@ import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
 import { Queue } from '@forge/events';
 import { createDrillQueue } from '../adapters/events/drillQueue';
+import { createDrillIncidentFinder } from '../adapters/jira/drillIncidentFinder';
 import { createIncidentCreator } from '../adapters/jira/incidentCreator';
 import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
 import { createDrillReportPdf } from '../adapters/pdf/drillReportPdf';
@@ -100,6 +101,11 @@ const regimes = createRegimeLibrary({ regimes: BUILTIN_REGIMES, profiles, now: n
 // Jira's own Create issues permission applies on top of the drill.run check.
 const drills = createDrillService({
   creator: createIncidentCreator({ requestJira: asUser, http }),
+  // ARCHITECTURE.md §15: a lost start's incident is found by its stamp, as the app.
+  finder: createDrillIncidentFinder({
+    requestJira: (path, init) => api.asApp().requestJira(path, init),
+    http,
+  }),
   jira,
   search,
   access,

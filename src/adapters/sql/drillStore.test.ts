@@ -108,18 +108,79 @@ describe('SqlDrillStore', () => {
     expect(calls[1]?.query).toContain("WHERE status = 'running'");
   });
 
-  it('attaches the incident, which sets the drill running', async () => {
+  it('attaches the incident it recorded, which sets the drill running, once', async () => {
     const { store, calls } = scripted(
-      [row({ status: 'starting', doc_json: JSON.stringify({ ...doc, issue: null, run: null }) })],
+      [row({ status: 'starting', doc_json: JSON.stringify({ ...doc, run: null }) })],
       { affectedRows: 1 },
     );
     await store.attachIssue('drill-1', doc.issue, doc.run);
-    expect(calls[1]?.query).toBe('UPDATE drill SET doc_json = ?, status = ? WHERE id = ?');
+    expect(calls[1]?.query).toBe(
+      "UPDATE drill SET doc_json = ?, status = 'running' WHERE id = ? AND status = 'starting' AND issue_id = ?",
+    );
     expect(JSON.parse(String(calls[1]?.params[0]))).toEqual(doc);
-    expect(calls[1]?.params.slice(1)).toEqual(['running', 'drill-1']);
+    expect(calls[1]?.params.slice(1)).toEqual(['drill-1', '10100']);
     const gone = scripted([]);
     await gone.store.attachIssue('nope', doc.issue, doc.run);
     expect(gone.calls).toHaveLength(1);
+  });
+
+  it('leases the creation of a starting drill’s incident to one caller at a time', async () => {
+    const { store, calls } = scripted({ affectedRows: 1 }, { affectedRows: 0 });
+    await expect(
+      store.leaseStart('drill-1', '2026-11-14T01:05:00.000Z', '2026-11-14T01:03:00.000Z'),
+    ).resolves.toBe(true);
+    expect(calls[0]).toEqual({
+      query:
+        "UPDATE drill SET beat_at = ? WHERE id = ? AND status = 'starting' AND issue_id IS NULL AND (beat_at IS NULL OR beat_at < ?)",
+      params: ['2026-11-14T01:05:00.000Z', 'drill-1', '2026-11-14T01:03:00.000Z'],
+    });
+    await expect(
+      store.leaseStart('drill-1', '2026-11-14T01:05:00.000Z', '2026-11-14T01:03:00.000Z'),
+    ).resolves.toBe(false);
+  });
+
+  it('records the incident as soon as Jira created it; the first one recorded stays', async () => {
+    const starting = row({
+      status: 'starting',
+      doc_json: JSON.stringify({ ...doc, issue: null, run: null }),
+    });
+    const won = scripted([starting], { affectedRows: 1 });
+    await expect(won.store.recordIssue('drill-1', doc.issue)).resolves.toEqual(doc.issue);
+    expect(won.calls[1]?.query).toBe(
+      "UPDATE drill SET issue_id = ?, doc_json = ? WHERE id = ? AND status = 'starting' AND issue_id IS NULL",
+    );
+    expect(won.calls[1]?.params[0]).toBe('10100');
+    expect(JSON.parse(String(won.calls[1]?.params[1]))).toEqual({ ...doc, run: null });
+    const other = { id: '10101', key: 'INC-901', summary: 'DRILL · other' };
+    const lost = scripted([starting], { affectedRows: 0 }, [
+      row({ status: 'starting', doc_json: JSON.stringify({ ...doc, issue: other, run: null }) }),
+    ]);
+    await expect(lost.store.recordIssue('drill-1', doc.issue)).resolves.toEqual(other);
+    const gone = scripted([]);
+    await expect(gone.store.recordIssue('nope', doc.issue)).resolves.toBeNull();
+  });
+
+  it('lists drills still starting since before an instant, and closes one that never got an incident', async () => {
+    const { store, calls } = scripted([row({ status: 'starting' })], { affectedRows: 1 });
+    await expect(store.starting('2026-11-14T01:03:00.000Z')).resolves.toHaveLength(1);
+    expect(calls[0]?.query).toContain("WHERE status = 'starting' AND created_at < ?");
+    expect(calls[0]?.params).toEqual(['2026-11-14T01:03:00.000Z']);
+    await store.abandon('drill-1');
+    expect(calls[1]).toEqual({
+      query:
+        "UPDATE drill SET status = 'ended' WHERE id = ? AND status = 'starting' AND issue_id IS NULL",
+      params: ['drill-1'],
+    });
+  });
+
+  it('counts a restart of a drill’s beat, up to a cap', async () => {
+    const { store, calls } = scripted({ affectedRows: 1 }, { affectedRows: 0 });
+    await expect(store.countRestart('drill-1', 5)).resolves.toBe(true);
+    expect(calls[0]).toEqual({
+      query: 'UPDATE drill SET restarts = restarts + 1 WHERE id = ? AND restarts < ?',
+      params: ['drill-1', 5],
+    });
+    await expect(store.countRestart('drill-1', 5)).resolves.toBe(false);
   });
 
   it('claims a beat only after the one before it, while running', async () => {

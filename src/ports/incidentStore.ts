@@ -72,7 +72,10 @@ export interface IncidentStorePort {
   /** Every event of the incident exactly as stored, oldest first (F7 V6). */
   chain(issueId: string): Promise<readonly StoredEvent[]>;
   findApplied(idempotencyKey: string): Promise<AppliedRequest | null>;
-  /** Issue ids with events at or after `since`, most recently active first, at most `limit`. */
+  /**
+   * Ids of real incidents with events at or after `since`, most recently active
+   * first, at most `limit`. Drills are left out: their events carry virtual time.
+   */
   activeSince(since: string, limit: number): Promise<readonly string[]>;
   /**
    * `appended`, `conflict` when another write moved the head (reload and

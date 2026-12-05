@@ -417,4 +417,12 @@ describe('tick', () => {
     await expect(tick.run()).resolves.toMatchObject({ incidents: 1, escalated: 0 });
     expect(posted).toHaveLength(0);
   });
+
+  it('leaves an incident stamped as a drill alone before its drill has started (ADR-39)', async () => {
+    const stamped = { ...INCIDENT, drillId: 'drill-1' };
+    const { tick, decide, posted } = setup({ incidents: [stamped] });
+    await decide();
+    await expect(tick.run()).resolves.toMatchObject({ incidents: 1, escalated: 0 });
+    expect(posted).toHaveLength(0);
+  });
 });

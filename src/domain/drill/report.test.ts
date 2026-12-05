@@ -146,7 +146,7 @@ describe('drillReport', () => {
     expect(report.obligations.find((o) => o.key === DORA)?.result).toBe('missed');
   });
 
-  it('measures approval latency from each version’s save, and lists the escalations', () => {
+  it('measures approval latency, and lists the escalations at the instant each threshold was crossed', () => {
     const base = input({}, '2026-11-14T03:00:00.000Z');
     const report = drillReport({
       ...base,
@@ -169,7 +169,8 @@ describe('drillReport', () => {
             extensionId: null,
             mentioned: [],
           },
-          at: '2026-11-14T13:00:00.000Z',
+          // A beat noticed it later; the report says when it happened.
+          at: '2026-11-14T13:40:00.000Z',
         },
         {
           change: {
@@ -188,8 +189,8 @@ describe('drillReport', () => {
     });
     expect(report.approvals).toEqual({ count: 2, averageMs: 40 * 60_000, longestMs: 60 * 60_000 });
     expect(report.escalations).toEqual([
+      { title: 'gone', threshold: 1, at: AWARE },
       { title: 'DORA · Initial notification', threshold: 0.5, at: '2026-11-14T13:00:00.000Z' },
-      { title: 'gone', threshold: 1, at: '2026-11-14T14:00:00.000Z' },
     ]);
     expect(report.timeToClassifyMs).toBeNull();
     expect(drillReport(base).approvals).toEqual({ count: 0, averageMs: null, longestMs: null });

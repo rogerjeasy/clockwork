@@ -80,6 +80,22 @@ describe('IncidentCreator.create', () => {
     });
   });
 
+  it('stamps issue properties on the issue as it is created, in the same request', async () => {
+    const { creator, requestJira } = creatorReturning(jsonResponse(201, created));
+    await creator.create({
+      projectKey: 'INC',
+      issueTypeId: '10004',
+      summary: 'DRILL · Card authorisation failures, EU',
+      description: '',
+      labels: ['clockwork-drill'],
+      properties: [{ key: 'clockwork.drill', value: { drillId: 'drill-1' } }],
+    });
+    const [, init] = requestJira.mock.calls[0] ?? [];
+    expect(JSON.parse(init?.body ?? 'null')).toMatchObject({
+      properties: [{ key: 'clockwork.drill', value: { drillId: 'drill-1' } }],
+    });
+  });
+
   it('never retries a failed create, which may have landed', async () => {
     const { creator, requestJira } = creatorReturning(jsonResponse(503, {}));
     await expect(

@@ -182,7 +182,9 @@ export function createWallService(deps: WallDeps): WallService {
       const incidents = shown
         .flatMap((incident, index) => {
           const records = loaded[index];
-          return records ? [toWallIncident(incident, records, profile, now)] : [];
+          // Stamped as a drill but not started yet: neither real nor a drill to show (ADR-39).
+          const starting = incident.drillId !== undefined && !records?.records.drill;
+          return records && !starting ? [toWallIncident(incident, records, profile, now)] : [];
         })
         .filter((incident) => incident.obligations.length > 0);
       const names = await namesFor(incidents);

@@ -22,5 +22,10 @@ export interface IncidentCreator {
     /** Plain text; paragraphs separated by blank lines. */
     description: string;
     labels: readonly string[];
+    /**
+     * Issue properties set by the same request that creates the issue, so the
+     * issue is never without them (Jira's `properties` on create).
+     */
+    properties?: readonly { key: string; value: unknown }[];
   }): Promise<{ key: string; id: string }>;
 }

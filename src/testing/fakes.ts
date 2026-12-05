@@ -84,7 +84,13 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
     },
     activeSince(since, limit) {
       const latest = new Map<string, string>();
+      const drills = new Set(
+        applied
+          .filter((request) => request.change.kind === 'drill_started')
+          .map((request) => request.issueId),
+      );
       for (const request of applied) {
+        if (drills.has(request.issueId)) continue;
         if (request.at >= since && request.at > (latest.get(request.issueId) ?? '')) {
           latest.set(request.issueId, request.at);
         }

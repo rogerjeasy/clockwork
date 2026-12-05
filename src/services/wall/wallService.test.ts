@@ -385,4 +385,12 @@ describe('WallService.get for drills (F10, ADR-39)', () => {
       new Set(['northwind-payments']),
     );
   });
+
+  it('shows no incident stamped as a drill until its drill has started', async () => {
+    const stamped = { ...incident(20001, 'INC-900'), drillId: 'drill-1' };
+    const real = incident(10042, 'INC-412');
+    const { service } = setup({ found: [stamped, real] });
+    const view = await service.get(null);
+    expect(view.incidents.map((i) => i.issueKey)).toEqual(['INC-412']);
+  });
 });
