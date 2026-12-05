@@ -83,6 +83,32 @@ describe('the site and the Northwind demo on the Setup tab (F12)', () => {
     expect(screen.queryByRole('button', { name: C.demo.start })).toBeNull();
   });
 
+  it('refreshes every Setup card once the demo finishes loading, so they agree with it', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const jobs = [SEED.running, SEED.done];
+      const seed = vi.fn(() => ok(jobs.shift() ?? SEED.done));
+      const setups = [
+        SEED.setup.project,
+        { ...SETTINGS.setup.demo, site: SEED.setup.project.site },
+      ];
+      const setup = vi.fn(() => ok(setups.shift() ?? SETTINGS.setup.demo));
+      open(SEED.running, SEED.setup.project, { 'v1.seed.get': seed, 'v2.setup.get': setup });
+      expect(await screen.findByText(C.catalogue.missing)).toBeVisible();
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(await screen.findByText(C.demo.status.done)).toBeVisible();
+      const demo = SETTINGS.setup.demo.catalogue;
+      expect(
+        await screen.findByText(C.catalogue.ready(demo?.services ?? 0, demo?.customers ?? 0)),
+      ).toBeVisible();
+      expect(screen.queryByText(C.catalogue.missing)).toBeNull();
+      // One refetch when the job settles, never a second poll of the Setup status.
+      expect(setup).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('offers to create an incident project when there is none', async () => {
     const create = vi.fn(() => ok(SEED.setup.project));
     open(SEED.none, SEED.setup.noProject, { 'v1.setup.createIncidentProject': create });

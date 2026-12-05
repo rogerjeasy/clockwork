@@ -10,6 +10,7 @@ import {
   DataTable,
   EmptyState,
   QueryBoundary,
+  useClient,
   usePlatform,
   useQuery,
   type DataColumn,
@@ -70,6 +71,7 @@ function Setup({
   onRecheck: () => void;
 }) {
   const platform = usePlatform();
+  const client = useClient();
   const shortName = (id: string) => view.regimes.find((r) => r.id === id)?.shortName ?? id;
   const { profile, catalogue } = view;
   const missing = profile.readiness.reduce((sum, r) => sum + r.missing.length, 0);
@@ -82,7 +84,17 @@ function Setup({
       {view.site && (
         <IncidentProjectItem site={view.site} onRecheck={onRecheck} onUpdated={onUpdated} />
       )}
-      {view.site && <DemoCard projects={view.site.incidentProjects} />}
+      {view.site && (
+        <DemoCard
+          projects={view.site.incidentProjects}
+          onSettled={() => {
+            // Read again in place, without the loading state, so the demo card keeps its place.
+            void client.invoke('v2.setup.get', {}).then((envelope) => {
+              if (envelope.ok) onUpdated(envelope.data);
+            });
+          }}
+        />
+      )}
       <Item
         title={C.profile.title}
         ok={profile.status === 'ready'}
