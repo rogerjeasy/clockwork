@@ -1,5 +1,6 @@
 import Button from '@atlaskit/button/new';
-import { Inline, Stack, Text } from '@atlaskit/primitives/compiled';
+import { cssMap } from '@atlaskit/css';
+import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import type { WallView } from '@clockwork/shared';
 import {
   DegradedBanner,
@@ -15,6 +16,12 @@ import { useWall } from './useWall';
 
 const C = PAGES_COPY;
 
+const styles = cssMap({
+  // The label stays one word on one line; the time beside it wraps instead.
+  label: { whiteSpace: 'nowrap' },
+  stamp: { minWidth: '0' },
+});
+
 /**
  * What both pages share: the shell, loading, error and no-access states, the
  * not-configured state, the degraded banners and a Refresh action.
@@ -28,12 +35,20 @@ export function PageFrame(props: {
   const live = useWall();
   const [refreshing, setRefreshing] = useState(false);
   const { view } = live;
+  // On a narrow page the time drops below the title and Refresh below the time,
+  // so neither squeezes the label into broken syllables.
   const actions = view && (
-    <Inline space="space.100" alignBlock="center">
-      <Text as="span" size="small" color="color.text.subtlest">
-        {C.updated}
-      </Text>
-      <Timestamp at={view.generatedAt} />
+    <Inline space="space.100" alignBlock="center" shouldWrap>
+      <Box xcss={styles.stamp}>
+        <Inline space="space.075" alignBlock="baseline" shouldWrap>
+          <Box as="span" xcss={styles.label}>
+            <Text as="span" size="small" color="color.text.subtlest">
+              {C.updated}
+            </Text>
+          </Box>
+          <Timestamp at={view.generatedAt} />
+        </Inline>
+      </Box>
       <Button
         isLoading={refreshing}
         onClick={() => {

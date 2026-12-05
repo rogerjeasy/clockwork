@@ -19,6 +19,8 @@ export const PAGES_COPY = {
       all: 'All open',
     },
     viewTab: (label: string, count: number) => `${label} (${String(count)})`,
+    /** Names the group of view buttons that stands in for the tabs on compact widths. */
+    viewChoice: 'View',
     empty: {
       attention: {
         title: 'Nothing needs attention',

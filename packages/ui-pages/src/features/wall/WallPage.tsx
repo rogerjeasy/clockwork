@@ -1,5 +1,5 @@
 import Button from '@atlaskit/button/new';
-import { Inline, Stack } from '@atlaskit/primitives/compiled';
+import { Inline, Show, Stack } from '@atlaskit/primitives/compiled';
 import Tabs, { Tab, TabList, TabPanel } from '@atlaskit/tabs';
 import type { WallView } from '@clockwork/shared';
 import {
@@ -133,12 +133,29 @@ function Wall({ view }: { view: WallView }) {
           </Button>
         )}
       </Inline>
+      {/* Five tabs do not fit a phone (the page's iframe can be 280 px wide): below
+          `xs` the views are a wrapping group of toggle buttons, each with its count. */}
+      <Show below="xs">
+        <ChoiceFilter
+          label={C.wall.viewChoice}
+          choices={VIEW_IDS.map((id) => ({
+            id,
+            label: C.wall.viewTab(C.wall.views[id], counts[id]),
+          }))}
+          value={VIEW_IDS[tab] ?? ''}
+          onChange={(id) => {
+            setTab(VIEW_IDS.findIndex((view) => view === id));
+          }}
+        />
+      </Show>
       <Tabs id="wall-views" selected={tab} onChange={setTab} shouldUnmountTabPanelOnChange>
-        <TabList>
-          {VIEW_IDS.map((id) => (
-            <Tab key={id}>{C.wall.viewTab(C.wall.views[id], counts[id])}</Tab>
-          ))}
-        </TabList>
+        <Show above="xs">
+          <TabList>
+            {VIEW_IDS.map((id) => (
+              <Tab key={id}>{C.wall.viewTab(C.wall.views[id], counts[id])}</Tab>
+            ))}
+          </TabList>
+        </Show>
         {VIEW_IDS.map((id: WallViewId) => (
           <TabPanel key={id}>
             <Stack space="space.200" grow="fill">
