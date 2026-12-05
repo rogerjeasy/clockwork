@@ -29,7 +29,7 @@ Custom UI runs in an iframe whose width Jira decides. The issue panel can be abo
 
 ## Every data view has every state
 
-Loading (a skeleton, not a lone spinner), empty (with the next action), error (a user-safe message and a retry), degraded (a banner, keep showing what still works) and no access (say who can grant it). The summary strip renders first, from cached state.
+Loading (a skeleton, not a lone spinner), empty (with the next action), error (a user-safe message and a retry; a retryable upstream error is first retried on its own for about a minute, behind the skeleton and the server's message, by `useQuery`), degraded (a banner, keep showing what still works) and no access (say who can grant it). The summary strip renders first, from cached state.
 
 ## Accessibility (WCAG 2.1 AA minimum)
 

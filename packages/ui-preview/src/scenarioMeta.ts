@@ -142,7 +142,7 @@ export const SCENARIO_META = [
     readyText: IMPACT_COPY.empty.catalogueOther,
   },
   { id: 'panel-loading', label: 'Panel · loading', readyText: PANEL_COPY.title },
-  { id: 'panel-error', label: 'Panel · Jira unavailable', readyText: COPY.error.title },
+  { id: 'panel-error', label: 'Panel · an unexpected error', readyText: COPY.error.title },
   { id: 'panel-no-access', label: 'Panel · no access', readyText: COPY.noAccess.title },
   {
     id: 'dialog-decision',
@@ -406,7 +406,12 @@ export const SCENARIO_META = [
     readyText: DRILLS_COPY.notConfigured.title,
   },
   { id: 'drills-loading', label: 'Drills · loading', readyText: DRILLS_COPY.title },
-  { id: 'drills-error', label: 'Drills · Jira unavailable', readyText: COPY.error.title },
+  { id: 'drills-error', label: 'Drills · an unexpected error', readyText: COPY.error.title },
+  {
+    id: 'admin-setup-preparing',
+    label: 'Admin page · seconds after install, storage still being prepared',
+    readyText: COPY.retrying,
+  },
   {
     id: 'admin-setup-fresh',
     label: 'Admin page · setup of a fresh site',

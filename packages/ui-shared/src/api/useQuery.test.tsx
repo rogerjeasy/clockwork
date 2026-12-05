@@ -30,7 +30,8 @@ describe('useQuery', () => {
       .fn()
       .mockReturnValueOnce({
         ok: false,
-        error: { code: 'UPSTREAM_UNAVAILABLE', message: 'Down', retryable: true, requestId: 'r1' },
+        // Not retryable, so it is shown at once rather than retried on its own.
+        error: { code: 'UPSTREAM_UNAVAILABLE', message: 'Down', retryable: false, requestId: 'r1' },
       })
       .mockReturnValueOnce({ ok: true, data: SUMMARY });
     const platform = createFakePlatform({ handlers: { 'v1.clocks.getBoard': handler } });
@@ -53,5 +54,72 @@ describe('useQuery', () => {
     await waitFor(() => {
       expect(result.current.status).toBe('success');
     });
+  });
+
+  const PREPARING = {
+    ok: false,
+    error: {
+      code: 'UPSTREAM_UNAVAILABLE',
+      message: 'Clockwork is finishing its setup on this site.',
+      retryable: true,
+      requestId: 'r2',
+    },
+  } as const;
+
+  /** Answers with each of `answers` in turn, then the last one forever. */
+  function waitingQuery(...answers: (typeof PREPARING | { ok: true; data: typeof SUMMARY })[]) {
+    const handler = vi.fn(() => (answers.length > 1 ? answers.shift() : answers[0]) ?? PREPARING);
+    const platform = createFakePlatform({ handlers: { 'v1.clocks.getBoard': handler } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <PlatformProvider platform={platform} context={{ timezone: 'UTC', locale: 'en-GB' }}>
+        {children}
+      </PlatformProvider>
+    );
+    return { handler, ...renderHook(() => useQuery('v1.clocks.getBoard', {}), { wrapper }) };
+  }
+
+  it('waits and tries a retryable upstream error again on its own, 2, 4 and 8 s apart', async () => {
+    vi.useFakeTimers();
+    try {
+      const { handler, result } = waitingQuery(PREPARING, PREPARING, { ok: true, data: SUMMARY });
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      // Still loading, saying why it waits.
+      expect(result.current).toMatchObject({ status: 'loading', waiting: PREPARING.error });
+      await act(() => vi.advanceTimersByTimeAsync(1999));
+      expect(handler).toHaveBeenCalledTimes(1);
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      expect(handler).toHaveBeenCalledTimes(2);
+      expect(result.current).toMatchObject({ status: 'loading', waiting: PREPARING.error });
+      await act(() => vi.advanceTimersByTimeAsync(4000));
+      expect(result.current).toMatchObject({ status: 'success', data: SUMMARY });
+      expect(result.current).not.toHaveProperty('waiting');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows the error with Try again once a minute of waiting has not helped', async () => {
+    vi.useFakeTimers();
+    try {
+      const { handler, result } = waitingQuery(PREPARING);
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      // 2 + 4 + 8 + 16 s of waiting, then the last 30 s but one millisecond.
+      for (const wait of [2000, 4000, 8000, 16_000, 29_999]) {
+        await act(() => vi.advanceTimersByTimeAsync(wait));
+      }
+      expect(result.current.status).toBe('loading');
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      expect(result.current).toMatchObject({ status: 'error', error: PREPARING.error });
+      // 2 + 4 + 8 + 16 + 30 s: five tries after the first.
+      expect(handler).toHaveBeenCalledTimes(6);
+      // A person's retry starts the waiting over.
+      act(() => {
+        result.current.retry();
+      });
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(result.current).toMatchObject({ status: 'loading', waiting: PREPARING.error });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

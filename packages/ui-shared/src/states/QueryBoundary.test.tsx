@@ -22,6 +22,28 @@ describe('QueryBoundary', () => {
     expect(screen.getByRole('status', { name: COPY.loading })).toBeInTheDocument();
   });
 
+  it('says why it waits while an upstream error is tried again on its own', () => {
+    renderWithPlatform(
+      <QueryBoundary
+        query={{
+          status: 'loading',
+          waiting: {
+            code: 'UPSTREAM_UNAVAILABLE',
+            message: 'Clockwork is finishing its setup on this site.',
+            retryable: true,
+            requestId: 'req-7',
+          },
+          retry,
+        }}
+      >
+        {() => 'done'}
+      </QueryBoundary>,
+    );
+    expect(screen.getByText('Clockwork is finishing its setup on this site.')).toBeInTheDocument();
+    expect(screen.getByText(COPY.retrying)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: COPY.retry })).toBeNull();
+  });
+
   it('renders the children with the data on success', () => {
     renderWithPlatform(
       <QueryBoundary query={{ status: 'success', data: 'INC-7', retry }}>

@@ -110,7 +110,13 @@ describe('createForgeSqlClient', () => {
       .select('SELECT 1')
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(UpstreamUnavailable);
-    expect(error).toMatchObject({ upstreamCode: 'MIGRATION_BUSY' });
+    // Right after install Forge SQL is still being provisioned: a calm, retryable answer.
+    expect(error).toMatchObject({
+      upstreamCode: 'MIGRATION_BUSY',
+      retryable: true,
+      message:
+        'Clockwork is finishing its setup on this site. This takes about a minute after it is installed.',
+    });
     expect((error as Error).message).not.toContain('CREATE');
     expect(prepare).not.toHaveBeenCalled();
   });
