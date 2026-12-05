@@ -60,7 +60,9 @@ export const SEED_NOTES = [
   'not_resolved',
   'not_connected',
   'left_in_jira',
+  'in_use',
   'edited',
+  'required_field',
   'failed',
 ] as const;
 export type SeedNote = (typeof SEED_NOTES)[number];
@@ -71,6 +73,8 @@ export const seedStepSchema = z.object({
   note: z.enum(SEED_NOTES).nullable(),
   /** How many things the step made or removed (organisations, incidents), when it counts. */
   count: z.int().nonnegative().nullable(),
+  /** What Jira said when the step failed on something a person must fix, such as a required field. */
+  detail: z.string().max(500).nullable(),
 });
 export type SeedStep = z.infer<typeof seedStepSchema>;
 

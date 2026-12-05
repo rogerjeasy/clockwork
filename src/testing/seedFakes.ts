@@ -4,7 +4,7 @@ import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import type { SeedJob, StepId } from '../domain/seed/job';
 import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE, DEMO_STORY } from '../domain/rules/builtin';
-import { RuleError } from '../platform/errors';
+import { RuleError, UpstreamUnavailable } from '../platform/errors';
 import type { DemoIssueDeletion, DemoIssuesPort, DemoStamp } from '../ports/demoIssues';
 import type { IncidentCreator } from '../ports/incidentCreator';
 import type { JiraIssue, JiraPort } from '../ports/jira';
@@ -43,15 +43,19 @@ interface FakeIssue {
   stamp: DemoStamp | null;
   subtasks: number;
   changedByPeople: boolean;
+  /** Who created it: the app for the demo's, a person for everyone else's. */
+  creator: string;
 }
 
 export interface DemoJiraOptions {
   /** Jira refuses to delete or resolve, as for an app without that permission. */
   readonly refuse?: 'delete';
   readonly unresolvable?: boolean;
+  /** Jira creates the issue, stamped, then fails to set its other fields: the create throws. */
+  readonly failAfterCreate?: boolean;
 }
 
-/** Jira's issues as the demo sees them: created with a stamp, found by label, resolved, deleted. */
+/** Jira's issues as the demo sees them: created with a stamp, found again by it, resolved, deleted. */
 export function createFakeDemoJira(options: DemoJiraOptions = {}) {
   const issues = new Map<string, FakeIssue>();
   let n = 50;
@@ -68,7 +72,11 @@ export function createFakeDemoJira(options: DemoJiraOptions = {}) {
           null) as DemoStamp | null,
         subtasks: 0,
         changedByPeople: false,
+        creator: APP,
       });
+      if (options.failAfterCreate && n === 51) {
+        return Promise.reject(new UpstreamUnavailable(undefined, { retryable: false }));
+      }
       return Promise.resolve({ id: issue.id, key: issue.key });
     },
   };
@@ -83,18 +91,19 @@ export function createFakeDemoJira(options: DemoJiraOptions = {}) {
       stamp: null,
       subtasks: 0,
       changedByPeople: true,
+      creator: 'acc-someone',
       ...fields,
     };
     issues.set(issue.id, issue);
     return issue;
   }
   const demoIssues: DemoIssuesPort = {
-    findLabelled: (_project, label) =>
+    findStamped: (_project, nonce) =>
       Promise.resolve(
         [...issues.values()]
-          .filter((i) => i.labels.includes(label))
+          .filter((i) => i.creator === APP && i.stamp?.nonce === nonce)
           .reverse()
-          .map(({ id, key, summary }) => ({ id, key, summary })),
+          .map(({ id, key }) => ({ id, key })),
       ),
     resolve(id) {
       const issue = issues.get(id);

@@ -22,11 +22,12 @@ export const SEED_COPY = {
   },
   rovo: {
     title: 'Rovo',
+    // Forge offers no way to tell whether Rovo is on, so this informs rather than checks.
     body: 'Clockwork’s Rovo agent and actions work wherever Rovo is on for this site. Clockwork cannot tell from inside Jira whether it is; everything else works without it.',
   },
   demo: {
     title: 'Northwind demo',
-    intro: `Loads Northwind, a fictional payments group, so you can try Clockwork end to end: its entity profile, services and customers as JSM organisations, roles for a one-person site, a live DORA incident and two past incidents with a resolved history. Every incident it creates is labelled ${DEMO_LABEL}, and its evidence says it is demo data.`,
+    intro: `Loads Northwind, a fictional payments group, so you can try Clockwork end to end: its entity profile, services and customers as JSM organisations, roles for a one-person site, a live DORA incident and two past incidents with a resolved history. Every incident it creates is labelled ${DEMO_LABEL}, and its evidence and every notice exported from it say it is demo data.`,
     project: 'Load into',
     needsProject: 'Create an incident project first.',
     start: 'Load the demo',
@@ -34,9 +35,27 @@ export const SEED_COPY = {
     resumeRemove: 'Resume removing',
     remove: 'Remove demo data',
     confirmTitle: 'Remove the demo?',
-    removeIntro: `Clockwork deletes the incidents it created, unless people have worked on them since (edited, commented, added sub-tasks or took the ${DEMO_LABEL} label off), moves their Confluence record pages to the trash, deletes the JSM organisations it created, and puts back the catalogue and role mapping if nobody changed them since. It keeps the entity profile, which incidents’ evidence may refer to.`,
+    removeIntro:
+      'Clockwork takes away what the demo made, unless people have worked on it since. Deleted incidents cannot be restored.',
+    removedHeading: 'Removed',
+    keptHeading: 'Kept',
+    removed: {
+      incidents: (keys: readonly string[]) =>
+        keys.length === 0 ? 'Any demo incident still in Jira' : `The demo incidents ${list(keys)}`,
+      records: 'Their Confluence record pages, moved to the trash',
+      organizations: 'The JSM organisations the demo created',
+      settings: 'The services and customers catalogue and the role mapping the demo saved',
+    },
+    kept: [
+      'An incident someone edited, commented on, added sub-tasks to or recorded anything on in Clockwork',
+      'An organisation with customers, on another service desk or named on other requests, and every organisation that existed before the demo',
+      'A catalogue or role mapping someone changed after the demo saved it',
+      'The Northwind entity profile, which incidents’ evidence may refer to',
+    ],
+    unreadable: 'This dialog could not open. Close it and try again from the Setup page.',
     confirm: 'Remove',
     cancel: 'Cancel',
+    close: 'Close',
     someone: 'Someone',
     requested: (name: string, project: string | null) =>
       project === null ? `Asked for by ${name}` : `Asked for by ${name}, in ${project}`,
@@ -91,8 +110,13 @@ export const SEED_COPY = {
         'A past incident could not be moved to a done status; its workflow needs a person.',
       not_connected:
         'Clockwork cannot reach Confluence, so the record waits. Connect Confluence and it follows.',
-      left_in_jira: `People worked on a demo incident (edited it, commented, added sub-tasks or took the ${DEMO_LABEL} label off), so it stays in Jira. Delete it there if you no longer need it.`,
+      left_in_jira:
+        'People worked on a demo incident (edited it, commented, added sub-tasks or recorded something on it in Clockwork), so it stays in Jira. Delete it there if you no longer need it.',
+      in_use:
+        'An organisation the demo created now has customers, is on another service desk or is named on other requests, so it stays.',
       edited: 'Someone changed it after the demo, so it stays as they left it.',
+      required_field:
+        'Jira needs fields the demo cannot fill to create an incident in this project. Make them optional, or load the demo into another project, then resume. Jira said:',
       failed: 'Something went wrong. Resume to try this step again.',
     } satisfies Record<SeedNote, string>,
     incidents: 'Demo incidents',

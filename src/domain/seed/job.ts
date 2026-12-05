@@ -28,6 +28,8 @@ export interface StepState {
   readonly status: SeedStepStatus;
   readonly note: SeedNote | null;
   readonly count: number | null;
+  /** What Jira said, when a step failed on something a person must fix (a required field). */
+  readonly detail: string | null;
 }
 
 /** How a step ended. */
@@ -51,7 +53,8 @@ export interface DemoIncidentRef {
 /**
  * An incident about to be created (ADR-38): saved before the create call, so
  * a step stopped between Jira creating the issue and the job noting it finds
- * the issue again by this nonce, stamped on it at creation.
+ * the issue again by this nonce, stamped on it at creation. Every intent is
+ * kept, so removal can sweep an issue that was created but never noted.
  */
 export interface DemoIntent {
   readonly role: DemoIncidentRole;
@@ -60,16 +63,27 @@ export interface DemoIntent {
 
 /** What the demo made, kept across runs so that removing it takes only that. */
 export interface SeedCreated {
+  /**
+   * The names of the JSM organisations the demo is about to create, saved
+   * before it creates them: what did not exist when it first looked.
+   */
+  readonly plannedOrganizations: readonly string[] | null;
   /** JSM organisations the demo created; ones that existed before are never listed. */
   readonly organizationIds: readonly string[];
   readonly incidents: readonly DemoIncidentRef[];
+  readonly intents: readonly DemoIntent[];
+  /** The catalogue version the demo saved, emptied only if nobody changed it since. */
+  readonly catalogueVersion: number | null;
   /** The role-mapping version the demo saved, put back only if nobody changed it since. */
   readonly rolesVersion: number | null;
 }
 
 export const EMPTY_CREATED: SeedCreated = {
+  plannedOrganizations: null,
   organizationIds: [],
   incidents: [],
+  intents: [],
+  catalogueVersion: null,
   rolesVersion: null,
 };
 
@@ -93,8 +107,6 @@ export interface SeedJob {
   readonly project: SeedProject | null;
   readonly steps: readonly StepState[];
   readonly created: SeedCreated;
-  /** The incident being created right now, until the job notes it; kept across runs. */
-  readonly intent: DemoIntent | null;
 }
 
 export interface JobRequest {
@@ -114,11 +126,22 @@ export type BeginOutcome =
 
 export type JobStatus = SeedView['status'];
 
-const pending = (id: StepId): StepState => ({ id, status: 'pending', note: null, count: null });
+const pending = (id: StepId): StepState => ({
+  id,
+  status: 'pending',
+  note: null,
+  count: null,
+  detail: null,
+});
 const isOpen = (step: StepState) => step.status === 'pending' || step.status === 'running';
 
 function isStale(job: SeedJob, now: string): boolean {
   return toEpochMs(now) - toEpochMs(job.updatedAt) > STALE_AFTER_MS;
+}
+
+/** A demo whose incidents are still in Jira stays in their project, whatever a request names. */
+function anchoredProject(previous: SeedJob | null): SeedProject | null {
+  return previous?.created.incidents.some((i) => i.present) ? previous.project : null;
 }
 
 /** Keeps what the earlier run of the same operation, in the same project, got done. */
@@ -127,7 +150,9 @@ function resumable(previous: SeedJob, request: JobRequest, now: string): boolean
   return (
     previous.operation === request.operation &&
     (status === 'failed' || status === 'stalled') &&
-    (request.project === null || request.project.key === previous.project?.key)
+    (request.project === null ||
+      request.project.key === previous.project?.key ||
+      anchoredProject(previous) !== null)
   );
 }
 
@@ -160,10 +185,9 @@ export function beginJob(previous: SeedJob | null, request: JobRequest, now: str
       requestedAt: now,
       updatedAt: now,
       finishedAt: null,
-      project: request.project ?? previous?.project ?? null,
+      project: anchoredProject(previous) ?? request.project ?? previous?.project ?? null,
       steps,
       created: previous?.created ?? EMPTY_CREATED,
-      intent: previous?.intent ?? null,
     },
   };
 }
@@ -191,13 +215,29 @@ export function stepFinished(
   now: string,
   created: Partial<SeedCreated> = {},
 ): SeedJob {
-  const next = update(job, id, outcome, now);
+  const next = update(job, id, { ...outcome, detail: null }, now);
   return { ...next, created: { ...job.created, ...created } };
+}
+
+/** Saves part of what the demo made while a step runs, before the step goes on. */
+export function createdKept(job: SeedJob, created: Partial<SeedCreated>, now: string): SeedJob {
+  return { ...job, updatedAt: now, created: { ...job.created, ...created } };
 }
 
 /** Saves the intent to create an incident, before Jira is asked to. */
 export function incidentIntended(job: SeedJob, intent: DemoIntent, now: string): SeedJob {
-  return { ...job, updatedAt: now, intent };
+  return createdKept(job, { intents: [...job.created.intents, intent] }, now);
+}
+
+/** Intents no noted incident carries: issues Jira may have created that the job never noted. */
+export function unnotedIntents(job: SeedJob): readonly DemoIntent[] {
+  const noted = new Set(job.created.incidents.map((i) => i.nonce));
+  return job.created.intents.filter((intent) => !noted.has(intent.nonce));
+}
+
+/** The latest unnoted intent for a role: the one a stopped step was carrying out. */
+export function openIntent(job: SeedJob, role: DemoIncidentRole): DemoIntent | null {
+  return unnotedIntents(job).findLast((intent) => intent.role === role) ?? null;
 }
 
 /**
@@ -206,12 +246,7 @@ export function incidentIntended(job: SeedJob, intent: DemoIntent, now: string):
  */
 export function incidentNoted(job: SeedJob, incident: DemoIncidentRef, now: string): SeedJob {
   const others = job.created.incidents.filter((i) => i.role !== incident.role);
-  return {
-    ...job,
-    updatedAt: now,
-    intent: null,
-    created: { ...job.created, incidents: [...others, incident] },
-  };
+  return createdKept(job, { incidents: [...others, incident] }, now);
 }
 
 /** A step that failed stops the job; starting again resumes from it. The note says why, when it is known. */
@@ -220,8 +255,9 @@ export function stepFailed(
   id: StepId,
   now: string,
   note: SeedNote = 'failed',
+  detail: string | null = null,
 ): SeedJob {
-  return update(job, id, { status: 'failed', note, count: null }, now);
+  return update(job, id, { status: 'failed', note, count: null, detail }, now);
 }
 
 /** Where the job stands, as the Setup page says it. */

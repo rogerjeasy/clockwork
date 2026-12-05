@@ -16,7 +16,7 @@ import type { SeedJobStorePort, SeedQueuePort, StoredSeedJob } from '../../ports
 import type { SetupService } from '../settings/setupService';
 import { peopleNamed } from '../settings/people';
 import type { DemoContent, SeedDeps } from './deps';
-import { isDemoCatalogue } from './siteSteps';
+import { isDemoCatalogue } from '../impact/demoCatalogue';
 
 const NO_PROJECT =
   'That project is not a Jira Service Management project with an Incident work type. Reload the page and choose another.';

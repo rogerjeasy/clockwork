@@ -9,7 +9,7 @@ import demoState from './fixtures/issue-demo-state.json';
 import property from './fixtures/issue-property-demo.json';
 import myself from './fixtures/myself-app.json';
 import projectCreated from './fixtures/project-created.json';
-import labelled from './fixtures/search-labelled.json';
+import labelled from './fixtures/search-created-by-app.json';
 import transitions from './fixtures/issue-transitions.json';
 
 type Init = { method: string; body: string } | undefined;
@@ -34,20 +34,34 @@ const status = (key: string) =>
   jsonResponse(200, { fields: { status: { statusCategory: { key } } } });
 const ok = jsonResponse(204, null);
 
-describe('DemoIssues.findLabelled (F12)', () => {
-  it('finds the project’s issues with the label, newest first', async () => {
-    const { issues, calls } = returning(jsonResponse(200, labelled));
-    await expect(issues.findLabelled('INC', 'clockwork-demo')).resolves.toEqual([
-      { id: '10051', key: 'INC-51', summary: '[Demo] Card authorisation failures, EU' },
+describe('DemoIssues.findStamped (F12, ADR-38)', () => {
+  it('reads the stamps of the issues the app created in the project, newest first', async () => {
+    const other = { key: 'clockwork.demo', value: { ...property.value, nonce: 'other' } };
+    const { issues, calls } = returning(
+      jsonResponse(200, myself),
+      jsonResponse(200, labelled),
+      jsonResponse(200, property),
+      jsonResponse(200, other),
+    );
+    await expect(issues.findStamped('INC', property.value.nonce)).resolves.toEqual([
+      { id: '10051', key: 'INC-51' },
     ]);
-    expect(calls()[0]).toMatchObject({
+    expect(calls()[1]).toMatchObject({
       path: '/rest/api/3/search/jql',
       method: 'POST',
       body: {
-        jql: 'project = "INC" AND labels = "clockwork-demo" ORDER BY created DESC',
-        fields: ['summary'],
+        jql: 'project = "INC" AND creator = "712020:4a1c-app-clockwork" ORDER BY created DESC',
+        maxResults: 50,
       },
     });
+    expect(
+      calls()
+        .slice(2)
+        .map((c) => c.path),
+    ).toEqual([
+      '/rest/api/3/issue/10051/properties/clockwork.demo',
+      '/rest/api/3/issue/10052/properties/clockwork.demo',
+    ]);
   });
 });
 

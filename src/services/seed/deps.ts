@@ -5,6 +5,7 @@ import type { Hasher } from '../../domain/evidence/chain';
 import type {
   DemoIncidentRef,
   DemoIntent,
+  SeedCreated,
   SeedJob,
   StepId,
   StepOutcome,
@@ -65,7 +66,11 @@ export interface SeedDeps {
 
 /** A step that cannot go on, with the reason the page shows. */
 export class StepRefused extends Error {
-  constructor(readonly note: SeedNote) {
+  constructor(
+    readonly note: SeedNote,
+    /** What Jira said, when the person must fix something it names. */
+    readonly detail: string | null = null,
+  ) {
     super(note);
     this.name = 'StepRefused';
   }
@@ -78,6 +83,8 @@ export class StepRefused extends Error {
 export interface SeedProgress {
   intend(intent: DemoIntent): Promise<void>;
   note(incident: DemoIncidentRef): Promise<void>;
+  /** Saves part of what the demo made, such as organisations, before it goes on. */
+  keep(created: Partial<SeedCreated>): Promise<void>;
 }
 
 /** One step of a job: what it did, and what it created for removing it later. */

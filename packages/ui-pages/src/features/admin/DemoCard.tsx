@@ -2,7 +2,7 @@ import Button from '@atlaskit/button/new';
 import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
-import type { SeedView } from '@clockwork/shared';
+import { seedModalResultSchema, type SeedView } from '@clockwork/shared';
 import {
   Card,
   QueryBoundary,
@@ -10,17 +10,12 @@ import {
   Timestamp,
   useClient,
   useMutation,
+  usePlatform,
   useQuery,
 } from '@clockwork/ui-shared';
 import { useEffect, useState } from 'react';
 import { SETTINGS_COPY } from '../../copy';
-import {
-  DemoIncidents,
-  ProjectChoice,
-  RemoveConfirm,
-  Steps,
-  type IncidentProjects,
-} from './DemoParts';
+import { DemoIncidents, ProjectChoice, Steps, type IncidentProjects } from './DemoParts';
 
 const D = SETTINGS_COPY.setup.demo;
 const S = SETTINGS_COPY.setup.status;
@@ -116,21 +111,24 @@ function Progress({ view }: { view: SeedView }) {
   );
 }
 
-/** What the person can do next: load, resume, or remove, the last confirmed in place. */
+/**
+ * What the person can do next: load, resume, or remove. Removing deletes
+ * incidents, so it is confirmed in a Forge modal that lists what goes and
+ * what stays (DESIGN.md §7).
+ */
 function Actions(props: {
   readonly view: SeedView;
   readonly projects: IncidentProjects;
   readonly onView: (view: SeedView) => void;
 }) {
   const { view } = props;
+  const platform = usePlatform();
   const start = useMutation('v1.seed.start');
-  const remove = useMutation('v1.seed.remove');
-  const [confirming, setConfirming] = useState(false);
   const [projectKey, setProjectKey] = useState(view.project?.key ?? props.projects[0]?.key ?? null);
   const stopped = view.status === 'failed' || view.status === 'stalled';
   const canLoad = view.operation !== 'seed' || stopped;
   const canRemove = view.operation === 'seed' || (view.operation === 'remove' && stopped);
-  const error = start.error ?? remove.error;
+  const error = start.error;
   if (RUNNING.includes(view.status)) return null;
   const load = () => {
     if (projectKey === null) return;
@@ -138,10 +136,14 @@ function Actions(props: {
       if (envelope.ok) props.onView(envelope.data);
     });
   };
-  const takeAway = () => {
-    void remove.run({ idempotencyKey: crypto.randomUUID() }).then((envelope) => {
-      setConfirming(false);
-      if (envelope.ok) props.onView(envelope.data);
+  const confirmRemove = () => {
+    void platform.openModal({
+      context: { v: 1, dialog: { kind: 'removeDemo' }, seed: view },
+      size: 'medium',
+      onClose: (payload) => {
+        const result = seedModalResultSchema.safeParse(payload);
+        if (result.success) props.onView(result.data.seed);
+      },
     });
   };
   return (
@@ -160,25 +162,12 @@ function Actions(props: {
             {stopped && view.operation === 'seed' ? D.resume : D.start}
           </Button>
         )}
-        {canRemove && !confirming && (
-          <Button
-            onClick={() => {
-              setConfirming(true);
-            }}
-          >
+        {canRemove && (
+          <Button onClick={confirmRemove}>
             {view.operation === 'remove' ? D.resumeRemove : D.remove}
           </Button>
         )}
       </Inline>
-      {confirming && (
-        <RemoveConfirm
-          pending={remove.pending}
-          onConfirm={takeAway}
-          onCancel={() => {
-            setConfirming(false);
-          }}
-        />
-      )}
       <div role="alert">
         {error && (
           <Text as="p" color="color.text.danger">

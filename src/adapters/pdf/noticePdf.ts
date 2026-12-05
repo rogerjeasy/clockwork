@@ -19,6 +19,10 @@ export function createNoticePdf(deps: NoticePdfDeps): NoticeRendererPort {
       const layout = await createLayout();
       const { pdf, regular, bold, write, gap } = layout;
 
+      if (doc.demo === true) {
+        write(NOTICE_COPY.demo, bold, SIZE.heading);
+        gap(4);
+      }
       write(doc.title, bold, SIZE.title);
       write(`${doc.report.label} · ${doc.obligationTitle}`, regular, SIZE.body, SUBTLE);
       gap(8);
@@ -54,6 +58,7 @@ export function createNoticePdf(deps: NoticePdfDeps): NoticeRendererPort {
 
       const stamp = `Clockwork · version ${String(doc.version)} · hash ${doc.contentHash.slice(0, 16)}… · exported ${formatDual(doc.exportedAt, doc.zone)}`;
       layout.footer((page, pages) => [
+        ...(doc.demo === true ? [NOTICE_COPY.demo] : []),
         stamp,
         `${DISCLAIMER} Page ${String(page)} of ${String(pages)}`,
       ]);

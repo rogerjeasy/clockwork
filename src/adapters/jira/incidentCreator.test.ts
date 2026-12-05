@@ -1,6 +1,6 @@
 import type { Route } from '@forge/api';
 import { describe, expect, it, vi } from 'vitest';
-import { PermissionError } from '../../platform/errors';
+import { PermissionError, ValidationError } from '../../platform/errors';
 import { instantRetries, jsonResponse } from '../../testing/http';
 import type { ResponseLike } from '../http';
 import created from './fixtures/issue-post-created.json';
@@ -129,6 +129,22 @@ describe('IncidentCreator.create (F12)', () => {
     );
     await creator.create(INPUT);
     expect(calls()[3]?.path).toBe('/rest/api/3/issue/10051');
+  });
+
+  it('names the fields Jira requires when it refuses even the minimal create', async () => {
+    const refused = jsonResponse(400, {
+      errorMessages: ['Impact is required.'],
+      errors: { customfield_10050: 'Urgency is required.' },
+    });
+    const error = await creatorReturning(jsonResponse(400, {}), refused)
+      .creator.create(INPUT)
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ValidationError);
+    expect((error as ValidationError).message).toBe('Impact is required. Urgency is required.');
+    const silent = await creatorReturning(jsonResponse(400, {}), jsonResponse(400, {}))
+      .creator.create(INPUT)
+      .catch((e: unknown) => e);
+    expect((silent as ValidationError).message).toBe('Jira gave no reason.');
   });
 
   it('passes on a refusal to create, and any other failure to edit', async () => {

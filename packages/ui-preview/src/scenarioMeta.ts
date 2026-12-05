@@ -383,9 +383,8 @@ export const SCENARIO_META = [
   },
   {
     id: 'admin-demo-remove',
-    label: 'Admin page · removing the demo, confirmed in place',
-    click: SETTINGS_COPY.setup.demo.remove,
-    readyText: SETTINGS_COPY.setup.demo.confirmTitle,
+    label: 'Admin page · removing the demo, confirmed in a Forge modal',
+    readyText: SETTINGS_COPY.setup.demo.keptHeading,
   },
   {
     id: 'admin-demo-attention',

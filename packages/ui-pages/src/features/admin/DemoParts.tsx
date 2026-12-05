@@ -1,4 +1,3 @@
-import Button from '@atlaskit/button/new';
 import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading';
 import Lozenge from '@atlaskit/lozenge';
@@ -29,13 +28,6 @@ const styles = cssMap({
   },
   text: { minWidth: '0', overflowWrap: 'anywhere' },
   grow: { flexGrow: 1, minWidth: '0' },
-  confirm: {
-    borderColor: token('color.border.warning'),
-    borderStyle: 'solid',
-    borderWidth: token('border.width'),
-    borderRadius: token('radius.medium'),
-    padding: token('space.150'),
-  },
 });
 
 type Step = SeedView['steps'][number];
@@ -66,6 +58,11 @@ export function Steps(props: { readonly steps: readonly Step[] }) {
             {step.note !== null && (
               <Text as="p" size="small" color="color.text.subtle">
                 {D.notes[step.note]}
+              </Text>
+            )}
+            {step.detail !== null && (
+              <Text as="p" size="small">
+                {step.detail}
               </Text>
             )}
           </Stack>
@@ -116,34 +113,6 @@ export function ProjectChoice(props: {
         value={props.value ?? ''}
         onChange={props.onChange}
       />
-    </Box>
-  );
-}
-
-/** Removing the demo is confirmed in place: it says what goes and what stays. */
-export function RemoveConfirm(props: {
-  readonly pending: boolean;
-  readonly onConfirm: () => void;
-  readonly onCancel: () => void;
-}) {
-  return (
-    <Box xcss={styles.confirm}>
-      <Stack space="space.100">
-        <Heading size="xxsmall" as="h3">
-          {D.confirmTitle}
-        </Heading>
-        <Box xcss={styles.text}>
-          <Text as="p">{D.removeIntro}</Text>
-        </Box>
-        <Inline space="space.100" shouldWrap>
-          <Button appearance="danger" isLoading={props.pending} onClick={props.onConfirm}>
-            {D.confirm}
-          </Button>
-          <Button appearance="subtle" onClick={props.onCancel}>
-            {D.cancel}
-          </Button>
-        </Inline>
-      </Stack>
     </Box>
   );
 }

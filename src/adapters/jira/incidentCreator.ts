@@ -1,8 +1,14 @@
 import { route, type Route } from '@forge/api';
 import { z } from 'zod';
-import { UpstreamUnavailable } from '../../platform/errors';
+import { UpstreamUnavailable, ValidationError } from '../../platform/errors';
 import type { IncidentCreator, IncidentProjectRef } from '../../ports/incidentCreator';
-import { ensureOk, readJson, requestWithRetry, type RetryOptions } from '../http';
+import {
+  ensureOk,
+  readJson,
+  requestWithRetry,
+  type ResponseLike,
+  type RetryOptions,
+} from '../http';
 import { jsonPost, jsonPut, type JiraRequest } from './request';
 
 // Jira Service Management incident projects and new incidents (F12; Drill
@@ -31,6 +37,22 @@ const pageSchema = z.object({
   ),
 });
 const createdSchema = z.object({ id: z.string().min(1), key: z.string().min(1) });
+const refusalSchema = z.object({
+  errorMessages: z.array(z.string()).optional(),
+  errors: z.record(z.string(), z.string()).optional(),
+});
+// What Jira said goes on the Setup page; a step's detail holds at most 500 characters.
+const MAX_REASON = 480;
+
+/** Jira's own words for a create it refused: the fields the project requires. */
+async function refusal(response: ResponseLike): Promise<ValidationError> {
+  const body = refusalSchema.safeParse(await readJson(response).catch(() => null));
+  const said = body.success
+    ? [...(body.data.errorMessages ?? []), ...Object.values(body.data.errors ?? {})]
+    : [];
+  const reason = said.join(' ').slice(0, MAX_REASON);
+  return new ValidationError(reason === '' ? 'Jira gave no reason.' : reason);
+}
 
 export interface IncidentCreatorDeps {
   /** As the user for the Setup page; as the app in the seed consumer. */
@@ -130,6 +152,8 @@ export function createIncidentCreator(deps: IncidentCreatorDeps): IncidentCreato
       // Jira refuses fields its create screen lacks (a project may leave Labels
       // off it): create with what the screen must have, then set the rest.
       const minimal = await post({ fields: required, ...stamped });
+      // A required field the demo cannot fill: the person must see which one.
+      if (minimal.status === 400) throw await refusal(minimal);
       ensureOk(minimal);
       const created = parsed(createdSchema.safeParse(await readJson(minimal)));
       await setFields(created.id, rest);

@@ -8,6 +8,7 @@ import { affectedServicesOf } from '../../domain/impact/affected';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
 import { IntegrityError, ValidationError } from '../../platform/errors';
 import type { IncidentStorePort, LoadedIncident, StoredEvent } from '../../ports/incidentStore';
+import { demoMarkOf } from '../../domain/evidence/demo';
 import type { IncidentFactPath } from '@clockwork/shared/rules';
 import { isIncidentFactPath } from '@clockwork/shared/rules';
 import { recordChangeSchema } from './changeSchema';
@@ -153,6 +154,7 @@ function loadedFrom(events: readonly EventRow[]): LoadedIncident {
     withdrawals: withdrawalsOf(changes),
     requests: requestsOf(changes),
     head: last ? { seq: last.seq, hash: last.hash } : null,
+    demo: demoMarkOf(changes.map((change) => ({ change }))) !== null,
   };
 }
 

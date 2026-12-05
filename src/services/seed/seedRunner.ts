@@ -1,4 +1,5 @@
 import {
+  createdKept,
   incidentIntended,
   incidentNoted,
   nextStep,
@@ -45,8 +46,9 @@ export function createSeedRunner(deps: SeedDeps): SeedRunner {
   }
 
   async function fail(stored: StoredSeedJob, step: StepId, error: unknown) {
-    const note = error instanceof StepRefused ? error.note : 'failed';
-    await save(stored, stepFailed(stored.job, step, deps.now(), note));
+    const refused = error instanceof StepRefused ? error : null;
+    const failed = stepFailed(stored.job, step, deps.now(), refused?.note, refused?.detail);
+    await save(stored, failed);
   }
 
   return {
@@ -69,6 +71,7 @@ export function createSeedRunner(deps: SeedDeps): SeedRunner {
       const progress: SeedProgress = {
         intend: (intent) => keep(incidentIntended(current.job, intent, deps.now())),
         note: (incident) => keep(incidentNoted(current.job, incident, deps.now())),
+        keep: (created) => keep(createdKept(current.job, created, deps.now())),
       };
       let result;
       try {
@@ -83,7 +86,15 @@ export function createSeedRunner(deps: SeedDeps): SeedRunner {
       const saved = await save(current, job);
       if (saved === null) return 'stale';
       const next = nextStep(saved.job);
-      if (next !== null) await deps.queue.step(saved.job.runId, next);
+      if (next === null) return 'ran';
+      try {
+        await deps.queue.step(saved.job.runId, next);
+      } catch {
+        // Nothing would ever deliver the next step: fail it, so the person can resume at once
+        // rather than wait for the job to read as stalled.
+        await save(saved, stepFailed(saved.job, next, deps.now()));
+        return 'failed';
+      }
       return 'ran';
     },
   };

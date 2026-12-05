@@ -204,7 +204,8 @@ describe('SeedRunner: removing the demo (F12)', () => {
     const { world, job } = await seeded();
     const live = job?.created.incidents[0];
     const issue = world.jira.issues.get(live?.id ?? '');
-    if (issue) issue.labels = [];
+    // Taking the label off is a person's change in Jira's history.
+    if (issue) Object.assign(issue, { labels: [], changedByPeople: true });
     const catalogue = await world.deps.catalogue.get();
     await world.catalogue.save({
       doc: { ...DEMO_CATALOGUE, services: DEMO_CATALOGUE.services.slice(1) },

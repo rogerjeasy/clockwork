@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { seedModalResultSchema, setupModalContextSchema } from './v1/modal';
 import { createIncidentProject, getSeed, removeSeed, startSeed } from './v1/seed';
 import { getSetup } from './v2/settings';
 
@@ -25,8 +26,21 @@ describe('v1 seed contracts (F12)', () => {
       finishedAt: AT,
       project: { key: 'INC', name: 'Incidents' },
       steps: [
-        { id: 'profile', status: 'done', note: null, count: null },
-        { id: 'organizations', status: 'attention', note: 'not_permitted', count: 0 },
+        { id: 'profile', status: 'done', note: null, count: null, detail: null },
+        {
+          id: 'organizations',
+          status: 'attention',
+          note: 'not_permitted',
+          count: 0,
+          detail: null,
+        },
+        {
+          id: 'live',
+          status: 'failed',
+          note: 'required_field',
+          count: null,
+          detail: 'Impact is required.',
+        },
       ],
       incidents: [{ role: 'live', key: 'INC-1', id: '10001', present: true }],
       people: [{ accountId: 'acc-admin', displayName: 'Ada Admin' }],
@@ -40,6 +54,28 @@ describe('v1 seed contracts (F12)', () => {
     expect(create({ name: 'I', key: 'INC', idempotencyKey: KEY })).toBe(false);
     expect(create({ name: 'Incidents', key: '1NC', idempotencyKey: KEY })).toBe(false);
     expect(create({ name: 'Incidents', key: 'ABCDEFGHIJK', idempotencyKey: KEY })).toBe(false);
+  });
+
+  it('opens the remove dialog with the demo the person saw, and closes with the job', () => {
+    const seed = {
+      generatedAt: AT,
+      status: 'done',
+      operation: 'seed',
+      requestedBy: 'acc-admin',
+      requestedAt: AT,
+      finishedAt: AT,
+      project: { key: 'INC', name: 'Incidents' },
+      steps: [],
+      incidents: [],
+      people: [],
+    };
+    const dialog = { kind: 'removeDemo' };
+    expect(setupModalContextSchema.safeParse({ v: 1, dialog, seed }).success).toBe(true);
+    expect(setupModalContextSchema.safeParse({ v: 1, dialog }).success).toBe(false);
+    expect(
+      setupModalContextSchema.safeParse({ v: 1, dialog: { kind: 'other' }, seed }).success,
+    ).toBe(false);
+    expect(seedModalResultSchema.safeParse({ seed }).success).toBe(true);
   });
 
   it('keeps setup readable without the site part, which came later', () => {

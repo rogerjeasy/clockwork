@@ -95,7 +95,7 @@ function CreateProject(props: { readonly onUpdated: (view: SetupView) => void })
   );
 }
 
-/** Rovo cannot be detected from inside Jira, so the item informs rather than checks. */
+/** Rovo cannot be detected from inside Jira, so the item informs: no ready or missing mark. */
 export function RovoItem() {
-  return <Item title={R.title} ok body={R.body} />;
+  return <Item title={R.title} body={R.body} />;
 }

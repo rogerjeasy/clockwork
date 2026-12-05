@@ -73,7 +73,8 @@ async function filedNotices(deps: PackDeps, input: PackInput): Promise<PackFile[
       });
       continue;
     }
-    const doc = savedDocument(snapshot, { notice, version }, input.nameOf);
+    const demo = demoMarkOf(input.events) !== null;
+    const doc = savedDocument({ ...snapshot, demo }, { notice, version }, input.nameOf);
     for (const format of ['pdf', 'json'] as const) {
       const { filename, file } = await noticeBytes(doc, format, deps.noticeRenderer);
       files.push({ path: `notices/${filename}`, bytes: file.bytes });

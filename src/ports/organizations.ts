@@ -4,6 +4,16 @@ export interface Organization {
   readonly name: string;
 }
 
+/** What else an organisation is part of, beyond the demo. */
+export interface OrganizationUsage {
+  /** Whether any customer or user belongs to it. */
+  readonly members: boolean;
+  /** Whether a service desk other than the demo's has it. */
+  readonly otherDesks: boolean;
+  /** The ids of requests shared with it (at most 50), the demo's own among them. */
+  readonly requestIds: readonly string[];
+}
+
 /** The incident's Organizations request field (JSM, every plan). Implementations read as the user. */
 export interface OrganizationsPort {
   /**
@@ -28,6 +38,11 @@ export interface ServiceDeskPort {
   addToServiceDesk(serviceDeskId: string, orgIds: readonly string[]): Promise<void>;
   /** Adds organisations to the issue's Organizations field, keeping any already there. */
   addToIssue(issueKey: string, orgIds: readonly string[]): Promise<void>;
+  /**
+   * Who else uses an organisation the demo created (F12, ADR-38), or `gone`
+   * when it no longer exists. Throws PermissionError when the caller may not read it.
+   */
+  usage(orgId: string, serviceDeskId: string): Promise<OrganizationUsage | 'gone'>;
   /**
    * Deletes an organisation the demo created (F12); `gone` when it no longer
    * exists. Throws PermissionError when the caller may not.

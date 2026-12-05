@@ -2,7 +2,12 @@ import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import { PermissionError } from '../platform/errors';
 import type { ImpactCataloguePort, StoredCatalogue } from '../ports/impactCatalogue';
 import { createMemorySettingStore, type MemorySettingStore } from './fakes';
-import type { Organization, OrganizationsPort, ServiceDeskPort } from '../ports/organizations';
+import type {
+  Organization,
+  OrganizationUsage,
+  OrganizationsPort,
+  ServiceDeskPort,
+} from '../ports/organizations';
 
 // In-memory ports for the impact service's tests, behaving like the adapters.
 
@@ -41,6 +46,8 @@ export function createFakeServiceDesk(
   let created = 0;
   const onDesk = new Set<string>();
   const onIssue = new Map<string, string[]>();
+  /** What else uses an organisation, by id; unlisted ones are used by nothing else. */
+  const used = new Map<string, OrganizationUsage>();
   const desk: ServiceDeskPort = {
     serviceDeskOf: () =>
       options.forbidden === 'desk'
@@ -56,6 +63,15 @@ export function createFakeServiceDesk(
       for (const id of orgIds) onDesk.add(id);
       return Promise.resolve();
     },
+    usage(orgId) {
+      if (![...orgs.values()].includes(orgId)) return Promise.resolve('gone' as const);
+      const requests = [...onIssue.entries()].filter(([, ids]) => ids.includes(orgId));
+      const usage = used.get(orgId) ?? { members: false, otherDesks: false, requestIds: [] };
+      return Promise.resolve({
+        ...usage,
+        requestIds: [...usage.requestIds, ...requests.map(([key]) => key)],
+      });
+    },
     deleteOrganization(orgId) {
       if (options.forbidden === 'delete') return Promise.reject(new PermissionError());
       const name = [...orgs.entries()].find(([, id]) => id === orgId)?.[0];
@@ -70,5 +86,5 @@ export function createFakeServiceDesk(
       return Promise.resolve();
     },
   };
-  return { desk, orgs, onDesk, onIssue };
+  return { desk, orgs, onDesk, onIssue, used };
 }

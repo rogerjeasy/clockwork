@@ -28,43 +28,50 @@
           "id": "profile",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "catalogue",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "organizations",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "roles",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "live",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "history",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "record",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         }
       ],
       "incidents": [],
@@ -91,43 +98,50 @@
           "id": "profile",
           "status": "done",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "catalogue",
           "status": "done",
           "note": null,
-          "count": 4
+          "count": 4,
+          "detail": null
         },
         {
           "id": "organizations",
           "status": "done",
           "note": null,
-          "count": 12
+          "count": 12,
+          "detail": null
         },
         {
           "id": "roles",
           "status": "done",
           "note": null,
-          "count": 3
+          "count": 3,
+          "detail": null
         },
         {
           "id": "live",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "history",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "record",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         }
       ],
       "incidents": [],
@@ -154,43 +168,50 @@
           "id": "profile",
           "status": "done",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "catalogue",
           "status": "done",
           "note": null,
-          "count": 4
+          "count": 4,
+          "detail": null
         },
         {
           "id": "organizations",
           "status": "done",
           "note": null,
-          "count": 12
+          "count": 12,
+          "detail": null
         },
         {
           "id": "roles",
           "status": "done",
           "note": null,
-          "count": 3
+          "count": 3,
+          "detail": null
         },
         {
           "id": "live",
           "status": "done",
           "note": null,
-          "count": 1
+          "count": 1,
+          "detail": null
         },
         {
           "id": "history",
           "status": "done",
           "note": null,
-          "count": 2
+          "count": 2,
+          "detail": null
         },
         {
           "id": "record",
           "status": "done",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         }
       ],
       "incidents": [
@@ -236,43 +257,50 @@
           "id": "profile",
           "status": "done",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "catalogue",
           "status": "done",
           "note": null,
-          "count": 4
+          "count": 4,
+          "detail": null
         },
         {
           "id": "organizations",
           "status": "attention",
           "note": "no_service_desk",
-          "count": 0
+          "count": 0,
+          "detail": null
         },
         {
           "id": "roles",
           "status": "done",
           "note": null,
-          "count": 3
+          "count": 3,
+          "detail": null
         },
         {
           "id": "live",
           "status": "done",
           "note": null,
-          "count": 1
+          "count": 1,
+          "detail": null
         },
         {
           "id": "history",
           "status": "done",
           "note": null,
-          "count": 2
+          "count": 2,
+          "detail": null
         },
         {
           "id": "record",
           "status": "attention",
           "note": "not_connected",
-          "count": null
+          "count": null,
+          "detail": null
         }
       ],
       "incidents": [
@@ -318,43 +346,50 @@
           "id": "profile",
           "status": "done",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "catalogue",
           "status": "done",
           "note": null,
-          "count": 4
+          "count": 4,
+          "detail": null
         },
         {
           "id": "organizations",
           "status": "done",
           "note": null,
-          "count": 12
+          "count": 12,
+          "detail": null
         },
         {
           "id": "roles",
-          "status": "failed",
-          "note": "failed",
-          "count": null
+          "status": "done",
+          "note": null,
+          "count": 3,
+          "detail": null
         },
         {
           "id": "live",
-          "status": "pending",
-          "note": null,
-          "count": null
+          "status": "failed",
+          "note": "required_field",
+          "count": null,
+          "detail": "Impact is required. Urgency is required."
         },
         {
           "id": "history",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         },
         {
           "id": "record",
           "status": "pending",
           "note": null,
-          "count": null
+          "count": null,
+          "detail": null
         }
       ],
       "incidents": [],
@@ -381,31 +416,36 @@
           "id": "issues",
           "status": "done",
           "note": null,
-          "count": 3
+          "count": 3,
+          "detail": null
         },
         {
           "id": "records",
           "status": "skipped",
           "note": null,
-          "count": 0
+          "count": 0,
+          "detail": null
         },
         {
           "id": "organizations",
           "status": "done",
           "note": null,
-          "count": 12
+          "count": 12,
+          "detail": null
         },
         {
           "id": "catalogue",
           "status": "done",
           "note": null,
-          "count": 4
+          "count": 4,
+          "detail": null
         },
         {
           "id": "roles",
           "status": "done",
           "note": null,
-          "count": 1
+          "count": 1,
+          "detail": null
         }
       ],
       "incidents": [

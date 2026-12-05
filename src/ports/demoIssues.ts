@@ -1,8 +1,7 @@
-/** An issue carrying a label, as the demo seed finds it again. */
-export interface LabelledIssue {
+/** An issue the demo seed finds again. */
+export interface DemoIssueRef {
   readonly id: string;
   readonly key: string;
-  readonly summary: string;
 }
 
 /** The `clockwork.demo` property the seed stamps on an incident when it creates it (ADR-38). */
@@ -32,8 +31,12 @@ export type DemoIssueDeletion = 'deleted' | 'gone' | 'not_permitted' | 'refused'
  * Implementations act as the app.
  */
 export interface DemoIssuesPort {
-  /** The project's issues with this label, newest first, at most 50. Anyone can add a label: never proof on its own. */
-  findLabelled(projectKey: string, label: string): Promise<readonly LabelledIssue[]>;
+  /**
+   * The issues the app itself created in the project, among its 50 newest,
+   * whose stamp carries this nonce. A person can copy a stamp, never make the
+   * app the creator of their issue.
+   */
+  findStamped(projectKey: string, nonce: string): Promise<readonly DemoIssueRef[]>;
   /** The stamp on an issue, read as the app; null when it has none or one of another shape. */
   stampOf(issueId: string): Promise<DemoStamp | null>;
   /** Moves the issue to a done status; false when its workflow offers no way there. */

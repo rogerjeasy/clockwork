@@ -1,10 +1,4 @@
-import {
-  DEMO_INCIDENT_ROLES,
-  REMOVE_STEPS,
-  SEED_NOTES,
-  SEED_STEP_STATUSES,
-  SEED_STEPS,
-} from '@clockwork/shared';
+import { DEMO_INCIDENT_ROLES, seedStepSchema } from '@clockwork/shared';
 import { z } from 'zod';
 import type { SeedJob } from '../../domain/seed/job';
 import { IntegrityError } from '../../platform/errors';
@@ -26,15 +20,9 @@ const jobSchema = z.object({
   updatedAt: text,
   finishedAt: text.nullable(),
   project: z.object({ key: text, name: text, id: text, issueTypeId: text }).nullable(),
-  steps: z.array(
-    z.object({
-      id: z.enum([...SEED_STEPS, ...REMOVE_STEPS]),
-      status: z.enum(SEED_STEP_STATUSES),
-      note: z.enum(SEED_NOTES).nullable(),
-      count: z.int().nonnegative().nullable(),
-    }),
-  ),
+  steps: z.array(seedStepSchema),
   created: z.object({
+    plannedOrganizations: z.array(text).nullable(),
     organizationIds: z.array(text),
     incidents: z.array(
       z.object({
@@ -45,9 +33,10 @@ const jobSchema = z.object({
         nonce: text,
       }),
     ),
+    intents: z.array(z.object({ role: z.enum(DEMO_INCIDENT_ROLES), nonce: text })),
+    catalogueVersion: z.int().nonnegative().nullable(),
     rolesVersion: z.int().nonnegative().nullable(),
   }),
-  intent: z.object({ role: z.enum(DEMO_INCIDENT_ROLES), nonce: text }).nullable(),
 }) satisfies z.ZodType<SeedJob>;
 
 const rowSchema = z.object({ doc_json: z.string(), version: z.coerce.number().int() });

@@ -123,6 +123,16 @@ describe('NoticePdf (F5.2 E6)', () => {
     expect(three[0]).toContain('3 flagged details were masked in the file.');
   });
 
+  it('marks every page of a notice from a demo incident as demo data (F12)', async () => {
+    const long = field({ type: 'long_text', display: 'Card authorisations failed. '.repeat(400) });
+    const pages = await pagesText((await renderer.pdf(doc({ demo: true, fields: [long] }))).bytes);
+    expect(pages.length).toBeGreaterThan(1);
+    // The extractor reads the WinAnsi dash back as its code point; the words are what matter.
+    for (const page of pages) expect(page).toMatch(/DEMO DATA .{1,3} not a real filing/);
+    const [real] = await pagesText((await renderer.pdf(doc())).bytes);
+    expect(real).not.toContain('DEMO DATA');
+  });
+
   it('leaves out the legal entity when the notice has none', async () => {
     const [page] = await pagesText((await renderer.pdf(doc({ entityName: null }))).bytes);
     expect(page).not.toContain('Legal entity');

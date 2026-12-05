@@ -12,6 +12,7 @@ import {
   INCIDENTS,
   SEED_NOW,
 } from '../../testing/seedFakes';
+import { ValidationError } from '../../platform/errors';
 import { createSetupService } from '../settings/setupService';
 import { createSeedRunner } from './seedRunner';
 import { createSeedService } from './seedService';
@@ -70,7 +71,9 @@ async function seedViews() {
   const attention = await service(limited).get();
 
   const stopped = createSeedWorld();
-  stopped.deps.directory.projectRoles = () => Promise.reject(new Error('Jira refused'));
+  // The project asks for fields the demo cannot fill: the page says which, in Jira's words.
+  stopped.deps.creator.create = () =>
+    Promise.reject(new ValidationError('Impact is required. Urgency is required.'));
   await service(stopped).start(ADMIN, { projectKey: 'INC', idempotencyKey: KEY });
   await drain(stopped);
   const failed = await service(stopped).get();

@@ -4,19 +4,24 @@ import { canonicalJson } from '../../domain/evidence/chain';
 import type { DemoMark, RecordChange } from '../../domain/evidence/changes';
 import { demoMarkOf } from '../../domain/evidence/demo';
 import { nextHistoryChange, pendingFacts } from '../../domain/seed/history';
-import type { DemoIncidentRef, DemoIntent, SeedJob } from '../../domain/seed/job';
-import type { DemoStamp, LabelledIssue } from '../../ports/demoIssues';
+import {
+  openIntent,
+  type DemoIncidentRef,
+  type DemoIntent,
+  type SeedJob,
+} from '../../domain/seed/job';
+import type { DemoStamp } from '../../ports/demoIssues';
 import { storyIncident, type StoryIncident } from '../../domain/seed/story';
-import { AppError, UpstreamUnavailable } from '../../platform/errors';
+import { AppError, UpstreamUnavailable, ValidationError } from '../../platform/errors';
 import { allObligations } from '../evidence/record';
 import type { IncidentSnapshot } from '../incident/incidentReader';
-import { projectOf, type SeedDeps, type SeedProgress, type StepRun } from './deps';
+import { projectOf, StepRefused, type SeedDeps, type SeedProgress, type StepRun } from './deps';
 
 // The demo's incidents (F12, ADR-38). Each is created in Jira with the demo
-// label and stamp, noted in the job at once, then its evidence is
-// written one change at a time by the app, first of all the mark that says it
-// is demo data. Every change is computed from
-// the incident as it stands, so a redelivered step carries on where it stopped.
+// label and stamp, noted in the job at once, then its evidence is written one
+// change at a time by the app, first of all the mark that says it is demo
+// data. Every change is computed from the incident as it stands, so a
+// redelivered step carries on where it stopped.
 
 const BUSY = 'Several changes reached a demo incident at once. Try again.';
 // Far more changes than any demo incident needs: a guard against a story that never settles.
@@ -27,16 +32,12 @@ const DEMO_STORY_ID = 'northwind' as const;
 
 /**
  * The issue a stopped step had Jira create for this intent but never noted:
- * the one labelled issue whose stamp, read as the app, carries the intent's
- * nonce. Two such issues mean someone copied the stamp: neither is taken.
+ * the one issue the app created in the project whose stamp, read as the app,
+ * carries the intent's nonce. The label plays no part: the create may have
+ * stopped before Jira set it.
  */
 async function stopped(deps: SeedDeps, job: SeedJob, intent: DemoIntent) {
-  const labelled = await deps.demoIssues.findLabelled(projectOf(job).key, DEMO_LABEL);
-  const found: LabelledIssue[] = [];
-  for (const issue of labelled) {
-    // Each intent's nonce is new, so only the issue created for it can carry it, or a copy.
-    if ((await deps.demoIssues.stampOf(issue.id))?.nonce === intent.nonce) found.push(issue);
-  }
+  const found = await deps.demoIssues.findStamped(projectOf(job).key, intent.nonce);
   return found.length === 1 ? found[0] : undefined;
 }
 
@@ -59,14 +60,20 @@ async function create(
     role: intent.role,
     nonce: intent.nonce,
   };
-  const issue = await deps.creator.create({
-    projectKey: project.key,
-    issueTypeId: project.issueTypeId,
-    summary: story.summary,
-    description: story.description.join(PARAGRAPH),
-    labels: [DEMO_LABEL],
-    properties: [{ key: DEMO_PROPERTY, value: stamp }],
-  });
+  const issue = await deps.creator
+    .create({
+      projectKey: project.key,
+      issueTypeId: project.issueTypeId,
+      summary: story.summary,
+      description: story.description.join(PARAGRAPH),
+      labels: [DEMO_LABEL],
+      properties: [{ key: DEMO_PROPERTY, value: stamp }],
+    })
+    .catch((error: unknown) => {
+      // The project asks for a field the demo cannot fill: say which, in Jira's words.
+      if (error instanceof ValidationError) throw new StepRefused('required_field', error.message);
+      throw error;
+    });
   return { intent, issue };
 }
 
@@ -84,7 +91,7 @@ async function ensureIncident(
 ): Promise<DemoIncidentRef> {
   const known = job.created.incidents.find((i) => i.role === story.role && i.present);
   if (known) return known;
-  const saved = job.intent?.role === story.role ? job.intent : null;
+  const saved = openIntent(job, story.role);
   const found = saved ? await stopped(deps, job, saved) : null;
   const { intent, issue } =
     saved && found ? { intent: saved, issue: found } : await create(deps, job, story, progress);
@@ -157,10 +164,10 @@ function history(deps: SeedDeps, story: StoryIncident, actor: string): NextChang
       plan: story.plan,
       actor,
       at: snapshot.now,
-      // The demo's own facts, recorded with the decision as a reviewed basis.
+      // The demo's own facts, recorded with the decision; the app reviewed nothing, so it says so.
       basis: (regimeId, entityIds) => {
         const basis = decisionBasis(classification, snapshot.issue.createdAt, regimeId, entityIds);
-        return basis && { ...basis, reviewed: true };
+        return basis;
       },
       newId: deps.newId,
     });

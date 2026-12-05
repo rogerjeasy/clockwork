@@ -98,6 +98,21 @@ const demo = (
 ): ScenarioSetup =>
   settings('jira:adminPage', { 'v2.setup.get': ok(setup), 'v1.seed.get': ok(job) });
 
+/** The Setup page's resource as Forge loads it into a modal, confirming the demo's removal. */
+const removeDemo = (job: OutputOf<'v1.seed.get'>): ScenarioSetup => ({
+  render: () => <PagesApp />,
+  platform: {
+    now: Date.UTC(2026, 10, 14, 4, 50),
+    context: {
+      moduleType: 'jira:adminPage',
+      accountId: 'acc-ana',
+      timezone: 'Europe/Dublin',
+      modal: { v: 1, dialog: { kind: 'removeDemo' }, seed: job },
+    },
+    handlers: { 'v1.seed.remove': ok({ ...job, status: 'removing' }) },
+  },
+});
+
 /** The Regime Library, answering each regime by its id. */
 const regimeLibrary = (): ScenarioSetup =>
   settings('regimes', {
@@ -388,7 +403,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'admin-demo-none': demo(SEED.none),
   'admin-demo-running': demo(SEED.running),
   'admin-demo-done': demo(SEED.done),
-  'admin-demo-remove': demo(SEED.done),
+  'admin-demo-remove': removeDemo(SEED.done),
   'admin-demo-attention': demo(SEED.attention),
   'admin-demo-failed': demo(SEED.failed),
   'admin-demo-removed': demo(SEED.removed),

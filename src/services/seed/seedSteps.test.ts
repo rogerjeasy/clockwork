@@ -1,6 +1,6 @@
 import { DEMO_LABEL } from '@clockwork/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { beginJob, type SeedJob, type SeedOperation } from '../../domain/seed/job';
+import { beginJob, unnotedIntents, type SeedJob, type SeedOperation } from '../../domain/seed/job';
 import { DEMO_CATALOGUE, DEMO_STORY } from '../../domain/rules/builtin';
 import { RateLimited, UpstreamUnavailable } from '../../platform/errors';
 import {
@@ -87,7 +87,7 @@ describe('Seed steps when something gets in the way (F12)', () => {
     const world = createSeedWorld();
     const odd = {
       ...job('seed'),
-      steps: [{ id: 'issues', status: 'pending', note: null, count: null }],
+      steps: [{ id: 'issues', status: 'pending', note: null, count: null, detail: null }],
     } as const;
     const done = await run(world, odd);
     expect(done?.steps[0]?.status).toBe('failed');
@@ -197,7 +197,7 @@ describe('A step interrupted part-way (F12)', () => {
     const interrupted = await run(world, job('seed'));
     expect(step(interrupted, 'live')?.status).toBe('running');
     expect(interrupted?.created.incidents).toEqual([]);
-    expect(interrupted?.intent?.role).toBe('live');
+    expect(interrupted?.created.intents.at(-1)?.role).toBe('live');
     world.queue.pushed.push({ runId: 'run-seed', step: 'live' });
     const runner = createSeedRunner(world.deps);
     for (let event = world.queue.pushed.shift(); event; event = world.queue.pushed.shift()) {
@@ -210,7 +210,7 @@ describe('A step interrupted part-way (F12)', () => {
     const world = createSeedWorld();
     const done = await interruptedAtNote(world);
     expect(done?.created.incidents.map((i) => i.key)).toEqual(['INC-51', 'INC-52', 'INC-53']);
-    expect(done?.intent).toBeNull();
+    expect(done && unnotedIntents(done)).toEqual([]);
     expect(world.jira.issues.get('10051')?.stamp).toMatchObject({
       seedRunId: 'run-seed',
       story: 'northwind',
@@ -219,7 +219,7 @@ describe('A step interrupted part-way (F12)', () => {
     expect(world.jira.issues.size).toBe(3);
   });
 
-  it('takes neither issue when someone copied the stamp in the meantime, and creates another', async () => {
+  it('never takes a person’s issue that copied the stamp in the meantime, only the app’s', async () => {
     const world = createSeedWorld();
     const summary = DEMO_STORY.find((i) => i.role === 'live')?.summary ?? '';
     let copied = '';
@@ -229,8 +229,8 @@ describe('A step interrupted part-way (F12)', () => {
     });
     const ids = done?.created.incidents.map((i) => i.id);
     expect(ids).not.toContain(copied);
-    expect(ids).not.toContain('10051');
-    expect(world.jira.issues.size).toBe(5);
+    expect(ids).toContain('10051');
+    expect(world.jira.issues.size).toBe(4);
   });
 
   it('never takes over or deletes an issue someone labelled to look like the demo’s', async () => {

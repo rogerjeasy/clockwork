@@ -17,13 +17,7 @@ import { jsonPost, type JiraRequest } from './request';
 // project is created as the Jira admin who asks for it.
 
 const searchSchema = z.object({
-  issues: z.array(
-    z.object({
-      id: z.string().min(1),
-      key: z.string().min(1),
-      fields: z.object({ summary: z.string() }),
-    }),
-  ),
+  issues: z.array(z.object({ id: z.string().min(1), key: z.string().min(1) })),
 });
 const statusSchema = z.object({
   fields: z.object({ status: z.object({ statusCategory: z.object({ key: z.string() }) }) }),
@@ -71,6 +65,8 @@ const projectErrorsSchema = z.object({ errors: z.record(z.string(), z.string()).
 const ITSM_TEMPLATE = 'com.atlassian.servicedesk:simplified-it-service-management';
 // A workflow from new to done takes at most a few steps (Open, In progress, Resolved).
 const MAX_HOPS = 4;
+// An issue a stopped step created is among the app's newest in the project.
+const RECENT = 50;
 
 const KEY_TAKEN = (key: string) => `A project already uses the key ${key}. Choose another key.`;
 const NAME_TAKEN = 'A project already has this name. Choose another name.';
@@ -100,6 +96,11 @@ const quoted = (value: string) => `"${value.replace(/["\\]/g, '\\$&')}"`;
 
 export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssuesPort {
   let appAccount: string | null = null;
+
+  async function appAccountId(): Promise<string> {
+    appAccount ??= (await get(route`/rest/api/3/myself`, myselfSchema)).accountId;
+    return appAccount;
+  }
 
   async function get<T>(path: Parameters<JiraRequest>[0], schema: z.ZodType<T>): Promise<T> {
     const response = await requestWithRetry(() => deps.requestJira(path), deps.http);
@@ -145,20 +146,23 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
   }
 
   return {
-    async findLabelled(projectKey, label) {
-      const jql = `project = ${quoted(projectKey)} AND labels = ${quoted(label)} ORDER BY created DESC`;
-      const body = { jql, fields: ['summary'], maxResults: 50 };
+    async findStamped(projectKey, nonce) {
+      // Labels and properties anyone can set; the creator nobody can.
+      const creator = quoted(await appAccountId());
+      const jql = `project = ${quoted(projectKey)} AND creator = ${creator} ORDER BY created DESC`;
+      const body = { jql, fields: ['created'], maxResults: RECENT };
       const response = await requestWithRetry(
         () => deps.requestJira(route`/rest/api/3/search/jql`, jsonPost(body)),
         deps.http,
       );
       ensureOk(response);
       const page = parsed(searchSchema.safeParse(await readJson(response)));
-      return page.issues.map((issue) => ({
-        id: issue.id,
-        key: issue.key,
-        summary: issue.fields.summary,
-      }));
+      const found: { id: string; key: string }[] = [];
+      for (const issue of page.issues) {
+        if ((await stampOf(issue.id))?.nonce === nonce)
+          found.push({ id: issue.id, key: issue.key });
+      }
+      return found;
     },
 
     async resolve(issueId) {
@@ -224,10 +228,7 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
       return 'deleted';
     },
 
-    async appAccountId() {
-      appAccount ??= (await get(route`/rest/api/3/myself`, myselfSchema)).accountId;
-      return appAccount;
-    },
+    appAccountId,
   };
 }
 

@@ -1,8 +1,9 @@
 import type { MappableRole, RoleMapping } from '@clockwork/shared';
-import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import { canonicalJson } from '../../domain/evidence/chain';
-import { PermissionError, UpstreamUnavailable, ValidationError } from '../../platform/errors';
+import { UpstreamUnavailable, ValidationError } from '../../platform/errors';
 import type { SettingStore, SettingVersion } from '../../ports/settings';
+import type { StepOutcome } from '../../domain/seed/job';
+import { isDemoCatalogue, linkOrganizations, type LinkOutcome } from '../impact/demoCatalogue';
 import { ensureDemoProfile } from '../profile/demoProfile';
 import { projectOf, StepRefused, type SeedDeps, type StepRun } from './deps';
 
@@ -16,16 +17,6 @@ const BUSY = 'Someone else is changing this site’s settings. Try again.';
 // read the evidence. Compliance, Legal and DPO already fall to project admins.
 const DEMO_ROLES: readonly MappableRole[] = ['account', 'executive', 'auditor'];
 const ADMIN_ROLE = 'Administrators';
-
-const sameIds = (a: readonly { id: string }[], b: readonly { id: string }[]) =>
-  a.map((x) => x.id).join() === b.map((x) => x.id).join();
-
-/** Whether the stored catalogue is the demo's (or empty), so the demo may change it. */
-export function isDemoCatalogue(stored: ImpactCatalogue | null, demo: ImpactCatalogue): boolean {
-  if (stored === null) return true;
-  if (stored.services.length === 0 && stored.customers.length === 0) return true;
-  return sameIds(stored.services, demo.services) && sameIds(stored.customers, demo.customers);
-}
 
 /** Saves one version of a setting as the demo, once per version however often it is retried. */
 export async function saveAsDemo<T>(
@@ -71,66 +62,73 @@ const catalogue: StepRun = async (deps, job) => {
   if (stored !== null && stored.catalogue.services.length > 0) {
     return { outcome: { status: 'skipped', note: 'reused', count } };
   }
-  const version = stored?.version ?? 0;
-  await saveAsDemo(
+  const version = await saveAsDemo(
     deps,
     deps.catalogue,
     'catalogue',
     deps.demo.catalogue,
-    version,
+    stored?.version ?? 0,
     job.requestedBy,
   );
-  return { outcome: { status: 'done', note: null, count } };
+  return { outcome: { status: 'done', note: null, count }, created: { catalogueVersion: version } };
 };
 
-// Jira refused the app: the step says so and the demo goes on.
-const REFUSED = Symbol('refused');
-
-async function permitted<T>(work: Promise<T>): Promise<T | typeof REFUSED> {
-  try {
-    return await work;
-  } catch (error) {
-    if (error instanceof PermissionError) return REFUSED;
-    throw error;
-  }
+function organizationsOutcome(outcome: LinkOutcome, made: number): StepOutcome {
+  if (outcome === 'no_service_desk')
+    return { status: 'attention', note: 'no_service_desk', count: 0 };
+  if (outcome === 'not_permitted')
+    return { status: 'attention', note: 'not_permitted', count: made };
+  return made > 0
+    ? { status: 'done', note: null, count: made }
+    : { status: 'skipped', note: 'reused', count: 0 };
 }
 
-const organizations: StepRun = async (deps, job) => {
+/**
+ * The demo's customers as JSM organisations on the project's service desk.
+ * The names it will create are saved before it creates any, and their ids
+ * before it links them, so a stop at any point leaves nothing it made unlisted
+ * (organisations that existed before are linked, never removed with the demo).
+ */
+const organizations: StepRun = async (deps, job, progress) => {
   const project = projectOf(job);
-  const desk = await permitted(deps.serviceDesk.serviceDeskOf(project.key));
-  if (desk === REFUSED)
-    return { outcome: { status: 'attention', note: 'not_permitted', count: 0 } };
-  if (desk === null) return { outcome: { status: 'attention', note: 'no_service_desk', count: 0 } };
   const stored = await deps.catalogue.get();
   if (stored === null || !isDemoCatalogue(stored.catalogue, deps.demo.catalogue)) {
     throw new StepRefused('own_catalogue');
   }
-  // Organisations that existed before the demo are linked but never removed with it.
-  const before = new Set((await deps.organizations.all()).map((org) => org.id));
   const names = stored.catalogue.customers.map((c) => c.name);
-  const ids = await permitted(deps.serviceDesk.ensureOrganizations(names));
-  if (ids === REFUSED) return { outcome: { status: 'attention', note: 'not_permitted', count: 0 } };
-  const customers = stored.catalogue.customers.map((c) => ({
-    ...c,
-    orgId: ids.get(c.name) ?? c.orgId,
-  }));
-  const orgIds = customers.flatMap((c) => (c.orgId === null ? [] : [c.orgId]));
-  const made = orgIds.filter((orgId) => !before.has(orgId));
-  const added = await permitted(deps.serviceDesk.addToServiceDesk(desk, orgIds));
-  const linked = { ...stored.catalogue, customers };
+  let planned = job.created.plannedOrganizations;
+  let made = job.created.organizationIds;
+  const { catalogue: linked, outcome } = await linkOrganizations(
+    deps.serviceDesk,
+    project.key,
+    stored.catalogue,
+    {
+      beforeCreate: async () => {
+        if (planned !== null) return;
+        const existing = new Set((await deps.organizations.all()).map((org) => org.name));
+        planned = names.filter((name) => !existing.has(name));
+        await progress.keep({ plannedOrganizations: planned });
+      },
+      afterCreate: async (ids) => {
+        const mine = (planned ?? []).flatMap((name) => ids.get(name) ?? []);
+        made = [...new Set([...made, ...mine])];
+        await progress.keep({ organizationIds: made });
+      },
+    },
+  );
+  let created = {};
   if (canonicalJson(linked) !== canonicalJson(stored.catalogue)) {
-    await saveAsDemo(deps, deps.catalogue, 'catalogue', linked, stored.version, job.requestedBy);
+    const version = await saveAsDemo(
+      deps,
+      deps.catalogue,
+      'catalogue',
+      linked,
+      stored.version,
+      job.requestedBy,
+    );
+    created = { catalogueVersion: version };
   }
-  const created = { organizationIds: [...new Set([...job.created.organizationIds, ...made])] };
-  const outcome =
-    added === REFUSED
-      ? ({ status: 'attention', note: 'not_permitted', count: made.length } as const)
-      : ({
-          status: made.length > 0 ? 'done' : 'skipped',
-          note: made.length > 0 ? null : 'reused',
-          count: made.length,
-        } as const);
-  return { outcome, created };
+  return { outcome: organizationsOutcome(outcome, made.length), created };
 };
 
 /** The demo roles nobody holds through a mapping. */
