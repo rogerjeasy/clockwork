@@ -6,6 +6,7 @@ export {
   type FakePlatformOptions,
 } from './fakePlatform';
 export { boardClock } from './boardClock';
+export { readsAs, textOf } from './readsAs';
 export { renderWithPlatform } from './render';
 export {
   BOARDS,

@@ -4,6 +4,7 @@ import type { OutputOf } from '@clockwork/shared';
 import { COPY } from '@clockwork/ui-shared';
 import {
   createFakePlatform,
+  readsAs,
   renderWithPlatform,
   SETTINGS,
   type FakeHandlers,
@@ -67,7 +68,7 @@ describe('the Setup tab (F1.1 P10, DESIGN.md S11)', () => {
     ).toBeVisible();
     const rules = screen.getByRole('table', { name: C.setup.rules.title });
     expect(within(rules).getByText('FCA/PRA')).toBeVisible();
-    expect(within(rules).getByText(C.setup.rules.since('2027-03-18'))).toBeVisible();
+    expect(within(rules).getByText(readsAs(C.setup.rules.since('2027-03-18')))).toBeVisible();
   });
 
   it('explains how to add the workflow guard to the incident workflow (F11)', async () => {

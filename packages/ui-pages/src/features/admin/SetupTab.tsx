@@ -16,6 +16,7 @@ import {
 } from '@clockwork/ui-shared';
 import { useState } from 'react';
 import { SETTINGS_COPY } from '../../copy';
+import { KeepDates } from '../KeepDates';
 import { DemoCard } from './DemoCard';
 import { RecordCard } from './RecordCard';
 import { IncidentProjectItem, RovoItem } from './SiteItems';
@@ -193,11 +194,16 @@ const RULE_COLUMNS: readonly DataColumn<Regime>[] = [
     key: 'inForce',
     width: 26,
     label: C.rules.columns.inForce,
-    render: (r) =>
-      r.pending
-        ? COPY.regime.pending
-        : r.effectiveTo !== null
-          ? C.rules.until(r.effectiveFrom, r.effectiveTo)
-          : C.rules.since(r.effectiveFrom),
+    render: (r) => (
+      <KeepDates
+        text={
+          r.pending
+            ? COPY.regime.pending
+            : r.effectiveTo !== null
+              ? C.rules.until(r.effectiveFrom, r.effectiveTo)
+              : C.rules.since(r.effectiveFrom)
+        }
+      />
+    ),
   },
 ];

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { OutputOf } from '@clockwork/shared';
 import {
   createFakePlatform,
+  readsAs,
   renderWithPlatform,
   SETTINGS,
   type FakeHandlers,
@@ -55,7 +56,7 @@ describe('the Regime Library (F1.3)', () => {
     const table = await screen.findByRole('table', { name: C.title });
     expect(within(table).getByText('Applies to Northwind Payments Ltd')).toBeVisible();
     expect(within(table).getByText('From 2027-03-18 for Northwind Payments Ltd')).toBeVisible();
-    expect(within(table).getAllByText(C.since('2025-01-17')).length).toBeGreaterThan(0);
+    expect(within(table).getAllByText(readsAs(C.since('2025-01-17'))).length).toBeGreaterThan(0);
     expect(screen.getByText(C.readOnly)).toBeVisible();
   });
 
