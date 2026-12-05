@@ -25,7 +25,7 @@ export const PANEL_COPY = {
   },
   access: {
     projectAdmin:
-      'You can act as Compliance Owner, Legal Approver and DPO because you administer this project. Role mapping comes with Clockwork settings.',
+      'You can act as Compliance Owner, Legal Approver and DPO because you administer this project. A Jira admin can map these roles to groups in Clockwork’s settings (Roles).',
   },
   actions: {
     recordDecision: 'Record decision',
