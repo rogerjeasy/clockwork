@@ -14,7 +14,7 @@ Dependencies point inward: handlers → services → domain. Adapters implement 
 - `domain/` is pure. No I/O, no `@forge/*`, no `Date.now()`, no `Math.random()`. Time and ids are passed in. Keep 100% branch coverage.
 - `services/` run one use case each. They depend on port interfaces, never on concrete adapters.
 - `adapters/` hold one module per external system and are the only code that imports `@forge/api`, `@forge/sql`, `@forge/kvs`, `@forge/llm` or `@forge/realtime`. They convert external payloads to domain types at the edge and validate them with zod.
-- Handlers (resolvers, Rovo actions, MCP tools, triggers, consumers, validators) are thin: parse, authorize, call one service, map the result. No business logic.
+- Handlers (resolvers, Rovo actions, MCP tools, triggers, consumers, validators) are thin: parse, authorize, call one service, map the result. No business logic. A handler never imports another handler; services two surfaces share are built in `composition/`, which only handlers import.
 - `shared/` holds the contracts and types that both UI and backend use. UI code never imports backend code, and backend code never imports UI code.
 
 ## DRY and reuse, without premature abstraction

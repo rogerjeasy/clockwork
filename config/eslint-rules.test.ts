@@ -33,6 +33,9 @@ const BANNED: readonly Case[] = [
   ['src/ports/jira.ts', '../adapters/http'],
   ['src/adapters/jira/a.ts', '../../services/clocks/clockService'],
   ['src/platform/p.ts', '../adapters/http'],
+  // Only handlers compose the services.
+  ['src/services/x/svc.ts', '../../composition/coreServices'],
+  ['src/adapters/jira/a.ts', '../../composition/coreServices'],
   // Backend never imports UI; nothing imports the preview.
   ['src/handlers/panel.ts', '@clockwork/ui-shared'],
   ['src/handlers/panel.ts', '@clockwork/ui-preview'],

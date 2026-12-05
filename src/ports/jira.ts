@@ -16,6 +16,8 @@ export interface JiraIssue {
   readonly secured?: boolean | undefined;
   /** True when the incident sits in a status of Jira's Done category; absent where it was not read. */
   readonly done?: boolean | undefined;
+  /** The issue's Jira labels; absent where they were not read. */
+  readonly labels?: readonly string[] | undefined;
 }
 
 /** A Jira user as shown on the board. */

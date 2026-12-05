@@ -24,6 +24,7 @@ import {
   recordNamer,
   timelineContext,
 } from './record';
+import type { Logger } from '../../platform/logger';
 
 export interface EvidenceServiceDeps extends IncidentReaderDeps, PackDeps {
   readonly sha256: Hasher;
@@ -32,6 +33,8 @@ export interface EvidenceServiceDeps extends IncidentReaderDeps, PackDeps {
   /** Where the incident's Confluence record stands (F7 C7); absent before it is wired. */
   readonly recordStatus?: (issueId: string, headSeq: number | null) => Promise<RecordStatusView>;
   readonly recordQueue: RecordQueuePort;
+  /** Raises the alert for a broken chain, whoever asked for the check (F7 V7). */
+  readonly logger: Pick<Logger, 'error'>;
 }
 
 /** The Evidence tab and the evidence pack of one incident (PRODUCT.md F7). */
@@ -124,7 +127,16 @@ export function createEvidenceService(deps: EvidenceServiceDeps): EvidenceServic
 
     async verify(issueKey, accountId) {
       const { events } = await readChain(issueKey, accountId);
-      return { ...chainStatus(events, deps.sha256), verifiedAt: deps.now() };
+      const check = chainStatus(events, deps.sha256);
+      // A broken chain means stored evidence changed: worth an alert (F7 V7).
+      if (check.status === 'broken') {
+        deps.logger.error('evidence.chain_broken', {
+          component: 'evidence',
+          issueKey,
+          outcome: check.reason,
+        });
+      }
+      return { ...check, verifiedAt: deps.now() };
     },
 
     async syncRecord(issueKey, accountId) {

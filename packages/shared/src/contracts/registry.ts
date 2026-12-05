@@ -33,6 +33,15 @@ import { getRegime } from './v2/regimes';
 import { exportEvidencePack, getEvidence, syncEvidenceRecord, verifyEvidence } from './v1/evidence';
 import { getWall } from './v1/wall';
 import { getPortfolio } from './v1/portfolio';
+import {
+  agentClassificationStatus,
+  agentDraftNotification,
+  agentEvidencePack,
+  agentImpactSummary,
+  agentWhatChanged,
+  explainAgentRegime,
+  listAgentObligations,
+} from './v1/agent';
 
 /** Every callable, keyed by its versioned name. UI and backend both import this map. */
 export const contracts = {
@@ -76,6 +85,13 @@ export const contracts = {
   [exportEvidencePack.key]: exportEvidencePack,
   [syncEvidenceRecord.key]: syncEvidenceRecord,
   [getPortfolio.key]: getPortfolio,
+  [listAgentObligations.key]: listAgentObligations,
+  [explainAgentRegime.key]: explainAgentRegime,
+  [agentClassificationStatus.key]: agentClassificationStatus,
+  [agentImpactSummary.key]: agentImpactSummary,
+  [agentWhatChanged.key]: agentWhatChanged,
+  [agentDraftNotification.key]: agentDraftNotification,
+  [agentEvidencePack.key]: agentEvidencePack,
 } as const;
 
 export type Contracts = typeof contracts;
@@ -101,7 +117,12 @@ export type AdminContractKey =
   | 'v2.roles.save'
   | 'v1.roles.searchPrincipals'
   | 'v1.record.grantAccess';
+/** The Rovo actions and MCP tools (F8, F9): each its own function, called with the action invocation shape. */
+export type AgentContractKey = Extract<ContractKey, `v1.agent.${string}`>;
 /** The issue panel's resolver serves the rest. */
-export type PanelContractKey = Exclude<ContractKey, PageContractKey | AdminContractKey>;
+export type PanelContractKey = Exclude<
+  ContractKey,
+  PageContractKey | AdminContractKey | AgentContractKey
+>;
 export type InputOf<K extends ContractKey> = z.input<Contracts[K]['input']>;
 export type OutputOf<K extends ContractKey> = z.output<Contracts[K]['output']>;

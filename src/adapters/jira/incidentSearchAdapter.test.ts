@@ -40,6 +40,7 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
         projectName: 'Incidents',
         createdAt: '2026-11-15T08:00:00.000Z',
         assignee: 'acc-priya',
+        labels: ['clockwork-drill'],
       },
       {
         id: '10042',

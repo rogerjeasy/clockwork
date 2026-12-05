@@ -6,6 +6,7 @@ export {
   type AdminContractKey,
   type PageContractKey,
   type PanelContractKey,
+  type AgentContractKey,
   type InputOf,
   type OutputOf,
 } from './registry';
@@ -25,3 +26,5 @@ export * from './v1/regimes';
 export * from './v2/regimes';
 export * from './v1/evidence';
 export * from './v1/portfolio';
+export * from './v1/agent';
+export * from './v1/agentAnswers';

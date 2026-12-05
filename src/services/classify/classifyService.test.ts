@@ -99,6 +99,35 @@ describe('ClassifyService.get (F2)', () => {
     expect(view.factsHash).toMatch(/^[0-9a-f]{64}$/);
   });
 
+  it('names whoever recorded a decision, even when they entered no fact', async () => {
+    const { service, incidents } = setup();
+    incidents.applied.push({
+      issueId: ISSUE.id,
+      issueKey: ISSUE.key,
+      expectedHead: null,
+      idempotencyKey: 'decided',
+      requestHash: 'decided',
+      change: {
+        kind: 'decision',
+        rationale: 'Assessed on the bridge',
+        decision: {
+          id: 'd-dora',
+          regimeId: 'eu-dora',
+          entityIds: ['northwind-payments'],
+          kind: 'classification',
+          outcome: 'major',
+          decidedAt: NOW,
+          decidedBy: 'acc-tomasz',
+        },
+      },
+      actor: 'acc-tomasz',
+      at: NOW,
+    });
+    const view = await service.get('INC-412', 'acc-tomasz');
+    expect(dora(view)?.decision?.decidedBy).toBe('acc-tomasz');
+    expect(view.people).toEqual([{ accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' }]);
+  });
+
   it('previews the clocks each outcome would start (F2 D11)', async () => {
     const view = await setup().service.get('INC-412', 'acc-tomasz');
     expect(

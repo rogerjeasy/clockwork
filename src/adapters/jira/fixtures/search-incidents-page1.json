@@ -17,7 +17,8 @@
           "accountId": "acc-priya",
           "displayName": "Priya Varga",
           "active": true
-        }
+        },
+        "labels": ["clockwork-drill"]
       }
     }
   ],

@@ -1,175 +1,23 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { contracts, type PanelContractKey } from '@clockwork/shared';
-import api from '@forge/api';
-import { Queue } from '@forge/events';
-import { publish } from '@forge/realtime';
 import Resolver from '@forge/resolver';
-import sql from '@forge/sql';
 import { z } from 'zod';
-import { createRecordQueue } from '../adapters/events/recordQueue';
-import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
-import { createCachedAccess } from '../adapters/jira/cachedAccess';
-import { createCommentAdapter } from '../adapters/jira/commentAdapter';
-import { createBoardEvents } from '../adapters/realtime/boardEvents';
-import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
-import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapter';
 import { createEvidencePdf } from '../adapters/pdf/evidencePdf';
 import { createNoticePdf } from '../adapters/pdf/noticePdf';
-import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
-import { createForgeSqlClient } from '../adapters/sql/client';
-import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
-import { createSqlProfileStore } from '../adapters/sql/profileStore';
-import { createSqlRecordStateStore } from '../adapters/sql/recordStateStore';
-import { createSqlRoleMappingStore } from '../adapters/sql/roleMappingStore';
 import { createZipArchive } from '../adapters/zip/zipArchive';
+import { createCoreServices } from '../composition/coreServices';
 import { allows, type Capability } from '../domain/access/policy';
-import {
-  BUILTIN_REGIMES,
-  BUILTIN_TEMPLATES,
-  DEMO_CATALOGUE,
-  DEMO_LINKS,
-  DEMO_PROFILE,
-} from '../domain/rules/builtin';
 import { createAuthorizer, type Policy } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
-import { createLogger } from '../platform/logger';
 import type { RequestContext } from '../platform/requestContext';
-import { createClassifyService } from '../services/classify/classifyService';
-import { createClockService } from '../services/clocks/clockService';
-import { createDraftService } from '../services/drafts/draftService';
-import { createEvidenceService } from '../services/evidence/evidenceService';
-import { recordStatusOf } from '../services/evidence/recordService';
-import { withRecordSync } from '../services/evidence/recordTrigger';
-import { createImpactService } from '../services/impact/impactService';
 
-// Composition root for the issue panel: dependencies are built once per
-// function instance and injected, so nothing below this file touches Forge directly.
-const logger = createLogger();
-const http = { logger };
-const asUser = (
-  path: Parameters<ReturnType<typeof api.asUser>['requestJira']>[0],
-  init?: Parameters<ReturnType<typeof api.asUser>['requestJira']>[1],
-) => api.asUser().requestJira(path, init);
-const nowIso = () => new Date().toISOString();
-const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
-
-const jira = createJiraRestAdapter({ requestJira: asUser, http });
-const sqlClient = createForgeSqlClient(sql);
-const roleMapping = createSqlRoleMappingStore({ client: sqlClient, sha256 });
-const access = createCachedAccess(
-  createJiraAccessAdapter({
-    requestJira: asUser,
-    // ARCHITECTURE.md §15: who is in a mapped project role or group, which a caller may not read.
-    requestJiraAsApp: (path) => api.asApp().requestJira(path),
-    mapping: async () => (await roleMapping.current())?.doc ?? null,
-    http,
-  }),
-  { ttlMs: 5 * 60_000, now: () => Date.now() },
-);
-const recordQueue = createRecordQueue({
-  push: (event) => new Queue({ key: 'regulatory-record' }).push(event),
-});
-const recordState = createSqlRecordStateStore({ client: sqlClient, now: nowIso });
-// Every change that lands schedules the incident's Confluence record (F7 C4).
-const incidents = withRecordSync(
-  createSqlIncidentStore({ client: sqlClient, sha256 }),
-  recordQueue,
-  logger,
-);
-const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
-const events = createBoardEvents({ publish, logger });
-const catalogue = createSqlCatalogueStore({ client: sqlClient, sha256 });
-const organizations = createOrganizationsAdapter({
-  requestJira: asUser,
-  http,
-  now: () => performance.now(),
-  // The Organizations field id is site configuration; an hour keeps a panel open to one request.
-  fieldTtlMs: 60 * 60_000,
-});
-const classification = createClassifyService({
-  jira,
-  incidents,
-  profiles,
-  catalogue,
-  organizations,
-  access,
-  regimes: BUILTIN_REGIMES,
-  now: nowIso,
-  sha256,
-  events,
-});
-const clocks = createClockService({
-  jira,
-  incidents,
-  profiles,
-  access,
-  regimes: BUILTIN_REGIMES,
-  catalogue,
-  grounds: (issueKey, accountId, regimeId, entityIds) =>
-    classification.basis(issueKey, accountId, regimeId, entityIds),
-  now: nowIso,
-  newId: randomUUID,
-  sha256,
-  events,
-});
-const impact = createImpactService({
-  jira,
-  incidents,
-  profiles,
-  catalogue,
-  organizations,
-  serviceDesk: organizations,
-  access,
-  regimes: BUILTIN_REGIMES,
-  demo: { profile: DEMO_PROFILE, catalogue: DEMO_CATALOGUE, ...DEMO_LINKS },
-  now: nowIso,
-  sha256,
-  events,
-});
-
+// Composition root for the issue panel: the incident services come from the
+// shared composition (also the Rovo actions'), with the panel's exporters.
 const PRODUCER = 'Clockwork for Jira Service Management';
-const noticeRenderer = createNoticePdf({ producer: PRODUCER });
-
-const drafts = createDraftService({
-  jira,
-  incidents,
-  profiles,
-  catalogue,
-  organizations,
-  access,
-  regimes: BUILTIN_REGIMES,
-  templates: BUILTIN_TEMPLATES,
-  renderer: noticeRenderer,
-  now: nowIso,
-  newId: randomUUID,
-  sha256,
-  events,
-  // A request for approval comes from Clockwork, not the person (ARCHITECTURE.md §15).
-  comments: createCommentAdapter({
-    requestJira: (path, init) => api.asApp().requestJira(path, init),
-    http,
-  }),
-});
-
-const evidence = createEvidenceService({
-  jira,
-  incidents,
-  profiles,
-  catalogue,
-  organizations,
-  access,
-  regimes: BUILTIN_REGIMES,
-  templates: BUILTIN_TEMPLATES,
-  noticeRenderer,
-  recordRenderer: createEvidencePdf({ producer: PRODUCER }),
+const { logger, access, classification, clocks, impact, drafts, evidence } = createCoreServices({
+  notice: createNoticePdf({ producer: PRODUCER }),
+  record: createEvidencePdf({ producer: PRODUCER }),
   archive: createZipArchive(),
-  recordStatus: (issueId, headSeq) => recordStatusOf(recordState, issueId, headSeq),
-  recordQueue,
-  sha256Bytes: (bytes) => createHash('sha256').update(bytes).digest('hex'),
-  now: nowIso,
-  newId: randomUUID,
-  sha256,
-  events,
 });
 
 const projectScope = z.object({ projectKey: z.string() });
@@ -368,19 +216,8 @@ const handlers = {
     contract: contracts['v1.evidence.verify'],
     capability: 'evidence.view',
     scope: issueScope,
-    run: async ({ scope, caller, requestId }) => {
-      const check = await evidence.verify(scope.issueKey, caller.accountId);
-      // A broken chain means stored evidence changed: worth an alert (F7 V7).
-      if (check.status === 'broken') {
-        logger.error('evidence.chain_broken', {
-          component: 'evidence',
-          requestId,
-          issueKey: scope.issueKey,
-          outcome: check.reason,
-        });
-      }
-      return check;
-    },
+    // The service raises the alert for a broken chain (F7 V7).
+    run: ({ scope, caller }) => evidence.verify(scope.issueKey, caller.accountId),
   }),
   'v1.evidence.exportPack': defineHandler({
     contract: contracts['v1.evidence.exportPack'],

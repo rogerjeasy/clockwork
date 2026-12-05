@@ -292,6 +292,7 @@ async function service(access: ProjectAccess, options: Options = {}) {
       readersChanged: () => Promise.resolve(),
     },
     sha256Bytes: () => '',
+    logger: { error: () => undefined },
     now: () => '2026-11-14T06:10:00.000Z',
     newId: () => 'id',
     sha256,

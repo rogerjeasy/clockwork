@@ -62,7 +62,12 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
   const classificationOf = (snapshot: IncidentSnapshot) => reader.classificationOf(snapshot);
 
   async function view(snapshot: IncidentSnapshot): Promise<ClassifyView> {
-    const accounts = [...new Set(snapshot.facts.map((fact) => fact.by))];
+    const accounts = [
+      ...new Set([
+        ...snapshot.facts.map((fact) => fact.by),
+        ...snapshot.records.decisions.map((decision) => decision.decidedBy),
+      ]),
+    ];
     // Names are a courtesy: a caller without "Browse users" still gets the checklist.
     const people: readonly JiraUser[] =
       accounts.length === 0 ? [] : await deps.jira.getUsers(accounts).catch(() => []);
