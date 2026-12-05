@@ -21,6 +21,7 @@ import { AppError } from '../platform/errors';
 import { createLogger, errorFields } from '../platform/logger';
 import type { AccessPort } from '../ports/access';
 import { createRecordService } from '../services/evidence/recordService';
+import { PRODUCER } from './product';
 
 // Composition root for the Confluence record consumer (F7.3). It has no user:
 // Jira and Confluence are read and written as the app (ARCHITECTURE.md §15,
@@ -30,7 +31,6 @@ const http = { logger };
 const nowIso = () => new Date().toISOString();
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 const asApp: JiraRequest = (path, init) => api.asApp().requestJira(path, init);
-const PRODUCER = 'Clockwork for Jira Service Management';
 
 // The record is written for the evidence roles, not for a caller: nothing here
 // is decided by who asked, so the snapshot carries no roles.

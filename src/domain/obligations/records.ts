@@ -1,5 +1,6 @@
 import type { Role, SubmissionChannel } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
+import type { DrillRecord } from '../drill/drill';
 import type { Decision } from './decisions';
 
 /** A recorded submission to a counterpart; it closes the obligation and anchors dependants. */
@@ -85,6 +86,8 @@ export interface IncidentRecords {
   readonly pauses: readonly Pause[];
   readonly extensions: readonly Extension[];
   readonly manualObligations: readonly ManualObligation[];
+  /** Present when the incident is a drill (F10, ADR-39): its time runs on the drill's timeline. */
+  readonly drill?: DrillRecord | undefined;
 }
 
 /** Everything the engine needs about one incident: its records and awareness anchor. */

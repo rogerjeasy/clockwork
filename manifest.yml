@@ -38,6 +38,9 @@ modules:
           route: catalogue
         - title: Regime library
           route: regimes
+        # Drill Mode (F10): tabletop exercises on a virtual clock.
+        - title: Drills
+          route: drills
   # Jira settings → Apps (F1.1 P1): Setup and role mapping, for Jira admins, as
   # tabs on one page, because the page Manage apps opens as "Get started" and
   # "Configure" cannot have subpages.
@@ -69,6 +72,11 @@ modules:
       queue: regulatory-record
       # Async events 2.x: the consumer is a plain function that receives the event.
       function: record
+    # Drill Mode (F10, ADR-39): each beat evaluates a running drill on its virtual
+    # clock and schedules the next, 15 s later, until the drill ends.
+    - key: cw-drill-consumer
+      queue: drill
+      function: drill
   scheduledTrigger:
     - key: cw-migrate-hourly
       function: migrations
@@ -94,6 +102,10 @@ modules:
     - key: record
       handler: handlers/record.handler
       timeoutSeconds: 300
+    # One drill beat: escalations at virtual time, and the drill's end and report.
+    - key: drill
+      handler: handlers/drill.handler
+      timeoutSeconds: 120
 resources:
   - key: ui-panel
     path: packages/ui-panel/dist
@@ -108,10 +120,12 @@ permissions:
     # GET /rest/api/3/mypermissions for the caller's admin permissions (access adapter);
     # GET /rest/api/3/issuetype and POST /rest/api/3/search/jql for the tick's incidents,
     # and as the user for the pages across incidents; GET /rest/api/3/project/{key} for a
-    # project page's name and issue types (incident search adapter).
+    # project page's name and issue types (incident search adapter); GET /rest/api/3/project/search
+    # for the projects a drill can be created in (incident creator).
     - read:jira-work
     # POST /rest/api/3/issue/{id}/comment for internal escalation comments (comment adapter);
-    # PUT /rest/api/3/issue/{key} to name the demo customer in the Organizations field (organizations adapter).
+    # PUT /rest/api/3/issue/{key} to name the demo customer in the Organizations field (organizations adapter);
+    # POST /rest/api/3/issue, as the user, for a drill's incident (incident creator, F10).
     - write:jira-work
     # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter).
     - read:jira-user

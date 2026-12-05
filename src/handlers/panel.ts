@@ -41,6 +41,7 @@ import { createEvidenceService } from '../services/evidence/evidenceService';
 import { recordStatusOf } from '../services/evidence/recordService';
 import { withRecordSync } from '../services/evidence/recordTrigger';
 import { createImpactService } from '../services/impact/impactService';
+import { PRODUCER } from './product';
 
 // Composition root for the issue panel: dependencies are built once per
 // function instance and injected, so nothing below this file touches Forge directly.
@@ -127,7 +128,6 @@ const impact = createImpactService({
   events,
 });
 
-const PRODUCER = 'Clockwork for Jira Service Management';
 const noticeRenderer = createNoticePdf({ producer: PRODUCER });
 
 const drafts = createDraftService({
@@ -205,6 +205,8 @@ const defineHandler = createHandlerFactory({
     'catalogue.edit': () => Promise.resolve(false),
     'evidence.view': byRole('evidence.view'),
     'evidence.export': byRole('evidence.export'),
+    // Drills start from the global page's Drills route (F10).
+    'drill.run': () => Promise.resolve(false),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),

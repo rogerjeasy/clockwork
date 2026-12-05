@@ -5,6 +5,7 @@ import { NotFoundError, RuleError } from '../../platform/errors';
 import type { CommentBody } from '../../ports/comments';
 import {
   approving,
+  asDrill,
   completing,
   COMPLIANCE,
   DORA,
@@ -53,6 +54,13 @@ describe('DraftService.requestApproval (F6.2 R2–R5)', () => {
       requested: { version: 2, by: 'acc-tomasz', at: NOW, mentioned: ['acc-priya', 'acc-ana'] },
       canRequest: false,
     });
+  });
+
+  it('marks the request DRILL on a drill’s incident (F10)', async () => {
+    const { service, incidents, comments } = await savedForApproval();
+    await asDrill(incidents);
+    await service.requestApproval('INC-412', 'acc-tomasz', requesting());
+    expect(text(comments[0]?.body ?? [])).toMatch(/^DRILL: /);
   });
 
   it('never puts draft text in the comment (ADR-7)', async () => {

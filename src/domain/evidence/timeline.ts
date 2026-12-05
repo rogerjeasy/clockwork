@@ -2,6 +2,7 @@ import { EVIDENCE_COPY, factValueText, ROLE_LABELS, type Role } from '@clockwork
 import { INCIDENT_FACTS, isIncidentFactPath, type Regime } from '@clockwork/shared/rules';
 import type { FactEntry } from '../classify/facts';
 import type { DraftVersion } from '../drafts/draft';
+import { drillScenarioTitle } from '../drill/scenarios';
 import type { EvidenceEvent } from './chain';
 import type { RecordChange } from './changes';
 
@@ -289,6 +290,29 @@ function describe(change: RecordChange, context: TimelineContext): Described {
         category: 'export',
         title: C.title.pack,
         details: [text(C.detail.covers, C.covers(change.pack.coversSeq))],
+      };
+    // A drill changes how the incident's clocks run (ADR-39), so it reads as a clock event.
+    case 'drill_started': {
+      const { drill } = change;
+      const entities = drill.entityIds?.map(context.entityName).join(', ') ?? C.detail.allEntities;
+      return {
+        category: 'clock',
+        title: C.title.drillStarted(drillScenarioTitle(drill.scenario)),
+        details: [
+          text(C.detail.drillTime, C.drillTime(drill.compression)),
+          text(C.detail.drillEntities, entities),
+          instant(C.detail.stopsBy, drill.stopsBy),
+        ],
+      };
+    }
+    case 'drill_ended':
+      return {
+        category: 'clock',
+        title: C.title.drillEnded,
+        details: [
+          text(C.detail.reason, C.drillEnd[change.end.reason]),
+          instant(C.detail.endedAt, change.end.endedAt),
+        ],
       };
   }
 }

@@ -171,6 +171,14 @@ describe('evidence (F7 V1, DESIGN.md §4)', () => {
     }
   });
 
+  it('lets Compliance Owners and Jira admins run drills, and nobody else (F10)', () => {
+    expect(allows('drill.run', as(['compliance']))).toBe(true);
+    expect(allows('drill.run', as([], true))).toBe(true);
+    expect(allows('drill.run', as(['legal', 'dpo', 'executive', 'account'], false, true))).toBe(
+      false,
+    );
+  });
+
   it('keeps it from responders and from the Account Owner, who has the customer notices', () => {
     for (const roles of [[], ['account']] as const) {
       expect(allows('evidence.view', as(roles, true, true))).toBe(false);

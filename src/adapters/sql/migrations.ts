@@ -104,6 +104,25 @@ export const MIGRATIONS: readonly Migration[] = [
       updated_at VARCHAR(32) NOT NULL
     )`,
   },
+  // Drill Mode's register (F10, ADR-39): one row per drill, for the Drills page
+  // and the drill's report. `beat` makes the drill queue's chained events
+  // compare-and-set; the incident's evidence chain stays the record of its time.
+  {
+    name: 'v008_drill',
+    statement: `CREATE TABLE IF NOT EXISTS drill (
+      id VARCHAR(36) NOT NULL PRIMARY KEY,
+      status VARCHAR(16) NOT NULL,
+      doc_json MEDIUMTEXT NOT NULL,
+      report_json MEDIUMTEXT NULL,
+      beat INT NOT NULL,
+      beat_at VARCHAR(32) NULL,
+      created_at VARCHAR(32) NOT NULL,
+      idempotency_key VARCHAR(64) NOT NULL,
+      request_hash CHAR(64) NOT NULL,
+      schema_version INT NOT NULL,
+      UNIQUE KEY uq_drill_idempotency (idempotency_key)
+    )`,
+  },
 ];
 
 /** The part of `@forge/sql`'s migration runner this module uses. */

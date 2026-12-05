@@ -15,6 +15,8 @@ export interface ExportContext {
   /** The regulator's zone, for times; UTC when unknown. */
   readonly zone: string;
   readonly exportedAt: string;
+  /** True for a drill's notice (F10): its file says so, so nobody files it for real. */
+  readonly drill?: boolean | undefined;
   /** The roles the rule requires and the approvals of this version (F6 A6). */
   readonly approval: {
     readonly required: readonly Role[];
@@ -147,7 +149,7 @@ export function noticeDocument(input: {
   const [citation] = template.citations;
   return {
     ...context,
-    title: template.name,
+    title: context.drill === true ? `DRILL · ${template.name}` : template.name,
     regime: template.regime,
     // The edition the text was saved on, which the content hash covers.
     templateVersion: version.template.version,
@@ -169,6 +171,7 @@ export function noticeDocument(input: {
 export function noticeJson(doc: NoticeDocument) {
   return {
     format: 'clockwork.notice.v1',
+    ...(doc.drill === true && { drill: true }),
     template: { regime: doc.regime, version: doc.templateVersion, report: doc.report.id },
     incident: doc.issueKey,
     obligation: doc.obligationTitle,

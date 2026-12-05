@@ -5,7 +5,12 @@ import Resolver from '@forge/resolver';
 import sql from '@forge/sql';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
+import { Queue } from '@forge/events';
+import { createDrillQueue } from '../adapters/events/drillQueue';
+import { createIncidentCreator } from '../adapters/jira/incidentCreator';
 import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
+import { createDrillReportPdf } from '../adapters/pdf/drillReportPdf';
+import { createSqlDrillStore } from '../adapters/sql/drillStore';
 import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapter';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
@@ -20,14 +25,16 @@ import { createAuthorizer } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { createLogger } from '../platform/logger';
 import { createCatalogueService } from '../services/catalogue/catalogueService';
+import { createDrillService } from '../services/drill/drillService';
 import { createProfileService } from '../services/profile/profileService';
 import { createRegimeLibrary } from '../services/regimes/regimeLibrary';
 import { createWallService } from '../services/wall/wallService';
+import { PRODUCER } from './product';
 
 // Composition root for the full-page surfaces: the project page, and the global
 // page's Obligations wall and Entity profile (F4.4, F1.1). Every Jira read is
 // as the user, so Jira itself returns only the incidents the caller may open
-// (F4.4 D4).
+// (F4.4 D4). The global page's Drills route starts and reviews drills (F10).
 const logger = createLogger();
 const http = { logger };
 const asUser: JiraRequest = (path, init) => api.asUser().requestJira(path, init);
@@ -89,6 +96,25 @@ const catalogue = createCatalogueService({
 
 const regimes = createRegimeLibrary({ regimes: BUILTIN_REGIMES, profiles, now: nowIso });
 
+// Drill Mode (F10, ADR-39): the drill's incident is created as the caller, so
+// Jira's own Create issues permission applies on top of the drill.run check.
+const drills = createDrillService({
+  creator: createIncidentCreator({ requestJira: asUser, http }),
+  jira,
+  search,
+  access,
+  catalogue: catalogueStore,
+  profiles,
+  incidents,
+  drills: createSqlDrillStore({ client: sqlClient }),
+  queue: createDrillQueue({ push: (event) => new Queue({ key: 'drill' }).push(event) }),
+  renderer: createDrillReportPdf({ producer: PRODUCER }),
+  regimes: BUILTIN_REGIMES,
+  sha256,
+  newId: randomUUID,
+  now: nowIso,
+});
+
 const deny = () => Promise.resolve(false);
 /** A site-wide setting's edit: granted by site roles, which come from groups only (F1.1 P2). */
 const siteEdit =
@@ -123,6 +149,9 @@ const defineHandler = createHandlerFactory({
     'settings.manage': deny,
     'evidence.view': deny,
     'evidence.export': deny,
+    // The project is named in the payload: drillService checks drill.run on it
+    // (Compliance Owners and Jira admins, DESIGN.md §4) before anything is created.
+    'drill.run': allow,
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),
@@ -196,6 +225,31 @@ const handlers = {
     capability: 'settings.view',
     scope: site,
     run: ({ input }) => regimes.get(input.id),
+  }),
+  // Listed only where Jira lets the caller open the drill's incident.
+  'v1.drills.list': defineHandler({
+    contract: contracts['v1.drills.list'],
+    capability: 'incident.view',
+    scope: site,
+    run: ({ caller }) => drills.view(caller),
+  }),
+  'v1.drills.start': defineHandler({
+    contract: contracts['v1.drills.start'],
+    capability: 'drill.run',
+    scope: site,
+    run: ({ input, caller }) => drills.start(input, caller),
+  }),
+  'v1.drills.end': defineHandler({
+    contract: contracts['v1.drills.end'],
+    capability: 'drill.run',
+    scope: site,
+    run: ({ input, caller }) => drills.end(input, caller),
+  }),
+  'v1.drills.exportReport': defineHandler({
+    contract: contracts['v1.drills.exportReport'],
+    capability: 'incident.view',
+    scope: site,
+    run: ({ input, caller }) => drills.exportReport(input, caller),
   }),
 } satisfies Record<PageContractKey, unknown>;
 

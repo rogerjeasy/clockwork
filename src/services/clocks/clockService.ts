@@ -4,6 +4,7 @@ import type { DraftApproval } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
 import type { Hasher } from '../../domain/evidence/chain';
 import type { RecordChange } from '../../domain/evidence/changes';
+import { incidentNow } from '../../domain/drill/drill';
 import { evaluate, type Evaluation } from '../../domain/evaluate';
 import { ConfigError } from '../../platform/errors';
 import type { BoardEventsPort } from '../../ports/boardEvents';
@@ -97,7 +98,8 @@ export function createClockService(deps: ClockServiceDeps): ClockService {
       deps.incidents.load(issue.id),
       deps.access.forProject({ accountId, projectKey: issue.projectKey }),
     ]);
-    const now = deps.now();
+    // A drill's incident runs on its virtual timeline; a real one on real time (ADR-39).
+    const now = incidentNow(loaded.records, deps.now());
     const evaluation: Evaluation = profile
       ? evaluate({
           profile,

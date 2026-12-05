@@ -6,6 +6,7 @@ import { BUILTIN_TEMPLATES, DEMO_PROFILE } from '../../domain/rules/builtin';
 import { NotFoundError, PermissionError, RuleError, ValidationError } from '../../platform/errors';
 import type { ProjectAccess } from '../../ports/access';
 import {
+  asDrill,
   COMPLIANCE,
   completing,
   DORA,
@@ -488,6 +489,13 @@ describe('DraftService.export (F5.2 E1–E5)', () => {
         at: NOW,
       },
     });
+  });
+
+  it('marks a drill’s notice DRILL in the file (F10)', async () => {
+    const { service, incidents } = await savedNotice();
+    await asDrill(incidents);
+    const file = await service.export('INC-412', 'acc-tomasz', exporting());
+    expect(decoded(file.base64)).toMatchObject({ drill: true });
   });
 
   it('renders the PDF through the renderer, named for the person who saved it', async () => {

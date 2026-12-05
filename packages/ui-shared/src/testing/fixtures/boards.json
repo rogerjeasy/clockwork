@@ -6522,6 +6522,668 @@
       }
     }
   },
+  "drill": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T05:12:00.000Z",
+    "awareness": {
+      "at": "2026-11-14T01:12:00.000Z",
+      "source": "created"
+    },
+    "profile": {
+      "status": "configured",
+      "name": "Northwind group (demo)"
+    },
+    "entities": [
+      {
+        "id": "northwind-payments",
+        "name": "Northwind Payments Ltd"
+      },
+      {
+        "id": "northwind-digital",
+        "name": "Northwind Digital Services Ltd"
+      },
+      {
+        "id": "northwind-holdings",
+        "name": "Northwind Holdings Inc."
+      }
+    ],
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      }
+    ],
+    "degraded": [],
+    "decidable": [
+      {
+        "regimeId": "eu-dora",
+        "regimeName": "DORA major ICT-related incident reporting",
+        "regimeShortName": "DORA",
+        "decisionKind": "classification",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "outcomes": [
+          {
+            "id": "major",
+            "label": "Major ICT-related incident",
+            "notifiable": true
+          },
+          {
+            "id": "not_major",
+            "label": "Not a major ICT-related incident",
+            "notifiable": false
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-gdpr",
+        "regimeName": "GDPR personal data breach notification",
+        "regimeShortName": "GDPR",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true
+          }
+        ]
+      }
+    ],
+    "decisionsNeeded": [
+      {
+        "regimeId": "eu-gdpr",
+        "regimeName": "GDPR personal data breach notification",
+        "regimeShortName": "GDPR",
+        "decisionKind": "data_risk",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true
+          }
+        ]
+      }
+    ],
+    "obligations": [
+      {
+        "key": "northwind-payments:eu-dora:initial",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "initial",
+        "label": "Initial notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "major",
+          "outcomeLabel": "Major ICT-related incident",
+          "decidedAt": "2026-11-14T03:12:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "running",
+        "timing": "running",
+        "startedAt": "2026-11-14T03:12:00.000Z",
+        "dueAt": "2026-11-14T07:12:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_classification",
+            "label": "4 h from classification",
+            "anchor": {
+              "event": "decision",
+              "at": "2026-11-14T03:12:00.000Z"
+            },
+            "duration": {
+              "amount": 4,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(a)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": "2026-11-14T07:12:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 4,
+                "at": "2026-11-14T07:12:00.000Z"
+              }
+            ],
+            "status": "governing"
+          },
+          {
+            "id": "from_awareness",
+            "label": "24 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-14T01:12:00.000Z"
+            },
+            "duration": {
+              "amount": 24,
+              "unit": "hours"
+            },
+            "backstop": true,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(2)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": "2026-11-15T01:12:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 24,
+                "at": "2026-11-15T01:12:00.000Z"
+              }
+            ],
+            "status": "superseded"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": {
+          "latestAt": "2026-11-16T12:00:00.000Z",
+          "closedDays": [
+            {
+              "date": "2026-11-14",
+              "reason": {
+                "kind": "weekend"
+              }
+            },
+            {
+              "date": "2026-11-15",
+              "reason": {
+                "kind": "weekend"
+              }
+            }
+          ],
+          "citation": {
+            "ref": "CDR (EU) 2025/301 Art. 5(4)-(5)",
+            "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+          }
+        },
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [
+            0.5
+          ],
+          "window": {
+            "clockId": "from_classification",
+            "startedAt": "2026-11-14T03:12:00.000Z",
+            "dueAt": "2026-11-14T07:12:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": true
+        }
+      },
+      {
+        "key": "northwind-payments:eu-dora:intermediate",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "intermediate",
+        "label": "Intermediate report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "major",
+          "outcomeLabel": "Major ICT-related incident",
+          "decidedAt": "2026-11-14T03:12:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "not_started",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "initial",
+        "clocks": [
+          {
+            "id": "from_initial",
+            "label": "72 h from the initial notification",
+            "anchor": {
+              "event": "submission",
+              "of": "initial",
+              "at": null
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(b)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-dora:final",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-dora",
+          "version": "2026.10",
+          "name": "DORA major ICT-related incident reporting",
+          "shortName": "DORA"
+        },
+        "kind": "final",
+        "label": "Final report",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Central Bank of Ireland",
+          "shortName": "CBI",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "compliance",
+        "ownerAccount": null,
+        "approvals": [
+          "legal",
+          "compliance"
+        ],
+        "decisionKind": "classification",
+        "awaitingDecision": false,
+        "decision": {
+          "id": "id-4",
+          "outcome": "major",
+          "outcomeLabel": "Major ICT-related incident",
+          "decidedAt": "2026-11-14T03:12:00.000Z",
+          "decidedBy": "acc-tomasz"
+        },
+        "missedBeforeDowngrade": null,
+        "state": "not_started",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": "intermediate",
+        "clocks": [
+          {
+            "id": "from_intermediate",
+            "label": "1 month from the intermediate report",
+            "anchor": {
+              "event": "submission",
+              "of": "intermediate",
+              "at": null
+            },
+            "duration": {
+              "amount": 1,
+              "unit": "months"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "CDR (EU) 2025/301 Art. 5(1)(c)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2025/301/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:supervisory_authority",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "supervisory_authority",
+        "label": "Supervisory authority notification",
+        "counterpart": {
+          "kind": "regulator",
+          "name": "Data Protection Commission",
+          "shortName": "DPC",
+          "zone": "Europe/Dublin"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": "running",
+        "startedAt": "2026-11-14T01:12:00.000Z",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "mode": "hard",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "from_awareness",
+            "label": "72 h from awareness",
+            "anchor": {
+              "event": "awareness",
+              "at": "2026-11-14T01:12:00.000Z"
+            },
+            "duration": {
+              "amount": 72,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "hard",
+            "pausable": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "steps": [
+              {
+                "kind": "add_hours",
+                "hours": 72,
+                "at": "2026-11-17T01:12:00.000Z"
+              }
+            ],
+            "status": "governing"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": {
+            "clockId": "from_awareness",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          }
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:data_subjects",
+        "entityId": "northwind-payments",
+        "regime": {
+          "id": "eu-gdpr",
+          "version": "2026.10",
+          "name": "GDPR personal data breach notification",
+          "shortName": "GDPR"
+        },
+        "kind": "data_subjects",
+        "label": "Communication to data subjects",
+        "counterpart": {
+          "kind": "party",
+          "name": "Affected data subjects"
+        },
+        "ownerRole": "dpo",
+        "ownerAccount": null,
+        "approvals": [
+          "legal"
+        ],
+        "decisionKind": "data_risk",
+        "awaitingDecision": true,
+        "decision": null,
+        "missedBeforeDowngrade": null,
+        "state": "needs_decision",
+        "timing": null,
+        "startedAt": null,
+        "dueAt": null,
+        "mode": "soft",
+        "pausable": false,
+        "dependsOn": null,
+        "clocks": [
+          {
+            "id": "target",
+            "label": "Target: 48 h from the high-risk decision (no statutory period)",
+            "anchor": {
+              "event": "decision",
+              "at": null
+            },
+            "duration": {
+              "amount": 48,
+              "unit": "hours"
+            },
+            "backstop": false,
+            "mode": "soft",
+            "pausable": false,
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 34(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            },
+            "dueAt": null,
+            "steps": [],
+            "status": "awaiting_anchor"
+          }
+        ],
+        "source": {
+          "kind": "rule"
+        },
+        "adjustments": {
+          "extension": null,
+          "pausedMs": 0,
+          "activePause": null
+        },
+        "relief": null,
+        "escalation": {
+          "thresholds": [
+            0.5,
+            0.75,
+            0.9
+          ],
+          "crossed": [],
+          "window": null
+        },
+        "submission": null,
+        "approval": {
+          "version": null,
+          "approved": []
+        },
+        "actions": {
+          "recordSubmission": false
+        }
+      }
+    ],
+    "upcoming": [
+      {
+        "regimeId": "uk-fca-pra",
+        "name": "UK FCA and PRA operational incident reporting",
+        "shortName": "FCA/PRA",
+        "effectiveFrom": "2027-03-18",
+        "entityIds": [
+          "northwind-payments"
+        ],
+        "reason": "not_in_force"
+      }
+    ],
+    "access": {
+      "roles": [
+        "compliance",
+        "legal",
+        "dpo"
+      ],
+      "source": "project_admin",
+      "decisionKinds": [
+        "classification",
+        "materiality",
+        "data_risk"
+      ],
+      "can": {
+        "recordDecision": true,
+        "pauseExtend": true,
+        "addManual": true,
+        "useDemoProfile": false,
+        "draft": true,
+        "evidence": true
+      }
+    },
+    "drill": {
+      "id": "drill-1",
+      "scenarioTitle": "DORA payments outage",
+      "startedAt": "2026-11-14T01:12:00.000Z",
+      "compression": 60,
+      "stopsAt": "2026-11-14T02:42:00.000Z",
+      "ended": false
+    }
+  },
   "namesUnavailable": {
     "issueKey": "INC-412",
     "generatedAt": "2026-11-14T04:50:00.000Z",

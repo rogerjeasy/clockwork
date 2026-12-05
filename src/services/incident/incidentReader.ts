@@ -8,6 +8,7 @@ import type {
   DraftApproval,
 } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
+import { incidentNow } from '../../domain/drill/drill';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import {
   resolveImpact,
@@ -80,7 +81,8 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
       return {
         issue,
         head: loaded.head,
-        now: deps.now(),
+        // A drill's incident runs on its virtual timeline; a real one on real time (ADR-39).
+        now: incidentNow(loaded.records, deps.now()),
         profile,
         records: loaded.records,
         affected: loaded.affected,
@@ -104,7 +106,8 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
         regimes: deps.regimes,
         impact: this.impactOf(snapshot),
         awarenessAt: snapshot.issue.createdAt,
-        resolvedAt: snapshot.issue.resolvedAt ?? null,
+        // Jira's resolution time is real: a drill reads it on its own timeline.
+        resolvedAt: resolvedOn(snapshot),
         now: snapshot.now,
         entered: snapshot.facts,
         sha256: deps.sha256,
@@ -125,4 +128,10 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
       );
     },
   };
+}
+
+/** When the incident was resolved, on the incident's own timeline; null while open. */
+function resolvedOn(snapshot: IncidentSnapshot): string | null {
+  const resolved = snapshot.issue.resolvedAt ?? null;
+  return resolved === null ? null : incidentNow(snapshot.records, resolved);
 }

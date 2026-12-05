@@ -268,7 +268,8 @@ export function submissionChange(
   // recorded as the server's time), not before awareness or the report it follows.
   const stated = toEpochMs(input.submittedAt);
   const now = toEpochMs(context.now);
-  if (stated > now + SUBMISSION_SKEW_MS) {
+  // Skew is real time; on a drill's faster timeline it spans that much more (ADR-39).
+  if (stated > now + SUBMISSION_SKEW_MS * (context.records.drill?.start.compression ?? 1)) {
     throw new ValidationError(
       'A submission time cannot be in the future. Check the date and time.',
     );

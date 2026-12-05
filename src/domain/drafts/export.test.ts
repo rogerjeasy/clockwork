@@ -91,6 +91,19 @@ describe('noticeDocument (F5.2 E3, E5)', () => {
   });
 });
 
+describe('a drill’s notice (F10)', () => {
+  it('says DRILL in its title and its JSON', () => {
+    const doc = noticeDocument({
+      template,
+      report,
+      version: version({}),
+      context: { ...context, drill: true },
+    });
+    expect(doc.title.startsWith('DRILL · ')).toBe(true);
+    expect(noticeJson(doc)).toMatchObject({ drill: true });
+  });
+});
+
 describe('noticeJson (F5.2 E5)', () => {
   it('follows the form field by field, with choice labels beside codes', () => {
     const doc = noticeDocument({

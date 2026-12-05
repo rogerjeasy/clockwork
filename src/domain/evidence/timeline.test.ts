@@ -490,6 +490,43 @@ describe('timelineEntry', () => {
       details: [{ kind: 'text', label: 'Covers', text: 'Events 1 to 12' }],
     });
   });
+
+  it('describes a drill’s start and end as clock events marked DRILL (ADR-39)', () => {
+    const drill = {
+      id: 'drill-1',
+      scenario: 'dora-payments-outage',
+      compression: 60,
+      startedAt: AT,
+      stopsBy: '2026-11-14T03:14:00.000Z',
+      entityIds: ['np'],
+      by: 'acc-t',
+    };
+    expect(describe1({ kind: 'drill_started', drill }, 'drill.started')).toMatchObject({
+      category: 'clock',
+      title: 'DRILL started: DORA payments outage',
+      details: [
+        { kind: 'text', label: 'Clocks run at', text: '60× real time' },
+        { kind: 'text', label: 'Legal entities exercised', text: 'Northwind Payments Ltd' },
+        { kind: 'instant', label: 'Stops at the latest (real time)', at: drill.stopsBy },
+      ],
+    });
+    expect(
+      describe1({ kind: 'drill_started', drill: { ...drill, entityIds: null } }).details[1],
+    ).toEqual({ kind: 'text', label: 'Legal entities exercised', text: 'Every legal entity' });
+    expect(
+      describe1({
+        kind: 'drill_ended',
+        end: { drillId: 'drill-1', reason: 'time_limit', endedAt: AT, by: 'system' },
+      }),
+    ).toMatchObject({
+      category: 'clock',
+      title: 'DRILL ended',
+      details: [
+        { kind: 'text', label: 'Reason', text: 'The time limit was reached' },
+        { kind: 'instant', label: 'Ended (real time)', at: AT },
+      ],
+    });
+  });
 });
 
 describe('recordedData', () => {

@@ -355,3 +355,34 @@ describe('WallService.get (F4.4)', () => {
     expect(dora(view)).toBeDefined();
   });
 });
+
+describe('WallService.get for drills (F10, ADR-39)', () => {
+  it('marks a drill and runs its clocks on its own virtual time, leaving real incidents on real time', async () => {
+    const drillIssue = { ...incident(20001, 'INC-900'), createdAt: '2026-11-14T04:30:00.000Z' };
+    const real = incident(10042, 'INC-412');
+    const { service, record } = setup({ found: [drillIssue, real] });
+    await record(drillIssue, {
+      kind: 'drill_started',
+      drill: {
+        id: 'drill-1',
+        scenario: 'dora-payments-outage',
+        compression: 60,
+        startedAt: drillIssue.createdAt,
+        stopsBy: '2026-11-14T06:00:00.000Z',
+        entityIds: ['northwind-payments'],
+        by: 'acc-tomasz',
+      },
+    });
+    const view = await service.get(null);
+    const drill = view.incidents.find((i) => i.issueKey === 'INC-900');
+    const other = view.incidents.find((i) => i.issueKey === 'INC-412');
+    expect(drill?.drill).toMatchObject({ id: 'drill-1', compression: 60, ended: false });
+    expect(other?.drill).toBeUndefined();
+    // 20 real minutes at 60× is 20 virtual hours: DORA's 24 h backstop is due 4 hours on.
+    const backstop = drill?.obligations.find((o) => o.key === 'northwind-payments:eu-dora:initial');
+    expect(backstop?.dueAt).toBe('2026-11-15T04:30:00.000Z');
+    expect(new Set(drill?.obligations.map((o) => o.entityId))).toEqual(
+      new Set(['northwind-payments']),
+    );
+  });
+});

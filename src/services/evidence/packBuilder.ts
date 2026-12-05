@@ -105,6 +105,7 @@ export async function assemblePack(deps: PackDeps, input: PackInput) {
     zone,
     nameOf: input.nameOf,
     context,
+    drill: snapshot.records.drill !== undefined,
   });
   const files: PackFile[] = [
     { path: 'evidence-record.pdf', bytes: (await deps.recordRenderer.recordPdf(report)).bytes },

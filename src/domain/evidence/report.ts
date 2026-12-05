@@ -51,6 +51,8 @@ export interface ReportInput {
   readonly zone: string;
   readonly nameOf: (accountId: string) => string;
   readonly context: TimelineContext;
+  /** True for a drill's record (F10): its title says so on every page. */
+  readonly drill?: boolean | undefined;
 }
 
 export interface EvidenceReport {
@@ -160,7 +162,7 @@ export function evidenceReport(input: ReportInput): EvidenceReport {
   const { chain } = input;
   const headHash = chain.status === 'valid' ? chain.headHash : null;
   return {
-    title: R.title(input.issue.key),
+    title: input.drill === true ? `DRILL · ${R.title(input.issue.key)}` : R.title(input.issue.key),
     issueKey: input.issue.key,
     generatedAt: input.generatedAt,
     meta: [

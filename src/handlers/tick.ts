@@ -2,15 +2,18 @@ import { createHash } from 'node:crypto';
 import api from '@forge/api';
 import { Queue } from '@forge/events';
 import sql from '@forge/sql';
+import { createDrillQueue } from '../adapters/events/drillQueue';
 import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createCommentAdapter } from '../adapters/jira/commentAdapter';
 import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
 import { createForgeSqlClient } from '../adapters/sql/client';
+import { createSqlDrillStore } from '../adapters/sql/drillStore';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { BUILTIN_REGIMES } from '../domain/rules/builtin';
 import { createLogger, errorFields } from '../platform/logger';
+import { createDrillWatchdog } from '../services/drill/drillWatchdog';
 import { createTickService } from '../services/escalation/tick';
 import { withRecordSync } from '../services/evidence/recordTrigger';
 
@@ -41,7 +44,29 @@ const tick = createTickService({
   sha256,
 });
 
+// Drill Mode (ADR-39): a running drill whose beat chain broke is restarted here.
+const watchdog = createDrillWatchdog({
+  drills: createSqlDrillStore({ client: sqlClient }),
+  queue: createDrillQueue({ push: (event) => new Queue({ key: 'drill' }).push(event) }),
+  now: nowIso,
+});
+
+async function restartDrills(): Promise<void> {
+  try {
+    const restarted = await watchdog.restartStale();
+    if (restarted > 0)
+      logger.warn('tick.drills_restarted', { component: 'tick', incidents: restarted });
+  } catch (error) {
+    logger.error('tick.drills_failed', {
+      component: 'tick',
+      outcome: 'error',
+      ...errorFields(error),
+    });
+  }
+}
+
 export async function run(): Promise<void> {
+  await restartDrills();
   const started = performance.now();
   const durationMs = () => Math.round(performance.now() - started);
   try {

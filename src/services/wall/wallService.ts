@@ -1,6 +1,7 @@
 import type { WallIncident, WallObligation, WallView } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { approvalProgress } from '../../domain/drafts/approvals';
+import { drillMark, incidentNow } from '../../domain/drill/drill';
 import { evaluate } from '../../domain/evaluate';
 import type { ObligationView } from '../../domain/obligations/view';
 import { NotFoundError } from '../../platform/errors';
@@ -77,7 +78,8 @@ export function createWallService(deps: WallDeps): WallService {
         awarenessAt: incident.createdAt,
         ...loaded.records,
       },
-      now,
+      // A drill runs on its own virtual timeline (ADR-39).
+      now: incidentNow(loaded.records, now),
     });
     return {
       issueKey: incident.key,
@@ -91,6 +93,7 @@ export function createWallService(deps: WallDeps): WallService {
             !CLOSED.has(obligation.state) && obligation.missedBeforeDowngrade === null,
         )
         .map((obligation) => toWallObligation(obligation, loaded)),
+      ...(loaded.records.drill && { drill: drillMark(loaded.records.drill) }),
     };
   }
 

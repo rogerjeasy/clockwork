@@ -38,7 +38,7 @@ export interface RecordService {
   syncIncident(
     issueId: string,
     options?: { readonly force?: boolean },
-  ): Promise<'synced' | 'unchanged' | 'unavailable' | 'restricted'>;
+  ): Promise<'synced' | 'unchanged' | 'unavailable' | 'restricted' | 'drill'>;
   /** Gives the space to exactly the groups holding an evidence role. */
   syncReaders(): Promise<void>;
   status(issueId: string, headSeq: number | null): Promise<RecordStatus>;
@@ -176,6 +176,8 @@ export function createRecordService(deps: RecordServiceDeps): RecordService {
   return {
     async syncIncident(issueId, options = {}) {
       const events = await deps.incidents.chain(issueId);
+      // A drill's evidence never joins the Regulatory Record of real incidents (F10).
+      if (events.some((event) => event.change?.kind === 'drill_started')) return 'drill';
       const head = events.at(-1);
       const saved = await state.incident(issueId);
       // Its readers might not be allowed to see this incident in Jira, and one

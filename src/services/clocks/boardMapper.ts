@@ -7,6 +7,7 @@ import {
   allowsSubmission,
   type AccessFacts,
 } from '../../domain/access/policy';
+import { drillMark } from '../../domain/drill/drill';
 import { approvalProgress, type DraftApproval } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
 import type { Evaluation } from '../../domain/evaluate';
@@ -187,5 +188,6 @@ export function toBoard(source: BoardSource): Board {
         evidence: allows('evidence.view', facts),
       },
     },
+    ...(source.records.drill && { drill: drillMark(source.records.drill) }),
   };
 }

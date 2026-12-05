@@ -5,7 +5,7 @@ import { PermissionError, UpstreamUnavailable } from '../../platform/errors';
 import type { ConfluenceReach } from '../../ports/confluence';
 import type { CommentBody } from '../../ports/comments';
 import { segmentText } from '../../testing/comments';
-import { DORA, ISSUE, NOW, savedNotice, setup } from '../../testing/draftFixtures';
+import { asDrill, DORA, ISSUE, NOW, savedNotice, setup } from '../../testing/draftFixtures';
 import { createFakeConfluence, createMemoryRecordState } from '../../testing/recordFakes';
 import { createRecordService } from './recordService';
 import { RECORD_SPACE } from './recordSpace';
@@ -218,6 +218,14 @@ describe('RecordService.syncIncident (F7.3)', () => {
     const { service, confluence } = record(secured);
     await expect(service.syncIncident(ISSUE.id)).resolves.toBe('restricted');
     expect(confluence.spaces).toEqual([]);
+    expect(confluence.pages).toEqual([]);
+  });
+
+  it('keeps no Confluence record of a drill (F10, ADR-39)', async () => {
+    const harness = await filed();
+    await asDrill(harness.incidents);
+    const { service, confluence } = record(harness);
+    await expect(service.syncIncident(ISSUE.id)).resolves.toBe('drill');
     expect(confluence.pages).toEqual([]);
   });
 

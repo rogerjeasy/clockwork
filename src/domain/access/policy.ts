@@ -19,7 +19,8 @@ export type Capability =
   | 'profile.edit'
   | 'catalogue.edit'
   | 'evidence.view'
-  | 'evidence.export';
+  | 'evidence.export'
+  | 'drill.run';
 
 /** What the access check knows about a caller on one project. */
 export interface AccessFacts {
@@ -125,6 +126,10 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
     case 'evidence.view':
     case 'evidence.export':
       return holdsAny(facts, EVIDENCE_READERS);
+    case 'drill.run':
+      // A drill creates an incident and runs the response process: the Compliance
+      // Owner's exercise to organise (F10), and the Jira admin's.
+      return facts.jiraAdmin || facts.roles.includes('compliance');
     case 'catalogue.edit':
       // Site-wide like the profile: services are compliance work, customers and
       // their contract clauses the Account Owner's (F1.2 C2).

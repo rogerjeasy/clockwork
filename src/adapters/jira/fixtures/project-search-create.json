@@ -1,0 +1,28 @@
+{
+  "self": "https://example.atlassian.net/rest/api/3/project/search?action=create&expand=issueTypes&startAt=0&maxResults=50",
+  "maxResults": 50,
+  "startAt": 0,
+  "total": 2,
+  "isLast": true,
+  "values": [
+    {
+      "self": "https://example.atlassian.net/rest/api/3/project/10000",
+      "id": "10000",
+      "key": "INC",
+      "name": "Incidents",
+      "projectTypeKey": "service_desk",
+      "issueTypes": [
+        { "id": "10001", "name": "[System] Service request", "subtask": false },
+        { "id": "10004", "name": "[System] Incident", "subtask": false }
+      ]
+    },
+    {
+      "self": "https://example.atlassian.net/rest/api/3/project/10010",
+      "id": "10010",
+      "key": "OPS",
+      "name": "Operations",
+      "projectTypeKey": "software",
+      "issueTypes": [{ "id": "10020", "name": "Task", "subtask": false }]
+    }
+  ]
+}

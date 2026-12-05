@@ -32,6 +32,7 @@ const COPY = {
       ` Notice: version ${String(version)}, awaiting approval by ${roles}.`,
   },
   footer: 'The Clockwork panel on this incident has the full board.',
+  drill: 'DRILL: this incident is a Clockwork tabletop exercise. Nothing is owed to anyone.',
   underAMinute: 'under a minute',
 } as const;
 
@@ -135,8 +136,12 @@ export function escalationComment(
   chases: readonly Chase[],
   now: string,
   profile: EntityProfile,
+  options: { readonly drill?: boolean } = {},
 ): CommentBody {
+  const marker: CommentSegment[] = [{ kind: 'text', text: COPY.drill }];
   return [
+    // A drill's comments say so first, so nobody mistakes them for a real deadline (F10).
+    ...(options.drill === true ? [marker] : []),
     ...chases.map((chase) => paragraph(chase, now, profile)),
     [{ kind: 'text', text: COPY.footer }],
   ];

@@ -4168,5 +4168,1552 @@
     "degraded": [
       "people"
     ]
+  },
+  "withDrill": {
+    "generatedAt": "2026-11-14T04:50:00.000Z",
+    "entities": [
+      {
+        "id": "northwind-payments",
+        "name": "Northwind Payments Ltd"
+      },
+      {
+        "id": "northwind-digital",
+        "name": "Northwind Digital Services Ltd"
+      },
+      {
+        "id": "northwind-holdings",
+        "name": "Northwind Holdings Inc."
+      }
+    ],
+    "project": null,
+    "limit": 200,
+    "readiness": [
+      {
+        "item": "profile",
+        "ok": true
+      },
+      {
+        "item": "catalogue",
+        "ok": true
+      }
+    ],
+    "profile": "ready",
+    "truncated": false,
+    "incidents": [
+      {
+        "issueKey": "INC-900",
+        "summary": "DRILL · Card authorisation failures, EU",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-14T04:30:00.000Z",
+        "decisions": [],
+        "obligations": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "initial",
+            "label": "Initial notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "due_soon",
+            "startedAt": "2026-11-14T04:30:00.000Z",
+            "dueAt": "2026-11-15T04:30:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "intermediate",
+            "label": "Intermediate report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "final",
+            "label": "Final report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Supervisory authority notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Data Protection Commission",
+              "shortName": "DPC",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T04:30:00.000Z",
+            "dueAt": "2026-11-17T04:30:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          }
+        ],
+        "drill": {
+          "id": "drill-1",
+          "scenarioTitle": "DORA payments outage",
+          "startedAt": "2026-11-14T04:30:00.000Z",
+          "compression": 60,
+          "stopsAt": "2026-11-14T06:00:00.000Z",
+          "ended": false
+        }
+      },
+      {
+        "issueKey": "INC-420",
+        "summary": "Nightly export wrote customer data to a public bucket",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-14T03:55:00.000Z",
+        "decisions": [],
+        "obligations": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "initial",
+            "label": "Initial notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T03:55:00.000Z",
+            "dueAt": "2026-11-15T03:55:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 1,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "intermediate",
+            "label": "Intermediate report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "final",
+            "label": "Final report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Supervisory authority notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Data Protection Commission",
+              "shortName": "DPC",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T03:55:00.000Z",
+            "dueAt": "2026-11-17T03:55:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-nis2",
+              "version": "2026.10",
+              "name": "NIS2 significant incident reporting",
+              "shortName": "NIS2"
+            },
+            "kind": "early_warning",
+            "label": "Early warning",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "National Cyber Security Centre",
+              "shortName": "NCSC-IE",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T03:55:00.000Z",
+            "dueAt": "2026-11-15T03:55:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-nis2",
+              "version": "2026.10",
+              "name": "NIS2 significant incident reporting",
+              "shortName": "NIS2"
+            },
+            "kind": "notification",
+            "label": "Incident notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "National Cyber Security Centre",
+              "shortName": "NCSC-IE",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T03:55:00.000Z",
+            "dueAt": "2026-11-17T03:55:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-nis2",
+              "version": "2026.10",
+              "name": "NIS2 significant incident reporting",
+              "shortName": "NIS2"
+            },
+            "kind": "final",
+            "label": "Final report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "National Cyber Security Centre",
+              "shortName": "NCSC-IE",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Supervisory authority notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Data Protection Commission",
+              "shortName": "DPC",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T03:55:00.000Z",
+            "dueAt": "2026-11-17T03:55:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "entityId": "northwind-holdings",
+            "regime": {
+              "id": "us-sec-8k",
+              "version": "2026.10",
+              "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+              "shortName": "SEC"
+            },
+            "kind": "item_1_05",
+            "label": "Form 8-K Item 1.05",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "U.S. Securities and Exchange Commission",
+              "shortName": "SEC",
+              "zone": "America/New_York"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          }
+        ]
+      },
+      {
+        "issueKey": "INC-412",
+        "summary": "Card payments failing at checkout",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "decisions": [
+          {
+            "regimeId": "eu-dora",
+            "regimeShortName": "DORA",
+            "outcomeLabel": "Major ICT-related incident",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-14T01:44:00.000Z"
+          },
+          {
+            "regimeId": "eu-nis2",
+            "regimeShortName": "NIS2",
+            "outcomeLabel": "Significant incident",
+            "entityIds": [
+              "northwind-digital"
+            ],
+            "decidedAt": "2026-11-14T01:50:00.000Z"
+          },
+          {
+            "regimeId": "eu-gdpr",
+            "regimeShortName": "GDPR",
+            "outcomeLabel": "Risk to individuals' rights and freedoms",
+            "entityIds": [
+              "northwind-digital",
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-14T01:55:00.000Z"
+          },
+          {
+            "regimeId": "us-sec-8k",
+            "regimeShortName": "SEC",
+            "outcomeLabel": "Not material",
+            "entityIds": [
+              "northwind-holdings"
+            ],
+            "decidedAt": "2026-11-14T02:10:00.000Z"
+          }
+        ],
+        "obligations": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "initial",
+            "label": "Initial notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-dora-2026-11-14T01:44:00.000Z",
+              "outcome": "major",
+              "outcomeLabel": "Major ICT-related incident",
+              "decidedAt": "2026-11-14T01:44:00.000Z",
+              "decidedBy": "acc-tomasz"
+            },
+            "state": "due_soon",
+            "timing": "due_soon",
+            "startedAt": "2026-11-14T01:44:00.000Z",
+            "dueAt": "2026-11-14T05:44:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 2,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "intermediate",
+            "label": "Intermediate report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-dora-2026-11-14T01:44:00.000Z",
+              "outcome": "major",
+              "outcomeLabel": "Major ICT-related incident",
+              "decidedAt": "2026-11-14T01:44:00.000Z",
+              "decidedBy": "acc-tomasz"
+            },
+            "state": "not_started",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "final",
+            "label": "Final report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-dora-2026-11-14T01:44:00.000Z",
+              "outcome": "major",
+              "outcomeLabel": "Major ICT-related incident",
+              "decidedAt": "2026-11-14T01:44:00.000Z",
+              "decidedBy": "acc-tomasz"
+            },
+            "state": "not_started",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Supervisory authority notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Data Protection Commission",
+              "shortName": "DPC",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-gdpr-2026-11-14T01:55:00.000Z",
+              "outcome": "risk",
+              "outcomeLabel": "Risk to individuals' rights and freedoms",
+              "decidedAt": "2026-11-14T01:55:00.000Z",
+              "decidedBy": "acc-daniel"
+            },
+            "state": "running",
+            "timing": "running",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-nis2",
+              "version": "2026.10",
+              "name": "NIS2 significant incident reporting",
+              "shortName": "NIS2"
+            },
+            "kind": "early_warning",
+            "label": "Early warning",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "National Cyber Security Centre",
+              "shortName": "NCSC-IE",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-nis2-2026-11-14T01:50:00.000Z",
+              "outcome": "significant",
+              "outcomeLabel": "Significant incident",
+              "decidedAt": "2026-11-14T01:50:00.000Z",
+              "decidedBy": "acc-tomasz"
+            },
+            "state": "running",
+            "timing": "running",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-15T01:12:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": 1,
+              "approved": [
+                {
+                  "role": "legal",
+                  "by": "acc-priya",
+                  "at": "2026-11-14T04:20:00.000Z"
+                }
+              ]
+            }
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-nis2",
+              "version": "2026.10",
+              "name": "NIS2 significant incident reporting",
+              "shortName": "NIS2"
+            },
+            "kind": "notification",
+            "label": "Incident notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "National Cyber Security Centre",
+              "shortName": "NCSC-IE",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-nis2-2026-11-14T01:50:00.000Z",
+              "outcome": "significant",
+              "outcomeLabel": "Significant incident",
+              "decidedAt": "2026-11-14T01:50:00.000Z",
+              "decidedBy": "acc-tomasz"
+            },
+            "state": "running",
+            "timing": "running",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-nis2",
+              "version": "2026.10",
+              "name": "NIS2 significant incident reporting",
+              "shortName": "NIS2"
+            },
+            "kind": "final",
+            "label": "Final report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "National Cyber Security Centre",
+              "shortName": "NCSC-IE",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-nis2-2026-11-14T01:50:00.000Z",
+              "outcome": "significant",
+              "outcomeLabel": "Significant incident",
+              "decidedAt": "2026-11-14T01:50:00.000Z",
+              "decidedBy": "acc-tomasz"
+            },
+            "state": "not_started",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Supervisory authority notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Data Protection Commission",
+              "shortName": "DPC",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-gdpr-2026-11-14T01:55:00.000Z",
+              "outcome": "risk",
+              "outcomeLabel": "Risk to individuals' rights and freedoms",
+              "decidedAt": "2026-11-14T01:55:00.000Z",
+              "decidedBy": "acc-daniel"
+            },
+            "state": "running",
+            "timing": "running",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          }
+        ]
+      },
+      {
+        "issueKey": "INC-398",
+        "summary": "EU login latency above 5 s",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-11-11T08:30:00.000Z",
+        "decisions": [
+          {
+            "regimeId": "eu-dora",
+            "regimeShortName": "DORA",
+            "outcomeLabel": "Major ICT-related incident",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-11T09:10:00.000Z"
+          },
+          {
+            "regimeId": "eu-nis2",
+            "regimeShortName": "NIS2",
+            "outcomeLabel": "Not a significant incident",
+            "entityIds": [
+              "northwind-digital"
+            ],
+            "decidedAt": "2026-11-11T09:12:00.000Z"
+          },
+          {
+            "regimeId": "eu-gdpr",
+            "regimeShortName": "GDPR",
+            "outcomeLabel": "Unlikely to result in a risk to individuals",
+            "entityIds": [
+              "northwind-digital",
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-11T09:15:00.000Z"
+          },
+          {
+            "regimeId": "us-sec-8k",
+            "regimeShortName": "SEC",
+            "outcomeLabel": "Not material",
+            "entityIds": [
+              "northwind-holdings"
+            ],
+            "decidedAt": "2026-11-11T09:20:00.000Z"
+          }
+        ],
+        "obligations": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "initial",
+            "label": "Initial notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-dora-2026-11-11T09:10:00.000Z",
+              "outcome": "major",
+              "outcomeLabel": "Major ICT-related incident",
+              "decidedAt": "2026-11-11T09:10:00.000Z",
+              "decidedBy": "acc-tomasz"
+            },
+            "state": "overdue",
+            "timing": "overdue",
+            "startedAt": "2026-11-11T09:10:00.000Z",
+            "dueAt": "2026-11-11T13:10:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "intermediate",
+            "label": "Intermediate report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-dora-2026-11-11T09:10:00.000Z",
+              "outcome": "major",
+              "outcomeLabel": "Major ICT-related incident",
+              "decidedAt": "2026-11-11T09:10:00.000Z",
+              "decidedBy": "acc-tomasz"
+            },
+            "state": "not_started",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "final",
+            "label": "Final report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "eu-dora-2026-11-11T09:10:00.000Z",
+              "outcome": "major",
+              "outcomeLabel": "Major ICT-related incident",
+              "decidedAt": "2026-11-11T09:10:00.000Z",
+              "decidedBy": "acc-tomasz"
+            },
+            "state": "not_started",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          }
+        ]
+      },
+      {
+        "issueKey": "INC-301",
+        "summary": "Intermittent card declines",
+        "project": {
+          "key": "INC",
+          "name": "Incidents"
+        },
+        "awarenessAt": "2026-10-20T10:00:00.000Z",
+        "decisions": [],
+        "obligations": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "initial",
+            "label": "Initial notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "intermediate",
+            "label": "Intermediate report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-dora",
+              "version": "2026.10",
+              "name": "DORA major ICT-related incident reporting",
+              "shortName": "DORA"
+            },
+            "kind": "final",
+            "label": "Final report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Central Bank of Ireland",
+              "shortName": "CBI",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal",
+              "compliance"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Supervisory authority notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Data Protection Commission",
+              "shortName": "DPC",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "overdue",
+            "timing": "overdue",
+            "startedAt": "2026-10-20T10:00:00.000Z",
+            "dueAt": "2026-10-23T10:00:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-nis2",
+              "version": "2026.10",
+              "name": "NIS2 significant incident reporting",
+              "shortName": "NIS2"
+            },
+            "kind": "early_warning",
+            "label": "Early warning",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "National Cyber Security Centre",
+              "shortName": "NCSC-IE",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "overdue",
+            "timing": "overdue",
+            "startedAt": "2026-10-20T10:00:00.000Z",
+            "dueAt": "2026-10-21T10:00:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-nis2",
+              "version": "2026.10",
+              "name": "NIS2 significant incident reporting",
+              "shortName": "NIS2"
+            },
+            "kind": "notification",
+            "label": "Incident notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "National Cyber Security Centre",
+              "shortName": "NCSC-IE",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "overdue",
+            "timing": "overdue",
+            "startedAt": "2026-10-20T10:00:00.000Z",
+            "dueAt": "2026-10-23T10:00:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-nis2",
+              "version": "2026.10",
+              "name": "NIS2 significant incident reporting",
+              "shortName": "NIS2"
+            },
+            "kind": "final",
+            "label": "Final report",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "National Cyber Security Centre",
+              "shortName": "NCSC-IE",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Supervisory authority notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Data Protection Commission",
+              "shortName": "DPC",
+              "zone": "Europe/Dublin"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "overdue",
+            "timing": "overdue",
+            "startedAt": "2026-10-20T10:00:00.000Z",
+            "dueAt": "2026-10-23T10:00:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "entityId": "northwind-digital",
+            "regime": {
+              "id": "eu-gdpr",
+              "version": "2026.10",
+              "name": "GDPR personal data breach notification",
+              "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "entityId": "northwind-holdings",
+            "regime": {
+              "id": "us-sec-8k",
+              "version": "2026.10",
+              "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+              "shortName": "SEC"
+            },
+            "kind": "item_1_05",
+            "label": "Form 8-K Item 1.05",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "U.S. Securities and Exchange Commission",
+              "shortName": "SEC",
+              "zone": "America/New_York"
+            },
+            "ownerRole": "compliance",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          }
+        ]
+      }
+    ],
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      },
+      {
+        "accountId": "acc-daniel",
+        "displayName": "Daniel Okafor"
+      }
+    ],
+    "degraded": []
   }
 }

@@ -8,9 +8,11 @@ import {
   PermissionError,
   RuleError,
   UpstreamUnavailable,
+  ValidationError,
 } from '../../platform/errors';
 import type { ProjectAccess } from '../../ports/access';
 import {
+  asDrill,
   COMPLIANCE,
   DORA,
   ISSUE,
@@ -251,6 +253,21 @@ describe('EvidenceService.syncRecord (F7 C8)', () => {
     await expect(
       evidence(harness, RESPONDER).service.syncRecord('INC-412', 'acc-r'),
     ).rejects.toBeInstanceOf(PermissionError);
+  });
+
+  it('keeps a drill out of Confluence: no record status, and no sync (F10)', async () => {
+    const harness = await filed();
+    await asDrill(harness.incidents);
+    const recordStatus = vi.fn(() =>
+      Promise.resolve({ status: 'ready' as const, url: 'https://wiki/x', syncedAt: NOW }),
+    );
+    const { service, queue } = evidence(harness, COMPLIANCE, { recordStatus });
+    expect((await service.get('INC-412', 'acc-tomasz')).record).toBeUndefined();
+    expect(recordStatus).not.toHaveBeenCalled();
+    await expect(service.syncRecord('INC-412', 'acc-tomasz')).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect(queue.incidentNow).not.toHaveBeenCalled();
   });
 
   it('says so when the queue refuses', async () => {

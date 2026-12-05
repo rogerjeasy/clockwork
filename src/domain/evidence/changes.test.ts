@@ -172,6 +172,46 @@ describe('foldChanges', () => {
   });
 });
 
+describe('foldChanges for a drill (ADR-39)', () => {
+  const drill = {
+    id: 'drill-1',
+    scenario: 'dora-payments-outage',
+    compression: 60,
+    startedAt: '2026-11-14T01:00:00.000Z',
+    stopsBy: '2026-11-14T02:30:00.000Z',
+    entityIds: ['northwind-payments'],
+    by: 'acc-maya',
+  };
+  const end = (drillId: string, endedAt: string) => ({
+    kind: 'drill_ended' as const,
+    end: { drillId, reason: 'ended' as const, endedAt, by: 'acc-maya' },
+  });
+
+  it('records the drill and narrows the incident to its entities', () => {
+    const records = foldChanges([{ kind: 'drill_started', drill }]);
+    expect(records.drill).toEqual({ start: drill, end: null });
+    expect(records.entityIds).toEqual(['northwind-payments']);
+  });
+
+  it('keeps the first start and the first end of that drill only', () => {
+    const records = foldChanges([
+      { kind: 'drill_started', drill },
+      { kind: 'drill_started', drill: { ...drill, id: 'drill-2', compression: 720 } },
+      end('drill-2', '2026-11-14T01:05:00.000Z'),
+      end('drill-1', '2026-11-14T01:10:00.000Z'),
+      end('drill-1', '2026-11-14T01:20:00.000Z'),
+    ]);
+    expect(records.drill?.start.compression).toBe(60);
+    expect(records.drill?.end?.endedAt).toBe('2026-11-14T01:10:00.000Z');
+  });
+
+  it('ignores an end without a start, and a drill for every entity leaves them all', () => {
+    expect(foldChanges([end('drill-1', '2026-11-14T01:10:00.000Z')]).drill).toBeUndefined();
+    const all = foldChanges([{ kind: 'drill_started', drill: { ...drill, entityIds: null } }]);
+    expect(all.entityIds).toBeNull();
+  });
+});
+
 describe('EVENT_TYPE', () => {
   it('names one evidence event type per kind of change', () => {
     expect(EVENT_TYPE).toEqual({
@@ -191,6 +231,8 @@ describe('EVENT_TYPE', () => {
       approval_requested: 'approval.requested',
       approval_request_unposted: 'approval.request_unposted',
       pack_exported: 'evidence.pack_exported',
+      drill_started: 'drill.started',
+      drill_ended: 'drill.ended',
     });
   });
 });
