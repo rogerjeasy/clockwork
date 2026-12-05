@@ -31,10 +31,16 @@ function codeOf(cause: unknown): { upstreamCode?: string } {
 /**
  * Wraps `@forge/sql`. Every statement is parameterised (one statement per call,
  * as Forge SQL requires); driver messages, which can quote SQL, never reach users.
+ *
+ * `ready` resolves once the schema is current (`migrateOnce`). Forge runs the
+ * migrations on install, on a major upgrade and hourly, so after a minor deploy
+ * that adds a table every caller would fail until the next hourly run; each
+ * statement waits for it first, which costs nothing once it has run.
  */
-export function createForgeSqlClient(api: ForgeSqlApi): SqlClient {
+export function createForgeSqlClient(api: ForgeSqlApi, ready: () => Promise<void>): SqlClient {
   async function run(query: string, params: SqlParam[]): Promise<unknown> {
     try {
+      await ready();
       return await api
         .prepare(query)
         .bindParams(...params)

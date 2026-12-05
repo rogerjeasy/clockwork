@@ -153,9 +153,10 @@ export function runMigrations(runner: MigrationRunnerLike): Promise<string[]> {
 
 /**
  * Runs the migrations once per process, before the first use of a table
- * shipped in a minor version (the seed job, F12): the hourly trigger would
- * otherwise apply it up to an hour after the deploy. A failure is retried on
- * the next call.
+ * shipped in a minor version (the seed job, the drill register): the hourly
+ * trigger would otherwise apply it up to an hour after the deploy. Every SQL
+ * client waits for it (`src/composition/sql.ts`). A failure is retried on the
+ * next call.
  */
 export function migrateOnce(runner: MigrationRunnerLike): () => Promise<void> {
   let done: Promise<void> | null = null;

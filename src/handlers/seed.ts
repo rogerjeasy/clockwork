@@ -2,7 +2,6 @@ import { createHash, randomUUID } from 'node:crypto';
 import api from '@forge/api';
 import { Queue } from '@forge/events';
 import { publish } from '@forge/realtime';
-import sql, { migrationRunner } from '@forge/sql';
 import { createConfluenceAdapter } from '../adapters/confluence/confluenceAdapter';
 import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createSeedQueue, seedEventSchema } from '../adapters/events/seedQueue';
@@ -14,9 +13,7 @@ import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapte
 import type { JiraRequest } from '../adapters/jira/request';
 import { createBoardEvents } from '../adapters/realtime/boardEvents';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
-import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
-import { migrateOnce } from '../adapters/sql/migrations';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { createSqlRecordStateStore } from '../adapters/sql/recordStateStore';
 import { createSqlRoleMappingStore } from '../adapters/sql/roleMappingStore';
@@ -29,6 +26,7 @@ import { createRecordSpace } from '../services/evidence/recordSpace';
 import { withRecordSync } from '../services/evidence/recordTrigger';
 import { createIncidentReader } from '../services/incident/incidentReader';
 import { createSeedRunner } from '../services/seed/seedRunner';
+import { createSqlClient } from '../composition/sql';
 
 // Composition root for the Northwind demo's consumer (F12, ADR-38). It has no
 // user: Jira, JSM and Confluence are written as the app (ARCHITECTURE.md §15,
@@ -49,7 +47,7 @@ const systemAccess: AccessPort = {
   holders: () => Promise.resolve([]),
 };
 
-const sqlClient = createForgeSqlClient(sql);
+const sqlClient = createSqlClient();
 const recordQueue = createRecordQueue({
   push: (event) => new Queue({ key: 'regulatory-record' }).push(event),
 });
@@ -78,7 +76,6 @@ const runner = createSeedRunner({
   jobs: createSqlSeedJobStore({
     client: sqlClient,
     now: nowIso,
-    ready: migrateOnce(migrationRunner),
   }),
   queue: createSeedQueue({ push: (event) => new Queue({ key: 'seed' }).push(event) }),
   profiles,

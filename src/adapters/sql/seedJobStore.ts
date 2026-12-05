@@ -44,14 +44,10 @@ const rowSchema = z.object({ doc_json: z.string(), version: z.coerce.number().in
 export function createSqlSeedJobStore(deps: {
   readonly client: SqlClient;
   readonly now: () => string;
-  /** Resolves once the table exists (see `migrateOnce`). */
-  readonly ready?: () => Promise<void>;
 }): SeedJobStorePort {
   const { client } = deps;
-  const ready = deps.ready ?? (() => Promise.resolve());
   return {
     async current() {
-      await ready();
       const [row] = await client.select('SELECT doc_json, version FROM seed_job WHERE id = ?', ID);
       if (row === undefined) return null;
       try {
@@ -63,7 +59,6 @@ export function createSqlSeedJobStore(deps: {
     },
 
     async save(job, expectedVersion) {
-      await ready();
       const doc = JSON.stringify(job);
       // INSERT IGNORE: a row someone else created first leaves nothing changed.
       const { affectedRows } =

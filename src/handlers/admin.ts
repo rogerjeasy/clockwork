@@ -3,7 +3,6 @@ import { contracts, type AdminContractKey } from '@clockwork/shared';
 import api from '@forge/api';
 import { Queue } from '@forge/events';
 import Resolver from '@forge/resolver';
-import sql, { migrationRunner } from '@forge/sql';
 import { createConfluenceAdapter } from '../adapters/confluence/confluenceAdapter';
 import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createSeedQueue } from '../adapters/events/seedQueue';
@@ -14,8 +13,6 @@ import { createIncidentCreator } from '../adapters/jira/incidentCreator';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
-import { createForgeSqlClient } from '../adapters/sql/client';
-import { migrateOnce } from '../adapters/sql/migrations';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { createSqlRecordStateStore } from '../adapters/sql/recordStateStore';
 import { createSqlRoleMappingStore } from '../adapters/sql/roleMappingStore';
@@ -28,6 +25,7 @@ import { createRecordSpace } from '../services/evidence/recordSpace';
 import { createSeedService } from '../services/seed/seedService';
 import { createRolesService } from '../services/settings/rolesService';
 import { createSetupService } from '../services/settings/setupService';
+import { createSqlClient } from '../composition/sql';
 
 // Composition root for the admin page in Jira settings (F1.1 P1): Setup and
 // Roles, for Jira admins. Jira shows the page only to them; this resolver
@@ -38,7 +36,7 @@ const asUser: JiraRequest = (path, init) => api.asUser().requestJira(path, init)
 const nowIso = () => new Date().toISOString();
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 
-const sqlClient = createForgeSqlClient(sql);
+const sqlClient = createSqlClient();
 const mapping = createSqlRoleMappingStore({ client: sqlClient, sha256 });
 // Not cached: the admin page is rarely used, and a Jira admin's status must be current.
 const access = createJiraAccessAdapter({
@@ -78,7 +76,6 @@ const seed = createSeedService({
   jobs: createSqlSeedJobStore({
     client: sqlClient,
     now: nowIso,
-    ready: migrateOnce(migrationRunner),
   }),
   queue: createSeedQueue({ push: (event) => new Queue({ key: 'seed' }).push(event) }),
   incidentProjects: () => creator.incidentProjects(),

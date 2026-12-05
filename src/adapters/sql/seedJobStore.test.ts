@@ -44,18 +44,6 @@ describe('SqlSeedJobStore (F12)', () => {
     expect(next.calls[0]?.params).toEqual([JSON.stringify(job), AT, 'northwind', 4]);
   });
 
-  it('waits for its table before reading or writing', async () => {
-    const ready = vi.fn(() => Promise.resolve());
-    const client: SqlClient = {
-      select: () => Promise.resolve([]),
-      modify: () => Promise.resolve({ affectedRows: 1 }),
-    };
-    const store = createSqlSeedJobStore({ client, now: () => AT, ready });
-    await store.current();
-    await store.save(job, 0);
-    expect(ready).toHaveBeenCalledTimes(2);
-  });
-
   it('reports a conflict when someone else wrote first', async () => {
     await expect(sql(undefined, 0).store.save(job, 2)).resolves.toBe('conflict');
   });

@@ -2,7 +2,6 @@ import { createHash, randomUUID } from 'node:crypto';
 import { contracts, type PageContractKey } from '@clockwork/shared';
 import api from '@forge/api';
 import Resolver from '@forge/resolver';
-import sql from '@forge/sql';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
 import { Queue } from '@forge/events';
@@ -16,7 +15,6 @@ import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapte
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
 import { createSqlCatalogueStore } from '../adapters/sql/catalogueStore';
-import { createForgeSqlClient } from '../adapters/sql/client';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import { createSqlRoleMappingStore } from '../adapters/sql/roleMappingStore';
@@ -32,6 +30,7 @@ import { createProfileService } from '../services/profile/profileService';
 import { createRegimeLibrary } from '../services/regimes/regimeLibrary';
 import { createWallService } from '../services/wall/wallService';
 import { PRODUCER } from '../composition/product';
+import { createSqlClient } from '../composition/sql';
 
 // Composition root for the full-page surfaces: the project page, and the global
 // page's Obligations wall, Entity profile and Portfolio (F4.4, F1.1, F11). Every Jira read is
@@ -43,7 +42,7 @@ const asUser: JiraRequest = (path, init) => api.asUser().requestJira(path, init)
 const nowIso = () => new Date().toISOString();
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 
-const sqlClient = createForgeSqlClient(sql);
+const sqlClient = createSqlClient();
 const search = createIncidentSearchAdapter({ requestJira: asUser, http });
 const incidents = createSqlIncidentStore({ client: sqlClient, sha256 });
 const profiles = createSqlProfileStore({ client: sqlClient, sha256 });

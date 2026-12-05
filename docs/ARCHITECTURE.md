@@ -308,7 +308,7 @@ The primary key therefore enforces the business rules too: two extensions of the
 
 Instants are stored as the exact ISO strings that are hashed, and payloads as `MEDIUMTEXT` canonical JSON.
 
-Migrations run on `avi:forge:installed:app` and `avi:forge:upgraded:app` (major versions only), and from an hourly scheduled trigger. Failures are logged and rethrown.
+Migrations run on `avi:forge:installed:app` and `avi:forge:upgraded:app` (major versions only), and from an hourly scheduled trigger. Failures are logged and rethrown. A minor deploy that adds a table triggers neither event, so every handler also builds its SQL client through `createSqlClient()` (`src/composition/sql.ts`), whose first statement in an instance waits for `migrateOnce(migrationRunner)`: the resolvers, the tick, the consumers and the workflow validator all find the new table at once instead of failing until the next hourly run (found after the v008 `drill` table shipped in a minor version). The memo is per instance and a failed run is retried on the next statement, reported as the store being unavailable.
 
 The tables below are the original design. `decision_record`, `obligation` and `clock` are superseded by ADR-20 and become projections only if cross-incident queries (S9, S10) need them. The draft, approval, submission and contract tables arrive with F5, F6 and F3.
 
