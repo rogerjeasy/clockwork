@@ -33,7 +33,9 @@ describe('issue panel: the US regimes (ADR-41)', () => {
     showPanel(BOARDS.usPayment);
     const row = await explain('NYDFS ransom · Notice of extortion payment');
     expect(
-      within(row).getByText(/^Starts at “Extortion payment made”, .*as recorded by Tomasz Nowak/),
+      within(row).getByText(
+        /^Starts at .*, the time stated in the decision “Extortion payment made” by Tomasz Nowak, recorded /,
+      ),
     ).toBeInTheDocument();
   });
 

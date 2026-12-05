@@ -97,6 +97,28 @@ describe('timelineEntry', () => {
     ]);
   });
 
+  it('shows the event time a decision states, which its clocks run from (ADR-42)', () => {
+    const entry = describe1({
+      kind: 'decision',
+      rationale: '',
+      decision: {
+        id: 'd1',
+        regimeId: 'au-ransomware',
+        entityIds: [],
+        kind: 'classification',
+        outcome: 'payment_made',
+        decidedAt: AT,
+        occurredAt: '2026-11-13T22:00:00.000Z',
+        decidedBy: 'acc-t',
+      },
+    });
+    expect(entry.title).toBe('AU Ransom: Ransomware payment made');
+    expect(entry.details).toEqual([
+      { kind: 'text', label: 'Decision', text: 'Classification' },
+      { kind: 'instant', label: 'Event time stated', at: '2026-11-13T22:00:00.000Z' },
+    ]);
+  });
+
   it('names a decision on a regime this version no longer has by its ids, without basis or rationale', () => {
     const entry = describe1({
       kind: 'decision',
@@ -161,29 +183,6 @@ describe('timelineEntry', () => {
       kind: 'text',
       label: 'Also resumed',
       text: 'np:us-hipaa:hhs',
-    });
-  });
-
-  it('keeps the time a recorded event happened, as stated, beside the recording time (ADR-41)', () => {
-    const entry = describe1({
-      kind: 'decision',
-      rationale: '',
-      decision: {
-        id: 'd1',
-        regimeId: 'us-nydfs-500-17c',
-        entityIds: [],
-        kind: 'classification',
-        outcome: 'payment_made',
-        decidedAt: AT,
-        decidedBy: 'acc-t',
-        occurredAt: '2026-11-14T00:30:00.000Z',
-      },
-    });
-    expect(entry.title).toBe('NYDFS ransom: Extortion payment made');
-    expect(entry.details).toContainEqual({
-      kind: 'instant',
-      label: 'Happened (as stated)',
-      at: '2026-11-14T00:30:00.000Z',
     });
   });
 

@@ -20,6 +20,13 @@ export const recordDecision = defineContract({
     entityIds: z.array(z.string().min(1).max(64)).min(1).max(20),
     rationale: reasonSchema,
     /**
+     * When the decided event happened, for a regime whose trigger asks for it
+     * (a ransomware payment, ADR-42). The one stated time a decision carries:
+     * the server refuses it in the future or before awareness, and keeps its
+     * own time of recording beside it.
+     */
+    occurredAt: utcInstantSchema.optional(),
+    /**
      * The facts hash the person saw (F2 D10); a decision whose facts changed
      * since is refused, so it never rests on facts nobody reviewed.
      */
@@ -27,12 +34,6 @@ export const recordDecision = defineContract({
       .string()
       .regex(/^[0-9a-f]{64}$/)
       .optional(),
-    /**
-     * For a regime whose decision records a dated event (an extortion
-     * payment, ADR-41): when it happened, as the person states it. Defaults
-     * to now; refused for other regimes, in the future or before awareness.
-     */
-    occurredAt: utcInstantSchema.optional(),
     idempotencyKey: idempotencyKeySchema,
   }),
   output: boardSchema,

@@ -147,9 +147,18 @@ export const boardObligationSchema = z.object({
       outcome: id,
       outcomeLabel: shortText,
       decidedAt: utcInstantSchema,
-      decidedBy: id,
-      /** When a recorded event happened, as stated (ADR-41). Added after v1 shipped. */
+      /**
+       * The stated time the clocks run from, for a regime that asks when the
+       * event happened (ADR-42): the earliest any decision on the incident
+       * states, which can be an earlier decision's.
+       */
       occurredAt: utcInstantSchema.optional(),
+      /**
+       * A later time this decision stated, which did not move the clocks: a
+       * later statement never makes a deadline later (ADR-42).
+       */
+      restatedAt: utcInstantSchema.optional(),
+      decidedBy: id,
     })
     .nullable(),
   missedBeforeDowngrade: utcInstantSchema.nullable(),
@@ -244,10 +253,10 @@ const decisionTargetSchema = z.object({
   entityIds: z.array(id).min(1),
   outcomes: z.array(z.object({ id, label: shortText, notifiable: z.boolean() })).min(2),
   /**
-   * The decision records a dated event (ADR-41): the dialog asks when it
-   * happened, with this question. Added after v1 shipped.
+   * The regime counts from an event the decision records (ADR-42): a notifiable
+   * outcome then needs the time it happened, which `v1.decisions.record` takes.
    */
-  event: z.object({ label: shortText }).optional(),
+  eventTime: z.object({ label: shortText, help: z.string().min(1).max(500).nullable() }).optional(),
 });
 export type DecisionTarget = z.infer<typeof decisionTargetSchema>;
 

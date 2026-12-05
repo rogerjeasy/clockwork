@@ -54,7 +54,14 @@ function regime(overrides: Record<string, unknown>): Regime {
 }
 
 const EVENT = regime({
-  trigger: { ...base.trigger, event: { label: 'When was the payment made?', citation: 'law' } },
+  trigger: {
+    ...base.trigger,
+    event_time: {
+      label: 'When was the payment made?',
+      citation: 'law',
+      owes_nothing_until_stated: true,
+    },
+  },
 });
 
 const paid = (decidedAt: string, occurredAt: string, outcome = 'paid'): Decision => ({

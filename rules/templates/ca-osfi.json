@@ -1,0 +1,233 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "ca-osfi",
+  "version": "2026.12",
+  "name": "OSFI Technology and Cyber Incident Report (2025 form)",
+  "citations": [
+    {
+      "id": "form",
+      "ref": "OSFI Technology and Cyber Incident Report form OSFI-BSIF TCSIR-SILTC 2025 and its detailed instructions (15 Jan 2025)",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-technology-cyber-incident-report-detailed-instructions"
+    },
+    {
+      "id": "advisory",
+      "ref": "OSFI Technology and Cyber Security Incident Reporting Advisory (13 Aug 2021)",
+      "url": "https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/technology-cyber-security-incident-reporting"
+    }
+  ],
+  "fields": [
+    {
+      "id": "institution_name",
+      "label": "Institution name",
+      "description": "The name of the federally regulated financial institution reporting.",
+      "citation": "form",
+      "type": "text",
+      "fill": { "kind": "source", "source": "entity.name" }
+    },
+    {
+      "id": "report_type",
+      "label": "Incident report type",
+      "description": "Whether this is the initial report or an update.",
+      "citation": "form",
+      "type": "choice",
+      "choices": [
+        { "code": "initial", "label": "Initial" },
+        { "code": "update", "label": "Update" }
+      ],
+      "fill": { "kind": "by_report", "values": { "initial": "initial", "update": "update" } }
+    },
+    {
+      "id": "incident_status",
+      "label": "Incident status",
+      "description": "Whether the incident is active or resolved.",
+      "citation": "form",
+      "type": "choice",
+      "choices": [
+        { "code": "active", "label": "Active" },
+        { "code": "resolved", "label": "Resolved" }
+      ],
+      "fill": { "kind": "person", "look_at": ["incident.resolvedAt"] }
+    },
+    {
+      "id": "location",
+      "label": "Where did the incident occur?",
+      "description": "Where the incident occurred: at the institution, a third party or elsewhere, and where.",
+      "citation": "form",
+      "type": "text",
+      "fill": { "kind": "person", "look_at": ["impact.services", "impact.countries"] }
+    },
+    {
+      "id": "category",
+      "label": "Incident category",
+      "description": "Whether the incident is a technology incident or a cyber incident.",
+      "citation": "form",
+      "type": "choice",
+      "choices": [
+        { "code": "technology", "label": "Technology" },
+        { "code": "cyber", "label": "Cyber" }
+      ],
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.unauthorisedAccess", "fact.incident.maliciousIntent"]
+      }
+    },
+    {
+      "id": "severity",
+      "label": "Incident severity or priority",
+      "description": "The institution's own severity or priority, with Severity 1, Priority 1 or Critical the highest; where there are more than four tiers, the closest.",
+      "citation": "form",
+      "type": "choice",
+      "choices": [
+        { "code": "tier_1", "label": "Severity 1, Priority 1 or Critical" },
+        { "code": "tier_2", "label": "Severity 2, Priority 2 or High" },
+        { "code": "tier_3", "label": "Severity 3, Priority 3 or Medium" },
+        { "code": "tier_4", "label": "Severity 4, Priority 4 or Low" }
+      ],
+      "fill": { "kind": "person", "look_at": ["fact.incident.osfiCharacteristics"] }
+    },
+    {
+      "id": "description",
+      "label": "Incident description",
+      "description": "A description of the incident. Where details are not yet available, say \"information not yet available\" and give best estimates and when more will follow.",
+      "citation": "advisory",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.summary", "fact.incident.osfiCharacteristics"]
+      }
+    },
+    {
+      "id": "detected_at",
+      "label": "Date, time and time zone the incident was detected",
+      "description": "When the incident was detected.",
+      "citation": "form",
+      "type": "datetime",
+      "fill": { "kind": "source", "source": "incident.awarenessAt" }
+    },
+    {
+      "id": "occurred_at",
+      "label": "Date, time and time zone the incident occurred",
+      "description": "When the incident occurred.",
+      "citation": "form",
+      "type": "datetime",
+      "fill": { "kind": "person", "look_at": ["incident.awarenessAt"] }
+    },
+    {
+      "id": "third_party",
+      "label": "Third party or subcontractor involved",
+      "description": "Third-party, subcontractor or other details.",
+      "citation": "form",
+      "type": "text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "business_lines",
+      "label": "Business lines and services affected",
+      "description": "Business line and service identification.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["impact.services", "impact.criticalServices"] }
+    },
+    {
+      "id": "impacted_count",
+      "label": "Estimated number of impacted users, clients or transactions",
+      "description": "Estimated number of impacted users, clients or transactions.",
+      "citation": "form",
+      "type": "number",
+      "fill": { "kind": "source", "source": "impact.customers" }
+    },
+    {
+      "id": "financial_impact_cad",
+      "label": "Estimated overall financial impact (CAD)",
+      "description": "Estimated overall financial impact, in Canadian dollars.",
+      "citation": "form",
+      "type": "number",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "root_cause",
+      "label": "Incident root cause",
+      "description": "The root cause of the incident, where known.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "indicators_of_compromise",
+      "label": "Threat actor techniques and indicators of compromise",
+      "description": "Threat-actor tactics, techniques and procedures, and indicators of compromise.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "other_notifications",
+      "label": "Other notifications",
+      "description": "Senior management notification with date and time; other regulatory or supervisory notification; law enforcement or security agency notification; cyber insurance notification or claim.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["fact.incident.osfiCharacteristics"] }
+    },
+    {
+      "id": "remediation",
+      "label": "Remediation actions and plans",
+      "description": "Short-term and long-term remediation actions and plans, and the estimated recovery timeframe.",
+      "citation": "advisory",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": [] }
+    }
+  ],
+  "reports": [
+    {
+      "id": "initial",
+      "label": "Initial report",
+      "obligation_kinds": ["initial"],
+      "fields": [
+        { "field": "institution_name", "required": "mandatory" },
+        { "field": "report_type", "required": "mandatory" },
+        { "field": "incident_status", "required": "mandatory" },
+        { "field": "location", "required": "mandatory" },
+        { "field": "category", "required": "mandatory" },
+        { "field": "severity", "required": "mandatory" },
+        { "field": "description", "required": "mandatory" },
+        { "field": "detected_at", "required": "optional" },
+        { "field": "occurred_at", "required": "optional" },
+        { "field": "third_party", "required": "optional" },
+        { "field": "business_lines", "required": "optional" },
+        { "field": "impacted_count", "required": "optional" },
+        { "field": "financial_impact_cad", "required": "optional" },
+        { "field": "root_cause", "required": "optional" },
+        { "field": "indicators_of_compromise", "required": "optional" },
+        { "field": "other_notifications", "required": "optional" }
+      ]
+    },
+    {
+      "id": "update",
+      "label": "Update",
+      "obligation_kinds": ["update"],
+      "fields": [
+        { "field": "institution_name", "required": "mandatory" },
+        { "field": "report_type", "required": "mandatory" },
+        { "field": "incident_status", "required": "mandatory" },
+        { "field": "location", "required": "mandatory" },
+        { "field": "category", "required": "mandatory" },
+        { "field": "severity", "required": "mandatory" },
+        { "field": "description", "required": "mandatory" },
+        {
+          "field": "remediation",
+          "required": "conditional",
+          "condition": "until the incident is contained or resolved"
+        },
+        { "field": "detected_at", "required": "optional" },
+        { "field": "occurred_at", "required": "optional" },
+        { "field": "third_party", "required": "optional" },
+        { "field": "business_lines", "required": "optional" },
+        { "field": "impacted_count", "required": "optional" },
+        { "field": "financial_impact_cad", "required": "optional" },
+        { "field": "root_cause", "required": "optional" },
+        { "field": "indicators_of_compromise", "required": "optional" },
+        { "field": "other_notifications", "required": "optional" }
+      ]
+    }
+  ]
+}

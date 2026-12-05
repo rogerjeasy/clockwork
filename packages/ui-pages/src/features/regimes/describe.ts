@@ -11,6 +11,7 @@ import {
   type Regime,
   type RegimeClock,
   type RegimeObligation,
+  regimeSchema,
 } from '@clockwork/shared/rules';
 import { REGIMES_COPY, SETTINGS_COPY } from '../../copy';
 
@@ -18,6 +19,19 @@ import { REGIMES_COPY, SETTINGS_COPY } from '../../copy';
 // the engine evaluates, so the library and the clocks cannot disagree.
 
 const C = REGIMES_COPY;
+
+/**
+ * The rule document the library serves as text (ADR-42), read with this
+ * version's schema; null when this version cannot read it.
+ */
+export function ruleOf(document: string): Regime | null {
+  try {
+    const parsed = regimeSchema.safeParse(JSON.parse(document));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
 
 /** One line of a predicate, indented under the group it belongs to. */
 export interface PredicateLine {
@@ -73,6 +87,8 @@ export function describePredicate(predicate: Predicate, depth = 0): PredicateLin
   }
 }
 
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
 /** A clock as one sentence: how long, from what, and when in the day. */
 export function describeClock(clock: RegimeClock, regime: Regime): string {
   const { amount, unit, calendar } = clock.duration;
@@ -94,7 +110,8 @@ function clockFrom(clock: RegimeClock, regime: Regime): string {
   if (clock.count_from === 'year_end') return C.clock.yearEnd;
   if (anchor.event === 'awareness') return C.clock.awareness;
   if (anchor.event === 'decision') {
-    return regime.trigger.event === undefined ? C.clock.decision : C.clock.event;
+    const stated = regime.trigger.event_time;
+    return stated ? C.clock.statedTime(lowerFirst(stated.label)) : C.clock.decision;
   }
   return C.clock.submission(
     regime.obligations.find((o) => o.kind === anchor.of)?.label.toLowerCase() ?? anchor.of,

@@ -36,10 +36,6 @@
   },
   "trigger": {
     "decision_kind": "classification",
-    "event": {
-      "label": "When was the payment made?",
-      "citation": "nycrr-500-17-c"
-    },
     "outcomes": [
       {
         "id": "payment_made",
@@ -58,11 +54,15 @@
           "id": "payment",
           "label": "An extortion payment was made in connection with a cybersecurity event involving the entity",
           "citation": "nycrr-500-17-c",
-          "when": { "fact": "incident.extortionPaymentMade", "op": "eq", "value": true },
+          "when": {
+            "fact": "incident.extortionPaymentMade",
+            "op": "eq",
+            "value": true
+          },
           "suggests": "payment_made"
         }
       ],
-      "reading": "Both clocks run from the payment itself, so record the time it was made, not the time you learned of it; Clockwork refuses a time in the future or before awareness. The notices are owed whatever the event's impact, even if it is not a cybersecurity incident under 500.17(a). Clockwork counts the 30 days as calendar days ending at the time of day of the payment, the earlier reading.",
+      "reading": "Both clocks run from the payment itself, so record the time it was made, not the time you learned of it; Clockwork refuses a time in the future and accepts one before the incident was opened; if the time is stated again, the clocks keep the earliest. The notices are owed whatever the event's impact, even if it is not a cybersecurity incident under 500.17(a). Clockwork counts the 30 days as calendar days ending at the time of day of the payment, the earlier reading.",
       "notes": [
         {
           "text": "A cybersecurity event is any act or attempt, successful or not, to gain unauthorised access to, disrupt or misuse an information system or the information on it.",
@@ -77,21 +77,34 @@
           "citation": "dfs-portal-payment"
         }
       ]
+    },
+    "event_time": {
+      "label": "When the extortion payment was made",
+      "help": "In your own time zone. Both notices count from the payment, not from when you record it here.",
+      "citation": "nycrr-500-17-c",
+      "owes_nothing_until_stated": true
     }
   },
   "obligations": [
     {
       "kind": "payment_notice",
       "label": "Notice of extortion payment",
-      "counterpart": { "regulator": "nydfs" },
+      "counterpart": {
+        "regulator": "nydfs"
+      },
       "owner_role": "compliance",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_payment",
           "label": "24 h from the extortion payment",
-          "anchor": { "event": "decision" },
-          "duration": { "amount": 24, "unit": "hours" },
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 24,
+            "unit": "hours"
+          },
           "citation": "nycrr-500-17-c"
         }
       ]
@@ -99,15 +112,22 @@
     {
       "kind": "payment_explanation",
       "label": "Written explanation of extortion payment",
-      "counterpart": { "regulator": "nydfs" },
+      "counterpart": {
+        "regulator": "nydfs"
+      },
       "owner_role": "compliance",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_payment",
           "label": "30 days from the extortion payment",
-          "anchor": { "event": "decision" },
-          "duration": { "amount": 30, "unit": "calendar_days" },
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 30,
+            "unit": "calendar_days"
+          },
           "citation": "nycrr-500-17-c"
         }
       ]

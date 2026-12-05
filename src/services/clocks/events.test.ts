@@ -13,8 +13,9 @@ import {
 import { US_PROFILE } from '../../testing/usProfile';
 import { createClockService } from './clockService';
 
-// A decision that records a dated event, such as an extortion payment under
-// 23 NYCRR 500.17(c) (ADR-41): the time is the person's, within bounds.
+// The NYDFS notices on the stated-event-time mechanism (ADR-41, ADR-42): an
+// extortion payment under 500.17(c), owed only once it is stated, and the
+// 500.17(a) determination, whose 72 hours run from when it was made.
 
 const ISSUE = {
   id: '10042',
@@ -24,6 +25,7 @@ const ISSUE = {
 };
 const HOLDINGS = 'northwind-holdings';
 const NOTICE = `${HOLDINGS}:us-nydfs-500-17c:payment_notice`;
+const INCIDENT_NOTICE = `${HOLDINGS}:us-nydfs-500:incident_notice`;
 
 let keys = 0;
 const key = () => `00000000-0000-4000-8000-${String((keys += 1)).padStart(12, '0')}`;
@@ -60,14 +62,14 @@ const payment = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-describe('recording a dated event (ADR-41)', () => {
+describe('stating when an NYDFS event happened (ADR-41, ADR-42)', () => {
   it('offers the event before anything is owed, asking when it happened', async () => {
     const board = await service().clocks.getBoard('INC-412', 'acc-tomasz');
     expect(board.obligations.some((o) => o.regime.id === 'us-nydfs-500-17c')).toBe(false);
     expect(board.decisionsNeeded.some((t) => t.regimeId === 'us-nydfs-500-17c')).toBe(false);
     expect(board.decidable.find((t) => t.regimeId === 'us-nydfs-500-17c')).toMatchObject({
       entityIds: [HOLDINGS],
-      event: { label: 'When was the payment made?' },
+      eventTime: { label: 'When the extortion payment was made' },
     });
   });
 
@@ -89,9 +91,10 @@ describe('recording a dated event (ADR-41)', () => {
     });
   });
 
-  it('takes the time of recording when none is stated', async () => {
-    const board = await service().clocks.recordDecision('INC-412', 'acc-tomasz', payment());
-    expect(board.obligations.find((o) => o.key === NOTICE)?.dueAt).toBe('2026-11-26T18:00:00.000Z');
+  it('needs the time the payment was made', async () => {
+    await expect(
+      service().clocks.recordDecision('INC-412', 'acc-tomasz', payment()),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 
   it('records a time a little ahead of the server clock as the server’s time (device skew)', async () => {
@@ -115,14 +118,13 @@ describe('recording a dated event (ADR-41)', () => {
     ).rejects.toBeInstanceOf(ValidationError);
   });
 
-  it('refuses a time before awareness', async () => {
-    await expect(
-      service().clocks.recordDecision(
-        'INC-412',
-        'acc-tomasz',
-        payment({ occurredAt: '2026-11-25T13:00:00.000Z' }),
-      ),
-    ).rejects.toThrow('before awareness');
+  it('accepts a payment made before the incident was opened: the deadline is only earlier', async () => {
+    const board = await service().clocks.recordDecision(
+      'INC-412',
+      'acc-tomasz',
+      payment({ occurredAt: '2026-11-25T13:00:00.000Z' }),
+    );
+    expect(board.obligations.find((o) => o.key === NOTICE)?.dueAt).toBe('2026-11-26T13:00:00.000Z');
   });
 
   it('refuses a stated time for a regime whose decision is not an event', async () => {
@@ -135,14 +137,34 @@ describe('recording a dated event (ADR-41)', () => {
     ).rejects.toBeInstanceOf(ValidationError);
   });
 
-  it('stores no time with an outcome that owes nothing', async () => {
-    const { clocks, incidents } = service();
-    await clocks.recordDecision(
-      'INC-412',
-      'acc-tomasz',
-      payment({ outcome: 'recorded_in_error', occurredAt: '2026-11-25T16:30:00.000Z' }),
-    );
-    const change = incidents.applied.at(-1)?.change;
-    expect(change?.kind === 'decision' && change.decision.occurredAt).toBe(undefined);
+  it('takes no time with an outcome that owes nothing', async () => {
+    const { clocks } = service();
+    await expect(
+      clocks.recordDecision(
+        'INC-412',
+        'acc-tomasz',
+        payment({ outcome: 'recorded_in_error', occurredAt: '2026-11-25T16:30:00.000Z' }),
+      ),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      clocks.recordDecision('INC-412', 'acc-tomasz', payment({ outcome: 'recorded_in_error' })),
+    ).resolves.toBeDefined();
+  });
+
+  it('runs the 500.17(a) notice 72 hours from the determination, not from its recording', async () => {
+    const board = await service().clocks.recordDecision('INC-412', 'acc-tomasz', {
+      regimeId: 'us-nydfs-500',
+      outcome: 'cybersecurity_incident',
+      entityIds: [HOLDINGS],
+      rationale: 'Unauthorised access to a privileged account',
+      occurredAt: '2026-11-25T15:10:00.000Z',
+      idempotencyKey: key(),
+    });
+    const notice = board.obligations.find((o) => o.key === INCIDENT_NOTICE);
+    expect(notice?.dueAt).toBe('2026-11-28T15:10:00.000Z');
+    expect(notice?.decision).toMatchObject({
+      decidedAt: '2026-11-25T18:00:00.000Z',
+      occurredAt: '2026-11-25T15:10:00.000Z',
+    });
   });
 });

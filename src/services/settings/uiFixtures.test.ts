@@ -272,6 +272,8 @@ async function generate() {
         nydfsPayment: await library(US_PROFILE).get('us-nydfs-500-17c'),
         hipaa: await library(US_PROFILE).get('us-hipaa'),
         circia: await library(US_PROFILE).get('us-circia'),
+        soci: await demo.get('au-soci'),
+        ransomware: await demo.get('au-ransomware'),
       };
     })(),
     catalogue: await (async () => {

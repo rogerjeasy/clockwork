@@ -91,6 +91,21 @@ describe('parseRegime', () => {
     expect(issuesOf(regime)).toContain('Unknown citation "art5-4"');
   });
 
+  it('accepts a trigger that asks when the decided event happened (ADR-42)', () => {
+    const regime = dora();
+    regime.trigger.event_time = {
+      label: 'When the payment was made, or when you became aware it was made',
+      citation: 'art19',
+    };
+    expect(issuesOf(regime)).toEqual([]);
+  });
+
+  it('rejects an event time that cites an unknown citation', () => {
+    const regime = dora();
+    regime.trigger.event_time = { label: 'When it happened', citation: 's27' };
+    expect(issuesOf(regime)).toContain('Unknown citation "s27"');
+  });
+
   it('rejects a dependency on an obligation kind the regime does not define', () => {
     const regime = dora();
     const clock = regime.obligations[1]?.clocks[0];
@@ -236,16 +251,14 @@ describe('parseRegime: US regime features (ADR-41)', () => {
     expect(issuesOf(regime)).toEqual([]);
   });
 
-  it('accepts a trigger that records a dated event, such as an extortion payment', () => {
+  it('accepts an event time that owes nothing until it is stated, such as an extortion payment (ADR-41)', () => {
     const regime = dora();
-    regime.trigger.event = { label: 'When was the payment made?', citation: 'art19' };
+    regime.trigger.event_time = {
+      label: 'When was the payment made?',
+      citation: 'art19',
+      owes_nothing_until_stated: true,
+    };
     expect(issuesOf(regime)).toEqual([]);
-  });
-
-  it('rejects an event trigger citing an unknown citation', () => {
-    const regime = dora();
-    regime.trigger.event = { label: 'When was the payment made?', citation: 'nowhere' };
-    expect(issuesOf(regime)).toContain('Unknown citation "nowhere"');
   });
 
   it('accepts a regime awaiting its rule-making, with no obligations', () => {

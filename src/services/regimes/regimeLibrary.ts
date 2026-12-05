@@ -13,7 +13,7 @@ export interface RegimeLibraryDeps {
 
 export interface RegimeLibrary {
   list(): Promise<OutputOf<'v1.regimes.list'>>;
-  get(id: string): Promise<OutputOf<'v1.regimes.get'>>;
+  get(id: string): Promise<OutputOf<'v2.regimes.get'>>;
 }
 
 /**
@@ -69,7 +69,7 @@ export function createRegimeLibrary(deps: RegimeLibraryDeps): RegimeLibrary {
       const regime = deps.regimes.find((candidate) => candidate.id === id);
       if (!regime) throw new NotFoundError('This version of Clockwork does not ship that regime.');
       const { profile, now, base } = await context();
-      return { ...base, regime, here: here(regime, profile, now) };
+      return { ...base, document: JSON.stringify(regime), here: here(regime, profile, now) };
     },
   };
 }

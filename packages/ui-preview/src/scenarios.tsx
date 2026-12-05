@@ -94,19 +94,22 @@ const settings = (
 const regimeLibrary = (list = SETTINGS.regimes.list): ScenarioSetup =>
   settings('regimes', {
     'v1.regimes.list': ok(list),
-    'v1.regimes.get': (payload: unknown) => {
+    'v2.regimes.get': (payload: unknown) => {
       const { id } = payload as { id: string };
-      const details = [
-        SETTINGS.regimes.dora,
-        SETTINGS.regimes.gdpr,
-        SETTINGS.regimes.sec,
-        SETTINGS.regimes.fca,
-        SETTINGS.regimes.nydfs,
-        SETTINGS.regimes.nydfsPayment,
-        SETTINGS.regimes.hipaa,
-        SETTINGS.regimes.circia,
-      ];
-      return { ok: true, data: details.find((d) => d.regime.id === id) ?? SETTINGS.regimes.dora };
+      const details: Record<string, typeof SETTINGS.regimes.dora> = {
+        'eu-dora': SETTINGS.regimes.dora,
+        'eu-gdpr': SETTINGS.regimes.gdpr,
+        'us-sec-8k': SETTINGS.regimes.sec,
+        'uk-fca-pra': SETTINGS.regimes.fca,
+        'au-soci': SETTINGS.regimes.soci,
+        'au-ransomware': SETTINGS.regimes.ransomware,
+        // US regimes (ADR-41).
+        'us-nydfs-500': SETTINGS.regimes.nydfs,
+        'us-nydfs-500-17c': SETTINGS.regimes.nydfsPayment,
+        'us-hipaa': SETTINGS.regimes.hipaa,
+        'us-circia': SETTINGS.regimes.circia,
+      };
+      return { ok: true, data: details[id] ?? SETTINGS.regimes.dora };
     },
   });
 
@@ -233,6 +236,8 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-missed-downgraded': panel(BOARDS.missedThenDowngraded),
   'panel-names-unavailable': panel(BOARDS.namesUnavailable),
   'panel-no-regimes': panel(BOARDS.noRegimes),
+  'panel-international': panel(BOARDS.international),
+  'panel-ransom-paid': panel(BOARDS.ransomPaid),
   'panel-setup': panel(BOARDS.missingProfile),
   'panel-loading': panel(BOARDS.fresh, { delayMs: Infinity }),
   'impact-demo': impact(IMPACTS.demo),
@@ -261,6 +266,11 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     },
     { classify: CLASSIFY.major },
   ),
+  'dialog-decision-event-time': dialog(BOARDS.international, {
+    kind: 'decision',
+    regimeId: 'au-ransomware',
+    outcome: 'payment_made',
+  }),
   'drafts-list': draftsTab(null),
   'drafts-fresh': draftsTab(DRAFTS.fresh),
   'drafts-saved': draftsTab(DRAFTS.saved),
@@ -430,6 +440,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'regimes-dora': regimeLibrary(),
   'regimes-json': regimeLibrary(),
   'regimes-upcoming': regimeLibrary(),
+  'regimes-ransomware': regimeLibrary(),
   'regimes-none': settings('regimes', { 'v1.regimes.list': ok(SETTINGS.regimes.none) }),
   // US regimes (ADR-41).
   'regimes-us': regimeLibrary(SETTINGS.regimes.us),

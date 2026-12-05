@@ -6,6 +6,7 @@ import {
   NOTICE_FORMATS,
   roleSchema,
   submissionChannelSchema,
+  utcInstantSchema,
 } from '@clockwork/shared';
 import { z } from 'zod';
 
@@ -39,8 +40,12 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       kind: decisionKindSchema,
       outcome: text,
       decidedAt: text,
+      /**
+       * The event time a decision states (ADR-42); absent on every other
+       * decision. It anchors legal clocks, so it is read as an instant.
+       */
+      occurredAt: utcInstantSchema.optional(),
       decidedBy: text,
-      occurredAt: text.optional(),
       basis: z
         .object({
           factsHash: text,

@@ -55,6 +55,10 @@ export const BOARDS = {
   us: parse(raw.us),
   /** NYDFS and HIPAA decided; an extortion payment made at 11:30 New York time, recorded later. */
   usPayment: parse(raw.usPayment),
+  /** Seven entities under the UK, Canadian, Singaporean, Indian and Australian regimes, 30 minutes after awareness (ADR-42). */
+  international: parse(raw.international),
+  /** A ransomware payment stated at 23:00 UTC on 18 Nov and recorded on the 20th: its 72 hours run from the payment. */
+  ransomPaid: parse(raw.ransomPaid),
 } as const;
 
 // Impact views produced by the real resolver (src/services/impact/uiFixtures.test.ts).
@@ -93,6 +97,8 @@ export const CLASSIFY = {
   readOnly: parseClassify(rawClassify.readOnly),
   /** A site with no entity profile. */
   noProfile: parseClassify(rawClassify.noProfile),
+  /** The international profile (ADR-42): a ransomware payment report counts from the time stated. */
+  international: parseClassify(rawClassify.international),
 } as const;
 
 // Walls produced by the real service (src/services/wall/uiFixtures.test.ts).
@@ -196,24 +202,28 @@ export const SETTINGS = {
     /** The same before the site has an entity profile. */
     none: output('v1.regimes.list', rawSettings.regimes.none),
     /** DORA: a checklist, a backstop, notices that wait on each other, closed-day relief. */
-    dora: output('v1.regimes.get', rawSettings.regimes.dora),
+    dora: output('v2.regimes.get', rawSettings.regimes.dora),
     /** GDPR: a judgement checklist and a notice to a party, the data subjects. */
-    gdpr: output('v1.regimes.get', rawSettings.regimes.gdpr),
+    gdpr: output('v2.regimes.get', rawSettings.regimes.gdpr),
     /** SEC: business days, a time of day, the parent entity. */
-    sec: output('v1.regimes.get', rawSettings.regimes.sec),
+    sec: output('v2.regimes.get', rawSettings.regimes.sec),
     /** UK FCA/PRA: not yet in force, nothing modelled. */
-    fca: output('v1.regimes.get', rawSettings.regimes.fca),
     // US regimes (ADR-41), for a profile whose US parent they cover.
     /** Every regime, with NYDFS, HIPAA and CIRCIA covering Northwind Holdings. */
     us: output('v1.regimes.list', rawSettings.regimes.us),
     /** NYDFS 500.17(a): a checklist any one limb meets, 72 hours from the determination. */
-    nydfs: output('v1.regimes.get', rawSettings.regimes.nydfs),
+    nydfs: output('v2.regimes.get', rawSettings.regimes.nydfs),
     /** NYDFS 500.17(c): a dated event, the extortion payment, and two notices from it. */
-    nydfsPayment: output('v1.regimes.get', rawSettings.regimes.nydfsPayment),
+    nydfsPayment: output('v2.regimes.get', rawSettings.regimes.nydfsPayment),
     /** HIPAA: notices scoped by role, an annual log counted from the year end, pauses. */
-    hipaa: output('v1.regimes.get', rawSettings.regimes.hipaa),
+    hipaa: output('v2.regimes.get', rawSettings.regimes.hipaa),
     /** CIRCIA: awaiting its final rule, starting no clocks. */
-    circia: output('v1.regimes.get', rawSettings.regimes.circia),
+    circia: output('v2.regimes.get', rawSettings.regimes.circia),
+    fca: output('v2.regimes.get', rawSettings.regimes.fca),
+    /** Australia SOCI (ADR-42): three outcomes, a judgement checklist that suggests one. */
+    soci: output('v2.regimes.get', rawSettings.regimes.soci),
+    /** Australian ransomware payment report (ADR-42): clocks from a time the decision states. */
+    ransomware: output('v2.regimes.get', rawSettings.regimes.ransomware),
   },
   catalogue: {
     /** The Northwind catalogue, from before the change history, seen by an Account Owner. */

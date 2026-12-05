@@ -59,30 +59,51 @@
           "id": "other_body_notice",
           "label": "Impacts the entity and requires it to notify a government body, self-regulatory agency or other supervisory body",
           "citation": "nycrr-500-1-g",
-          "when": { "fact": "incident.otherBodyNoticeRequired", "op": "eq", "value": true }
+          "when": {
+            "fact": "incident.otherBodyNoticeRequired",
+            "op": "eq",
+            "value": true
+          }
         },
         {
           "id": "material_harm",
           "label": "Reasonable likelihood of materially harming a material part of normal operations",
           "citation": "nycrr-500-1-g",
-          "when": { "fact": "incident.materialOperationalHarmLikely", "op": "eq", "value": true }
+          "when": {
+            "fact": "incident.materialOperationalHarmLikely",
+            "op": "eq",
+            "value": true
+          }
         },
         {
           "id": "ransomware",
           "label": "Ransomware deployed within a material part of the information systems",
           "citation": "nycrr-500-1-g",
-          "when": { "fact": "incident.ransomwareDeployed", "op": "eq", "value": true }
+          "when": {
+            "fact": "incident.ransomwareDeployed",
+            "op": "eq",
+            "value": true
+          }
         }
       ],
       "rule": {
         "any": [
-          { "test": "other_body_notice" },
-          { "test": "material_harm" },
-          { "test": "ransomware" }
+          {
+            "test": "other_body_notice"
+          },
+          {
+            "test": "material_harm"
+          },
+          {
+            "test": "ransomware"
+          }
         ]
       },
-      "verdict": { "met": "cybersecurity_incident", "not_met": "not_cybersecurity_incident" },
-      "reading": "A cybersecurity event at the entity, an affiliate or a third-party service provider is a cybersecurity incident when any one test holds. The 72 hours run from the determination recorded here, not from awareness: record it as soon as it is made. Clockwork reads \"requires the covered entity to notify\" as including a notice another regime in this incident already requires, such as DORA, GDPR or SEC Item 1.05.",
+      "verdict": {
+        "met": "cybersecurity_incident",
+        "not_met": "not_cybersecurity_incident"
+      },
+      "reading": "A cybersecurity event at the entity, an affiliate or a third-party service provider is a cybersecurity incident when any one test holds. The 72 hours run from the determination, not from awareness or from when it is recorded, so the decision states when it was made. If a later decision restores the incident after a \"not an incident\", the clocks keep the earliest determination stated, which is never later than the law's. Clockwork reads \"requires the covered entity to notify\" as including a notice another regime in this incident already requires, such as DORA, GDPR or SEC Item 1.05.",
       "notes": [
         {
           "text": "Notify as promptly as possible, and in no event later than 72 hours after the determination. Afterwards, promptly give the superintendent any information requested and update it with material changes or new information.",
@@ -97,21 +118,33 @@
           "citation": "dfs-portal"
         }
       ]
+    },
+    "event_time": {
+      "label": "When you determined that a cybersecurity incident had occurred",
+      "help": "The 72 hours run from the determination (500.17(a)(1)), not from when you record it here. If it was made earlier, enter that time.",
+      "citation": "nycrr-500-17-a"
     }
   },
   "obligations": [
     {
       "kind": "incident_notice",
       "label": "Notice of cybersecurity incident",
-      "counterpart": { "regulator": "nydfs" },
+      "counterpart": {
+        "regulator": "nydfs"
+      },
       "owner_role": "compliance",
       "approvals": ["legal"],
       "clocks": [
         {
           "id": "from_determination",
           "label": "72 h from determining a cybersecurity incident occurred",
-          "anchor": { "event": "decision" },
-          "duration": { "amount": 72, "unit": "hours" },
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 72,
+            "unit": "hours"
+          },
           "citation": "nycrr-500-17-a"
         }
       ]

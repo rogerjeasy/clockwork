@@ -40,17 +40,6 @@ describe('resolveDecision', () => {
     });
   });
 
-  it('anchors a dated event on the time stated, not the time it was recorded (ADR-41)', () => {
-    const paid = decision('d1', 'major', '2026-11-14T05:00:00.000Z', {
-      occurredAt: '2026-11-14T02:30:00.000Z',
-    });
-    expect(resolve([paid])).toEqual({
-      status: 'required',
-      decision: paid,
-      anchorAt: '2026-11-14T02:30:00.000Z',
-    });
-  });
-
   it('keeps the first anchor when the same outcome is confirmed again', () => {
     const first = decision('d1', 'major', '2026-11-14T01:44:00.000Z');
     const again = decision('d2', 'major', '2026-11-14T03:00:00.000Z');
@@ -96,5 +85,61 @@ describe('resolveDecision', () => {
       anchorAt: '2026-11-14T03:00:00.000Z',
     });
     expect(gdpr(['high_risk'])).toMatchObject({ anchorAt: '2026-11-14T08:00:00.000Z' });
+  });
+
+  it('anchors on the time the decision states the event happened, when it states one', () => {
+    // Cyber Security Act 2024 (Cth) s.27(1): 72 hours from making the ransomware
+    // payment, which is recorded in Clockwork after it was made.
+    const paid = decision('d1', 'payment_made', '2026-11-14T09:00:00.000Z', {
+      occurredAt: '2026-11-13T22:30:00.000Z',
+    });
+    expect(resolve([paid], ['payment_made'])).toEqual({
+      status: 'required',
+      decision: paid,
+      anchorAt: '2026-11-13T22:30:00.000Z',
+      statedAt: '2026-11-13T22:30:00.000Z',
+    });
+  });
+
+  it('moves the anchor to an earlier time a later decision states: a correction', () => {
+    const first = decision('d1', 'payment_made', '2026-11-14T09:00:00.000Z', {
+      occurredAt: '2026-11-13T23:00:00.000Z',
+    });
+    const corrected = decision('d2', 'payment_made', '2026-11-14T11:00:00.000Z', {
+      occurredAt: '2026-11-13T10:00:00.000Z',
+    });
+    expect(resolve([first, corrected], ['payment_made'])).toEqual({
+      status: 'required',
+      decision: corrected,
+      anchorAt: '2026-11-13T10:00:00.000Z',
+      statedAt: '2026-11-13T10:00:00.000Z',
+    });
+  });
+
+  it('keeps the earliest stated time across a "no payment" in between: a payment cannot un-happen', () => {
+    const paid = decision('d1', 'payment_made', '2026-11-14T09:00:00.000Z', {
+      occurredAt: '2026-11-14T08:00:00.000Z',
+    });
+    const retracted = decision('d2', 'no_payment', '2026-11-14T10:00:00.000Z');
+    const paidAgain = decision('d3', 'payment_made', '2026-11-17T07:00:00.000Z', {
+      occurredAt: '2026-11-17T06:00:00.000Z',
+    });
+    expect(resolve([paid, retracted, paidAgain], ['payment_made'])).toMatchObject({
+      decision: paidAgain,
+      anchorAt: '2026-11-14T08:00:00.000Z',
+      statedAt: '2026-11-14T08:00:00.000Z',
+    });
+  });
+
+  it('keeps the first stated time when the same outcome is confirmed again', () => {
+    const first = decision('d1', 'payment_made', '2026-11-14T09:00:00.000Z', {
+      occurredAt: '2026-11-13T22:30:00.000Z',
+    });
+    const again = decision('d2', 'payment_made', '2026-11-14T10:00:00.000Z', {
+      occurredAt: '2026-11-14T08:00:00.000Z',
+    });
+    expect(resolve([first, again], ['payment_made'])).toMatchObject({
+      anchorAt: '2026-11-13T22:30:00.000Z',
+    });
   });
 });

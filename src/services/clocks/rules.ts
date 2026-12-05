@@ -20,6 +20,7 @@ import {
 } from '../../platform/errors';
 import type { DecisionGrounds } from '../classify/classifyService';
 import type { Context } from './clockService';
+import { statedEventTime } from './eventTime';
 
 // The rules a legal action must satisfy, checked against the incident as
 // loaded; the append then lands right after that state or is re-validated.
@@ -71,34 +72,6 @@ export function runningObligation(
   return { ...found, dueAt: found.dueAt };
 }
 
-/**
- * When a recorded event happened (ADR-41), as the person states it: never in
- * the future beyond device skew (a little ahead is taken as now, as for a
- * submission, ADR-22) and never before awareness. Undefined for a regime whose
- * decision is not an event, and for an outcome that owes nothing.
- */
-function eventTime(
-  context: Context,
-  regime: Context['regimes'][number],
-  input: InputOf<'v1.decisions.record'>,
-): string | undefined {
-  if (!regime.trigger.event) {
-    if (input.occurredAt !== undefined) {
-      throw new ValidationError(`${regime.short_name} decisions do not take a time.`);
-    }
-    return undefined;
-  }
-  const notifiable = regime.trigger.outcomes.find((o) => o.id === input.outcome)?.notifiable;
-  if (!notifiable) return undefined;
-  const stated = toEpochMs(input.occurredAt ?? context.now);
-  const now = toEpochMs(context.now);
-  if (stated > now + SUBMISSION_SKEW_MS) throw new ValidationError('That time is in the future.');
-  if (stated < toEpochMs(context.issue.createdAt)) {
-    throw new ValidationError('That time is before awareness of this incident.');
-  }
-  return fromEpochMs(Math.min(stated, now));
-}
-
 export function decisionChange(
   context: Context,
   accountId: string,
@@ -130,7 +103,7 @@ export function decisionChange(
   if (input.factsHash !== undefined && input.factsHash !== grounds.factsHash) {
     throw new RuleError(FACTS_CHANGED);
   }
-  const occurredAt = eventTime(context, regime, input);
+  const occurredAt = statedEventTime(regime, input, { now: context.now });
   return {
     kind: 'decision',
     decision: {
@@ -140,8 +113,8 @@ export function decisionChange(
       kind: regime.trigger.decision_kind,
       outcome: input.outcome,
       decidedAt: context.now,
-      decidedBy: accountId,
       ...(occurredAt !== undefined && { occurredAt }),
+      decidedBy: accountId,
       ...(grounds.record && {
         basis: { ...grounds.record, reviewed: input.factsHash !== undefined },
       }),

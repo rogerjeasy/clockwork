@@ -69,7 +69,8 @@ describe('RegimeLibrary for a regime awaiting its rule-making (ADR-41)', () => {
 describe('RegimeLibrary.get (F1.3 L2, L4)', () => {
   it('answers one regime’s rule document and what it does here', async () => {
     const view = await library().get('eu-gdpr');
-    expect(view.regime.id).toBe('eu-gdpr');
+    // The document as text, exactly the rule the engine evaluates (ADR-42).
+    expect(JSON.parse(view.document)).toEqual(BUILTIN_REGIMES.find((r) => r.id === 'eu-gdpr'));
     expect(view.here.appliesTo).toEqual(['northwind-payments', 'northwind-digital']);
   });
 

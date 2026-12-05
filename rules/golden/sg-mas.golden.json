@@ -1,0 +1,59 @@
+{
+  "regime": "sg-mas",
+  "profile": "international",
+  "entity": "lion-bank",
+  "cases": [
+    {
+      "name": "From discovery: 1 h notification, 24 h initial report, 14-day report keeping the local time",
+      "awarenessAt": "2026-11-16T01:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T01:30:00.000Z",
+      "expect": {
+        "notification": { "state": "needs_decision", "dueAt": "2026-11-16T02:00:00.000Z" },
+        "initial_report": { "state": "needs_decision", "dueAt": "2026-11-17T01:00:00.000Z" },
+        "rca_report": { "state": "needs_decision", "dueAt": "2026-11-30T01:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Discovered just after midnight in Singapore: the 14 days cross the end of January",
+      "awarenessAt": "2026-01-20T16:30:00.000Z",
+      "decisions": [{ "outcome": "relevant", "decidedAt": "2026-01-20T17:00:00.000Z" }],
+      "now": "2026-01-20T18:00:00.000Z",
+      "expect": {
+        "notification": { "state": "overdue", "dueAt": "2026-01-20T17:30:00.000Z" },
+        "initial_report": { "state": "running", "dueAt": "2026-01-21T16:30:00.000Z" },
+        "rca_report": { "state": "running", "dueAt": "2026-02-03T16:30:00.000Z" }
+      }
+    },
+    {
+      "name": "Lunar New Year public holidays do not stop the 14 days",
+      "awarenessAt": "2026-02-16T10:00:00.000Z",
+      "decisions": [{ "outcome": "relevant", "decidedAt": "2026-02-16T10:20:00.000Z" }],
+      "submissions": [
+        { "kind": "notification", "submittedAt": "2026-02-16T10:40:00.000Z" },
+        { "kind": "initial_report", "submittedAt": "2026-02-17T02:00:00.000Z" }
+      ],
+      "now": "2026-02-18T00:00:00.000Z",
+      "expect": {
+        "notification": { "state": "submitted" },
+        "initial_report": { "state": "submitted" },
+        "rca_report": {
+          "state": "running",
+          "dueAt": "2026-03-02T10:00:00.000Z",
+          "reliefUntil": null
+        }
+      }
+    },
+    {
+      "name": "Not a relevant incident: nothing is owed",
+      "awarenessAt": "2026-11-16T01:00:00.000Z",
+      "decisions": [{ "outcome": "not_relevant", "decidedAt": "2026-11-16T01:20:00.000Z" }],
+      "now": "2026-11-16T01:30:00.000Z",
+      "expect": {
+        "notification": { "state": "not_required" },
+        "initial_report": { "state": "not_required" },
+        "rca_report": { "state": "not_required" }
+      }
+    }
+  ]
+}

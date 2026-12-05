@@ -13,6 +13,22 @@
       }
     },
     {
+      "name": "Determined on Friday evening, recorded on Monday morning: the 72 hours run from the determination stated, with 8.5 hours left",
+      "sectorTags": ["nydfs_covered_entity"],
+      "awarenessAt": "2026-11-20T14:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "cybersecurity_incident",
+          "decidedAt": "2026-11-23T14:30:00.000Z",
+          "occurredAt": "2026-11-20T23:00:00.000Z"
+        }
+      ],
+      "now": "2026-11-23T14:30:00.000Z",
+      "expect": {
+        "incident_notice": { "state": "due_soon", "dueAt": "2026-11-23T23:00:00.000Z" }
+      }
+    },
+    {
       "name": "Determined on a Friday: 72 elapsed hours, weekends included",
       "sectorTags": ["nydfs_covered_entity"],
       "awarenessAt": "2026-11-20T14:00:00.000Z",

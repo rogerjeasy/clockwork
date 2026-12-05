@@ -98,11 +98,24 @@ const triggerSchema = z.strictObject({
   /** The classification checklist (F2): the law's tests and how they combine. */
   checklist: checklistSchema.optional(),
   /**
-   * The decision records an event the person dates, such as an extortion
-   * payment (ADR-41): clocks anchored on the decision count from the time
-   * stated, and nothing is owed, or asked, until one is recorded.
+   * The decision records an event the law counts from, such as a ransomware
+   * payment (ADR-42): the person states when it happened, and clocks anchored
+   * on the decision run from that time, not from the time of recording.
    */
-  event: z.strictObject({ label: z.string().min(1).max(200), citation: slug }).optional(),
+  event_time: z
+    .strictObject({
+      /** The question the person answers, in the law's words. */
+      label: z.string().min(1).max(200),
+      help: z.string().min(1).max(500).optional(),
+      citation: slug,
+      /**
+       * The event may never happen, such as an extortion payment (ADR-41):
+       * until a decision states it for an entity, the regime owes and asks
+       * nothing there, though the event can still be recorded.
+       */
+      owes_nothing_until_stated: z.literal(true).optional(),
+    })
+    .optional(),
 });
 
 /** Fractions of a clock's duration at which owners are chased by default (PRODUCT.md F4). */
@@ -203,9 +216,10 @@ function crossCheck(regime: Shape, ctx: z.RefinementCtx): void {
   }
   for (const kind of duplicates(kinds)) issue(`Duplicate obligation kind "${kind}"`);
   for (const id of duplicates(citationIds)) issue(`Duplicate citation "${id}"`);
-  const noted = [regime.pending?.citation, regime.trigger.event?.citation];
-  for (const id of noted)
-    if (id !== undefined && !citations.has(id)) issue(`Unknown citation "${id}"`);
+  const pendingCitation = regime.pending?.citation;
+  if (pendingCitation !== undefined && !citations.has(pendingCitation)) {
+    issue(`Unknown citation "${pendingCitation}"`);
+  }
   if (regime.pending && regime.obligations.length > 0) {
     issue('A regime awaiting its rule-making has no obligations');
   }
@@ -224,6 +238,10 @@ function crossCheck(regime: Shape, ctx: z.RefinementCtx): void {
       issue(`Duplicate clock "${id}" in "${obligation.kind}"`);
     }
     for (const clock of obligation.clocks) checkClock(clock, kinds, citations, issue);
+  }
+  const eventTime = regime.trigger.event_time;
+  if (eventTime && !citations.has(eventTime.citation)) {
+    issue(`Unknown citation "${eventTime.citation}"`);
   }
   if (regime.trigger.checklist) {
     checkChecklist(regime.trigger.checklist, citations, outcomes, issue);

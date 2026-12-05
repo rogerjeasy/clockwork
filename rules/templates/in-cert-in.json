@@ -1,0 +1,196 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "in-cert-in",
+  "version": "2026.12",
+  "name": "CERT-In incident report",
+  "citations": [
+    {
+      "id": "form",
+      "ref": "CERT-In Incident Reporting Form (optional; the same information may be given in the message itself)",
+      "url": "https://www.cert-in.org.in/PDF/certinirform.pdf"
+    },
+    {
+      "id": "annex-1",
+      "ref": "CERT-In Directions of 28 Apr 2022, Annexure I",
+      "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+    }
+  ],
+  "fields": [
+    {
+      "id": "reporter",
+      "label": "Reporter's name and role or title",
+      "description": "Name and role or title of the person reporting.",
+      "citation": "form",
+      "type": "text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "organisation",
+      "label": "Organisation name",
+      "description": "The reporting organisation.",
+      "citation": "form",
+      "type": "text",
+      "fill": { "kind": "source", "source": "entity.name" }
+    },
+    {
+      "id": "contact",
+      "label": "Contact number, email and address",
+      "description": "Contact number, email address and postal address of the reporter.",
+      "citation": "form",
+      "type": "long_text",
+      "contact": true,
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "affected_entity",
+      "label": "Affected entity",
+      "description": "The affected entity, if not the same as the reporting entity.",
+      "citation": "form",
+      "type": "text",
+      "fill": { "kind": "person", "look_at": [] }
+    },
+    {
+      "id": "incident_types",
+      "label": "Incident type",
+      "description": "The types of cyber security incident, as Annexure I lists them.",
+      "citation": "annex-1",
+      "type": "multi_choice",
+      "choices": [
+        {
+          "code": "scanning",
+          "label": "Targeted scanning or probing of critical networks or systems"
+        },
+        { "code": "critical_compromise", "label": "Compromise of critical systems or information" },
+        { "code": "unauthorised_access", "label": "Unauthorised access of IT systems or data" },
+        {
+          "code": "defacement",
+          "label": "Website defacement, or intrusion and unauthorised changes"
+        },
+        {
+          "code": "malicious_code",
+          "label": "Malicious code attacks, including ransomware and cryptominers"
+        },
+        { "code": "server_attack", "label": "Attack on servers or network devices" },
+        { "code": "identity_theft", "label": "Identity theft, spoofing or phishing" },
+        { "code": "dos", "label": "Denial of service (DoS or DDoS)" },
+        {
+          "code": "critical_infrastructure",
+          "label": "Attack on critical infrastructure, SCADA, OT systems or wireless networks"
+        },
+        {
+          "code": "application_attack",
+          "label": "Attack on applications such as e-governance or e-commerce"
+        },
+        { "code": "data_breach", "label": "Data breach" },
+        { "code": "data_leak", "label": "Data leak" },
+        { "code": "iot", "label": "Attack on IoT devices and associated systems" },
+        {
+          "code": "digital_payments",
+          "label": "Attack or incident affecting digital payment systems"
+        },
+        { "code": "malicious_apps", "label": "Attack through malicious mobile apps" },
+        { "code": "fake_apps", "label": "Fake mobile apps" },
+        { "code": "social_media", "label": "Unauthorised access to social media accounts" },
+        { "code": "cloud", "label": "Attack or suspicious activity affecting cloud computing" },
+        {
+          "code": "emerging_tech",
+          "label": "Attack affecting big data, blockchain, virtual assets, robotics, 3D printing or drones"
+        },
+        {
+          "code": "ai_ml",
+          "label": "Attack affecting artificial intelligence or machine learning systems"
+        }
+      ],
+      "fill": {
+        "kind": "mapped",
+        "source": "fact.incident.certInIncidentTypes",
+        "map": {
+          "scanning": "scanning",
+          "critical_compromise": "critical_compromise",
+          "unauthorised_access": "unauthorised_access",
+          "defacement": "defacement",
+          "malicious_code": "malicious_code",
+          "server_attack": "server_attack",
+          "identity_theft": "identity_theft",
+          "dos": "dos",
+          "critical_infrastructure": "critical_infrastructure",
+          "application_attack": "application_attack",
+          "data_breach": "data_breach",
+          "data_leak": "data_leak",
+          "iot": "iot",
+          "digital_payments": "digital_payments",
+          "malicious_apps": "malicious_apps",
+          "fake_apps": "fake_apps",
+          "social_media": "social_media",
+          "cloud": "cloud",
+          "emerging_tech": "emerging_tech",
+          "ai_ml": "ai_ml"
+        }
+      }
+    },
+    {
+      "id": "critical_system",
+      "label": "Is the affected system or network critical to the organisation's mission?",
+      "description": "Whether the affected system or network is critical to the organisation's mission, with brief details.",
+      "citation": "form",
+      "type": "text",
+      "fill": { "kind": "person", "look_at": ["impact.criticalServices"] }
+    },
+    {
+      "id": "affected_system",
+      "label": "Basic information of the affected system",
+      "description": "Information that is readily available: domain or URL, IP address, operating system, make, model or cloud details, affected application, location (city, region and country), network and name of the ISP.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["impact.services", "impact.countries"] }
+    },
+    {
+      "id": "description",
+      "label": "Brief description of the incident",
+      "description": "A brief description of the incident.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": { "kind": "person", "look_at": ["incident.summary"] }
+    },
+    {
+      "id": "occurred_at",
+      "label": "Occurrence date and time",
+      "description": "When the incident occurred.",
+      "citation": "form",
+      "type": "datetime",
+      "fill": { "kind": "person", "look_at": ["incident.awarenessAt"] }
+    },
+    {
+      "id": "detected_at",
+      "label": "Detection date and time",
+      "description": "When the incident was detected.",
+      "citation": "form",
+      "type": "datetime",
+      "fill": { "kind": "source", "source": "incident.awarenessAt" }
+    }
+  ],
+  "reports": [
+    {
+      "id": "report",
+      "label": "Incident report",
+      "obligation_kinds": ["report"],
+      "fields": [
+        { "field": "reporter", "required": "mandatory" },
+        { "field": "organisation", "required": "mandatory" },
+        { "field": "contact", "required": "mandatory" },
+        {
+          "field": "affected_entity",
+          "required": "conditional",
+          "condition": "if not the same as the reporting entity"
+        },
+        { "field": "incident_types", "required": "mandatory" },
+        { "field": "critical_system", "required": "optional" },
+        { "field": "affected_system", "required": "optional" },
+        { "field": "description", "required": "mandatory" },
+        { "field": "occurred_at", "required": "optional" },
+        { "field": "detected_at", "required": "mandatory" }
+      ]
+    }
+  ]
+}

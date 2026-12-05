@@ -109,12 +109,12 @@ export const PANEL_COPY = {
       recordedAt: 'Recorded at',
       actingAs: (role: string) => `You, as ${role}`,
       confirm: 'Record decision',
-      /** A decision that records a dated event, such as an extortion payment (ADR-41). */
-      happenedAt: 'Happened at',
-      eventHelp:
-        'In your own time zone. The clocks count from this time, not from when you record it.',
+      eventTime: 'Clocks run from',
       eventFuture: 'This time is in the future. Enter when it happened.',
-      eventEarly: 'This time is before awareness of the incident. Check the date.',
+      eventBeforeLogged:
+        'This is before the incident was logged in Jira. If that is when it happened, keep it: the clocks run from this time, so the deadline is earlier.',
+      eventLater: (at: string) =>
+        `The clocks already run from ${at}, the earliest time stated. A later time is recorded but does not move them; only an earlier one does.`,
     },
     extend: {
       title: 'Record an extension',

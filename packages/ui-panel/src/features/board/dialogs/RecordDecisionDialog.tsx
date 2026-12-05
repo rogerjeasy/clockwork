@@ -4,13 +4,15 @@ import { Stack } from '@atlaskit/primitives/compiled';
 import { RadioGroup } from '@atlaskit/radio';
 import TextArea from '@atlaskit/textarea';
 import type { Board, ClassifyView } from '@clockwork/shared';
+import { SUBMISSION_SKEW_MS } from '@clockwork/shared/clock';
 import { formatDual } from '@clockwork/shared/time';
-import { useMutation } from '@clockwork/ui-shared';
+import { useMutation, usePlatform, usePlatformContext } from '@clockwork/ui-shared';
 import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../../copy';
 import { DecisionPreview } from '../../classify/DecisionPreview';
-import { EventTimeFields, useEventTime } from './EventTimeFields';
+import { toUtc } from './DueTimeFields';
+import { EventTimeFields } from './EventTimeFields';
 
 const D = PANEL_COPY.dialog.decision;
 
@@ -28,6 +30,44 @@ export interface RecordDecisionDialogProps {
   readonly onDone: (board: Board, notice: string) => void;
 }
 
+/**
+ * What a stated event time means (ADR-42): before the incident was logged, the
+ * deadline is earlier than the incident suggests; after a time already stated,
+ * the clocks stay where they are, because a later statement never moves them.
+ */
+function eventNotices(
+  board: Board,
+  earliest: string | undefined,
+  occurredAt: string,
+  zone: string,
+): string[] {
+  const at = Date.parse(occurredAt);
+  return [
+    ...(at < Date.parse(board.awareness.at) ? [D.eventBeforeLogged] : []),
+    ...(earliest !== undefined && at > Date.parse(earliest)
+      ? [D.eventLater(formatDual(earliest, zone))]
+      : []),
+  ];
+}
+
+/** The earliest time already stated for the regime and the ticked entities, which their clocks run from. */
+function earliestStated(
+  board: Board,
+  regimeId: string,
+  entityIds: readonly string[],
+): string | undefined {
+  return board.obligations
+    .flatMap((obligation) =>
+      obligation.regime.id === regimeId &&
+      obligation.entityId !== null &&
+      entityIds.includes(obligation.entityId) &&
+      obligation.decision?.occurredAt !== undefined
+        ? [obligation.decision.occurredAt]
+        : [],
+    )
+    .toSorted((a, b) => Date.parse(a) - Date.parse(b))[0];
+}
+
 /** Records a classification, materiality or data-risk decision: the legal anchor of most clocks. */
 export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
   const { board } = props;
@@ -42,16 +82,32 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
   const [outcome, setOutcome] = useState(props.outcome ?? '');
   const [entityIds, setEntityIds] = useState<readonly string[]>(regime?.entityIds ?? []);
   const [rationale, setRationale] = useState('');
+  const [eventDate, setEventDate] = useState('');
+  const [eventClock, setEventClock] = useState('');
+  const { timezone: zone } = usePlatformContext();
+  const platform = usePlatform();
   // One key for this dialog: a retry after a network failure is the same request.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const { run } = useMutation('v1.decisions.record');
-  const event = useEventTime(board.awareness.at);
 
   const entityName = (id: string) => board.entities.find((entity) => entity.id === id)?.name ?? id;
   const chosen = regime?.outcomes.find((candidate) => candidate.id === outcome);
-  // A dated event (ADR-41) is asked for only with an outcome that owes something.
-  const asksTime = regime?.event !== undefined && chosen?.notifiable === true;
-  const timeOk = !asksTime || (event.at !== null && !event.future && !event.beforeAwareness);
+  // A notifiable outcome of a regime that counts from a stated event asks when it happened (ADR-42).
+  const question = chosen?.notifiable === true ? regime?.eventTime : undefined;
+  const occurredAt = question ? toUtc(eventDate, eventClock, zone) : null;
+  // The server refuses a future time with its own clock; this says why early.
+  const future =
+    occurredAt !== null && Date.parse(occurredAt) > platform.now() + SUBMISSION_SKEW_MS;
+  const eventOk = !question || (occurredAt !== null && !future);
+  const earliest = question ? earliestStated(board, regimeId, entityIds) : undefined;
+  const notices = occurredAt === null ? [] : eventNotices(board, earliest, occurredAt, zone);
+  // The clocks would run from the earliest time stated, this one included.
+  const statedAt =
+    occurredAt === null || future
+      ? null
+      : earliest !== undefined && Date.parse(earliest) < Date.parse(occurredAt)
+        ? earliest
+        : occurredAt;
   const actingRole = board.access.roles
     .filter((role) => role === 'compliance' || role === 'legal' || role === 'dpo')
     .map((role) => PANEL_COPY.roles[role])[0];
@@ -59,6 +115,8 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
   function chooseRegime(id: string) {
     setRegimeId(id);
     setOutcome('');
+    setEventDate('');
+    setEventClock('');
     setEntityIds(pending.find((candidate) => candidate.regimeId === id)?.entityIds ?? []);
   }
 
@@ -72,7 +130,7 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
         entityIds.length > 0 &&
         rationale.trim() !== '' &&
         rationale.length <= 2000 &&
-        timeOk
+        eventOk
       }
       onClose={props.onClose}
       onConfirm={async () => {
@@ -81,8 +139,8 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
           outcome,
           entityIds: [...entityIds],
           rationale,
+          ...(question && occurredAt !== null && { occurredAt }),
           ...(props.factsHash !== undefined && { factsHash: props.factsHash }),
-          ...(asksTime && event.at !== null && { occurredAt: event.at }),
           idempotencyKey,
         });
         if (!envelope.ok) return envelope.error;
@@ -93,11 +151,11 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
         { label: D.regime, value: regime?.regimeName ?? '—' },
         { label: D.outcome, value: chosen?.label ?? '—' },
         { label: D.entities, value: entityIds.map(entityName).join(', ') || '—' },
-        ...(asksTime
+        ...(question
           ? [
               {
-                label: D.happenedAt,
-                value: event.at === null ? '—' : formatDual(event.at, event.zone),
+                label: D.eventTime,
+                value: occurredAt === null ? '—' : formatDual(occurredAt, zone),
               },
             ]
           : []),
@@ -158,8 +216,17 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
             ))}
           </Fieldset>
         )}
-        {asksTime && regime.event && (
-          <EventTimeFields question={regime.event.label} value={event} />
+        {question && (
+          <EventTimeFields
+            question={question}
+            zone={zone}
+            date={eventDate}
+            time={eventClock}
+            onDate={setEventDate}
+            onTime={setEventClock}
+            future={future}
+            notices={notices}
+          />
         )}
         {props.classify && regime && (
           <DecisionPreview
@@ -167,6 +234,7 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
             regimeId={regime.regimeId}
             outcome={outcome}
             entityIds={entityIds}
+            statedAt={statedAt}
           />
         )}
         <Stack space="space.050">

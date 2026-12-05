@@ -21,6 +21,7 @@ import circia from '../../../rules/regimes/us-circia.json';
 import hipaa from '../../../rules/regimes/us-hipaa.json';
 import nydfs from '../../../rules/regimes/us-nydfs-500.json';
 import nydfsPayment from '../../../rules/regimes/us-nydfs-500-17c.json';
+import { INTERNATIONAL_REGIMES, INTERNATIONAL_TEMPLATES } from './builtinInternational';
 import doraTemplate from '../../../rules/templates/eu-dora.json';
 import gdprTemplate from '../../../rules/templates/eu-gdpr.json';
 import manualTemplate from '../../../rules/templates/manual.json';
@@ -68,6 +69,7 @@ export const BUILTIN_REGIMES: readonly Regime[] = loadRegimes([
   nydfsPayment,
   hipaa,
   circia,
+  ...INTERNATIONAL_REGIMES,
 ]);
 
 /** Validates notice templates, failing loudly on the first invalid one (F5 D2). */
@@ -96,6 +98,7 @@ export const BUILTIN_TEMPLATES: readonly Template[] = loadTemplates([
   nydfsTemplate,
   nydfsPaymentTemplate,
   hipaaTemplate,
+  ...INTERNATIONAL_TEMPLATES,
   manualTemplate,
 ]);
 

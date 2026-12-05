@@ -191,8 +191,8 @@ const handlers = {
     scope: site,
     run: () => regimes.list(),
   }),
-  'v1.regimes.get': defineHandler({
-    contract: contracts['v1.regimes.get'],
+  'v2.regimes.get': defineHandler({
+    contract: contracts['v2.regimes.get'],
     capability: 'settings.view',
     scope: site,
     run: ({ input }) => regimes.get(input.id),

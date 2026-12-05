@@ -93,6 +93,45 @@ describe('explainObligation', () => {
     ]);
   });
 
+  it('starts at the time the decision states, naming when it was recorded (ADR-42)', () => {
+    const paid: BoardObligation = {
+      ...base,
+      decision: {
+        ...base.decision!,
+        outcomeLabel: 'Ransomware payment made',
+        occurredAt: '2026-11-13T22:00:00.000Z',
+      },
+      clocks: [
+        {
+          ...base.clocks[0]!,
+          anchor: { event: 'decision', at: '2026-11-13T22:00:00.000Z' },
+        },
+      ],
+    };
+    expect(texts(explainObligation(paid, ctx))[1]).toBe(
+      'Starts at 2026-11-13 22:00 GMT (22:00 UTC), the time stated in the decision “Ransomware payment made” by Tomasz Nowak, recorded 2026-11-14 01:44 GMT (01:44 UTC)',
+    );
+  });
+
+  it('says a later time stated did not move the clock, and why (ADR-42)', () => {
+    const restated: BoardObligation = {
+      ...base,
+      decision: {
+        ...base.decision!,
+        outcomeLabel: 'Ransomware payment made',
+        occurredAt: '2026-11-13T22:00:00.000Z',
+        restatedAt: '2026-11-14T00:30:00.000Z',
+      },
+      clocks: [
+        { ...base.clocks[0]!, anchor: { event: 'decision', at: '2026-11-13T22:00:00.000Z' } },
+      ],
+    };
+    expect(texts(explainObligation(restated, ctx)).slice(1, 3)).toEqual([
+      'Starts at 2026-11-13 22:00 GMT (22:00 UTC), the earliest time stated for “Ransomware payment made”',
+      'The latest decision, by Tomasz Nowak, states 2026-11-14 00:30 GMT (00:30 UTC). The clock keeps the earliest time stated: a correction to an earlier time moves it, a later time never does, so a deadline is never made later.',
+    ]);
+  });
+
   it('walks business days, naming every day skipped', () => {
     const sec: BoardObligation = {
       ...base,
@@ -223,30 +262,6 @@ describe('explainObligation', () => {
       'The deadline 2026-11-14 05:44 GMT (05:44 UTC) had passed unmet before the obligation was downgraded',
     ]);
   });
-  it('names a dated event as the anchor, with who recorded it and when (ADR-41)', () => {
-    const payment: BoardObligation = {
-      ...base,
-      decision: {
-        id: 'd2',
-        outcome: 'payment_made',
-        outcomeLabel: 'Extortion payment made',
-        decidedAt: '2026-11-14T03:00:00.000Z',
-        decidedBy: 'acc-tomasz',
-        occurredAt: '2026-11-14T01:30:00.000Z',
-      },
-      clocks: [
-        {
-          ...base.clocks[0]!,
-          label: '24 h from the payment',
-          anchor: { event: 'decision', at: '2026-11-14T01:30:00.000Z' },
-        },
-      ],
-    };
-    expect(texts(explainObligation(payment, ctx))[1]).toBe(
-      'Starts at “Extortion payment made”, 2026-11-14 01:30 GMT (01:30 UTC), as recorded by Tomasz Nowak at 2026-11-14 03:00 GMT (03:00 UTC)',
-    );
-  });
-
   it('counts from the end of the calendar year (45 CFR 164.408(c))', () => {
     const annual: BoardObligation = {
       ...base,

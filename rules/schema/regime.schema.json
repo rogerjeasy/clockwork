@@ -215,7 +215,7 @@
           ],
           "additionalProperties": false
         },
-        "event": {
+        "event_time": {
           "type": "object",
           "properties": {
             "label": {
@@ -223,9 +223,18 @@
               "minLength": 1,
               "maxLength": 200
             },
+            "help": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
             "citation": {
               "type": "string",
               "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "owes_nothing_until_stated": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
@@ -588,7 +597,22 @@
                     "incident.phiSecured",
                     "incident.hipaaExceptionApplies",
                     "incident.phiLowProbabilityOfCompromise",
-                    "incident.residentsOfOneStateMax"
+                    "incident.residentsOfOneStateMax",
+                    "incident.usersAffected",
+                    "incident.geographicArea",
+                    "incident.ukUserHoursLost",
+                    "incident.ukUsersDataCompromised",
+                    "incident.publicSafetyRisk",
+                    "incident.largestUserDamageGbp",
+                    "incident.osfiCharacteristics",
+                    "incident.criticalSystemFailure",
+                    "incident.criticalSecurityBreach",
+                    "incident.severeWidespreadImpact",
+                    "incident.customerServiceMateriallyImpacted",
+                    "incident.certInIncidentTypes",
+                    "incident.essentialServicesMateriallyDisrupted",
+                    "incident.assetRelevantImpact",
+                    "incident.ransomwarePayment"
                   ]
                 },
                 "op": {
@@ -674,7 +698,22 @@
                     "incident.phiSecured",
                     "incident.hipaaExceptionApplies",
                     "incident.phiLowProbabilityOfCompromise",
-                    "incident.residentsOfOneStateMax"
+                    "incident.residentsOfOneStateMax",
+                    "incident.usersAffected",
+                    "incident.geographicArea",
+                    "incident.ukUserHoursLost",
+                    "incident.ukUsersDataCompromised",
+                    "incident.publicSafetyRisk",
+                    "incident.largestUserDamageGbp",
+                    "incident.osfiCharacteristics",
+                    "incident.criticalSystemFailure",
+                    "incident.criticalSecurityBreach",
+                    "incident.severeWidespreadImpact",
+                    "incident.customerServiceMateriallyImpacted",
+                    "incident.certInIncidentTypes",
+                    "incident.essentialServicesMateriallyDisrupted",
+                    "incident.assetRelevantImpact",
+                    "incident.ransomwarePayment"
                   ]
                 },
                 "op": {
@@ -755,7 +794,22 @@
                     "incident.phiSecured",
                     "incident.hipaaExceptionApplies",
                     "incident.phiLowProbabilityOfCompromise",
-                    "incident.residentsOfOneStateMax"
+                    "incident.residentsOfOneStateMax",
+                    "incident.usersAffected",
+                    "incident.geographicArea",
+                    "incident.ukUserHoursLost",
+                    "incident.ukUsersDataCompromised",
+                    "incident.publicSafetyRisk",
+                    "incident.largestUserDamageGbp",
+                    "incident.osfiCharacteristics",
+                    "incident.criticalSystemFailure",
+                    "incident.criticalSecurityBreach",
+                    "incident.severeWidespreadImpact",
+                    "incident.customerServiceMateriallyImpacted",
+                    "incident.certInIncidentTypes",
+                    "incident.essentialServicesMateriallyDisrupted",
+                    "incident.assetRelevantImpact",
+                    "incident.ransomwarePayment"
                   ]
                 },
                 "op": {

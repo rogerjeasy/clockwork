@@ -4,7 +4,13 @@ import { fileURLToPath } from 'node:url';
 import type { Board } from '@clockwork/shared';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
+import international from '../../../rules/golden/international.profile.json';
+import {
+  BUILTIN_REGIMES,
+  DEMO_CATALOGUE,
+  DEMO_PROFILE,
+  loadProfile,
+} from '../../domain/rules/builtin';
 import { createMemoryCatalogueStore } from '../../testing/impactFakes';
 import type { RecordChange } from '../../domain/evidence/changes';
 import type { ProjectAccess } from '../../ports/access';
@@ -117,6 +123,7 @@ const decide = (
   entityIds: string[],
   at: string,
   by = 'acc-tomasz',
+  occurredAt?: string,
 ): Step => ({
   at,
   by,
@@ -126,6 +133,7 @@ const decide = (
       outcome,
       entityIds,
       rationale: 'Assessed on the incident bridge.',
+      ...(occurredAt !== undefined && { occurredAt }),
       idempotencyKey: key,
     }),
 });
@@ -228,7 +236,8 @@ async function generate(): Promise<Record<string, Board>> {
       now: '2026-11-24T16:00:00.000Z',
       profile: US_PROFILE,
     }),
-    // NYDFS determined; the extortion payment made at 11:30 New York time, recorded at 13:10.
+    // NYDFS determined at 09:40 New York time and recorded at 10:00; the
+    // extortion payment made at 11:30 and recorded at 13:10 (ADR-41, ADR-42).
     usPayment: await board({
       awarenessAt: '2026-11-24T14:00:00.000Z',
       now: '2026-11-24T19:00:00.000Z',
@@ -239,6 +248,8 @@ async function generate(): Promise<Record<string, Board>> {
           'cybersecurity_incident',
           ['northwind-holdings'],
           '2026-11-24T15:00:00.000Z',
+          'acc-tomasz',
+          '2026-11-24T14:40:00.000Z',
         ),
         decide(
           'us-hipaa',
@@ -247,24 +258,41 @@ async function generate(): Promise<Record<string, Board>> {
           '2026-11-24T15:30:00.000Z',
           'acc-daniel',
         ),
-        {
-          at: '2026-11-24T18:10:00.000Z',
-          by: 'acc-tomasz',
-          act: (clocks, key) =>
-            clocks.recordDecision('INC-412', 'acc-tomasz', {
-              regimeId: 'us-nydfs-500-17c',
-              outcome: 'payment_made',
-              entityIds: ['northwind-holdings'],
-              rationale: 'Payment approved by the board and made by the treasurer.',
-              occurredAt: '2026-11-24T16:30:00.000Z',
-              idempotencyKey: key,
-            }),
-        },
+        decide(
+          'us-nydfs-500-17c',
+          'payment_made',
+          ['northwind-holdings'],
+          '2026-11-24T18:10:00.000Z',
+          'acc-tomasz',
+          '2026-11-24T16:30:00.000Z',
+        ),
+      ],
+    }),
+    // International regimes (ADR-42), on the golden-test profile: not Northwind's.
+    international: await board({
+      awarenessAt: '2026-11-17T01:00:00.000Z',
+      now: '2026-11-17T01:30:00.000Z',
+      profile: INTERNATIONAL,
+    }),
+    ransomPaid: await board({
+      awarenessAt: '2026-11-17T01:00:00.000Z',
+      now: '2026-11-20T04:00:00.000Z',
+      profile: INTERNATIONAL,
+      steps: [
+        decide(
+          'au-ransomware',
+          'payment_made',
+          ['harbour-retail'],
+          '2026-11-20T03:00:00.000Z',
+          'acc-tomasz',
+          '2026-11-18T23:00:00.000Z',
+        ),
       ],
     }),
   };
 }
 
+const INTERNATIONAL = loadProfile(international);
 const DORA_INITIAL = 'northwind-payments:eu-dora:initial';
 const NOTICE_HASH = 'c'.repeat(64);
 

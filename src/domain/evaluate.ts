@@ -28,9 +28,9 @@ export interface UpcomingRegime {
 }
 
 /**
- * A regime whose decision records a dated event (an extortion payment) that
- * has not been recorded for these entities: it owes nothing yet, but the
- * event can be recorded for them (ADR-41).
+ * A regime that owes nothing until its event is stated (an extortion payment,
+ * ADR-41), with the entities it has not been stated for: they owe nothing yet,
+ * but the event can be recorded for them.
  */
 export interface AwaitingEvent {
   readonly regimeId: string;
@@ -58,9 +58,9 @@ export function applicability(regime: Regime, entity: Entity, awarenessAt: strin
   return regime.obligations.length === 0 ? 'not_modelled' : 'in_force';
 }
 
-/** Whether a regime that records a dated event still waits for it for this entity. */
+/** Whether a regime that owes nothing until its event is stated still waits for it here. */
 function awaitsEvent(regime: Regime, entity: Entity, input: EvaluateInput): boolean {
-  if (!regime.trigger.event) return false;
+  if (!regime.trigger.event_time?.owes_nothing_until_stated) return false;
   return !recognisedDecisions(regime, input.incident.decisions).some((decision) =>
     decision.entityIds.includes(entity.id),
   );
