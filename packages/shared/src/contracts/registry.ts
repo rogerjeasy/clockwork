@@ -31,6 +31,7 @@ import { grantRecordAccess } from './v1/record';
 import { getRegime, listRegimes } from './v1/regimes';
 import { exportEvidencePack, getEvidence, syncEvidenceRecord, verifyEvidence } from './v1/evidence';
 import { getWall } from './v1/wall';
+import { endDrill, exportDrillReport, listDrills, startDrill } from './v1/drills';
 
 /** Every callable, keyed by its versioned name. UI and backend both import this map. */
 export const contracts = {
@@ -73,6 +74,10 @@ export const contracts = {
   [verifyEvidence.key]: verifyEvidence,
   [exportEvidencePack.key]: exportEvidencePack,
   [syncEvidenceRecord.key]: syncEvidenceRecord,
+  [listDrills.key]: listDrills,
+  [startDrill.key]: startDrill,
+  [endDrill.key]: endDrill,
+  [exportDrillReport.key]: exportDrillReport,
 } as const;
 
 export type Contracts = typeof contracts;
@@ -89,7 +94,12 @@ export type PageContractKey =
   | 'v1.catalogue.organizations'
   | 'v1.catalogue.history'
   | 'v1.regimes.list'
-  | 'v1.regimes.get';
+  | 'v1.regimes.get'
+  // Drill Mode lives on the global page's Drills route (F10).
+  | 'v1.drills.list'
+  | 'v1.drills.start'
+  | 'v1.drills.end'
+  | 'v1.drills.exportReport';
 /** The callables the admin page's resolver serves, for Jira admins (F1.1 P1). */
 export type AdminContractKey =
   | 'v2.setup.get'

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { issueKeySchema, utcInstantSchema } from '../../schemas';
 import { defineContract } from '../define';
 import { boardObligationSchema } from './board';
+import { drillMarkSchema } from './drills';
 
 // The Clock Board across incidents (DESIGN.md S9, S10; F4.4 design): what the
 // project page and the global page's Obligations wall read. Tolerant objects,
@@ -61,6 +62,11 @@ export const wallIncidentSchema = z.object({
    * board, as does a deadline missed before a downgrade, which nobody can act on.
    */
   obligations: z.array(wallObligationSchema).max(300),
+  /**
+   * Present for a drill (F10, ADR-39): its obligations run on this timeline, and
+   * the wall leaves it out of its views unless the Drills filter is on.
+   */
+  drill: drillMarkSchema.optional(),
 });
 export type WallIncident = z.infer<typeof wallIncidentSchema>;
 
