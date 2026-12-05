@@ -5,7 +5,36 @@ import { agentSetup, EVIDENCE, SITE, TRACKED, UNRECORDED } from '../../testing/a
 import { DORA, DPO, ISSUE, completing, save } from '../../testing/draftFixtures';
 
 const TOMASZ = 'acc-tomasz';
-const DRILL = { ...ISSUE, summary: 'Rehearsal', labels: ['clockwork-drill'] };
+/** A real incident someone labelled as a drill: the label is only a search hint. */
+const LABELLED = { ...ISSUE, labels: ['clockwork-drill'] };
+
+/** Records the drill's start on the incident's own chain, as Drill Mode does (ADR-39). */
+async function startDrill(
+  incidents: Awaited<ReturnType<typeof agentSetup>>['deps']['incidents'],
+  issue: { readonly id: string; readonly key: string; readonly createdAt: string },
+) {
+  await incidents.append({
+    issueId: issue.id,
+    issueKey: issue.key,
+    expectedHead: (await incidents.load(issue.id)).head,
+    idempotencyKey: `drill-start-${issue.id}`,
+    requestHash: 'r',
+    change: {
+      kind: 'drill_started',
+      drill: {
+        id: `drill-${issue.id}`,
+        scenario: 'dora-payments-outage',
+        compression: 60,
+        startedAt: issue.createdAt,
+        stopsBy: '2026-11-14T06:00:00.000Z',
+        entityIds: null,
+        by: TOMASZ,
+      },
+    },
+    actor: TOMASZ,
+    at: issue.createdAt,
+  });
+}
 
 const filing = (version: number, obligationKey = DORA) => ({
   kind: 'submission' as const,
@@ -52,27 +81,7 @@ describe('AgentService.listObligations', () => {
   it('lists the open obligations across every incident the caller can see, real ones first', async () => {
     const drill = { ...TRACKED, id: '10099', key: 'INC-499' };
     const { agent, deps } = await agentSetup(undefined, { found: [drill, TRACKED] });
-    await deps.incidents.append({
-      issueId: drill.id,
-      issueKey: drill.key,
-      expectedHead: null,
-      idempotencyKey: 'drill-start',
-      requestHash: 'r',
-      change: {
-        kind: 'drill_started',
-        drill: {
-          id: 'drill-1',
-          scenario: 'dora-payments-outage',
-          compression: 60,
-          startedAt: drill.createdAt,
-          stopsBy: '2026-11-14T06:00:00.000Z',
-          entityIds: null,
-          by: 'acc-tomasz',
-        },
-      },
-      actor: 'acc-tomasz',
-      at: drill.createdAt,
-    });
+    await startDrill(deps.incidents, drill);
     const answer = valid('v1.agent.listObligations', await agent.listObligations(TOMASZ, null));
     expect(answer.scope).toBe('all_incidents');
     expect(answer.incidents.map((i) => [i.incident.key, i.incident.drill])).toEqual([
@@ -94,13 +103,14 @@ describe('AgentService.listObligations', () => {
   });
 
   it('says so when it cannot read the zone or the site, and answers in UTC', async () => {
-    const { agent } = await agentSetup(undefined, {
+    const { agent, deps } = await agentSetup(undefined, {
       viewer: {
         timeZone: () => Promise.resolve('Mars/Olympus'),
         siteUrl: () => Promise.reject(new Error('down')),
       },
     });
-    const answer = await agent.listObligations(TOMASZ, DRILL);
+    await startDrill(deps.incidents, ISSUE);
+    const answer = await agent.listObligations(TOMASZ, ISSUE);
     expect(answer.timeZone).toBe('UTC');
     expect(answer.incidents[0]?.incident).toMatchObject({ drill: true, url: null });
     expect(answer.notes[0]).toMatch(/^DRILL:/);
@@ -398,10 +408,45 @@ describe('AgentService.evidencePack', () => {
       verifiedAt: '2026-11-14T04:50:00.000Z',
     });
     evidence.get.mockResolvedValueOnce(UNRECORDED);
-    const answer = await agent.evidencePack(TOMASZ, DRILL);
+    const answer = await agent.evidencePack(TOMASZ, ISSUE);
     expect(answer.record).toBeNull();
     expect(answer.chain.events).toBe(0);
     expect(answer.nextAction?.action).toMatch(/^Nothing is recorded yet/);
-    expect(answer.notes[0]).toMatch(/^DRILL:/);
+  });
+});
+
+describe('a drill is what the evidence says (ADR-39)', () => {
+  it('marks every single-incident answer about a drill, from its chain', async () => {
+    const { agent, deps } = await agentSetup();
+    await startDrill(deps.incidents, ISSUE);
+    const answers = [
+      await agent.listObligations(TOMASZ, ISSUE),
+      await agent.classificationStatus(TOMASZ, ISSUE),
+      await agent.impactSummary(TOMASZ, ISSUE),
+      await agent.evidencePack(TOMASZ, ISSUE),
+      await agent.draftNotification(TOMASZ, ISSUE, { obligationKey: DORA }),
+      await agent.whatChanged(TOMASZ, ISSUE, { obligationKey: DORA }),
+    ];
+    for (const answer of answers) expect(answer.notes[0]).toMatch(/^DRILL:/);
+    const regime = await agent.explainRegime(TOMASZ, 'DORA', ISSUE);
+    expect(regime.incident?.incident.drill).toBe(true);
+    expect(regime.notes[0]).toMatch(/^DRILL:/);
+  });
+
+  it('never calls a real incident a drill because it carries the drill label', async () => {
+    const { agent } = await agentSetup();
+    const answers = [
+      await agent.listObligations(TOMASZ, LABELLED),
+      await agent.classificationStatus(TOMASZ, LABELLED),
+      await agent.impactSummary(TOMASZ, LABELLED),
+      await agent.evidencePack(TOMASZ, LABELLED),
+      await agent.draftNotification(TOMASZ, LABELLED, { obligationKey: DORA }),
+      await agent.whatChanged(TOMASZ, LABELLED, { obligationKey: DORA }),
+    ];
+    for (const answer of answers) {
+      expect(answer.notes.some((note) => note.startsWith('DRILL:'))).toBe(false);
+    }
+    const regime = await agent.explainRegime(TOMASZ, 'DORA', LABELLED);
+    expect(regime.incident?.incident.drill).toBe(false);
   });
 });

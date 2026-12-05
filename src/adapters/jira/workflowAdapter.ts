@@ -9,11 +9,11 @@ import type { JiraRequest } from './request';
 // GET /rest/api/3/status/{idOrName}: only the category is read.
 const statusSchema = z.object({ statusCategory: z.object({ key: z.string().min(1) }) });
 
-// GET /rest/api/3/issue/{id}?fields=created,labels
+// GET /rest/api/3/issue/{id}?fields=created
 const issueSchema = z.object({
   id: z.string().regex(/^\d+$/),
   key: z.string().min(1),
-  fields: z.object({ created: z.string(), labels: z.array(z.string()).optional() }),
+  fields: z.object({ created: z.string() }),
 });
 
 const NUMERIC = /^\d+$/;
@@ -49,12 +49,12 @@ export function createWorkflowAdapter(deps: WorkflowAdapterDeps): WorkflowJiraPo
     async issue(issueId) {
       if (!NUMERIC.test(issueId)) throw new IntegrityError();
       const issue = await read(
-        () => deps.requestJira(route`/rest/api/3/issue/${issueId}?fields=created,labels`),
+        () => deps.requestJira(route`/rest/api/3/issue/${issueId}?fields=created`),
         issueSchema,
       );
       const createdAt = toUtcInstant(issue.fields.created);
       if (createdAt === null) throw new UpstreamUnavailable(undefined, { retryable: false });
-      return { id: issue.id, key: issue.key, createdAt, labels: issue.fields.labels ?? [] };
+      return { id: issue.id, key: issue.key, createdAt };
     },
   };
 }

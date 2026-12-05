@@ -10,7 +10,9 @@ import {
 } from '@clockwork/shared';
 import type { Regime } from '@clockwork/shared/rules';
 import { allows } from '../../domain/access/policy';
+import { isDrill } from '../../domain/drill/drill';
 import { NotFoundError } from '../../platform/errors';
+import type { IncidentStorePort } from '../../ports/incidentStore';
 import type { JiraIssue } from '../../ports/jira';
 import type { ViewerPort } from '../../ports/viewer';
 import type { ClassifyService } from '../classify/classifyService';
@@ -44,13 +46,15 @@ export interface AgentServiceDeps {
   readonly drafts: Pick<DraftService, 'get' | 'changes'>;
   readonly evidence: Pick<EvidenceService, 'get' | 'verify'>;
   readonly library: Pick<RegimeLibrary, 'get'>;
+  /** Read to tell a drill by its evidence (ADR-39). */
+  readonly incidents: Pick<IncidentStorePort, 'load'>;
   readonly viewer: ViewerPort;
   readonly regimes: readonly Regime[];
   readonly now: () => string;
 }
 
 /** The incident an answer is about, as the handler read it as the caller. */
-export type AgentIssue = Pick<JiraIssue, 'key' | 'summary' | 'labels'>;
+export type AgentIssue = Pick<JiraIssue, 'id' | 'key' | 'summary'>;
 
 /** Which notice: its key from an obligation id, or the kind (and regime) of notice. */
 export type NoticeTarget =
@@ -88,6 +92,9 @@ const DISCLAIMER_TEXT = `${DISCLAIMER} ${AGENT_COPY.disclaimerSuffix}`;
 export function createAgentService(deps: AgentServiceDeps): AgentService {
   const presenter = () => createPresenter(deps.viewer, deps.now());
 
+  /** Whether the incident is a drill: by its chain, never by its label (ADR-39). */
+  const drill = async (issue: AgentIssue) => isDrill((await deps.incidents.load(issue.id)).records);
+
   /** The board and the notice on it a target names. */
   async function notice(accountId: string, issue: AgentIssue, target: NoticeTarget) {
     const board = await deps.clocks.getBoard(issue.key, accountId);
@@ -102,10 +109,16 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
   }
 
   async function standing(p: Presenter, accountId: string, regime: Regime, issue: AgentIssue) {
-    const view = await deps.classification.get(issue.key, accountId);
+    const [view, isDrillIncident] = await Promise.all([
+      deps.classification.get(issue.key, accountId),
+      drill(issue),
+    ]);
     const own = view.regimes.find((r) => r.regimeId === regime.id);
     return {
-      answer: { incident: p.incident(issue), standing: own ? regimeStanding(p, view, own) : null },
+      answer: {
+        incident: p.incident({ ...issue, drill: isDrillIncident }),
+        standing: own ? regimeStanding(p, view, own) : null,
+      },
       // About this regime when it applies to the incident; else what the incident needs next.
       next: classificationNextAction(own ? { ...view, regimes: [own] } : view),
     };
@@ -139,11 +152,12 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
     },
 
     async classificationStatus(accountId, issue) {
-      const [p, view] = await Promise.all([
+      const [p, view, isDrillIncident] = await Promise.all([
         presenter(),
         deps.classification.get(issue.key, accountId),
+        drill(issue),
       ]);
-      const incident = p.incident(issue);
+      const incident = p.incident({ ...issue, drill: isDrillIncident });
       const notes = view.regimes.length === 0 ? [AGENT_COPY.notes.noProfile] : [];
       return {
         ...p.base(classificationNextAction(view), notes, incident.drill),
@@ -155,8 +169,12 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
     },
 
     async impactSummary(accountId, issue) {
-      const [p, view] = await Promise.all([presenter(), deps.impact.get(issue.key, accountId)]);
-      const incident = p.incident(issue);
+      const [p, view, isDrillIncident] = await Promise.all([
+        presenter(),
+        deps.impact.get(issue.key, accountId),
+        drill(issue),
+      ]);
+      const incident = p.incident({ ...issue, drill: isDrillIncident });
       const notes = view.impact ? [] : [AGENT_COPY.notes.noProfile];
       return {
         ...p.base(impactNextAction(view), notes, incident.drill),
@@ -174,7 +192,7 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
         ...(facts.since === null ? [AGENT_COPY.notes.noBaseline] : []),
         ...(facts.currentVersion === null ? [AGENT_COPY.notes.notSaved] : []),
       ];
-      const incident = p.incident(issue);
+      const incident = p.incident({ ...issue, drill: found.board.drill !== undefined });
       return {
         ...p.base(
           changesNextAction(p, issue.key, facts, obligation, deps.regimes, naming),
@@ -198,7 +216,7 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
         ...(facts.saved === null ? [AGENT_COPY.notes.notSaved] : []),
         AGENT_COPY.notes.nothingSaved,
       ];
-      const incident = p.incident(issue);
+      const incident = p.incident({ ...issue, drill: found.board.drill !== undefined });
       return {
         ...p.base(
           draftNextAction(p, issue.key, facts, obligation, deps.regimes, naming),
@@ -211,12 +229,13 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
     },
 
     async evidencePack(accountId, issue) {
-      const [p, view, check] = await Promise.all([
+      const [p, view, check, isDrillIncident] = await Promise.all([
         presenter(),
         deps.evidence.get(issue.key, accountId),
         deps.evidence.verify(issue.key, accountId),
+        drill(issue),
       ]);
-      const incident = p.incident(issue);
+      const incident = p.incident({ ...issue, drill: isDrillIncident });
       return {
         ...p.base(evidenceNextAction(issue.key, check), [], incident.drill),
         incident,

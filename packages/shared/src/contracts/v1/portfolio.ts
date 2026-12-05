@@ -112,7 +112,7 @@ export const portfolioViewSchema = z.object({
   /** The most incidents one report covers; `truncated` says the newest were kept. */
   limit: z.int().positive(),
   truncated: z.boolean(),
-  /** Drill incidents (label `clockwork-drill`) found in the period and left out. */
+  /** Drill incidents (by their chain's `drill_started`, ADR-39) found in the period and left out. */
   excluded: z.object({ drill: count }),
   figures: portfolioFiguresSchema,
   incidents: z.array(portfolioIncidentSchema).max(MAX_INCIDENTS),

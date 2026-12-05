@@ -53,6 +53,16 @@ export function drillTimeline(drill: DrillRecord): DrillTimeline {
 }
 
 /**
+ * Whether an incident is a drill (ADR-39): its own evidence chain recorded the
+ * drill's start. Only Drill Mode writes that event, and the chain is
+ * tamper-evident; the `clockwork-drill` label, which anyone who can edit the
+ * issue can add, is only the hint the drill code searches by.
+ */
+export function isDrill(records: { readonly drill?: DrillRecord | undefined }): boolean {
+  return records.drill !== undefined;
+}
+
+/**
  * The instant an incident's clocks read now (ADR-39): the real time for a real
  * incident, the drill's virtual time for a drill. Every service takes its
  * `now` through this, so a real incident is untouched by Drill Mode.

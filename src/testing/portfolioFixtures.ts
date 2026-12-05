@@ -182,7 +182,21 @@ export const PORTFOLIO_RECORDS: Readonly<Record<string, readonly RecordChange[]>
       reason: 'Legal Approver unreachable; filed to meet the regulator’s expectation.',
     }),
   ],
-  [DRILL.id]: [decision('eu-dora', 'major', [PAYMENTS], '2026-11-12T09:30:00.000Z')],
+  [DRILL.id]: [
+    {
+      kind: 'drill_started',
+      drill: {
+        id: 'drill-430',
+        scenario: 'dora-payments-outage',
+        compression: 60,
+        startedAt: DRILL.createdAt,
+        stopsBy: '2026-11-12T11:00:00.000Z',
+        entityIds: null,
+        by: 'acc-tomasz',
+      },
+    },
+    decision('eu-dora', 'major', [PAYMENTS], '2026-11-12T09:30:00.000Z'),
+  ],
   [BATCH.id]: [
     decision('eu-dora', 'not_major', [PAYMENTS], '2026-09-02T09:05:00.000Z'),
     ...NOT_NOTIFIABLE('2026-09-02', '09'),

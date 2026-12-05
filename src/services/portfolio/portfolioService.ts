@@ -6,6 +6,7 @@ import {
 } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { allows } from '../../domain/access/policy';
+import { isDrill } from '../../domain/drill/drill';
 import { evaluate } from '../../domain/evaluate';
 import { periodOf } from '../../domain/portfolio/period';
 import { portfolioFigures } from '../../domain/portfolio/figures';
@@ -50,8 +51,8 @@ const hasLabel = (incident: TrackedIncident, label: string) =>
 /**
  * Portfolio and Metrics (PRODUCT.md F11, ADR-40): figures for a period across
  * the incidents the caller can open, from their evidence logs, evaluated with
- * the same `evaluate()` as each board. Drill incidents are left out and counted;
- * demo incidents are counted and marked.
+ * the same `evaluate()` as each board. Drill incidents (by their evidence,
+ * ADR-39) are left out and counted; demo incidents are counted and marked.
  */
 export function createPortfolioService(deps: PortfolioDeps): PortfolioService {
   /**
@@ -118,18 +119,21 @@ export function createPortfolioService(deps: PortfolioDeps): PortfolioService {
             ...(where.scope === 'projects' ? [where.projectKeys] : []),
           )
         : { incidents: [], capped: false };
-      const drills = search.incidents.filter((incident) =>
-        hasLabel(incident, CLOCKWORK_LABELS.drill),
-      );
-      const counted = search.incidents.filter((incident) => !drills.includes(incident));
       // Every incident is evaluated, events or none, exactly as its board is:
       // provisional clocks run from awareness before anyone decides (ADR-17).
-      const loaded = await deps.incidents.loadReports(counted.map((incident) => incident.id));
+      const loaded = await deps.incidents.loadReports(
+        search.incidents.map((incident) => incident.id),
+      );
+      // A drill by its own chain's record, never by the label anyone can add (ADR-39).
+      const found = search.incidents.flatMap((incident, index) => {
+        const records = loaded[index];
+        return records ? [{ incident, records }] : [];
+      });
+      const drills = found.filter(({ records }) => isDrill(records.records)).length;
       const rows = profile
-        ? counted.flatMap((incident, index) => {
-            const records = loaded[index];
-            return records ? [row(incident, records, profile, now)] : [];
-          })
+        ? found
+            .filter(({ records }) => !isDrill(records.records))
+            .map(({ incident, records }) => row(incident, records, profile, now))
         : [];
       return {
         generatedAt: now,
@@ -138,7 +142,7 @@ export function createPortfolioService(deps: PortfolioDeps): PortfolioService {
         scope: where.scope,
         limit: LIMIT,
         truncated: search.capped,
-        excluded: { drill: drills.length },
+        excluded: { drill: drills },
         figures: portfolioFigures(rows),
         incidents: rows,
       };

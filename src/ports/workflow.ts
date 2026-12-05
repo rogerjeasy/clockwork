@@ -3,7 +3,6 @@ export interface GuardedIssue {
   readonly id: string;
   readonly key: string;
   readonly createdAt: string;
-  readonly labels: readonly string[];
 }
 
 /**
