@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { SETTINGS_COPY } from '../../copy';
 import { RecordCard } from './RecordCard';
 import { Item } from './SetupItem';
+import { WorkflowGuardCard } from './WorkflowGuardCard';
 
 const C = SETTINGS_COPY.setup;
 /** The global page's manifest key, whose `profile` subpage holds the editor. */
@@ -113,6 +114,7 @@ function Setup({
         }
       />
       {view.record && <RecordCard record={view.record} onUpdated={onUpdated} />}
+      <WorkflowGuardCard />
       <Card label={C.rules.title}>
         <Stack space="space.150">
           <Heading size="xsmall" as="h2">

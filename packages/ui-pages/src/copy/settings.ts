@@ -56,6 +56,20 @@ export const SETTINGS_COPY = {
       granted: 'You are an admin of the Regulatory Records space.',
       open: 'Open the space',
     },
+    // F11: the workflow validator is added by a Jira admin; Forge cannot add it for them.
+    guard: {
+      title: 'Workflow guard',
+      intro:
+        'Stop an incident from being closed while it still owes a regulator a decision or a notice. Clockwork ships a workflow validator; add it to your incident workflow once.',
+      steps: [
+        'Open Settings › Work items › Workflows and edit the workflow your incident work type uses.',
+        'Select each transition into a Done status, such as Resolved, Closed or Cancelled.',
+        'Add a validator and choose “Clockwork – no open regulatory obligations”. Save, then publish the workflow.',
+      ],
+      behaviour:
+        'The transition is refused while any obligation needs a decision or a submission, and the message names them and points to the Clockwork panel. Paused, filed and not-required obligations do not block, nor do drill incidents or incidents Clockwork has no record of. If Clockwork cannot read its data, the transition goes through and the error is logged, so an outage never stops a team closing incidents.',
+      stepsLabel: 'How to add the workflow guard',
+    },
     rules: {
       title: 'Rule library',
       intro:

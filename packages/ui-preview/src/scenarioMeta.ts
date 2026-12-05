@@ -1,7 +1,13 @@
 // Plain data about each scenario, importable from Playwright (Node) without
 // loading React components or CSS. scenarios.tsx adds how each one renders.
 import { COPY } from '@clockwork/ui-shared/copy';
-import { CATALOGUE_COPY, PAGES_COPY, REGIMES_COPY, SETTINGS_COPY } from '@clockwork/ui-pages/copy';
+import {
+  CATALOGUE_COPY,
+  PAGES_COPY,
+  PORTFOLIO_COPY,
+  REGIMES_COPY,
+  SETTINGS_COPY,
+} from '@clockwork/ui-pages/copy';
 import {
   CLASSIFY_COPY,
   DRAFTS_COPY,
@@ -52,6 +58,11 @@ export const SCENARIO_META = [
     id: 'panel-missed-downgraded',
     label: 'Panel · deadline missed, then downgraded',
     readyText: PANEL_COPY.title,
+  },
+  {
+    id: 'panel-resolved-open',
+    label: 'Panel · closed in Jira with obligations still open',
+    readyText: PANEL_COPY.closedWithOpen.title,
   },
   {
     id: 'panel-names-unavailable',
@@ -486,6 +497,42 @@ export const SCENARIO_META = [
     label: 'Regime library · a regime not yet in force',
     click: REGIMES_COPY.openLabel('FCA/PRA'),
     readyText: REGIMES_COPY.noNotices,
+  },
+  {
+    id: 'portfolio-demo',
+    label: 'Portfolio · the last 90 days across four incidents',
+    readyText: PORTFOLIO_COPY.drills(1),
+  },
+  {
+    id: 'portfolio-drill-down',
+    label: 'Portfolio · the incidents behind a figure',
+    click: PORTFOLIO_COPY.show(2),
+    readyText: PORTFOLIO_COPY.showAll,
+  },
+  {
+    id: 'portfolio-projects',
+    label: 'Portfolio · an Auditor on one project, past the incident cap',
+    readyText: PORTFOLIO_COPY.truncated.title,
+  },
+  {
+    id: 'portfolio-quiet',
+    label: 'Portfolio · nothing notifiable in the period',
+    readyText: PORTFOLIO_COPY.regimes.none,
+  },
+  {
+    id: 'portfolio-empty',
+    label: 'Portfolio · no incidents in the period',
+    readyText: PORTFOLIO_COPY.empty.title,
+  },
+  {
+    id: 'portfolio-not-configured',
+    label: 'Portfolio · no entity profile',
+    readyText: PORTFOLIO_COPY.notConfigured.title,
+  },
+  {
+    id: 'portfolio-no-access',
+    label: 'Portfolio · a responder with no reporting role',
+    readyText: PORTFOLIO_COPY.noAccess,
   },
   {
     id: 'states-gallery',

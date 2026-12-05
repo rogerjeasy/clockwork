@@ -7,6 +7,7 @@ import type {
   InputOf,
   OutputOf,
   PanelDialog,
+  PortfolioView,
   WallView,
 } from '@clockwork/shared';
 import {
@@ -24,6 +25,7 @@ import {
   EVIDENCE,
   IMPACTS,
   SETTINGS,
+  PORTFOLIO,
   WALLS,
   type FakeHandlers,
   type FakePlatformOptions,
@@ -120,6 +122,30 @@ const page = (
       ...(view.project && { projectKey: view.project.key }),
     },
     handlers: { 'v1.wall.get': () => ({ ok: true, data: view }) },
+  },
+});
+
+/** The Portfolio page (F11) for an Executive in Dublin, answering with a view or an error. */
+const portfolio = (answer: PortfolioView | 'PERMISSION'): ScenarioSetup => ({
+  render: () => <PagesApp />,
+  platform: {
+    now: Date.UTC(2026, 10, 14, 10, 0),
+    context: { moduleType: 'jira:globalPage', accountId: 'acc-ana', timezone: 'Europe/Dublin' },
+    route: 'portfolio',
+    handlers: {
+      'v1.portfolio.get': () =>
+        answer === 'PERMISSION'
+          ? {
+              ok: false,
+              error: {
+                code: 'PERMISSION',
+                message: 'You do not have access to this.',
+                retryable: false,
+                requestId: '6f1c2a9e-3b7d-4f0a-9c55-0b8e2d71a4c3',
+              },
+            }
+          : { ok: true, data: answer },
+    },
   },
 });
 
@@ -228,6 +254,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-submitted': panel(BOARDS.submitted),
   'panel-missed-downgraded': panel(BOARDS.missedThenDowngraded),
   'panel-names-unavailable': panel(BOARDS.namesUnavailable),
+  'panel-resolved-open': panel(BOARDS.resolvedOpen),
   'panel-no-regimes': panel(BOARDS.noRegimes),
   'panel-setup': panel(BOARDS.missingProfile),
   'panel-loading': panel(BOARDS.fresh, { delayMs: Infinity }),
@@ -427,6 +454,13 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'regimes-json': regimeLibrary(),
   'regimes-upcoming': regimeLibrary(),
   'regimes-none': settings('regimes', { 'v1.regimes.list': ok(SETTINGS.regimes.none) }),
+  'portfolio-demo': portfolio(PORTFOLIO.demo),
+  'portfolio-drill-down': portfolio(PORTFOLIO.demo),
+  'portfolio-projects': portfolio({ ...PORTFOLIO.projects, truncated: true }),
+  'portfolio-quiet': portfolio(PORTFOLIO.quiet),
+  'portfolio-empty': portfolio(PORTFOLIO.empty),
+  'portfolio-not-configured': portfolio(PORTFOLIO.noProfile),
+  'portfolio-no-access': portfolio('PERMISSION'),
   'wall-demo': page(WALLS.demo, 'jira:globalPage'),
   'wall-degraded': page({ ...WALLS.namesUnavailable, truncated: true }, 'jira:globalPage'),
   'wall-approval': page(WALLS.demo, 'jira:globalPage'),

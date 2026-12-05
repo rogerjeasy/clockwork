@@ -19,6 +19,11 @@ const CataloguePage = lazy(() =>
 const RegimesPage = lazy(() =>
   import('./features/regimes/RegimesPage').then((module) => ({ default: module.RegimesPage })),
 );
+const PortfolioPage = lazy(() =>
+  import('./features/portfolio/PortfolioPage').then((module) => ({
+    default: module.PortfolioPage,
+  })),
+);
 const AdminPage = lazy(() =>
   import('./features/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
 );
@@ -29,12 +34,16 @@ const loading = (
   </PageShell>
 );
 
-/** The global page's sidebar (F1.1 P1, F1.2 C1, F1.3 L1): the wall, the profile, the catalogue, the regimes. */
+/**
+ * The global page's sidebar (F1.1 P1, F1.2 C1, F1.3 L1, F11): the wall, the
+ * profile, the catalogue, the regimes and the portfolio.
+ */
 function GlobalPage() {
   const route = useRoute();
   if (route === null) return loading;
   if (route === 'profile') return <ProfilePage />;
   if (route === 'regimes') return <RegimesPage />;
+  if (route === 'portfolio') return <PortfolioPage />;
   return route === 'catalogue' ? <CataloguePage /> : <WallPage />;
 }
 

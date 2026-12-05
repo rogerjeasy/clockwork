@@ -70,6 +70,14 @@ describe('the Setup tab (F1.1 P10, DESIGN.md S11)', () => {
     expect(within(rules).getByText(C.setup.rules.since('2027-03-18'))).toBeVisible();
   });
 
+  it('explains how to add the workflow guard to the incident workflow (F11)', async () => {
+    open({ setup: SETTINGS.setup.demo });
+    const steps = await screen.findByRole('list', { name: C.setup.guard.stepsLabel });
+    expect(within(steps).getAllByRole('listitem')).toHaveLength(C.setup.guard.steps.length);
+    expect(screen.getByRole('heading', { name: C.setup.guard.title })).toBeVisible();
+    expect(screen.getByText(C.setup.guard.behaviour)).toBeVisible();
+  });
+
   it('counts the regulators still to name', async () => {
     open({ setup: SETTINGS.setup.mapped });
     expect(await screen.findByText(C.setup.profile.incomplete(1))).toBeVisible();

@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithPlatform } from '../testing/render';
-import { ClockProgress, countdownText, filledSegments } from './ClockMeter';
+import { ClockProgress, countdownText, filledSegments, shareSegments } from './ClockMeter';
 
 const START = Date.parse('2026-11-14T01:00:00.000Z');
 const DUE = '2026-11-14T05:00:00.000Z';
@@ -21,6 +21,16 @@ describe('countdownText', () => {
     expect(
       countdownText({ dueAt: DUE, timing: 'target_passed', now: at('2026-11-14T06:00:00.000Z') }),
     ).toBe('Target passed 1h 0m ago');
+  });
+});
+
+describe('shareSegments', () => {
+  it('fills a share of ten, at least one for anything and none for nothing', () => {
+    expect(shareSegments(0, 4)).toBe(0);
+    expect(shareSegments(3, 0)).toBe(0);
+    expect(shareSegments(1, 40)).toBe(1);
+    expect(shareSegments(2, 4)).toBe(5);
+    expect(shareSegments(5, 4)).toBe(10);
   });
 });
 
