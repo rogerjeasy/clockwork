@@ -382,8 +382,15 @@ permissions:
       # Atlaskit and Compiled inject <style> tags at runtime.
       - 'unsafe-inline'
 app:
-  # app.rovo (tag, description, keywords) is required with rovo:skill and rovo:mcp from
-  # 5 Jan 2027, but the pinned Forge CLI 15.0 rejects it; it lands with the CLI 16 upgrade (ADR-37).
+  # Rovo metadata (required for rovo:skill and rovo:mcp from 5 Jan 2027). The tag
+  # prefixes the skill name, so it reads cw-regulatory-incident-clocks.
+  rovo:
+    tag: cw
+    description: Which regulatory notices an incident owes (DORA, NIS2, GDPR, SEC...), by when and who approves
+    keywords:
+      - regulatory-deadlines
+      - incident-reporting
+      - dora
   # Jira is where Clockwork lives; Confluence holds the Regulatory Record (F7.3).
   # Decided by the user on 1 Nov 2026, knowing it cannot be undone and that a
   # multi-app listing must be paid (ADR-36).
