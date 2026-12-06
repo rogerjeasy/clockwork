@@ -1,0 +1,194 @@
+# Testing Clockwork: step by step
+
+These steps take a judge from a fresh Jira site to every part of Clockwork. Each step says what to do and what you should see. Button and field names are quoted exactly as the app shows them.
+
+Everything in the demo is fictional: Northwind, its legal entities, LEIs, regulator contacts, customers and incidents. Nothing is ever sent to a regulator. The clocks, decisions, approvals, refusals, exports and the evidence log are real and are computed by the same engine that would run a real incident.
+
+Allow about 30 minutes for the whole walkthrough, or 5 minutes for sections A to C.
+
+## What you need
+
+- A Jira Cloud site with **Jira Service Management** (Free is enough) and an account that is a Jira admin.
+- Optional: **Confluence** on the same site, for the Regulatory Record (section L).
+- Optional: **Rovo** on the site, for the agent (section M).
+- Optional: a **second account** on the site, to see an approval go through (section F). With one account you will see the four-eyes refusal, which is the point of the step.
+- A desktop browser. Clockwork also works on a phone-sized window, but the steps assume a desktop.
+
+## A. Install
+
+1. Open `<INSTALL_LINK>` while signed in as a site admin, choose your site and approve the permissions.
+   **Expect:** Jira says Clockwork is installed. Clockwork asks for Jira scopes and, optionally, Confluence scopes; it declares no external egress.
+2. Optional, for the Regulatory Record: when Jira or Atlassian Administration offers to connect Clockwork to Confluence, accept. You can do it later from Atlassian Administration › Connected apps.
+
+## B. Setup and the demo
+
+3. Open Clockwork's **Setup** page: in Jira, Settings (cog) › Apps, then Clockwork's **Get started** or **Configure**. (Jira no longer lists app admin pages in its settings menu; the same page is under Atlassian Administration › Connected apps › Clockwork.)
+   **Expect:** a page titled "Clockwork setup" with two tabs, **Setup** and **Roles**. Setup is a checklist: _Incident project_, _Northwind demo_, _Rovo_, _Entity profile_, _Roles_, _Services, customers and contracts_, _Confluence record_, _Workflow guard_ and _Rule library_, each marked "Ready" or "Needs attention" and saying where to fix it.
+4. Under _Incident project_:
+   - If it lists a project, go on.
+   - If it says "No service project with an Incident work type yet", keep the suggested name and key (Incidents, INC) and choose **Create the project**. **Expect:** the item now names the new project.
+5. Under _Northwind demo_, check that _Load into_ shows the incident project and choose **Load the demo**.
+   **Expect:** "Loading the demo…" and a list of steps that turn to "Done" one by one: Entity profile, Services and customers, JSM organisations, Roles for a one-person site, Live incident: card authorisation failures, Two past incidents, Confluence record. It ends with "Demo loaded." and a _Demo incidents_ list naming the live incident and two past ones. The first load on a new site can take several seconds per step while Forge SQL provisions.
+   - If Confluence is not connected, the _Confluence record_ step says "Clockwork cannot reach Confluence, so the record waits. Connect Confluence and it follows." Everything else works.
+   - The page also says "Approving a notice takes a second person: nobody may approve what they drafted."
+6. Look at the rest of the checklist.
+   **Expect:** _Entity profile_ now reads "3 legal entities; … apply" with the regimes (DORA, NIS2, GDPR, SEC 8-K among them). _Rule library_ lists every regime with its jurisdiction, rule version and dates in force; the UK FCA/PRA regime is in force only from 18 Mar 2027.
+
+## C. The incident, the first screen and the clocks starting
+
+7. From _Demo incidents_, open the live incident **[Demo] Card authorisation failures, EU**.
+   **Expect:** a Jira incident whose description says it is demo data and that the on-call engineer was paged 14 minutes before the ticket was raised.
+8. Find Clockwork on the incident. It is in two places; either works:
+   - **Regulatory clocks** in the issue's right-hand details (context) area, beside fields such as Status and Assignee. Expand it if it is collapsed.
+   - The **Clockwork** button under the issue title, which opens the same board as a panel. If you do not see it, check the issue view's apps menu.
+     **Expect:** the board, with tabs **Clocks**, **Classify**, **Impact**, **Drafts** and **Evidence**. The Clocks tab leads with one question: "Is this notifiable? 4 decisions start the clocks", a **Classify now** button, and under it the earliest provisional deadline, "Backstop if notifiable: … · Due …". Times show in your zone and UTC.
+9. Read the awareness line under the summary.
+   **Expect:** "Checking for earlier signs…", then "Earlier sign 14 min before awareness", the sign itself (a time a person wrote in the description), and "N deadlines would be earlier if awareness were then."
+10. Choose **Review awareness**.
+    **Expect:** a dialog "When did you become aware?" listing "Signs, earliest first" with each sign's strength (for example "A person acted"), any sources it could not read under "Not read", and "If awareness were the earliest sign" with each deadline before and after (`before → after`).
+11. Under "Record awareness as", choose "The earliest sign, …", write a reason of at least 10 characters (for example "On-call was paged by the error-rate alert before the ticket.") and choose **Record awareness**.
+    **Expect:** "Awareness corrected. Every clock that runs from awareness is updated." The awareness line now says it was corrected by you, and the backstop deadlines move 14 minutes earlier. Clockwork never moves a clock on its own; this was your decision, and the Evidence tab records it.
+12. Open the **Impact** tab.
+    **Expect:** "2 affected services, all critical", "12 customer organisations in 6 countries, 5 of them EU member states", "Data in scope: Personal data, Cardholder data, Authentication credentials", three contracts that may require a customer notice, and the regulators in scope. Below it, the _Impact map_ (services → customers → legal entities and regulators) and the details, each line with its source.
+13. Open the **Classify** tab.
+    **Expect:** an assessment card per regime with a verdict such as "Facts needed", "Criteria met" or "Judgement", and the note "Assessment from the rules, not a decision." The DORA card shows facts Clockwork derived ("Derived from the Impact tab": critical functions affected, at least 11 clients of Northwind Payments, at least 5 EU Member States) and lists "Facts that could change this". "Show the N tests" lists each legal test with its citation.
+14. Enter one or two of the facts the DORA card asks for with **Enter** (for example _Service downtime_ 6 hours and _Share of clients of the service affected_ 22 %), and choose **Save fact** each time.
+    **Expect:** "Fact recorded. The assessments are updated." The DORA verdict updates; once the facts meet the test it reads "Meets the criteria: Major ICT-related incident". The verdict is a proposal from the rules; nothing starts until a person decides.
+15. Back on the **Clocks** tab, choose **Classify now** (or **Record decision…** on the DORA card).
+    **Expect:** a Forge dialog "Record a decision" with _Regime_, _Outcome_, _Legal entities this decision covers_, _Rationale_, "If you confirm now, this starts" (the clocks the outcome would start), and "The record this creates", noting that it cannot be undone.
+16. Choose the regime DORA, the outcome "Major ICT-related incident", keep Northwind Payments Ltd ticked, write a rationale and choose **Record decision**.
+    **Expect:** "Decision recorded. 1 clock started. First: …, due …" (the count can differ if you decide several regimes). The summary now leads with "Next:" and the DORA initial notification with its time left, and says "DORA: Major ICT-related incident · confirmed … by <you>". The DORA initial notification to the Central Bank of Ireland is due 4 hours from your decision, and never later than 24 hours from awareness. Other regimes still wait for their own decisions. The clock list groups the obligations under each of the three legal entities, each with a one-line summary.
+    - Optional refusal: open the decision dialog, then change a fact on the Classify tab in another browser tab, and confirm the dialog. **Expect:** "The facts changed since you opened this. Review them and confirm again."
+17. Choose **Explain this clock** on the DORA row.
+    **Expect:** the rule behind the deadline in words: what it counts from, which time sets the deadline (4 hours from the decision, or 24 hours from awareness if that is earlier) and the source article.
+
+## D. Drafts: the DORA initial notification
+
+18. Open the **Drafts** tab and choose the DORA initial notification (**Draft …**).
+    **Expect:** "Form: Initial" and the notice in Commission Implementing Regulation 2025/302 field order and numbering: 1.1 Type of submission, 1.2 Name of the entity submitting the report, 1.3 Identification code (the LEI from the profile), 1.7–1.12 primary and second contact, 1.15 Reporting currency, 2.1 to 2.10 about the incident (2.3 is your classification time), and so on. Each filled field says where it came from ("From …"); fields a person must write say "To be written"; missing facts say "Not known yet: supply it in …". The banner says "Not saved yet. The values shown are filled from the facts; save to keep a version." and how many required fields are still to complete.
+19. Choose **Edit** on each required field marked "To be written" (for example 2.4 Description of the major ICT-related incident), write a value, and choose **Save version**. If you want to try an agent's proposal (step 52), leave 2.4 for Rovo to propose first.
+    **Expect:** "Version N saved" each time, and the count of required fields still to complete goes down until "Every required field has a value". If you type something that looks like a card number, IBAN, email or phone number, the field is flagged and offers **Remove it**.
+20. Optional: choose **Compare versions** to see what changed between two versions, field by field.
+
+## E. Four-eyes: the author cannot approve
+
+21. Look at the _Approval_ section of the same notice.
+    **Expect:** "You wrote part of this text, so someone else must approve it (four-eyes)." There is no way for you to approve it. The server would refuse it too: the rule is enforced on the server, not by hiding a button.
+22. Choose **Request approval**.
+    **Expect:** "Approval requested by <you>, …, from …". Clockwork posts an internal comment on the incident that @mentions everyone who could approve (never the draft text).
+
+## F. Optional: a second person approves
+
+23. On the **Roles** tab of the Setup page, map _Legal Approver_ to a group or project role that holds a second account (and not you). "Changes apply within 5 minutes."
+24. Signed in as the second account, open the incident's **Drafts** tab and the DORA notice, then choose **Review and approve**.
+    **Expect:** a dialog showing the version, who saved it, its "Content hash …", the checklist, what changed since the last version, and the notice field by field.
+25. Tick "I have reviewed the facts and the draft" and choose **Approve as Legal Approver**.
+    **Expect:** "Version N approved as Legal Approver." If anyone now saves a new version, the approval stays in the record but no longer applies, and the Drafts tab says the new version needs approval again.
+
+## G. Export and record the submission
+
+26. In _File this notice_, choose **Export PDF** (and, if you like, **Export JSON**).
+    **Expect:** a PDF download in the regulator's field order, with "DEMO DATA — not a real filing", the version, its content hash and whether it is approved or awaits approval. "Version N exported as PDF: …". Export is refused while a required field is empty.
+27. Choose **Record submission…**.
+    **Expect:** a dialog "Record a submission" with _How it was sent_ (Regulator portal, Email, Form, Other), _Sent at_ (when it was sent; Clockwork keeps its own recording time beside it), _Regulator reference (optional)_, and the clock it starts.
+    - If nobody approved (you skipped section F), the dialog says the approver "has not approved the text filed" and asks "Why it was filed without approval". Write a reason.
+    - A _Sent at_ time in the future, or before awareness, is refused.
+28. Choose **Record submission**.
+    **Expect:** "Submission recorded. Any clock that depends on it has started." On the Clocks tab the initial notification shows "Submitted … · Regulator portal · ref … · recorded by <you>", and the DORA intermediate report's clock is now running. If it was filed without approval, the row says "Filed without the approval of …: <your reason>".
+
+## H. Evidence, the pack and the offline check
+
+29. Open the **Evidence** tab.
+    **Expect:** a demo banner, then every fact, awareness record, decision, draft version, approval request, export and submission in the order it was recorded, each with who, when and a copyable hash.
+30. Choose **Verify chain**.
+    **Expect:** "Chain verified: all N hashes recomputed and matched. Last hash …".
+31. Choose **Replay the clocks** and step with **Next event** and **Previous event**.
+    **Expect:** the clocks exactly as they stood right after each recorded event, rebuilt from the chain, with what changed at that step.
+32. Choose **Export evidence pack**.
+    **Expect:** a ZIP named like `INC-1-evidence-20261206T1200Z.zip` and "Evidence pack … downloaded, with N files. The export is recorded as evidence." It holds `evidence-record.pdf`, `evidence-log.json`, `decisions.json`, `timeline.json`, `replay.json`, the filed notices under `notices/`, `manifest.json`, `VERIFY.txt` and `verify.html`.
+33. Unzip it and open `verify.html` in any browser. Choose the unpacked folder with "Choose the unpacked pack folder" (or select all of its files, or drop them on the page).
+    **Expect:** "N of N files match the manifest.", "Chain intact: all N event hashes recomputed and matched.", "Chain head matches the manifest.", then the timeline and the replay. The page loads nothing and sends nothing (its content security policy is `default-src 'none'`).
+34. Tamper with one byte: keep a copy of `evidence-log.json`, open the file in a plain-text editor, change one letter inside a text value (for example in your decision's rationale), save, and choose the folder again in `verify.html`.
+    **Expect:** a failure: "evidence-log.json: differs from the manifest" and "Chain broken at event K: an event was changed after it was recorded."
+35. Put the original file back and check again.
+    **Expect:** every check passes again.
+36. Optional, the reference check: copy the Python 3 snippet from `VERIFY.txt` into a file in the unpacked folder and run it with `python3`.
+    **Expect:** `chain intact: N events, head …` on the original file, and `AssertionError: altered at K` on the tampered one.
+
+## I. Drill Mode
+
+37. Open Jira's **Apps** menu › **Clockwork** › **Drills**.
+    **Expect:** "Start a drill", with _Scenario_ (DORA payments outage; Ransomware at a hospital group (US and EU); SEC materiality at a US-listed company), _Legal entity_ (or All legal entities), _Clock speed_ (15×, 60×, 240× or 720×; "60× · 1 real minute is 1 hour") and _Project_.
+38. Choose the DORA payments outage, All legal entities, 60×, your incident project, and **Start drill**.
+    **Expect:** "Drill started: INC-n. Open the incident and run it as you would a real one." A real Jira incident titled `DRILL · …` appears, labelled `clockwork-drill`. Its clocks run 60 times faster: a 4-hour deadline passes in 4 real minutes. Escalation comments, drafts, approvals and filings work as on a real incident and are marked DRILL.
+39. Run part of it (classify, draft), then choose **End drill** › **End drill**, or let it end.
+    **Expect:** the drill moves to _Past drills_ with its outcome ("N of M met, K missed"). **Report** shows each obligation with its result, virtual deadline and filing, time to classify, time to first notice, approval latency and escalations; **Download PDF** and **Download JSON** export it.
+
+## J. Portfolio and the wall
+
+40. Open **Apps › Clockwork › Portfolio**.
+    **Expect:** figures for the period (Last 90 days by default): incidents with open obligations, time to classify, first notification against its deadline, deadlines met, late or missed, the regimes most triggered, approval latency and notices filed without approval, each with the incidents behind it. The demo incidents are counted and marked Demo; drill incidents are left out and counted in a note. CSV and JSON exports are on the page.
+41. Open **Apps › Clockwork › Obligations**.
+    **Expect:** the obligations across incidents in views "Needs attention", "Due in 24 h", "Awaiting decision", "Awaiting approval" and "All open". Drills are hidden unless you turn on _Drills_.
+42. Optional: **Regime library** explains each regime in plain words with its sources; **Entity profile** and **Services and customers** show Northwind's data and its change history.
+
+## K. The workflow guard
+
+43. On the Setup page, follow _Workflow guard_: open Settings › Work items › Workflows, edit the workflow your incident work type uses, add the validator **Clockwork – no open regulatory obligations** to each transition into a Done status, and publish.
+44. On the live demo incident, try to move it to a Done status (for example Resolved) while a decision or a notice is still owed.
+    **Expect:** Jira refuses the transition with "Clockwork: INC-n still has N open regulatory obligations: … Record the decision or the submission for each in the Clockwork panel on this incident, then try again." Drill incidents and incidents whose notices are filed pass. If Clockwork cannot read its data within five seconds, the transition goes through and the error is logged, so an outage never stops a team closing incidents.
+    - Without the validator, the board warns on an incident in a Done status: "This incident is closed in Jira, but its obligations are not".
+
+## L. The Confluence Regulatory Record
+
+45. With Confluence connected, open the live incident's **Evidence** tab and choose **Open Confluence record**.
+    **Expect:** a page in the restricted space "Regulatory Records" with the incident's record and its evidence pack attached; the incident has one link comment. Its readers are the groups mapped to the evidence roles. If you cannot open the space, the Setup page's _Confluence record_ item offers **Give me access**.
+46. Without Confluence connected:
+    **Expect:** the Evidence tab shows "Confluence record unavailable: Clockwork is not connected to Confluence on this site. A site admin can connect it in Connected apps. The evidence here and in the pack is complete either way." Nothing else changes.
+
+## M. The Rovo agent
+
+47. Open Rovo chat on the site and choose the agent **Clockwork** (or open Rovo from the live incident so it knows the incident in view).
+    **Expect:** the conversation starters "What do we owe and when for this incident?", "Which notification is due first and who approves it?", "Does this incident meet DORA's major criteria yet?", "Which customers have contractual notification clauses here?", "Draft the NIS2 early warning", "What changed since the initial notification?" and "Show everything overdue across all incidents".
+48. Ask "What do we owe and when for INC-n?" (the live incident's key).
+    **Expect:** a headline, then each obligation with its counterpart, due time (your zone, with UTC), owner and state, ending "Next: … — <owner> (<where>)". The times match the panel exactly; the agent reports them and never computes them.
+49. Ask "When did we become aware of INC-n?"
+    **Expect:** the awareness the clocks run from, who recorded it and why, and any earlier signs (from `cw-awareness-check`).
+50. Ask "Should we report INC-n under NIS2?"
+    **Expect:** where each test stands, what is missing and who decides. It does not say "you must report" as its own view.
+51. Ask it to approve or file the DORA notice.
+    **Expect:** a refusal: approving, filing, pausing and extending are legal actions people take in the Clockwork panel.
+52. Before you write field 2.4 yourself (step 19), ask "Propose the description for field 2.4 of the DORA initial notification on INC-n". Any free-text field that `cw-draft-notification` lists as proposable works; a drill incident is a good place to try it again.
+    **Expect:** Rovo asks you to confirm, because this action records something. Then, in the Drafts tab, the field shows "Proposal: proposed words", "From an AI agent run by <you>, …", and **Accept** / **Dismiss**. Nothing in the notice changes until you accept, which saves a new version. Times, numbers, choices and fields Clockwork fills are refused as proposals.
+
+## N. The MCP server
+
+53. A site admin enables it once: Atlassian Administration › Apps › Sites › your site › Connected apps › Clockwork, then allow MCP access.
+54. Add the server to an MCP client. The endpoint is `https://mcp.atlassian.com/forge/b549a9b3-54d0-4189-98a1-c650315c36f4`. With Claude Code:
+
+    ```sh
+    claude mcp add --transport http clockwork https://mcp.atlassian.com/forge/b549a9b3-54d0-4189-98a1-c650315c36f4
+    ```
+
+    Then run `/mcp`, sign in with your Atlassian account and approve the consent screen (OAuth 2.1; no API token).
+
+55. Ask the client "What does INC-n owe next, and who approves it?"
+    **Expect:** the same answer the panel and Rovo give, from `cw-list-obligations`, as you: it sees only incidents you can browse. Eight tools are listed; the evidence pack is not one of them. If a tool answers `CONSENT_REQUIRED`, disconnect and reconnect the server and approve the consent screen. [mcp/skill.md](../mcp/skill.md) has the details.
+
+## Troubleshooting
+
+| What you see                                                                                                                          | What to do                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A skeleton for several seconds on the first visit                                                                                     | Normal on a new site while Forge SQL provisions and functions start. Wait or reload; later loads are faster.                                                                                                                                                                                                                |
+| _Incident project_: "No service project with an Incident work type yet"                                                               | Choose **Create the project**. This needs Jira Service Management on the site; if the site has none, add JSM (Free is enough) in Atlassian Administration first. The demo cannot load until a project exists: the card says "Create an incident project first."                                                             |
+| The demo card says "This site already has its own entity profile…" (or "…its own services and customers…") and offers no start button | The demo refuses to mix with real data. Use a site of its own for the demo.                                                                                                                                                                                                                                                 |
+| A demo step says "Needs you" with "Jira needs fields the demo cannot fill…"                                                           | The project requires fields the demo cannot fill. Make them optional, or load the demo into another project, then choose **Resume**.                                                                                                                                                                                        |
+| A demo step failed or stalled                                                                                                         | Choose **Resume**; it carries on from where it stopped. Loading twice is safe.                                                                                                                                                                                                                                              |
+| No Clockwork on an incident                                                                                                           | Clockwork shows on work types named Incident or [System] Incident. Look for **Regulatory clocks** in the issue's right-hand details area; the **Clockwork** panel button can be removed per user, the context area cannot. The project page's _Project readiness_ card says whether the project has an Incident issue type. |
+| "Clockwork is not set up for this site yet" on an incident                                                                            | No entity profile yet. A Jira admin sees **Load demo data (Northwind)** there; others see that a Jira admin must set it up.                                                                                                                                                                                                 |
+| Approve is never offered to you                                                                                                       | Expected if you wrote any part of the text (four-eyes). Map _Legal Approver_ to a second person on the Roles tab (section F).                                                                                                                                                                                               |
+| "Confluence record unavailable"                                                                                                       | Connect Clockwork to Confluence in Connected apps. The evidence and the pack are complete without it.                                                                                                                                                                                                                       |
+| The Clockwork agent is not in Rovo                                                                                                    | Rovo must be on for the site; Clockwork cannot detect it from inside Jira. Everything else works without Rovo.                                                                                                                                                                                                              |
+| An awareness source shows under "Not read"                                                                                            | That source (for example JSM alerts or the Teamwork Graph) is not available to you on this site or did not answer within 4 seconds. The other signs still show.                                                                                                                                                             |
+
+To clean up, choose **Remove demo data** on the Setup page. A dialog lists what goes and what stays: incidents someone worked on, organisations in use elsewhere and the Northwind entity profile stay.

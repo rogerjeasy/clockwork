@@ -1,16 +1,18 @@
 # Clockwork — the regulatory clock for incidents
 
-**Project description for Codegeist 2026.** Category: Apps for Specialized Industries (financial services, critical infrastructure, healthcare, listed companies). Bonus tracks: Best Agents (rovo:agent + rovo:action + rovo:skill), Best app with Atlassian MCP (rovo:mcp), Best Teamwork Graph integration (API), Best Marketplace published app.
+**Project description for Codegeist 2026.** Category: Apps for Specialized Industries (financial services, critical infrastructure, healthcare, listed companies). Bonus prize entered: Best Agents (a `rovo:agent` with nine actions, a `rovo:skill` and a `rovo:mcp` server). A submission can win one bonus prize, so this is the one Clockwork aims at.
 
-Written 30 Oct 2026. Regulatory facts below were checked against primary or law-firm sources on that date; each is cited in section 17. Everything marked **[call]** is a design decision I made for you and can be changed.
+Written 30 Oct 2026; revised 6 Dec 2026 so that every feature described matches what is built. Lines starting "As built" describe the shipped product. Anything not built is in the roadmap (section 14). Regulatory facts were checked against primary or law-firm sources on 30 Oct 2026; each is cited in section 18. Everything marked **[call]** is a design decision made for the user and can be changed.
 
 ---
 
 ## 1. One paragraph
 
-Clockwork is a Forge app for Jira Service Management that turns a major incident into a managed set of legal obligations. The moment an incident crosses a regulatory threshold, Clockwork works out which regimes apply to this company and this incident, starts every statutory clock from its legally correct anchor, shows one countdown board inside the incident, drafts each regulator's notification in that regulator's structure from the live incident record, routes it to a named approver, and keeps an append-only evidence trail that an auditor or supervisor can read a year later. It knows what you owe because it reads the context around the incident: affected services, the customers behind them, where those customers are, what data the services hold, and what you promised them in contracts. It runs entirely on Atlassian.
+Clockwork is a Forge app for Jira Service Management that turns a major incident into a managed set of legal obligations. The moment an incident crosses a regulatory threshold, Clockwork works out which regimes apply to this company and this incident, starts every statutory clock from its legally correct anchor, shows one countdown board inside the incident, drafts each regulator's notification in that regulator's structure from the live incident record, routes it to a named approver, and keeps an append-only evidence trail that an auditor or supervisor can read a year later. It knows what you owe because it reads the context around the incident: the legal entities in your entity profile, the affected services, the customers behind them, where those customers are, what data the services hold, and what you promised them in contracts. It runs entirely on Atlassian, with no egress.
 
 **Tagline:** When the incident starts, so do the clocks. Clockwork makes sure you see them.
+
+**The AI thesis:** Deadlines are law, so they are code. The model never sets a clock, never classifies, never files. Rovo explains, finds and proposes words; a person confirms. Clockwork calls no Forge LLM: Forge LLM tokens are billed to the app developer, and this project runs on free plans only (ARCHITECTURE ADR-26, ADR-29).
 
 ---
 
@@ -39,16 +41,37 @@ A single serious outage or breach at a regulated company triggers several report
 
 The incident commander lives in Jira Service Management with the responders. The person who knows these clocks lives in Legal or Compliance with a spreadsheet, and is usually asleep when the incident starts. The classification decision, which is the anchor for most of the clocks, is rarely time-stamped at all. When the supervisor later asks "when did you classify this as major and why", the answer is reconstructed from Slack.
 
-### 2.2 What exists today, and why it is not enough
+### 2.2 What exists today, and how Clockwork compares
 
-- **Incident tooling** (JSM itself, incident.io, PagerDuty, ServiceNow ITSM) manages the response and stakeholder comms. incident.io's DORA guidance amounts to custom fields and an export. None computes jurisdiction-specific obligations or clocks from the incident's own context.
-- **Privacy breach tools** (OneTrust Incident & Breach Response, with templates for roughly 300 jurisdictions) are built for personal-data breach law and sit outside the engineering incident. They do not speak DORA, NIS2, SEC, OSFI or MAS, and they are not where the responders are.
-- **GRC suites** (Vanta, Drata, ServiceNow IRM) track controls and policies, not live incident clocks.
-- **Atlassian Marketplace**: searches for DORA, NIS2, regulatory incident notification and deadline tracking return only generic incident add-ons (JSM Incident Timeline, System Alert Manager, AfterIncident). Nothing does this.
+The category is crowded. When this document was first written (30 Oct 2026), Marketplace searches for DORA, NIS2 and regulatory incident notification returned only generic incident add-ons. By 6 Dec 2026 that had changed. The scan below is from the public material we could read on that date (Marketplace listings, Devpost pages, vendor sites). We have not installed the rival apps, so the comparison covers what they publish, not what we have tested.
+
+| Category                                     | Examples                                                                                                                                                                                                           | What they do well                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Codegeist 2026 entries                       | _72 Hours_ (same category), _DORA Incident Desk_, two DORA entries called _Four Hours_                                                                                                                             | 72 Hours covers GDPR, UK GDPR, PH DPA, NIS2, HIPAA, SEC 8-K and SG PDPA, with Forge LLM drafting with citations, Teamwork Graph, a Rovo agent, MCP, Confluence drafts, a practice drill with a readiness score and a Marketplace edition in review. The DORA entries have clocks, Confluence drafts, Rovo, MCP tools and Teamwork Graph; one starts the 4-hour clock from a signed verdict. |
+| Atlassian Marketplace apps (since July 2026) | _DORA Desk_ (Simplify), _Clearlane_ (GDPR, NIS2, DORA), _Vouchline_ (NIS2 and Polish KSC), _AiveryLabs Compliance Evidence_ (APRA, UK FCA/PRA), several EU Cyber Resilience Act Art. 14 clock apps                 | Clocks with bank holidays, accelerated drills, SHA-256 or hash-linked evidence, Rovo and MCP (DORA Desk), signed qualification and ready-to-paste texts (Clearlane). None had more than 14 installs on 6 Dec 2026.                                                                                                                                                                          |
+| Enterprise regulatory and breach tools       | BreachRx (its "clock ledger" launched June 2026), ServiceNow Digital Resilience Incident Reporting, OneTrust Incident & Breach Response (templates for roughly 300 jurisdictions), RadarFirst (SEC and DORA packs) | Breadth of jurisdictions, privacy-law depth, enterprise workflow. They sit outside the Jira incident the responders work in, and are priced for large enterprises.                                                                                                                                                                                                                          |
+| Incident tooling                             | JSM itself, incident.io, PagerDuty, ServiceNow ITSM                                                                                                                                                                | Run the response and stakeholder comms. incident.io's DORA guidance amounts to custom fields and an export; none of them computes regulatory obligations from the incident's context.                                                                                                                                                                                                       |
+| GRC suites                                   | Vanta, Drata, ServiceNow IRM                                                                                                                                                                                       | Track controls and policies, not live incident clocks.                                                                                                                                                                                                                                                                                                                                      |
+
+Hash-chained evidence, drills, Rovo agents, MCP servers and multi-regime clocks all exist in rival apps. A judge has likely seen them; a hash-chained ledger won a 2025 Codegeist bonus prize. Clockwork's case rests on what follows.
+
+**What Clockwork does that, in the material we reviewed, the rivals do not:**
+
+1. **One incident, several legal entities, 14 regimes evaluated together.** The entity profile holds several legal entities, each with its own sectors, jurisdictions and regulators. Every incident is evaluated for all of them at once, with DORA and NIS2 kept apart (NIS2 steps aside for financial entities that DORA covers) and SEC 8-K beside them. In the demo, one card-authorisation outage brings in three Northwind entities and four regulators in force (Central Bank of Ireland, Data Protection Commission, NCSC-IE, SEC), with the UK FCA shown as upcoming. We found no Atlassian app or Codegeist entry that combines DORA with SEC 8-K, or that evaluates several legal entities per incident. Enterprise tools such as RadarFirst cover SEC and DORA, outside Jira.
+2. **A decision bound to its facts** (ARCHITECTURE ADR-27). Recording a classification or materiality decision binds it to a hash of the facts the person saw. If the facts changed since the dialog opened, the server refuses ("The facts changed since you opened this. Review them and confirm again."). Anyone can recompute the hash from the stored basis.
+3. **Four-eyes approval bound to content hashes** (ADR-31). An approval binds to one saved version and its content hash. Nobody who wrote the text can approve it, and two required roles take two people. Filing without the approvals is allowed but recorded with a reason, and the board and the evidence say so.
+4. **Notices in the regulator's own form.** The DORA initial, intermediate and final reports follow Commission Implementing Regulation 2025/302 Annex I and II field numbering (1.1 to 1.15, 2.1 to 2.10, 3.x and on). Other regimes follow their own forms: 45 CFR 164.404(c) for HIPAA, the NYDFS portal questions, GDPR Art. 33(3) and so on. Each field names its source.
+5. **Closed-day relief beside the strict deadline** (ADR-19). Where the law lets a report that falls due on a closed day be filed later (for DORA, by noon of the next working day), the board shows both times. Ransomware payment clocks run from the stated payment time, not from when it was recorded (ADR-41, ADR-42).
+6. **Awareness forensics** (F13, ADR-44). Most clocks run from awareness. Clockwork reads earlier signs as the user, in parallel, within 4 seconds: explicit zoned times in the description and comments, linked issues, JSM Operations alerts, Confluence pages, and the pull requests and deployments the Teamwork Graph links to the incident. It shows how many deadlines an earlier awareness would move. A person records awareness, bound to a hash of the signs they saw.
+7. **A drill on the real engine.** Rivals offer drills too (72 Hours, DORA Desk, Vouchline). Clockwork's Drill Mode opens a real Jira incident marked DRILL whose clocks run on a virtual clock (15× to 720×), with real escalations, drafts, approvals, filings and evidence, and a report of met, late and missed deadlines, time to classify and approval latency.
+8. **Evidence a supervisor can check without Clockwork.** The evidence pack carries `verify.html`, a self-contained page that loads and sends nothing. It recomputes every file digest and every event hash and link, names the first event that breaks, and replays the clocks as they stood after each event. A reference Python check is in `VERIFY.txt`.
+9. **Portfolio figures derived from the evidence log, and a workflow validator** that refuses to close an incident that still owes a statutory decision or notice.
+
+Where rivals are ahead, plainly: 72 Hours drafts with a Forge LLM and Clockwork deliberately does not; several rivals have a Marketplace listing and Clockwork does not yet (section 11); OneTrust covers far more privacy jurisdictions; and Clockwork has no evidence from real users yet.
 
 ### 2.3 Why now
 
-DORA has applied since 17 January 2025 and its reporting templates (ITS 2025/302) and time limits (CDR 2025/301) were only fixed in February 2025. NIS2 transposition is landing country by country through 2025–2026. The UK's unified regime takes effect 18 March 2027. CIRCIA's final rule is at the White House. OSFI shortened its window from 72 to 24 hours. Regulators are converging on "hours, not days", and the number of overlapping regimes a single company faces is growing every year. Compliance teams are buying now, and the Atlassian estate they already run incidents in has no answer.
+DORA has applied since 17 January 2025 and its reporting templates (ITS 2025/302) and time limits (CDR 2025/301) were only fixed in February 2025. NIS2 transposition is landing country by country through 2025–2026. The UK's unified regime takes effect 18 March 2027. CIRCIA's final rule is at the White House. OSFI shortened its window from 72 to 24 hours. Regulators are converging on "hours, not days", and the number of overlapping regimes a single company faces is growing every year. Compliance teams are buying now, and a growing number of tools (section 2.2) are trying to answer them inside the Atlassian estate where incidents already run.
 
 ---
 
@@ -77,12 +100,12 @@ Entry wedge **[call]**: EU/UK financial services and fintech on JSM Premium. The
 
 ## 4. Product principles
 
-1. **Clocks are code, drafts are AI.** Deadlines, anchors, business-day arithmetic and regime applicability are deterministic, versioned rules with citations. The language model never computes a deadline and never decides a classification. It drafts, summarises, cross-checks and explains.
+1. **Clocks are code; words may be proposed.** Deadlines, anchors, business-day arithmetic and regime applicability are deterministic, versioned rules with citations. No language model computes a deadline, classifies an incident or files a notice. The Rovo agent explains, finds and proposes words for free-text notice fields; a person accepts or dismisses them.
 2. **Humans anchor the clocks.** The classification or materiality decision is a human act, time-stamped, with the facts shown at the time. That timestamp is the legal anchor and is immutable. The awareness time may be edited freely before the first decision; afterwards only a Compliance Owner can change it, through an explicit "Correct anchor" action with a rationale that recomputes the affected clocks and leaves an evidence event.
 3. **Fail closed.** If applicability cannot be determined, Clockwork shows the question, not silence. If a draft cannot be grounded in incident facts, it says which fields are missing.
-4. **Evidence before everything.** Every clock event, draft version, approval, export and acknowledgement is an append-only, hash-chained record. The product is only as good as what it can prove later.
+4. **Evidence before everything.** Every fact, decision, awareness record, draft version, approval, export and submission is an append-only, hash-chained record. The product is only as good as what it can prove later.
 5. **Permission-aware by construction.** Graph queries and product reads run as the invoking user. Legal drafts are visible only to the roles that may see them. The Rovo agent and MCP tools inherit the caller's permissions.
-6. **Runs on Atlassian.** No egress. Forge LLMs via Bedrock, Forge SQL, KVS, Realtime, Teamwork Graph. Regulator submission is by export, never by calling a third-party API from the app (v1). This is a feature for the buyer, not a limitation.
+6. **Runs on Atlassian.** No egress and no web trigger. Forge SQL, queues, scheduled triggers, Realtime, Confluence, Rovo and the Teamwork Graph. Regulator submission is by export, never by calling a third-party API from the app (v1). This is a feature for the buyer, not a limitation.
 7. **Guidance, not legal advice.** Every rule shows its source article and version date. The UI says so. Customers can edit and extend rules.
 
 ---
@@ -93,11 +116,11 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 
 ### F1. Entity Profile and Regime Library
 
-- **Entity Profile** (admin, once): legal entity (or several), jurisdictions of incorporation and operation, sector tags (credit institution, PSP, insurer, essential entity, covered entity, SEC registrant, NY-licensed), supervisory authorities and their contact channels, business calendars (SEC business days with US federal holidays; UK working days), time zone of record, data residency notes.
+- **Entity Profile** (admin, once): legal entity (or several), jurisdictions of incorporation and operation, sector tags (credit institution, PSP, insurer, essential entity, covered entity, SEC registrant, NY-licensed), supervisory authorities and their contact channels, a business-day calendar (as built: weekends only, US federal holidays or Irish public holidays), time zone of record.
 - **Regime Library**: each regime is a versioned rule document with: applicability predicate over the entity profile and incident facts, trigger definition, clock definitions (duration, anchor event, calendar type, dependency on another submission, pause/extension rules such as law-enforcement delay under HIPAA or the SEC's Attorney General national-security delay), required content fields (mapped to the regulator's template, e.g. DORA ITS 2025/302 Annex I fields, GDPR Art. 33(3) items, SEC Item 1.05 elements, HIPAA 45 CFR 164.404(c) content), submission channel (portal, email, form) and citations.
-- v1 ships 14 regimes (table in section 2.1) plus **Contractual notification** rules read from customer records. Rules are data, editable in the admin UI with a change log; Clockwork ships updates as app versions.
-- **Readiness check**: a dashboard showing which regimes the profile activates, which have missing contacts or calendars, and when rules were last updated.
-- As built (F1.1, ARCHITECTURE ADR-33): Clockwork's admin page holds the **Setup** checklist. Jira no longer lists app admin pages in its settings (ECO-1592), so admins open it from Administration › Connected apps ("Get started" or "Configure"), or at `/jira/settings/apps/configure/{appId}/{envId}`. Setup is a checklist of the entity profile, the roles, the services and customers, and the rule library with each regime's version and dates in force, each with where to fix it. Its **Roles** tab maps Compliance Owner, Legal Approver, DPO and Account Owner to Jira groups and project roles; a role with nothing mapped stays with project administrators (Compliance, Legal, DPO), so mapping one role never locks a team out. Apps › Clockwork gains an **Entity profile** page beside the Obligations wall: everyone reads it; Jira admins and Compliance Owners granted through a group edit it, one legal entity at a time. Each edit is reviewed first: what changes, which regimes apply, which regulators are still to name, and which obligations of open incidents it adds, removes or moves; removing one that has a decision, draft or submission needs a reason. Every change to the profile or the roles is a version in a hash-chained log with who, when and why, and the profile page shows its history. Editing calendars comes with onboarding (F12).
+- As built: v1 ships 16 regime rule files. Fourteen start clocks and each has golden deadline tests (98 cases in all, including DST, month-end and holiday cases); the UK FCA/PRA regime is shown as upcoming until 18 Mar 2027 and US CIRCIA as awaiting its final rule, and neither starts a clock. **Contractual notification** duties come from the contract clauses in the services and customers catalogue. Rules are data but read-only in the app; Clockwork ships rule updates as app versions, and each obligation keeps the rule version it started under.
+- As built: the **Setup** checklist (below) is the readiness check: which regimes the profile activates, which regulators are still to name, and each regime's rule version and dates in force.
+- As built (F1.1, ARCHITECTURE ADR-33): Clockwork's admin page holds the **Setup** checklist. Jira no longer lists app admin pages in its settings (ECO-1592), so admins open it from Administration › Connected apps ("Get started" or "Configure"), or at `/jira/settings/apps/configure/{appId}/{envId}`. Setup is a checklist of the entity profile, the roles, the services and customers, and the rule library with each regime's version and dates in force, each with where to fix it. Its **Roles** tab maps Compliance Owner, Legal Approver, DPO and Account Owner to Jira groups and project roles; a role with nothing mapped stays with project administrators (Compliance, Legal, DPO), so mapping one role never locks a team out. Apps › Clockwork gains an **Entity profile** page beside the Obligations wall: everyone reads it; Jira admins and Compliance Owners granted through a group edit it, one legal entity at a time. Each edit is reviewed first: what changes, which regimes apply, which regulators are still to name, and which obligations of open incidents it adds, removes or moves; removing one that has a decision, draft or submission needs a reason. Every change to the profile or the roles is a version in a hash-chained log with who, when and why, and the profile page shows its history.
 - As built (F1.2): Apps › Clockwork › **Services and customers** describes what Jira does not hold (ARCHITECTURE ADR-24): services (criticality, data held, the legal entities that provide them, the customers who use them), customers (country, linked JSM organisation) and the notice clauses of their contracts (within how many hours, what triggers it, how to notify). Jira admins, and Compliance Owners and Account Owners granted through a group, add, change or remove one item at a time; a customer leaves every service that lists it and cannot go while a contract names it; ids are fixed once saved, so incidents that recorded a service and notices tracked from a clause keep their references. Every change is a version with who and when, and the page lists them. The Impact tab reads it on every incident.
 - As built (reporting details, 6 Dec 2026, ARCHITECTURE ADR-43): each legal entity in the profile may hold its **LEI** (ISO 17442, checked with its ISO 7064 check digits), its **reporting currency** (ISO 4217) and two **regulator contacts** (primary and second: name, email, phone with its international prefix), all optional. Notices start from them: DORA's 1.3, 1.7–1.12, 1.14 (the ultimate parent's LEI) and 1.15, and the single contact field of GDPR, SOCI, UK NIS (digital service providers), NYDFS and contractual notices ("Name, email, phone"); each says "From …" and stays editable, and while the profile lacks the value the field is "To be written" as before. Fields that ask for more than the profile holds (CERT-In's reporter and address, HIPAA's address, MAS's two numbers, the Australian ransomware report's ABN) show the primary contact beside them instead. Contacts are personal data: only people who may edit the profile see them on the profile page, and they are never logged. The Northwind demo fills them with plainly fictional values. Product calls (6 Dec 2026): a field the profile fills is still a person's field that starts from the profile, so nothing reads "missing" where a person has always written it; template versions are not bumped, because their version names the edition of the regulator's form (labels, choices, required fields), which did not change.
 - As built (F1.3): Apps › Clockwork › **Regime library** lists every regime this version ships (jurisdiction, rule version, dates in force, and which of the site's entities it applies to now or from when) and shows one in plain words: when it applies, the decision that starts it and its outcomes, the law's tests, each notice with its recipient, owner, approvals and clocks ("4 hours from the decision", backstops, soft targets, closed-day relief), reminders and every source, with the rule document itself on request. It is read-only: a custom or edited rule would start legal deadlines without the golden tests every rule change ships with, and a regime stops applying when the entity profile says so, not through a switch. Custom regimes stay on the roadmap.
@@ -106,54 +129,53 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 ### F2. Classification Assistant
 
 - Lives in the incident. Shows the active regimes' trigger tests as a checklist with the facts needed (duration so far, clients affected and %, transactions, geography, data categories, criticality of service, malicious access confirmed?).
-- Pre-fills facts from the incident: start time, affected services, linked customer organisations and their countries, Assets data classification tags.
-- As built (F2): a **deterministic assessment** applies each regime's tests, transcribed from the primary texts with their articles, to the facts, and says "Meets the criteria", "Facts needed to assess" (with the facts that could change it) or, for GDPR and SEC, "Your judgement: these are the factors". Forge LLM proposals are deferred: Forge LLMs bill every token to the developer with no free allowance (ARCHITECTURE ADR-26). The original design follows.
-- Forge LLMs **propose** a classification per regime with reasoning that cites the facts; a Compliance Owner, a Legal Approver or, for data-risk decisions, the DPO **confirms** with one click. The modal lists the legal entities the decision applies to, defaulting to every entity the Impact Graph marks as affected. The confirmation writes an immutable **Decision Record** (who, when, which facts, which rule version). For SEC, the same flow records the **materiality determination** meeting and outcome.
-- Reclassification and de-classification are first-class, with reason and evidence (DORA requires justification when downgrading).
-- Workflow guard: a Forge `jira:workflowValidator` blocks transitions to Resolved/Closed while any obligation is open or unacknowledged **[call]**. Four-eyes before "Mark submitted" is enforced inside the app, since recording a submission is a Clockwork action, not a Jira transition.
+- Derives facts from the incident and the catalogue: time since awareness, whether a critical service is affected, the clients affected and the EU member states they are in ("at least" counts from the catalogue), the data categories the affected services hold. People enter the rest (downtime, share of clients or transactions affected, malicious access and so on), each with who and when.
+- As built (F2): a **deterministic checklist assessment** applies each regime's tests, transcribed from the primary texts with their articles, to the facts, and says "Meets the criteria", "Does not meet them on the facts so far", "Facts needed to assess" (with the facts that could change it) or, for GDPR and SEC, "Your judgement: these are the factors". Each card says "Assessment from the rules, not a decision." No language model is involved: Forge LLMs bill every token to the developer with no free allowance (ARCHITECTURE ADR-26).
+- As built: a Compliance Owner, a Legal Approver or, for data-risk decisions, the DPO **records the decision** in a dialog ("Record decision", or "Classify now" while nothing is decided) that names the regime, the outcome, the legal entities it covers (defaulting to every entity the Impact tab marks as affected) and a rationale, and lists what the outcome would start. The decision writes a **Decision Record** (who, when, which facts, which rule version) bound to a hash of the facts the person saw; if the facts changed since the dialog opened, the server refuses (ADR-27). For SEC, the same flow records the **materiality determination** with the time it was made.
+- Reclassification is a new decision ("Change decision"), with its reason and evidence; a deadline that passed before a downgrade stays marked as missed.
+- Workflow guard: a Forge `jira:workflowValidator` refuses to close an incident that still owes a statutory decision or notice (as built in F11 below). Four-eyes before recording a submission is enforced inside the app, since recording a submission is a Clockwork action, not a Jira transition.
 
-### F3. Impact Graph
+### F3. Impact
 
-- One panel answering: what does this incident touch, and therefore whom do we owe?
-- Traversal: incident → affected services (JSM Affected Services API, Compass components) → customer organisations and their countries (JSM organisations, Assets) → data categories held by those services (Assets attributes or Confluence data inventory) → contracts with notification clauses (Assets or Jira "Contract" issues) → regulators from the Entity Profile.
-- Teamwork Graph API (Cypher) adds relationships the REST APIs do not expose directly: related work items, linked Confluence runbooks and decisions, people and teams who own the services, deployments and pull requests in the window before the incident (for the root-cause section of final reports).
-- Output: a visual graph plus a plain-language summary ("Affects 2 critical services, 14 EU customer organisations in 5 member states, cardholder data in scope, 3 contracts with 24h clauses"). Every statement links to its source object.
+- One tab answering: what does this incident touch, and therefore whom do we owe?
+- As built: the sources are Jira (the incident's Organizations field) and Clockwork's services and customers catalogue (F1.2). People record the affected services on the incident ("Edit affected services", with a reason when a service is removed). From them Clockwork follows: affected services → the customers who use them and their countries → the data categories the services hold → contract clauses with notification duties → the legal entities that provide the services and their regulators.
+- As built, the tab shows a plain-language summary, an **impact map** (a nested tree of services, customers, legal entities and regulators, built as lists so it reads at 300 px and to a screen reader), the details, each contract clause with "Track as obligation", and a "Part of the picture is missing" list of gaps (no services recorded, a customer with no country, a regulator not named). Each line names its source. On the demo incident the summary reads "2 affected services, all critical" and "12 customer organisations in 6 countries, 5 of them EU member states", with personal, cardholder and authentication data in scope and three contracts that may require a customer notice. Northwind Payments alone has 11 client organisations among them: 10 in five EU member states and one in the UK.
+- Not built (roadmap): reading JSM Affected Services, Compass or Assets; Teamwork Graph owners, teams and runbooks; a drawn graph.
 
 ### F4. Obligation Engine and Clock Board
 
 - On classification, the engine instantiates **Obligations** (one per regime per required submission) and **Clocks** with absolute due times computed from the anchor, calendar and dependency (an intermediate report's clock starts when the initial is marked submitted).
-- Clock Board in the incident (issue panel) and across incidents (project page and global page; as built in F4.4: an Obligations wall with saved views and one row per undecided incident, and a project page with one row per incident and a readiness card): countdowns, owner, state (needs decision, not started, running, due soon, overdue, paused, submitted, amended, closed), the anchor event with its evidence link, and the next action.
-- Escalation ladder: at configurable thresholds (e.g. 50%, 75%, 90%, overdue) Clockwork posts an internal comment that @mentions the owner, which makes Jira notify them by email and in-product; raising a JSM Operations alert to on-call responders is a stretch item pending scope verification. Realtime updates the board for everyone watching without refresh.
+- Clock Board in the incident (the issue panel, and the same board in the issue's context area as "Regulatory clocks") and across incidents (project page and global page; as built in F4.4: an Obligations wall with saved views and one row per undecided incident, and a project page with one row per incident and a readiness card): countdowns, owner, state (needs decision, not started, running, due soon, overdue, paused, submitted, amended, closed), the anchor event with its evidence link, and the next action.
+- Escalation ladder (as built): a scheduled trigger every five minutes records each clock crossing 50%, 75% and 90% of its time and its deadline, and posts an internal comment that @mentions the owner, which makes Jira notify them by email and in-product. Each escalation is recorded once. Forge Realtime updates the board for everyone watching without a refresh. Configurable thresholds and JSM Operations alerts to on-call responders are on the roadmap.
 - Soft clocks: obligations with no fixed statutory period (GDPR Art. 34 "without undue delay", the SEC's pre-determination period, OSFI's "or sooner") run as soft clocks with a target and a `Target` state; they never become overdue.
 - Manual obligations: anything the library does not cover can be added by hand (counterpart, due time, owner) and is tracked, drafted and evidenced like any other.
 - Regimes carry effective dates; a regime that is not yet in force (UK FCA/PRA before 18 Mar 2027) is shown as upcoming and starts no clocks.
-- Business-day and time-zone correctness: SEC uses US business days; UK uses working days; others are calendar hours. The due time is shown in the regulator's time zone and the user's.
+- Business-day and time-zone correctness: SEC uses US business days with US federal holidays; others are calendar hours, with closed-day relief where the regulator grants it. The due time is shown in the regulator's time zone and the user's, with UTC.
 - Dependent and conditional clocks: ransom-payment clocks start only when a payment is recorded; data-subject notification runs only if the DPO marks high risk; HIPAA media notice only when 500+ in one state.
 - **Pause and extension** records with justification (law-enforcement request, regulator-granted extension), shown on the timeline.
 - As built (US regimes, ARCHITECTURE ADR-41): the library ships **NYDFS 23 NYCRR 500.17** (a cybersecurity-incident notice 72 hours after the determination, with the three limbs of 500.1(g) as its checklist; a separate "NYDFS ransom" regime for an extortion payment: a notice within 24 hours and a written explanation within 30 days, both counted from when the payment was made), the **HIPAA Breach Notification Rule** (individuals within 60 calendar days of discovery; HHS at the same time for 500 or more, otherwise on the annual log within 60 days after the end of the calendar year; prominent media for more than 500 residents of one State; a business associate's notice to its covered entity; the 164.412 law-enforcement delay as a pause with its reason and statement: an oral statement's pause ends by itself after 30 days unless a written one replaces it for its stated period, and every running notice of the breach can be paused and resumed together) and **US CIRCIA**, shown as awaiting its final rule and starting no clocks (CISA sent the final rule for OMB review on 1 Oct 2026; nothing was in the Federal Register on 5 Dec 2026). Recording the determination or the payment asks when it was made, with the stated event time of ADR-42; until a payment is stated, the payment regime owes and asks nothing. Each notice has a template with the regulator's fields (the DFS Portal's incident and extortion-payment questions, 164.404(c), the HHS breach portal). Entities opt in through sector tags (NYDFS covered entity, HIPAA covered entity or business associate, CIRCIA covered entity).
 
 ### F5. Notification Composer
 
-- One draft per obligation, structured field-by-field to the regulator's template (DORA ITS Annex I fields; NIS2 early-warning minimal set: suspected malicious cause, cross-border impact; GDPR Art. 33(3) list; SEC Item 1.05 elements; HIPAA content; contractual letter).
-- As built (F5.1): drafting is deterministic (ARCHITECTURE ADR-29, the user's decision of 31 Oct 2026): fields fill from the incident's facts, its impact, its decisions and earlier submissions, each naming its source; narrative fields are written by people with the law's wording, guidance and the relevant facts beside them. The original LLM design follows.
-- Forge LLMs (Claude via Bedrock, default `claude-sonnet-5` **[call]**) fill fields only from incident facts, the Impact Graph summary and prior submissions, with each field showing its sources. Missing facts are flagged, not invented. Tone and length rules per regulator.
-- PII and secrets redaction pass before anything leaves the incident view; reviewer sees redactions.
-- Versioning with diff; the intermediate and final drafts inherit from earlier submissions and highlight what changed, as the regulations expect.
+- One draft per obligation, structured field-by-field to the regulator's template (DORA ITS 2025/302 Annex I and II fields; NIS2 early-warning minimal set: suspected malicious cause, cross-border impact; GDPR Art. 33(3) list; SEC Item 1.05 elements; HIPAA 164.404(c) content; contractual letter).
+- As built (F5.1): drafting is deterministic (ARCHITECTURE ADR-29, the user's decision of 31 Oct 2026): fields fill from the incident's facts, its impact, its decisions, the entity profile and earlier submissions, each naming its source; narrative fields are written by people with the law's wording, guidance and the relevant facts beside them. Missing facts are flagged ("Not known yet: supply it in …"), never invented. "Refill from facts" updates the filled values and keeps what people wrote.
+- As built: a redaction check flags card numbers (Luhn-valid), IBANs, email addresses and phone numbers in a field; "Remove it" saves a new version with them masked, and exports mask flagged details. It never rewrites text on its own.
+- As built: every save is a version; "Compare versions" shows the changes field by field. Intermediate and final reports take values from the reports they follow, and `cw-what-changed` lists what changed since the version filed.
 - Export: PDF and structured JSON for every draft; DORA exports follow the ITS field list so compliance staff can paste or upload into the national portal. Submission is recorded manually (channel, timestamp, regulator reference number, who submitted) and that record closes the clock.
 - As built (F5.2): a saved version exports as PDF or JSON from the Drafts tab, with flagged details masked, once every required field has a value; each export is evidence of who took which version. A submission recorded from the draft names the version that was filed.
 - As built (F5.3, narrative proposals): the Clockwork agent in Rovo, or an MCP client acting for the person, may propose the words of a notice's free-text fields (`cw-propose-text`, a CREATE action, so Rovo asks the person first). Only long free-text fields a person writes, with nothing Clockwork fills or prefills, take a proposal; times, numbers, choices and every filled field are refused, so no proposal can reach a deadline or a clock. Each proposal is evidence (`draft.proposed`: the words, what they were written from, who ran the agent); it waits beside its field in the Drafts tab, marked as a proposal, with every zoned time it states checked against awareness and flagged when it is earlier. A person accepts it, which saves a new version naming the proposal, or dismisses it (`draft.proposal_dismissed`). Only the person with the role that may write the notice can do either, and only that role may run the action. The proposal runs on the customer's Rovo credits; Clockwork itself still calls no LLM (ADR-29).
-- Amendments: SEC 8-K/A, DORA reclassification, GDPR phased notification are modelled as follow-on obligations.
+- Reclassification is a new decision (F2). Amendments as follow-on obligations (SEC 8-K/A, GDPR phased notification) are on the roadmap.
 
 ### F6. Approval Workflow
 
 - Roles mapped to Jira groups or project roles: Compliance Owner, Legal Approver, DPO, Executive, Account Owner (owns contractual customer notices). Each regime declares which roles must approve.
-- Approval is a signed action with the draft hash. Any edit after approval invalidates it and says so. Four-eyes enforced by validator before "Mark submitted".
+- Approval is a recorded action bound to the draft's content hash. Any edit after approval leaves it no longer applying, and the Drafts tab says so. Four-eyes is enforced by the server before a submission is recorded.
 - Side-by-side review: draft, source facts, previous version diff, regulator checklist.
 - As built (F6.1, ARCHITECTURE ADR-31): an approval binds to one saved version and its content hash, in one of the roles the regime's rule names; a newer save leaves it in the record but no longer applying, and the Drafts tab says what changed since. Four-eyes: no one who wrote the text (saved any version since the last fully approved one) may approve it, and two required roles take two people. Approval waits for every required field and for the text to be on the current edition of the form. Recording a submission needs the approvals on the version filed; without them the person gives a reason, and the board and the evidence say the notice was filed without them. When an approved version and a newer one exist, the person says which was sent. Exports state who approved the version, or that it awaits approval. As built (F6.2): "Request approval" posts an internal comment that @mentions everyone who could approve (never the draft text); an approver may withdraw their approval, with a reason, before filing; the Obligations wall has an _Awaiting approval_ view; reminder comments say where each notice's approval stands. Role mapping is built (F1.1): a Jira admin maps each role to groups or project roles on the Roles tab of Clockwork's settings.
 
 ### F7. Evidence Vault
 
-- Append-only event log per incident (hash-chained; each entry includes previous hash), covering: facts captured, classification proposals and decisions, clock creation and state changes, drafts and versions, approvals, exports, submissions, acknowledgements, pauses.
+- Append-only event log per incident in Forge SQL (hash-chained; each entry includes the previous hash), covering: facts captured, awareness, decisions, escalations, drafts and versions, narrative proposals, approvals, exports, submissions, pauses and extensions. The clocks are not stored: they are evaluated from these events by the deterministic engine, which is what makes the replay possible.
 - A Confluence **Regulatory Record** page per incident, generated and kept current, with the timeline and links. Permission-restricted to the compliance space.
 - **Evidence Pack** export (ZIP: PDF timeline, all submitted documents, decision records, JSON log) for supervisors and auditors.
 - Auditors work from the restricted Confluence Regulatory Records space and the exported Evidence Pack. Clockwork never shows a user data about an incident they cannot open in Jira.
@@ -163,15 +185,14 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 ### F8. Rovo agent "Clockwork"
 
 - Conversational access for every persona, grounded in the engine, never free-form legal opinion.
-- Actions (rovo:action, also used by MCP): `list_open_obligations(incidentKey?)`, `explain_regime(regimeId, incidentKey)`, `classification_status(incidentKey)`, `impact_summary(incidentKey)`, `draft_notification(obligationId)`, `what_changed_since(obligationId)`, `evidence_pack(incidentKey)`, `simulate(scenario)`.
-- Conversation starters: "What do we owe and when for INC-412?", "Which notification is due first and who must approve it?", "Does this incident meet DORA's major criteria yet?", "Which customers have contractual 24-hour clauses here?", "Draft the NIS2 early warning", "What changed since the initial notification?", "Show me everything overdue across all incidents", "Run a tabletop for a ransomware scenario at our Irish entity".
-- rovo:skill `regulatory-incident-clocks` (SKILL.md) so other Rovo agents, including an incident-management agent, can invoke the actions with correct usage guidance.
-- As built (F8, ARCHITECTURE ADR-37): the agent "Clockwork" has seven read-only actions, `cw-list-obligations`, `cw-explain-regime`, `cw-classification-status`, `cw-impact-summary`, `cw-what-changed`, `cw-draft-notification` and `cw-evidence-pack`, each run as the asking user through the same services as the incident panel, so it never says what the panel would not show them. Answers give every time in the user's Jira time zone with UTC, and the regulator's zone beside it; every answer ends with the next action, its owner and where to take it. "Draft the NIS2 early warning" shows the notice as Clockwork fills it now, each field with its source and the required fields still missing, and saves nothing: people edit, save and approve in the Drafts tab. "What changed since the initial notification?" compares with the version filed, or for a follow-up report with the filed notice it follows, and lists facts that moved since the save. The evidence action verifies the chain and says where the pack and the Confluence record are; the pack is downloaded in the Evidence tab, where the download is recorded. With no incident named, the actions use the one in view; the obligations list covers every incident the user can see. Drill incidents are marked DRILL in every answer; a drill is an incident whose evidence records Drill Mode's start, never one that only carries the `clockwork-drill` label. `simulate` arrives with Drill Mode (F10).
+- Conversation starters (as built): "What do we owe and when for this incident?", "Which notification is due first and who approves it?", "Does this incident meet DORA's major criteria yet?", "Which customers have contractual notification clauses here?", "Draft the NIS2 early warning", "What changed since the initial notification?", "Show everything overdue across all incidents".
+- rovo:skill `regulatory-incident-clocks` (SKILL.md, named `cw-regulatory-incident-clocks` through the app's Rovo tag) so other Rovo agents, including an incident-management agent, can call the tools with correct usage guidance.
+- As built (F8, ARCHITECTURE ADR-37, ADR-44, ADR-45): the agent "Clockwork" has nine actions. Eight read: `cw-list-obligations`, `cw-explain-regime`, `cw-classification-status`, `cw-impact-summary`, `cw-what-changed`, `cw-draft-notification`, `cw-evidence-pack` and `cw-awareness-check`. One writes a proposal and nothing else: `cw-propose-text` (F5.3, a CREATE action, so Rovo asks the person first). Each runs as the asking user through the same services as the incident panel, so it never says what the panel would not show them. Answers give every time in the user's Jira time zone with UTC, and the regulator's zone beside it; every answer ends with the next action, its owner and where to take it. "Draft the NIS2 early warning" shows the notice as Clockwork fills it now, each field with its source and the required fields still missing, and saves nothing: people edit, save and approve in the Drafts tab. "What changed since the initial notification?" compares with the version filed, or for a follow-up report with the filed notice it follows, and lists facts that moved since the save. The evidence action verifies the chain and says where the pack and the Confluence record are; the pack is downloaded in the Evidence tab, where the download is recorded. With no incident named, the actions use the one in view; the obligations list covers every incident the user can see. Drill incidents are marked DRILL in every answer; a drill is an incident whose evidence records Drill Mode's start, never one that only carries the `clockwork-drill` label. The agent refuses to approve, file, pause or extend anything, and never says "you must report" as its own view: it reports where each test stands and who decides. A `simulate` action for drills is on the roadmap.
 
 ### F9. MCP server (rovo:mcp)
 
-- Exposes the six read and draft actions as tools at `mcp.atlassian.com/forge/<appId>` so a Slack incident bot, Claude or Cursor used by the response team can ask "what do we owe" during the bridge, with the invoking user's permissions. The drill and evidence-pack triggers are not exposed, so an external agent can never create incidents. Ships an open-source `skill.md` describing safe use.
-- As built (F9): the `cw-mcp` server exposes `cw-list-obligations`, `cw-explain-regime`, `cw-classification-status`, `cw-impact-summary`, `cw-what-changed` and `cw-draft-notification`; the evidence pack stays in Jira. Their input schemas are generated from the contracts' zod schemas (`npm run manifest:actions`, checked by a test). `mcp/skill.md` explains how an admin enables the server, how a client connects with OAuth 2.1, what each tool answers and how to use it safely. A tool that cannot act as the user answers with a permission error; it never falls back to the app's identity.
+- Exposes the agent's tools at `mcp.atlassian.com/forge/<appId>` so Claude, an IDE assistant or another agent used by the response team can ask "what do we owe" during the bridge, with the invoking user's permissions. Drills and the evidence pack are not exposed, so an external agent can never create incidents. Ships `mcp/skill.md` describing safe use.
+- As built (F9): the `cw-mcp` server exposes eight tools: `cw-list-obligations`, `cw-explain-regime`, `cw-classification-status`, `cw-impact-summary`, `cw-what-changed`, `cw-draft-notification`, `cw-awareness-check` and `cw-propose-text`; the evidence pack stays in Jira. Their input schemas are generated from the contracts' zod schemas (`npm run manifest:actions`, checked by a test). `mcp/skill.md` explains how an admin enables the server, how a client connects with OAuth 2.1, what each tool answers and how to use it safely. A tool that cannot act as the user answers with a permission error; it never falls back to the app's identity.
 
 ### F10. Drill Mode (tabletop)
 
@@ -186,8 +207,8 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 
 ### F12. Zero-config onboarding and demo seed
 
-- On install, Clockwork provisions: the JSM fields it needs (Regulatory classification, Awareness time, Classification time), the roles, a Confluence space "Regulatory Records", and, if the admin opts in, a demo Entity Profile (the Northwind group: an Irish payment institution with a UK branch, its NIS2-covered ICT services subsidiary and its SEC-listed parent) with 12 customer organisations across 6 countries, 4 services with data tags, 3 contracts and 2 historical incidents, created as real JSM organisations, Assets objects where Assets is available (otherwise Clockwork's own service records), Confluence pages and Jira issues. Judges can run the full flow in two minutes.
-- As built (F12, ARCHITECTURE ADR-38): the admin page's **Setup** checklist starts with the site's readiness: the incident project (the Jira Service Management projects with an `Incident` or `[System] Incident` work type; with none, the admin creates an IT service management project there, as its lead, or creates one in Jira and checks again), the Northwind demo, the Confluence record and Rovo (which Clockwork cannot detect from inside Jira, so the item informs, with no ready or missing mark). **Load the demo** runs as a job, step by step, with progress on the page: the entity profile, the services and customers with the customers as JSM organisations on the project's service desk, the Account Owner, Executive and Auditor roles mapped to the project's Administrators where nothing is mapped (so one person can try everything but approving their own notice), the live Journey A incident ("[Demo] Card authorisation failures, EU": auth-gateway and card-vault affected, Acme Ltd named, awareness at creation), two past incidents decided and filed by the real engine and resolved (a DORA major incident with its three reports, and one that needed no notice), and the Confluence record. Every incident it creates is labelled `clockwork-demo`; its evidence opens with a demo mark, its events are recorded by Clockwork at the time the demo ran, and the Evidence tab, the PDF, the Confluence page and every notice exported from it (PDF and JSON: "DEMO DATA — not a real filing") say it is demo data, not a legal record. If the project requires a field the demo cannot fill, the step says which, in Jira's words. It refuses a site with its own entity profile or catalogue, and the card says so before anyone presses anything, with no start button (product call of 5 Dec 2026), is safe to run twice, and a failed or stalled run resumes where it stopped; a load after a removal creates a fresh live incident and leaves any incident the removal kept to the person (product call of 6 Dec 2026). **Remove demo data**, confirmed in a modal that lists what goes and what stays, deletes only the incidents the demo created, that still carry the stamp it set when it created them, and that nobody has edited, commented on, given sub-tasks or recorded anything on in Clockwork (a label alone proves nothing: anyone can add it, so a lookalike is never adopted or deleted), trashes their record pages, deletes the organisations it created unless customers, another service desk or other requests use them, and puts back the catalogue and role mapping if nobody saved them since; it keeps the entity profile, and says what it left and why. Jira fields provisioned on install, Assets objects and contracts are not part of it.
+- Clockwork needs no fields, schemes or projects of its own to work: its data lives in Forge SQL, and the Confluence space is created the first time evidence is recorded. If the admin opts in, the Setup page loads a demo: the Northwind group (an Irish payment institution with a UK branch, its NIS2-covered ICT services subsidiary and its SEC-listed parent) with 12 customer organisations across 6 countries, 4 services with data tags, 3 contracts and 2 past incidents, created as real JSM organisations and Jira issues, with the services, customers and contracts in Clockwork's own catalogue. A judge can reach a running DORA clock in a few minutes.
+- As built (F12, ARCHITECTURE ADR-38): the admin page's **Setup** checklist starts with the site's readiness: the incident project (the Jira Service Management projects with an `Incident` or `[System] Incident` work type; with none, the admin creates an IT service management project there, as its lead, or creates one in Jira and checks again), the Northwind demo, the Confluence record and Rovo (which Clockwork cannot detect from inside Jira, so the item informs, with no ready or missing mark). **Load the demo** runs as a job, step by step, with progress on the page: the entity profile, the services and customers with the customers as JSM organisations on the project's service desk, the Account Owner, Executive and Auditor roles mapped to the project's Administrators where nothing is mapped (so one person can try everything but approving their own notice), the live Journey A incident ("[Demo] Card authorisation failures, EU": auth-gateway and card-vault affected, Acme Ltd named, awareness at creation), two past incidents decided and filed by the real engine and resolved (a DORA major incident with its three reports, and one that needed no notice), and the Confluence record. Every incident it creates is labelled `clockwork-demo`; its evidence opens with a demo mark, its events are recorded by Clockwork at the time the demo ran, and the Evidence tab, the PDF, the Confluence page and every notice exported from it (PDF and JSON: "DEMO DATA — not a real filing") say it is demo data, not a legal record. If the project requires a field the demo cannot fill, the step says which, in Jira's words. It refuses a site with its own entity profile or catalogue, and the card says so before anyone presses anything, with no start button (product call of 5 Dec 2026), is safe to run twice, and a failed or stalled run resumes where it stopped; a load after a removal creates a fresh live incident and leaves any incident the removal kept to the person (product call of 6 Dec 2026). **Remove demo data**, confirmed in a modal that lists what goes and what stays, deletes only the incidents the demo created, that still carry the stamp it set when it created them, and that nobody has edited, commented on, given sub-tasks or recorded anything on in Clockwork (a label alone proves nothing: anyone can add it, so a lookalike is never adopted or deleted), trashes their record pages, deletes the organisations it created unless customers, another service desk or other requests use them, and puts back the catalogue and role mapping if nobody saved them since; it keeps the entity profile, and says what it left and why.
 
 ### F13. Awareness forensics
 
@@ -207,140 +228,137 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 
 ### Journey A: DORA payments outage (the demo)
 
-1. 01:12 Maya declares INC-412 "Card authorisation failures, EU" in JSM, links affected service `auth-gateway`.
-2. Clockwork's panel appears: "No obligations yet. Awareness recorded 01:12. DORA major test: critical function yes; duration 0h; clients affected unknown." It asks for clients affected and whether malicious access is suspected.
-3. 01:40 Facts fill in (Impact Graph: 14 EU customer organisations, 5 member states, cardholder data in scope). The assistant proposes "DORA: major (material impact on clients and geography; critical function affected)". Tomasz, notified by Clockwork's @mention, confirms at 01:44. Decision Record written.
-4. Clocks start: DORA initial due 05:44 (4h from classification), NIS2 early warning due 01:12 next day, GDPR assessment pending DPO, SEC materiality meeting requested, 3 contractual notices due within 24h. The UK FCA/PRA regime appears as upcoming (effective 18 Mar 2027) with no clock.
-5. 01:50 The DORA initial notification draft is ready, field by field, with sources. Priya approves at 02:30 after one edit. Export; Tomasz submits on the national portal at 02:41 and records the reference. The clock closes; the intermediate clock starts (due 02:41 + 72h).
-6. Rovo: "What do we owe next?" → "NIS2 early warning in 22h 10m (owner Tomasz); contractual notices to Acme, Globex, Initech in 21h; GDPR decision pending Daniel."
-7. Day 30: final report draft inherits from the intermediate and highlights changes; evidence pack exported for the supervisor.
+The demo's live incident is this journey. Times below are the story's; the demo runs in real time from when it is loaded. Every person and company is fictional.
+
+1. 01:12 Maya raises INC-412 "Card authorisation failures, EU" in JSM. The affected services `auth-gateway` and `card-vault` are recorded on it, and Acme Ltd is named in its Organizations field.
+2. Clockwork's board leads with the question: "Is this notifiable? 4 decisions start the clocks", a **Classify now** button, and the earliest provisional backstop beneath it. The awareness line says awareness is the ticket's creation, and flags "Earlier sign 14 min before awareness": the description records that Maya was paged at 00:58 UTC.
+3. The Impact tab shows 2 critical services, 12 customer organisations in 6 countries (5 of them EU member states), cardholder data in scope and three contract clauses. The Classify tab's DORA card derives what it can (a critical service affected; at least 11 clients of Northwind Payments; at least 5 member states) and asks for the rest, such as downtime and the share of clients affected.
+4. 01:44 Tomasz, the Compliance Owner, records "DORA: major ICT-related incident" for Northwind Payments with his rationale. The Decision Record binds to the facts he saw. Clocks start: DORA initial notification to the Central Bank of Ireland due 05:44 (4 hours from classification, within 24 hours of awareness); NIS2 early warning for Northwind Digital Services due 24 hours from awareness, pending its own decision; GDPR decisions pending the DPO for both Irish entities; SEC materiality pending for Northwind Holdings. Acme and Grachten's 24-hour clauses and Thames Books' 48-hour clause can be tracked as obligations by the Account Owner. The UK FCA/PRA regime appears as upcoming (in force 18 Mar 2027) with no clock.
+5. 01:50 The DORA initial notification is filled field by field (ITS 2025/302 numbering), each field with its source; Tomasz writes the description (or accepts words proposed through Rovo) and saves. He cannot approve his own text. Priya, the Legal Approver, approves the saved version at 02:30. Tomasz exports the PDF, files it on the national portal at 02:41 and records the submission with the reference. The initial clock closes and the intermediate report's clock starts (due 72 hours after the initial was filed).
+6. Rovo, asked "What do we owe next?", answers from `cw-list-obligations`: each open obligation with its due time in the user's zone and UTC, its owner and its state, ending with the next action and who owns it.
+7. A month later, the final report takes its values from the intermediate one, `cw-what-changed` lists what moved, and the evidence pack goes to the supervisor, who checks it with `verify.html`.
 
 ### Journey B: Ransomware at a hospital group (US + EU)
 
-HIPAA breach presumption, 60-day individual notices and HHS portal; GDPR 72h for the EU clinic; NYDFS 24h extortion-payment notice when a payment is recorded; CIRCIA placeholder. The DPO panel shows data categories per service; the Impact Graph shows which clinics' systems were touched.
+HIPAA breach presumption, 60-day individual notices and the HHS portal; GDPR 72h for the EU clinic; NYDFS 24h extortion-payment notice when a payment is recorded, counted from when it was made; CIRCIA shown as awaiting its final rule. The Impact tab shows the data categories of each affected service and which entities provide them. Drill Mode ships this as a scenario.
 
-### Journey C: SEC materiality at a US-listed SaaS
+### Journey C: SEC materiality at a US-listed company
 
-No fixed clock until the materiality determination; Clockwork tracks the "without unreasonable delay" expectation, schedules the determination meeting, records the outcome, then runs the 4-business-day clock with the US holiday calendar, and drafts Item 1.05 content (nature, scope, timing, material impact or reasonably likely impact), with an 8-K/A follow-on if facts change.
+No fixed clock until the materiality determination; Clockwork shows the "without unreasonable delay" expectation as a soft target, records the determination with the time it was made, then runs the 4-business-day clock with the US federal holiday calendar, and fills the Item 1.05 notice (nature, scope, timing, material impact or reasonably likely impact). Drill Mode ships this as a scenario. An 8-K/A follow-on when facts change is on the roadmap.
 
 ---
 
 ## 7. Architecture
 
-### 7.1 Forge modules (manifest sketch)
+### 7.1 Forge modules (as built; `manifest.yml` is the source)
 
 ```yaml
 modules:
-  jira:issuePanel:        # Clock Board + Classification Assistant + Composer (Custom UI)
-  jira:projectPage:       # Incident portfolio for the JSM project
-  jira:globalPage:        # Org-wide obligations wall, Regime Library, Entity Profile, Drill Mode
-  jira:adminPage:         # Setup, roles, calendars, demo seed
-  jira:customField:       # Regulatory classification, Awareness time, Classification time (string/datetime)
-  jira:workflowValidator: # Block resolve/close while obligations open (four-eyes is enforced in the app)
-  trigger:                # avi:forge:installed:app, avi:jira:created:issue, avi:jira:updated:issue (incident projects)
-  scheduledTrigger:       # every 5 min: clock evaluation + escalations; nightly: regime rule sanity
-  consumer:               # async events: draft generation, impact traversal, evidence pack build
-  sql:                    # Forge SQL: regimes, obligations, clocks, decisions, drafts, evidence log
-  llm:                    # Forge LLMs (claude)
-  rovo:agent / action / skill / mcp
-  confluence:contentAction or REST usage: Regulatory Record pages
+  jira:issuePanel: # cw-incident-panel "Clockwork": Clocks, Classify, Impact, Drafts and Evidence tabs (Custom UI)
+  jira:issueContext: # cw-incident-context "Regulatory clocks": the same board in the issue's context area
+  jira:projectPage: # the Clock Board for one project, with a readiness card
+  jira:globalPage: # Obligations, Entity profile, Services and customers, Regime library, Drills, Portfolio
+  jira:adminPage: # Setup (site readiness, Northwind demo, Confluence record, workflow guard, rule library) and Roles
+  jira:workflowValidator: # "Clockwork – no open regulatory obligations": refuses to close an incident that still owes
+  sql: # Forge SQL: the hash-chained evidence log, the entity profile, the catalogue, settings, drills, demo job
+  trigger: # migrations on install and upgrade
+  scheduledTrigger: # every 5 min: escalations; hourly: migrations
+  consumer: # queues: Confluence Regulatory Record sync, drill beats, demo load and removal
+  rovo:agent: # "Clockwork", nine actions
+  action: # cw-list-obligations, cw-explain-regime, cw-classification-status, cw-impact-summary, cw-what-changed,
+    # cw-draft-notification, cw-evidence-pack, cw-awareness-check, cw-propose-text
+  rovo:skill: # cw-regulatory-incident-clocks
+  rovo:mcp: # cw-mcp: the same tools except cw-evidence-pack
 permissions:
-  scopes: read:jira-work, write:jira-work, read:incident:jira-service-management,
-          write:incident:jira-service-management, read:servicedesk-request, read:cmdb-object:jira (Assets),
-          read:confluence-content.all, write:confluence-content,
-          read:graph:issue:jira, read:graph:user:atlassian, read:graph:team:atlassian,
-          read:graph:page:confluence, read:graph:pull-request:external, read:graph:deployment:external,
-          storage:app
-  # Forge Realtime needs no module; confirm any scope requirement in the spike.
-  # No external egress declared → eligible for Runs on Atlassian.
+  scopes: # each with a comment in manifest.yml naming the API that needs it
+    - read:jira-work, write:jira-work, read:jira-user, manage:jira-configuration
+    - manage:servicedesk-customer, read:servicedesk-request, read:ops-alert:jira-service-management
+    - Confluence: read/write space, space permissions, page, attachment; search:confluence; read:confluence-user
+    - read:graph:issue:jira, read:graph:pull-request:external, read:graph:deployment:external
+# No external egress and no web trigger. No llm module and no custom fields.
 ```
+
+Confluence is an optional second product (ADR-36): without it, the Regulatory Record waits and the evidence stays complete in Jira.
 
 ### 7.2 Components
 
-- **Rule Engine** (TypeScript, pure functions, 100% unit-tested): evaluates applicability predicates, instantiates obligations, computes due times with calendars and time zones, handles dependencies, pauses and amendments. Rules stored in Forge SQL as versioned JSON with citations; a JSON Schema validates them.
-- **Context Resolver**: gathers incident facts from Jira/JSM REST (fields, affected services, organisations, Assets objects) and Teamwork Graph API (Cypher neighbourhoods) and produces a normalised **Incident Context** document with provenance per fact. Falls back gracefully when the graph is unavailable (preview) and says so.
-- **Classification Service**: runs rule tests over the context; asks Forge LLMs for a proposal with reasons when facts are ambiguous; writes Decision Records.
-- **Composer Service**: per-regime templates; Forge LLMs `chat()` with tools (`get_fact`, `list_sources`) so every field is grounded; redaction pass; versioning and diff.
-- **Evidence Service**: append-only `evidence_event` table with SHA-256 chaining; Confluence page renderer; ZIP pack builder (async).
-- **Notifier**: internal Jira comments with @mentions (which trigger Jira notifications), Forge Realtime channel per incident and per project; JSM Operations alerts are a stretch item pending scope verification.
-- **UI**: Custom UI (React) with Atlassian Design System; Atlaskit DynamicTable for the portfolio and regime tables (ADR-28); the Clock Board uses live countdowns and a timeline component.
-- **Rovo layer**: actions call the same services; agent prompt restricts answers to engine output and cites objects.
+- **Rule engine** (TypeScript, pure functions, 100% branch coverage in `src/domain`): evaluates applicability predicates over the entity profile and the incident's facts, instantiates obligations, computes due times with calendars, time zones and closed-day relief, and handles dependencies, pauses, extensions and stated event times. Rules are versioned JSON files with citations, validated by a JSON Schema and checked by golden tests.
+- **Evidence log**: one append-only, SHA-256-chained `incident_event` table in Forge SQL. Every legal action is a single append, because Forge SQL has no transactions (ADR-20); the board is evaluated from the events, so the record can never drift from its evidence.
+- **Impact**: the incident's recorded affected services and Organizations field, read against the services and customers catalogue (F1.2, F3).
+- **Classification**: the deterministic checklist assessment and the Decision Record bound to its facts hash (F2).
+- **Composer**: per-regime templates in the regulator's field order, deterministic fill with sources, redaction flags, versions, four-eyes approvals bound to content hashes, PDF and JSON export (F5, F6).
+- **Awareness forensics**: four signal adapters (Jira description, comments and links; JSM Operations alerts; Confluence search; the Teamwork Graph) read as the user in parallel within 4 seconds (F13).
+- **Record and pack**: the Confluence Regulatory Record kept current from a queue; the evidence pack ZIP with `verify.html`, `VERIFY.txt`, the replay and the timeline (F7).
+- **Notifier**: internal Jira comments with @mentions from the scheduled tick, and a Forge Realtime channel so open boards refresh when a teammate acts.
+- **UI**: Custom UI (React 18, Atlaskit, Compiled, ADS tokens) in two resources, `ui-panel` and `ui-pages`; every screen checked at 280 to 1440 px, light and dark, with axe.
+- **Rovo layer**: actions and MCP tools call the same services as the panel, as the user; the agent prompt and the skill restrict answers to tool output.
 
 ### 7.3 Data model (Forge SQL)
 
-- `entity_profile(id, name, legal_entities[], jurisdictions[], sector_tags[], regulators[], calendars, tz)`
-- `incident(issue_key, entity_ids[], is_drill, awareness_at)`
-- `regime(id, version, name, citation, applicability_json, trigger_json, clocks_json, content_schema_json, channel, active)`
-- `incident_context(incident_key, captured_at, facts_json, provenance_json)`
-- `decision_record(id, incident_key, regime_id, type[classification|materiality|reclassification|data_risk], outcome, decided_by, decided_at, facts_hash, rule_version)`
-- `obligation(id, incident_key, regime_id, kind[initial|intermediate|final|early_warning|notice|customer], owner_role, state)`
-- `clock(id, obligation_id, anchor_event, anchor_at, duration, calendar, due_at, paused_at, resumed_at, extension_json, closed_at)`
-- `draft(id, obligation_id, version, fields_json, sources_json, redactions_json, created_by, created_at, hash)`
-- `approval(id, draft_id, role, approver, approved_at, hash)`
-- `submission(id, obligation_id, channel, submitted_by, submitted_at, regulator_ref, draft_id)`
-- `evidence_event(seq, incident_key, type, payload_json, actor, at, prev_hash, hash)`
-- `contract_clause(id, org_id, hours, channel, source_ref)`
+- `incident_event`: the hash-chained evidence log, keyed by Jira's stable issue id and `seq`, with an idempotency key and a request hash. Decisions, facts, awareness, drafts, approvals, submissions, pauses and escalations are all events in it.
+- `entity_profile` and `setting_event`: versioned, hash-chained history of the entity profile and the role mapping.
+- `impact_catalogue`: versions of the services, customers and contracts catalogue.
+- `record_state`: the Confluence Regulatory Record's sync state per incident.
+- `drill`: running and finished drills and their reports.
+- `seed_job`: the Northwind demo job, step by step.
+- `evidence_event`: an early, issue-key-keyed version of the log that is no longer read.
+
+ARCHITECTURE.md §6 has the columns.
 
 ### 7.4 Teamwork Graph usage (API path)
 
-Graph reads the Context Resolver runs as the user (persisted Cypher, or a curated field where one exists):
-
-- Incident → linked work items → owning teams and people (for the "who to involve" and final-report root-cause sections).
-- Service → Confluence pages (runbooks, data inventory, prior decisions about the service).
-- Window before incident → deployments and pull requests touching the service (root cause and "measures taken").
-  Per Atlassian's current docs the app uses the API path only (not a connector) **[call]**; access needs an org-admin install and one `read:graph:*` scope per object type read; there is no allowlisting since the API entered preview on 15 Oct 2026. Ad-hoc runtime Cypher is closed to new apps, so each traversal is registered as a persisted query. All graph reads degrade to REST when unavailable.
+As built, the Teamwork Graph is read in one place: awareness forensics (F13). Two curated queries, `jiraWorkItemLinkedExternalPullRequests` and `jiraWorkItemLinkedExternalDeployments`, run as the user and return the pull requests and deployments linked to the incident; a fix, revert or rollback counts as a person acting, an ordinary pull request as context. The scopes are `read:graph:issue:jira`, `read:graph:pull-request:external` and `read:graph:deployment:external`. A missing scope or connector answers empty, never an error, and the review names the source it could not read. Other graph reads (owners and teams of the affected services, runbooks, prior decisions) are on the roadmap.
 
 ### 7.5 Security and trust model
 
-- All product reads `asUser`; app-level writes only for its own fields, comments and evidence pages.
-- Drafts and evidence restricted by role (Jira project roles mapped in admin); the Regulatory Records space has restricted permissions set by the app on creation.
-- Forge LLMs keep data inside Atlassian; prompts contain only the Incident Context and templates; no training; moderation per Atlassian.
-- Hash-chained evidence; export includes the chain so integrity can be verified offline.
-- Clear disclaimer and per-rule citations; rule edits are logged.
+- Reads made for a person run `asUser`; the app identity is used only for the operations ARCHITECTURE §15 lists (its own comments, the demo, the Confluence space and pages), each behind a permission check.
+- Every resolver runs through `defineHandler`: a strict zod contract in and out, scope from the Forge context, and a server-side capability check against the role matrix. Hiding a button is never the control.
+- Drafts and evidence are restricted by role (Jira groups and project roles mapped on the Roles tab); the Regulatory Records space is restricted to the groups mapped to the evidence roles.
+- Hash-chained evidence; the pack includes the chain so integrity can be verified offline.
+- The Rovo agent and MCP tools inherit the caller's permissions and never fall back to the app's identity. Incident text is treated as untrusted data in the prompt and the skill.
+- Clear disclaimer and per-rule citations; rule changes ship as app versions with golden tests.
 
 ---
 
 ## 8. Why Forge and Atlassian specifically
 
-The incident already lives in JSM; the services, customers and data tags already live in JSM, Assets and Confluence; the people and the history already live in the Teamwork Graph. Clockwork does not need an integration project because the context it needs is the customer's existing Atlassian estate. Forge gives it a security story the buyer can approve in one meeting (Runs on Atlassian, no egress, Atlassian-hosted Claude), and Rovo plus MCP give every responder and every external agent the same grounded answers. No standalone RegTech tool can say any of that.
+The incident already lives in JSM, the customers are JSM organisations, the record belongs in Confluence, and the alerts, pull requests and deployments that show when a team became aware are already linked to the incident in Jira, JSM Operations and the Teamwork Graph. Clockwork does not need an integration project because the context it needs is the customer's existing Atlassian estate. Forge gives it a security story the buyer can approve in one meeting (no egress, data stays on the customer's Atlassian site), and Rovo plus MCP give every responder and every external agent the same answers the panel gives, with the same permissions.
 
 ---
 
 ## 9. Mapping to the judging criteria
 
-- **Technological Implementation (20%)**: deep, non-trivial use of JSM (incidents, affected services, organisations, Assets), Forge SQL, scheduled and async execution, workflow validators, custom fields, Realtime, Forge LLMs with tool-grounded drafting, Teamwork Graph API, Rovo agent/actions/skill, MCP. Deterministic rule engine with full test coverage.
-- **Design (20%)**: a complete product with onboarding, admin, roles, approvals, exports, auditor view and drill mode; native ADS UI; zero-config seed.
-- **Potential Impact (20%)**: a named, regulated, paying audience with statutory deadlines measured in hours and fines measured in percent of turnover; cited regimes and dates; no Marketplace competitor.
-- **Innovation (20%)**: first product to derive regulatory obligations from incident context, anchor clocks on recorded human decisions, and make the evidence trail the product; first regulatory tool inside the responders' incident; agent and MCP surfaces nobody in RegTech has.
-- **Presentation (20%)**: the demo has a visible moment of truth (clocks start) and a human story (Maya and Tomasz), under three minutes.
+- **Technological Implementation (20%)**: Jira and JSM (incident panel and context area, project, global and admin pages, workflow validator, JSM organisations, JSM Operations alerts), Forge SQL with numbered migrations, queues, scheduled triggers, Realtime, Confluence, the Teamwork Graph (awareness signs), and Rovo (agent, nine actions, skill) with an MCP server. A deterministic rule engine with 98 golden deadline cases across 14 regimes. `npm run verify` on 6 Dec 2026: 260 test files and 2,586 unit tests passed; 1,344 Playwright checks passed (every screen at 280 to 1440 px, light and dark, axe and overflow); `forge lint` clean; the panel's initial bundle is 237 KiB gzip against a 240 KiB budget.
+- **Design (20%)**: a complete product with onboarding (Setup and the Northwind demo), roles, approvals, exports, an auditor view with replay, drills and a portfolio; native ADS UI; each data view has loading, empty, error, degraded and no-access states.
+- **Potential Impact (20%)**: a named, regulated audience with statutory deadlines measured in hours and fines measured in percent of turnover; cited regimes and dates. The rival apps (section 2.2) show demand for the problem; none had more than 14 Marketplace installs, so the case rests on the law and the buyer's pain, not on Marketplace numbers. `<PRACTITIONER QUOTE>` and a measured drill number are still to be collected.
+- **Innovation (20%)**: the comparisons in section 2.2: several legal entities and 14 regimes evaluated together, decisions bound to their facts, four-eyes approval bound to content hashes, regulator-form notices, awareness forensics, and an evidence pack a supervisor can verify offline.
+- **Presentation (20%)**: the demo has a visible moment (one outage starts clocks across three legal entities and four regulators), a refusal on camera, and a tamper check that fails, in under three minutes.
 
-Bonus tracks: Rovo agent + skill + actions (Best Agents), rovo:mcp with skill.md (Best MCP), Teamwork Graph API (Best TWG), Marketplace submission (Best Marketplace).
+Bonus prize: Best Agents (agent, nine actions, a skill other agents can call, an MCP server, narrative proposals that a person accepts or dismisses). See `docs/SUBMISSION.md`.
 
 ---
 
 ## 10. Demo video script (2:45)
 
-1. 0:00–0:20 Hook: "At 01:12 a payments outage starts. By 05:44 you must have told your regulator, in their format, or face a fine. Nobody on the bridge knows that." One real number on screen: DORA 4 hours.
-2. 0:20–0:50 Declare INC-412 in JSM. Clockwork panel: awareness recorded; Impact Graph fills: 14 EU customers, 5 member states, cardholder data. Assistant proposes "DORA major", Tomasz confirms. Clocks start.
-3. 0:50–1:30 Clock Board: DORA 4h, NIS2 24h, GDPR pending DPO, SEC materiality meeting, 3 contractual 24h notices. Open the DORA draft: fields with sources; approve; export; record submission; intermediate clock starts.
-4. 1:30–1:55 Rovo: "What do we owe next and who approves?" Then in Claude (MCP): same question from the bridge.
-5. 1:55–2:20 Evidence Pack and Confluence Regulatory Record; drill mode in 10 seconds.
-6. 2:20–2:45 Architecture card (Forge modules on screen, Runs on Atlassian), bonus tracks named, who buys it, Marketplace listing.
+The script is in `docs/SUBMISSION.md` ("Video script"). Its spine: one outage starts clocks across three legal entities and four regulators; awareness forensics finds a page 14 minutes before the ticket; Classify now and the clocks start; the DORA notice in ITS 2025/302 fields; the author is refused approval; export and record the submission; Rovo and MCP answer "what do we owe next"; the evidence pack's `verify.html` fails on a changed byte and passes on the original; the thesis line; a "what is simulated" end card.
 
 ---
 
 ## 11. Go-to-market
 
-- **Marketplace listing**: the hackathon build is listed free with licensing disabled, so installs from the judges' sharing link are never gated **[call]**; paid tiers (by regulated entities and regimes, per site per month, with a free Drill Mode tier) follow in a later version. JSM Premium is required for Assets-based features; Standard is supported with a reduced Impact Graph.
+- **Distribution for the hackathon**: judges install from a Forge distribution (sharing) link, with licensing disabled, so nothing is gated **[call]**.
+- **Marketplace listing**: Clockwork is a Jira and Confluence multi-app (ADR-36), and Atlassian lists multi-apps only as paid apps, which needs vendor payout and tax setup. ADR-11's "free listing first" therefore no longer holds; the listing follows the hackathon. Paid tiers (by regulated entities and regimes, per site per month, with a free Drill Mode tier) are the plan.
 - **Channels**: Atlassian Solution Partners in financial services (DACH, Benelux, Nordics, UK, Ireland); operational-resilience consultancies who run DORA programmes; Atlassian's own FS vertical team.
-- **Design partners**: three EU fintechs or payment institutions already on JSM for incidents; offer free during the hackathon in exchange for a quote in the video.
-- **Expansion**: regime packs sold as add-ons (APAC, LATAM), connector to regulator portals once APIs exist, customer status-page integration.
+- **Design partners**: planned, none yet. The aim is EU fintechs or payment institutions already on JSM for incidents, and practitioners (an operational-resilience lead, a DORA consultant, a DPO) who run a drill and say what they think.
+- **Expansion**: regime packs (APAC, LATAM), connectors to regulator portals once APIs exist, customer status-page integration.
 
 ---
 
 ## 12. Success metrics
 
-- Time from classification to first approved draft under 30 minutes in drills.
+Targets, not yet measured with real users:
+
+- Time from classification to first approved draft under 30 minutes in drills (the drill report measures it).
 - 100% of clocks with a time-stamped human anchor and evidence.
 - Zero overdue regulator submissions for design partners over 6 months.
 - Evidence pack accepted by a supervisor without follow-up questions.
@@ -349,60 +367,71 @@ Bonus tracks: Rovo agent + skill + actions (Best Agents), rovo:mcp with skill.md
 
 ## 13. Risks and mitigations
 
-- **Rule correctness**: encode from primary texts with citations and version dates; show "guidance, verify with counsel"; make rules editable; ship a test suite per regime; pay a regulatory lawyer for a two-hour review before submission **[call]**.
-- **Teamwork Graph preview**: no allowlisting since 15 Oct 2026, but the admin grants each `read:graph:*` scope and a missing scope returns empty results, not an error; every graph read has a REST fallback; the video shows the graph path.
-- **Marketplace listing as an individual**: Atlassian support confirmed (ECOHELP-179580, 30 Oct 2026) that an individual can register a developer space and publish a free app without a business entity; listing questions go to the Marketplace support form.
-- **JSM feature availability** (Major incident, Assets need Premium): support plain fields and a "Part" of the flow without Assets; detect edition at install.
-- **LLM hallucination in drafts**: tool-grounded generation only, missing facts flagged, human approval mandatory, hashes on approved text.
-- **Forge execution limits**: heavy work (impact traversal, pack build, drafts) runs on async events; UI never waits on an LLM call longer than its timeout, Realtime pushes completion.
-- **Scope creep**: v1 is the 14 regimes plus contracts, one demo profile, one incident type. Everything else is roadmap.
+- **Rule correctness**: rules are encoded from primary texts with citations and version dates; the UI says "guidance, verify with counsel"; every regime ships golden tests; rule changes ship as app versions and obligations keep their rule version. A review by a regulatory lawyer is planned and has not happened yet.
+- **A crowded category** (section 2.2): the answer is depth, breadth and proof, stated as comparisons, not as "first" or "only".
+- **Teamwork Graph preview**: no allowlisting since 15 Oct 2026; the admin grants each `read:graph:*` scope and a missing scope returns empty results, not an error. Clockwork reads it for awareness signs only, and the review says when a source could not be read.
+- **Marketplace listing**: a multi-app listing must be paid (section 11). Atlassian support confirmed (ECOHELP-179580, 30 Oct 2026) that an individual can register a developer space without a business entity.
+- **JSM edition**: Clockwork reads no Assets objects and no Premium major-incident data. Where a site has no JSM Operations alerts, the awareness review reports that source as unread and goes on with the others.
+- **Words proposed by an agent**: only long free-text fields a person writes take a proposal; times, numbers, choices and filled fields are refused; a proposal is shown as a proposal, its stated times are checked against awareness, and nothing enters the notice until a person accepts it and saves a version. Approval still binds to the saved text's hash.
+- **Forge execution limits**: heavy work (the Confluence record and pack, drill beats, the demo load) runs on queues; the awareness review has a 4-second budget and reports a slow source as unread; the panel never waits on an LLM.
+- **First load**: Forge SQL and cold functions can make the first load on a new site take several seconds; the summary strip renders first.
+- **Scope creep**: everything not built is in section 14.
 
 ---
 
-## 14. Roadmap after the hackathon
+## 14. Roadmap
 
+Not built today. Each item is a candidate, not a promise.
+
+- **Forge LLM assistance**, flag-gated, if Forge LLM billing becomes acceptable (ADR-26, ADR-29): an "Explain this deadline in plain words" helper and classification proposals with reasons. Neither would touch a deadline, a decision or a filing.
+- **Jira custom fields** (Regulatory classification, Awareness time, Classification time) so JQL and dashboards can use Clockwork's state.
+- **An admin Health page**: granted scopes, Teamwork Graph access from a probe query, Confluence connection, queue backlog.
+- **Richer impact sources**: JSM Affected Services, Compass components and Assets objects; Teamwork Graph owners, teams, runbooks and prior decisions; a drawn graph beside the tree.
+- **JSM Operations alerts** to on-call responders at escalation thresholds, and configurable thresholds.
+- **Amendments as follow-on obligations**: SEC 8-K/A, GDPR phased notification.
+- **Custom and edited regimes** with their own golden tests; more calendars (UK working days for the FCA/PRA regime from 18 Mar 2027).
+- **A `cw-simulate` Rovo action** to start a drill from a conversation.
 - Regulator portal connectors where APIs exist; email submission with receipts.
-- More regimes (state breach laws, PSD3, Japan FSA, Brazil LGPD/BCB, Hong Kong HKMA, UAE).
+- More regimes (US state breach laws, PSD3, Japan FSA, Brazil LGPD/BCB, Hong Kong HKMA, UAE).
 - Statuspage and customer-notification automation driven by contractual clocks.
 - Post-incident review integration: feed JSM PIR into the final report.
-- Agent connector so Clockwork can be assigned follow-up obligations as work items and chase approvers.
+- A Marketplace listing (section 11).
 
 ---
 
-## 15. Scope tiers and the cut line **[call]**
+## 15. Scope tiers and what shipped **[call]**
 
-The plan assumes judges install Clockwork from the sharing link onto their own site, where no Assets schema, services, organisations or Confluence space exist and the Teamwork Graph holds only what the seed creates, and only if the judge grants the graph scopes. The REST-only path with the seeded demo is therefore the primary judged path; the Teamwork Graph path is demonstrated in the video on the builder's site.
+The plan assumed judges install Clockwork from the sharing link onto their own site, where no services, organisations or Confluence space exist and the Teamwork Graph holds little. The REST-only path with the seeded demo is therefore the primary judged path. That held.
 
-- **Tier 1, must ship:** Journey A end to end; DORA, NIS2, GDPR and SEC with full composer templates and golden tests; Entity Profile and Regime Library; Classification Assistant with Decision Records; Impact Graph (REST sources); Clock Board with escalations and Realtime; Composer with approvals, exports and submission records; Evidence Vault with Confluence record and pack; Rovo agent with the eight actions; rovo:mcp; admin wizard and demo seed; Marketplace submission.
-- **Tier 2, ship if time allows:** the remaining ten regimes as active clocks with the generic notice template (full templates later); Drill Mode on the virtual clock; portfolio metrics; Teamwork Graph API enrichment behind a flag; workflow validator.
-- **Tier 3, roadmap:** JSM Operations alerts, dashboard gadget, portal connectors.
+- **Tier 1 (shipped):** Journey A end to end; DORA, NIS2, GDPR and SEC with full notice templates and golden tests; Entity Profile and Regime Library; Classify with Decision Records; Impact (catalogue and Organizations field); Clock Board with escalations and Realtime; Composer with approvals, exports and submission records; Evidence Vault with Confluence record and pack; Rovo agent; rovo:mcp; Setup and demo seed. Not shipped: a Marketplace submission (section 11).
+- **Tier 2 (shipped):** the other ten clock-starting regimes, each with its regulator's own template; Drill Mode on the virtual clock; portfolio metrics; Teamwork Graph reads (in awareness forensics); the workflow validator. Added beyond the plan: awareness forensics (F13), the supervisor replay and `verify.html` (F7.4), narrative proposals (F5.3).
+- **Tier 3 (roadmap):** JSM Operations alerts, a dashboard gadget, portal connectors, and the items in section 14.
 
-A regime shipped with applicability and clocks but only the generic template counts as active and is labelled "generic template" in the UI.
-
-## 16. Build plan outline (for the implementation plan that follows)
+## 16. Build order (done)
 
 1. Forge scaffold, Forge SQL schema, rule engine with tests (DORA, NIS2, GDPR, SEC first).
-2. Context Resolver (JSM REST, Assets, organisations) and Impact Graph UI; Teamwork Graph API behind a feature flag.
-3. Classification Assistant with Decision Records; workflow validator.
-4. Obligation Engine, Clock Board, scheduled evaluation, escalations, Realtime.
-5. Composer with Forge LLMs tool-grounding, versioning, approvals, exports.
-6. Evidence Vault, Confluence record, Evidence Pack.
-7. Rovo agent, actions, skill; rovo:mcp; skill.md.
-8. Remaining regimes, Drill Mode, portfolio metrics, demo seed, admin.
-9. Marketplace listing, video, Devpost submission.
+2. Impact catalogue and the Impact tab.
+3. Classify with Decision Records; workflow validator.
+4. Obligation engine, Clock Board, scheduled evaluation, escalations, Realtime.
+5. Composer with deterministic fill, versions, approvals and exports.
+6. Evidence Vault, Confluence record, evidence pack.
+7. Rovo agent, actions, skill; rovo:mcp; `mcp/skill.md`.
+8. Remaining regimes, Drill Mode, portfolio, demo seed, Setup.
+9. Awareness forensics, supervisor replay, narrative proposals.
+10. Still to do: production deployment and sharing link, video, Devpost submission.
 
 ---
 
 ## 17. Decisions made for you (change any)
 
-- Name "Clockwork"; Specialized Industries category; four bonus tracks.
+- Name "Clockwork"; Specialized Industries category; one bonus prize, Best Agents.
 - Teamwork Graph via the API path only; no connector in v1.
 - Zero egress in v1; submissions recorded manually after export.
-- Default model `claude-sonnet-5` for drafting, `claude-haiku-4-5` for summaries; no temperature parameters (required for Sonnet 5).
-- Workflow validator blocks resolution while obligations are open.
+- No Forge LLM calls (ADR-26, ADR-29); the customer's Rovo may propose words, a person decides (ADR-45).
+- The workflow validator refuses to close an incident that still owes a statutory decision or notice.
 - Custom UI with Atlassian Design System and Atlaskit DynamicTable for tables.
 - Demo group "Northwind" (an Irish payment institution with a UK branch, a NIS2-covered ICT services subsidiary, and a US-listed parent) so DORA, NIS2, GDPR and SEC fire in one incident without double-counting DORA and NIS2, and the UK regime shows as upcoming.
-- Multiple legal entities per Entity Profile; every incident evaluates all entities unless the Classify tab narrows "Entities affected".
+- Multiple legal entities per Entity Profile; every incident evaluates all entities until its affected services, or a decision's entities, narrow it.
 - Licensing disabled in the hackathon build; nothing is gated for judges.
 - Draft exports and evidence packs attach to the restricted Confluence Regulatory Record, never to the Jira issue; the issue gets a link comment only.
 - Drills run on a virtual clock through chained async events so real escalations and evidence fire in compressed time.
@@ -422,5 +451,5 @@ A regime shipped with applicability and clocks but only the generic template cou
 - MAS Notice FSM-N05: https://www.mas.gov.sg/regulation/notices/notice-fsm-n05 ; Circular MAS/TCRS/2025/08: https://www.mas.gov.sg/-/media/mas/regulations-and-financial-stability/regulatory-and-supervisory-framework/risk-management/trs-circulars/mas-tcrs-2025-08-circular-on-financial-institution-incident-reporting.pdf ; CERT-In Directions of 28 Apr 2022: https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf and FAQ: https://www.cert-in.org.in/PDF/FAQs_on_CyberSecurityDirections_May2022.pdf
 - Australia SOCI Act 2018: https://www.legislation.gov.au/C2018A00029/latest/text ; Cyber Security Act 2024: https://www.legislation.gov.au/C2024A00098/latest/text ; Ransomware Payment Reporting Rules 2025: https://www.legislation.gov.au/F2025L00278/latest/text ; UK NIS Regulations 2018: https://www.legislation.gov.uk/uksi/2018/506 ; Cyber Security and Resilience Bill: https://bills.parliament.uk/bills/4035
 - CIRCIA status: https://www.hunton.com/privacy-and-cybersecurity-law-blog/cisa-plans-to-finalize-cyber-incident-reporting-regulations-in-september-2026 ; https://www.paubox.com/blog/circia-final-rule-white-house-deadlines-set-scope-open
-- Competitors: incident.io DORA post https://incident.io/blog/dora-compliance-incident-management ; OneTrust Incident & Breach Response https://aem-int.onetrust.com/products/privacy-incident-management ; Marketplace searches (JSM Incident Timeline https://marketplace.atlassian.com/apps/1234673 , System Alert Manager https://marketplace.atlassian.com/apps/2245091284 , AfterIncident https://marketplace.atlassian.com/apps/155684436 )
+- Competitors (6 Dec 2026 scan): 72 Hours on Devpost https://devpost.com/software/72-hours-breach-notification-for-jira-service-management ; the other apps named in section 2.2 were found on the Atlassian Marketplace and vendor sites. Earlier (30 Oct 2026): incident.io DORA post https://incident.io/blog/dora-compliance-incident-management ; OneTrust Incident & Breach Response https://aem-int.onetrust.com/products/privacy-incident-management ; Marketplace searches (JSM Incident Timeline https://marketplace.atlassian.com/apps/1234673 , System Alert Manager https://marketplace.atlassian.com/apps/2245091284 , AfterIncident https://marketplace.atlassian.com/apps/155684436 )
 - Forge platform: Forge LLMs models https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-models/ ; @forge/llm reference https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-api-reference/ ; llm module https://developer.atlassian.com/platform/forge/manifest-reference/modules/llm/ ; workflow validator https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-workflow-validator/ ; JSM Affected Services API https://developer.atlassian.com/cloud/incidents/rest/api-group-affected-services/ ; Jira events https://developer.atlassian.com/platform/forge/events-reference/jira ; rovo:mcp https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/ ; rovo:skill https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-skill/ ; Teamwork Graph API https://developer.atlassian.com/platform/teamwork-graph/call-the-teamwork-graph-api/ and limitations https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/ ; Forge Realtime https://developer.atlassian.com/platform/forge/realtime/ ; JSM major incidents https://support.atlassian.com/jira-service-management-cloud/docs/what-are-major-incidents/

@@ -1,18 +1,112 @@
 # Clockwork
 
-Regulatory notification clocks for Jira Service Management incidents. Clockwork works out which regulators an incident obliges you to notify (DORA, NIS2, GDPR, SEC 8-K and others), counts down each deadline from its legally correct start, drafts the notices and keeps a tamper-evident evidence trail. It is a Forge app that runs entirely on Atlassian: no data leaves the site.
+Clockwork is a Forge app for Jira Service Management that works out which regulatory notifications an incident owes (DORA, NIS2, GDPR, SEC Form 8-K and ten more regimes), for each of your legal entities, and counts each deadline down from its legally correct start. It fills each notice in the regulator's own form, requires a second person to approve it, and keeps a hash-chained evidence trail that a supervisor can verify offline. Deadlines are law, so they are code. The model never sets a clock, never classifies, never files. Rovo explains, finds and proposes words; a person confirms. Clockwork runs entirely on Atlassian: no egress, no web trigger.
 
+Codegeist 2026 entry, category _Apps for Specialized Industries_. Bonus prize entered: Best Agents.
+
+## Try it in 90 seconds
+
+You need a Jira site with Jira Service Management. Confluence is optional: with it, Clockwork also keeps a Regulatory Record page per incident.
+
+1. Install Clockwork from `<INSTALL_LINK>`.
+2. Open Clockwork's **Setup** page: in Jira, Settings (cog) › Apps, then Clockwork's **Get started** or **Configure**. You can also reach it from Atlassian Administration › Connected apps › Clockwork.
+3. If the site has no incident project, choose **Create the project** under _Incident project_. Then, under _Northwind demo_, choose **Load the demo** and wait for "Demo loaded." The first load on a new site can take several seconds while Forge SQL provisions.
+4. Open the live incident it lists: **[Demo] Card authorisation failures, EU**.
+5. Find Clockwork on the incident, in either place:
+   - **Regulatory clocks** in the issue's right-hand details (context) area, beside Status and Assignee; or
+   - the **Clockwork** button under the issue title, which opens the same board as a panel.
+6. The board asks "Is this notifiable? 4 decisions start the clocks". Choose **Classify now**, choose the regime DORA and the outcome "Major ICT-related incident" for Northwind Payments Ltd, write a one-line rationale and choose **Record decision**. Clockwork answers "Decision recorded. … clocks started. First: …, due …" and the 4-hour DORA initial notification clock is running.
+
+The full walkthrough, with the result to expect at each step, is in [docs/TESTING.md](docs/TESTING.md).
+
+## What is real and what is simulated
+
+| Simulated                                                                                                     | Real                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Northwind, its three legal entities, its 12 customers and its incidents are fictional.                        | The clocks: computed by the same deterministic engine for demo and real incidents, from rules transcribed from the primary texts, with citations.           |
+| The LEIs (`DEMO…`) and the regulator contacts in the demo profile are made up.                                | The decisions, approvals, refusals, exports and submissions you record, each written to the hash-chained evidence log in Forge SQL.                         |
+| Nothing is sent to any regulator. Clockwork has no egress; filing is by export, then recording what was sent. | The PDF and JSON notices, the evidence pack, `verify.html` and the Confluence Regulatory Record.                                                            |
+| Every demo incident is labelled `clockwork-demo`, and its evidence and exports say "DEMO DATA".               | The Jira incidents, JSM organisations, internal comments and Confluence pages the demo creates on your site (Setup's **Remove demo data** takes them away). |
+
+## Why Clockwork is different
+
+Hash-chained evidence, drills, Rovo agents, MCP servers and multi-regime clocks all exist in other apps, including other Codegeist 2026 entries. In the public material we reviewed on 6 Dec 2026, these were not:
+
+| Clockwork                                                                                                                    | Atlassian apps and Codegeist entries we reviewed                                              |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| One incident evaluated for several legal entities at once, across 14 regimes including DORA, NIS2, GDPR and SEC 8-K together | No multi-entity evaluation found; scopes are DORA-only, EU-only, or privacy laws without DORA |
+| A decision bound to a hash of the facts the person saw; refused if the facts changed since                                   | No binding of a decision to its facts found                                                   |
+| Four-eyes approval bound to the notice's content hash; the author is refused                                                 | No approval bound to a content hash found                                                     |
+| DORA notices in ITS 2025/302 field numbering; HIPAA 164.404(c), NYDFS portal fields and others in their own forms            | Drafted or ready-to-paste texts; no field-numbered regulator forms found                      |
+| Awareness forensics: earlier signs from Jira, JSM alerts, Confluence and Teamwork Graph pull requests and deployments        | No review of signs before the ticket found                                                    |
+| An evidence pack with `verify.html`, which recomputes every digest and hash offline and names the first break                | Hash chains; no offline verifier found                                                        |
+
+Where rivals are ahead: some draft notices with a Forge LLM (Clockwork deliberately does not), some have a Marketplace listing (Clockwork does not yet), and enterprise breach tools cover far more privacy jurisdictions. [docs/PRODUCT.md §2.2](docs/PRODUCT.md) has the full comparison.
+
+## Architecture
+
+```
+Jira incident ──► issue panel / issue context ──► resolvers (defineHandler: zod contract, role check)
+                                                     │
+Rovo agent, MCP tools ──► actions (as the user) ─────┤
+                                                     ▼
+                         services ──► pure domain: rule engine, deadlines, drafts, evidence chain
+                                                     │
+                         adapters ──► Forge SQL (hash-chained event log) · Jira and JSM REST ·
+                                      Confluence · Teamwork Graph · Realtime · queues
+```
+
+- **Deterministic core.** `src/domain` is pure TypeScript with 100% branch coverage. Every deadline is computed from versioned rule files in `rules/regimes`, each with golden tests in `rules/golden`.
+- **The evidence log is the record.** Every legal action is one append to a SHA-256-chained table, and the board is evaluated from those events (ADR-20), so a supervisor can replay the clocks as they stood after each one.
+- **Rovo and MCP call the same services as the panel**, as the asking user, and never fall back to the app's identity.
+
+Forge modules (`manifest.yml`):
+
+| Module                    | What it is                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `jira:issuePanel`         | **Clockwork**: Clocks, Classify, Impact, Drafts and Evidence tabs on incidents                                  |
+| `jira:issueContext`       | **Regulatory clocks**: the same board in the issue's context area                                               |
+| `jira:projectPage`        | The Clock Board for one project, with a readiness card                                                          |
+| `jira:globalPage`         | Obligations, Entity profile, Services and customers, Regime library, Drills, Portfolio                          |
+| `jira:adminPage`          | Setup (site readiness, Northwind demo, Confluence record, workflow guard, rule library) and Roles               |
+| `jira:workflowValidator`  | "Clockwork – no open regulatory obligations": refuses to close an incident that still owes a decision or notice |
+| `sql`                     | Forge SQL: evidence log, entity profile, catalogue, settings, drills, demo job                                  |
+| `consumer` (3 queues)     | Confluence Regulatory Record sync, drill beats, demo load and removal                                           |
+| `scheduledTrigger`        | Escalation comments every 5 minutes; migrations hourly                                                          |
+| `rovo:agent`, 9 `action`s | The "Clockwork" agent: eight read actions and `cw-propose-text`, which records proposed words for a person      |
+| `rovo:skill`              | `cw-regulatory-incident-clocks`, usable by other Rovo agents                                                    |
+| `rovo:mcp`                | `cw-mcp`: eight tools for Claude, IDEs and other MCP clients ([mcp/skill.md](mcp/skill.md))                     |
+
+No `llm` module, no custom fields, no external egress.
+
+## Evidence
+
+From `npm run verify` on 6 Dec 2026 (exit 0):
+
+- 260 test files, 2,586 unit tests passed; `src/domain` at 100% branch coverage.
+- 98 golden deadline cases across the 14 clock-starting regimes, including DST, month-end and holiday cases (`npx vitest run --project backend src/domain/golden.test.ts`).
+- 1,344 Playwright checks passed: every screen at 280 to 1440 px, light and dark, with axe and overflow checks.
+- `forge lint`: no issues.
+- Panel initial bundle 237 KiB gzip against a 240 KiB budget.
+
+## Documents
+
+- Judge testing instructions: [docs/TESTING.md](docs/TESTING.md)
+- Submission text and video script: [docs/SUBMISSION.md](docs/SUBMISSION.md)
 - Product: [docs/PRODUCT.md](docs/PRODUCT.md)
 - UX design: [docs/DESIGN.md](docs/DESIGN.md)
 - Architecture and ADRs: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Engineering, API and UI standards: [docs/standards/](docs/standards/)
+- MCP server: [mcp/skill.md](mcp/skill.md)
 
-## Requirements
+## For developers
+
+### Requirements
 
 - Node.js 24.22.2 (`nvm use` reads `.nvmrc`; Forge CLI 16 needs at least 24.22.1)
 - An Atlassian developer account, logged in with `npx forge login`
 
-## Getting started
+### Getting started
 
 ```sh
 nvm use
@@ -21,29 +115,36 @@ npm run hooks:install   # pre-commit: format, lint, typecheck, unit tests
 npm run preview         # every surface with a fake platform at http://localhost:4173
 ```
 
-## Repository layout
+### Repository layout
 
-| Path                  | What it is                                                                                                      |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `manifest.yml`        | Forge modules, resources and scopes                                                                             |
-| `src/`                | Backend (Forge functions): `handlers` → `services` → `ports`, with `adapters` and `platform` at the edges       |
-| `packages/shared`     | Versioned contracts (`v1.*`), the response envelope, error codes and the time helpers, shared by UI and backend |
-| `packages/ui-shared`  | Platform boundary, typed client, page shell, state components and formatting used by every surface              |
-| `packages/ui-panel`   | The incident issue panel (Custom UI)                                                                            |
-| `packages/ui-preview` | Local preview and the Playwright responsive and accessibility matrix; never deployed                            |
-| `config/`             | Shared Vite and Vitest configuration for UI packages                                                            |
-| `scripts/`            | Bundle budget check and git hook installer                                                                      |
+| Path                  | What it is                                                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `manifest.yml`        | Forge modules, resources and scopes                                                                                   |
+| `src/`                | Backend (Forge functions): `handlers` → `services` → `domain`, with `ports`, `adapters`, `composition` and `platform` |
+| `rules/`              | Regime rule files, notice templates, golden deadline tests, JSON Schemas and the Northwind demo data                  |
+| `packages/shared`     | Versioned contracts (`v1.*`), the response envelope, error codes and the time helpers, shared by UI and backend       |
+| `packages/ui-shared`  | Platform boundary, typed client, page shell, clock kit, state components and formatting used by every surface         |
+| `packages/ui-panel`   | The incident issue panel and issue context (Custom UI)                                                                |
+| `packages/ui-pages`   | The project, global and admin pages (Custom UI)                                                                       |
+| `packages/ui-preview` | Local preview and the Playwright responsive and accessibility matrix; never deployed                                  |
+| `prompts/`            | The Rovo agent's prompt                                                                                               |
+| `skills/`             | The Rovo skill (`SKILL.md`)                                                                                           |
+| `mcp/`                | `skill.md`: how to connect to and use the MCP server                                                                  |
+| `static/`             | Icons                                                                                                                 |
+| `config/`             | Shared Vite and Vitest configuration for UI packages                                                                  |
+| `scripts/`            | Bundle budget check and git hook installer                                                                            |
 
-## Commands
+### Commands
 
-| Command               | What it does                                                                                           |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `npm run verify`      | Every gate: format, lint, typecheck, unit tests with coverage, build, bundle budget, e2e, `forge lint` |
-| `npm run verify:ci`   | What CI runs: format, lint, typecheck, unit tests, build and budget, and a Playwright smoke run        |
-| `npm run verify:fast` | Format, lint, typecheck, unit tests (what the pre-commit hook runs)                                    |
-| `npm run test:watch`  | Vitest in watch mode                                                                                   |
-| `npm run e2e`         | Playwright: every preview scenario at 360, 768, 1024 and 1440 px, light and dark, with axe             |
-| `npm run deploy:dev`  | Build the UI and deploy to the Forge `development` environment                                         |
+| Command                    | What it does                                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `npm run verify`           | Every gate: format, lint, typecheck, unit tests with coverage, build, bundle budget, e2e, `forge lint`            |
+| `npm run verify:ci`        | What CI runs: format, lint, typecheck, unit tests, build and budget, and a Playwright smoke run                   |
+| `npm run verify:fast`      | Format, lint, typecheck, unit tests (what the pre-commit hook runs)                                               |
+| `npm run test:watch`       | Vitest in watch mode                                                                                              |
+| `npm run e2e`              | Playwright: every preview scenario at 360, 768, 1024 and 1440 px (pages also at 280 px), light and dark, with axe |
+| `npm run manifest:actions` | Regenerates the Rovo action and MCP tool input schemas in `manifest.yml` from the zod contracts                   |
+| `npm run deploy:dev`       | Build the UI and deploy to the Forge `development` environment                                                    |
 
 Install on a site after the first deploy, and again with `--upgrade` after any scope change:
 
@@ -51,7 +152,7 @@ Install on a site after the first deploy, and again with `--upgrade` after any s
 npx forge install --non-interactive --site <site>.atlassian.net --product jira --environment development
 ```
 
-## How a feature is added
+### How a feature is added
 
 1. Define its contract in `packages/shared/src/contracts/v1/<area>.ts` and register it in `contracts/index.ts`.
 2. Write the service test-first against port interfaces; add or extend an adapter for any new Atlassian API.
