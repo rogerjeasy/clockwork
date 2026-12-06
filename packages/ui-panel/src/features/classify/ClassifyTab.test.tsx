@@ -47,6 +47,19 @@ describe('issue panel: the Classify tab (DESIGN.md S3)', () => {
     ).toBeInTheDocument();
   });
 
+  it('lists each missing fact by its full name, beside a short Enter button', async () => {
+    await openClassify(CLASSIFY.demo);
+    const dora = await card(/^DORA/);
+    // A long fact name inside a button was cut off in a 300 px panel; as text it wraps.
+    const facts = within(dora).getByRole('list', { name: C.factsNeeded });
+    const duration = within(facts)
+      .getAllByRole('listitem')
+      .find((item) => item.textContent.startsWith('Duration'));
+    if (!duration) throw new Error('Duration is listed');
+    const enter = within(duration).getByRole('button', { name: C.enter('Duration') });
+    expect(enter).toHaveTextContent(C.enterShort);
+  });
+
   it('shows every test with its status and its article', async () => {
     await openClassify(CLASSIFY.major);
     const dora = await card(/^DORA/);

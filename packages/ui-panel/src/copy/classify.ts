@@ -50,6 +50,8 @@ export const CLASSIFY_COPY = {
   factsNeeded: 'Facts that could change this',
   factors: 'Factors still open',
   enter: (label: string) => `Enter ${label}`,
+  /** The button beside a named fact; `enter` is its accessible name. */
+  enterShort: 'Enter',
   moreNeeded: (count: number) => `Show ${String(count)} more`,
   pointsTowards: (outcome: string) => `Points towards: ${outcome}`,
   reading: 'Clockwork’s reading',

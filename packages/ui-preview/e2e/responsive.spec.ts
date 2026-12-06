@@ -9,22 +9,34 @@ const WIDTHS = [360, 768, 1024, 1440] as const;
 // Page scenarios run there too; the issue panel and dialogs keep the four widths.
 const PAGE_IFRAME = 280;
 const PAGE_SCENARIOS = /^(wall|project|drills|admin|profile|catalogue|regimes|portfolio)-/;
+// The issue panel's iframe is 300 px wide on a 360 px phone (about 332 px at a
+// 1024 px window), so panel scenarios also run at 300 px. Dialogs open in a
+// Forge modal over the whole page and keep the four widths.
+const PANEL_IFRAME = 300;
+const PANEL_SCENARIOS = /^(panel|classify|impact|drafts|evidence)-/;
 const THEMES = ['light', 'dark'] as const;
 type Theme = (typeof THEMES)[number];
-type Width = (typeof WIDTHS)[number] | typeof PAGE_IFRAME;
+type Width = (typeof WIDTHS)[number] | typeof PAGE_IFRAME | typeof PANEL_IFRAME;
 // CI's smoke run: every screen at the narrowest width in light and the widest in
 // dark, so both themes and both extremes are checked in a quarter of the time.
 // `npm run verify` keeps the full matrix.
 const SMOKE = process.env['E2E_SMOKE'] === '1';
 
+/** The narrowest iframe Jira gives this scenario's surface, when it is below 360 px. */
+function iframeWidth(scenarioId: string): Width | undefined {
+  if (PAGE_SCENARIOS.test(scenarioId)) return PAGE_IFRAME;
+  if (PANEL_SCENARIOS.test(scenarioId)) return PANEL_IFRAME;
+  return undefined;
+}
+
 function matrix(scenarioId: string): readonly (readonly [Theme, Width])[] {
-  const page = PAGE_SCENARIOS.test(scenarioId);
+  const narrowest = iframeWidth(scenarioId);
   if (SMOKE)
     return [
-      ['light', page ? PAGE_IFRAME : 360],
+      ['light', narrowest ?? 360],
       ['dark', 1440],
     ];
-  const widths: readonly Width[] = page ? [PAGE_IFRAME, ...WIDTHS] : WIDTHS;
+  const widths: readonly Width[] = narrowest === undefined ? WIDTHS : [narrowest, ...WIDTHS];
   return THEMES.flatMap((theme) => widths.map((width) => [theme, width] as const));
 }
 
@@ -40,6 +52,38 @@ async function overflowingElements(page: Page): Promise<string[]> {
       .map(
         (el) =>
           `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''} "${el.textContent.trim().slice(0, 40)}"`,
+      );
+  });
+}
+
+/**
+ * Text-bearing controls (tabs, buttons, links) whose label is cut off: the
+ * control or an element inside it is narrower than its content, so "Impact"
+ * reads "Impac". The root overflow check misses this, because the clipped
+ * text never leaves its own box. An element that deliberately truncates and
+ * shows the full value in a tooltip opts out with `data-truncated-with-tooltip`.
+ */
+async function clippedLabels(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const controls = document.body.querySelectorAll(
+      'button, a[href], [role="tab"], [role="button"], [role="link"], [role="menuitem"], [role="option"]',
+    );
+    // Visually hidden text (a 1 px box, for screen readers) is clipped on purpose.
+    const clipped = (el: Element) =>
+      el.clientWidth > 1 &&
+      el.clientHeight > 1 &&
+      el.scrollWidth > el.clientWidth + 1 &&
+      el.closest('[data-truncated-with-tooltip]') === null;
+    return [...controls]
+      .filter((control) => {
+        const text = control.textContent.trim();
+        const box = control.getBoundingClientRect();
+        return text !== '' && box.width > 0 && box.height > 0;
+      })
+      .filter((control) => clipped(control) || [...control.querySelectorAll('*')].some(clipped))
+      .map(
+        (control) =>
+          `${control.tagName.toLowerCase()}[role=${control.getAttribute('role') ?? ''}] "${control.textContent.trim().slice(0, 40)}"`,
       );
   });
 }
@@ -95,6 +139,7 @@ for (const scenario of SCENARIOS) {
       expect(await overflowingElements(page), 'no element may extend past the viewport').toEqual(
         [],
       );
+      expect(await clippedLabels(page), 'no control may clip its own label').toEqual([]);
 
       const axe = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

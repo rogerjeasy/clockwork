@@ -13,6 +13,7 @@ export const CATALOGUE_COPY = {
       'Describe your services, the customers they serve and the contracts that promise a notice. Until then the Impact tab cannot say whom an incident touches.',
   },
   tabs: {
+    label: 'Catalogue sections',
     services: (count: number) => `Services (${String(count)})`,
     customers: (count: number) => `Customers (${String(count)})`,
     contracts: (count: number) => `Contracts (${String(count)})`,

@@ -3,7 +3,6 @@ import { cssMap } from '@atlaskit/css';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import SectionMessage from '@atlaskit/section-message';
 import { token } from '@atlaskit/tokens';
-import Tabs, { Tab, TabList, TabPanel } from '@atlaskit/tabs';
 import type { CatalogueView } from '@clockwork/shared';
 import {
   CRITICALITY_LABELS,
@@ -22,6 +21,7 @@ import {
   QueryBoundary,
   useLiveView,
   usePlatformContext,
+  WrappingTabs,
   type DataColumn,
 } from '@clockwork/ui-shared';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -46,7 +46,8 @@ const styles = cssMap({
   panel: { paddingBlockStart: token('space.200') },
 });
 
-type Item = 'service' | 'customer' | 'contract';
+const ITEMS = ['service', 'customer', 'contract'] as const;
+type Item = (typeof ITEMS)[number];
 /** What is being edited: an item of a kind, by id, or a new one (null). */
 interface Editing {
   readonly item: Item;
@@ -93,7 +94,7 @@ function Catalogue(props: {
     if (props.notice !== null) noticeRef.current?.focus();
   }, [props.notice]);
   const { timezone, locale } = usePlatformContext();
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState<Item>('service');
   const [editing, setEditing] = useState<Editing | null>(null);
   const [history, setHistory] = useState(false);
   const catalogue = view.catalogue ?? EMPTY_CATALOGUE;
@@ -238,26 +239,24 @@ function Catalogue(props: {
   ];
 
   const panel = (item: Item, table: ReactNode, disabledAdd = false): ReactNode => (
-    <TabPanel>
-      <Box xcss={styles.panel}>
-        <Stack space="space.200">
-          {view.canEdit && editing === null && !disabledAdd && (
-            <Inline>
-              <Button
-                appearance="primary"
-                onClick={() => {
-                  edit(item, null);
-                }}
-              >
-                {C.add[item]}
-              </Button>
-            </Inline>
-          )}
-          {formFor(item)}
-          {table}
-        </Stack>
-      </Box>
-    </TabPanel>
+    <Box xcss={styles.panel}>
+      <Stack space="space.200">
+        {view.canEdit && editing === null && !disabledAdd && (
+          <Inline>
+            <Button
+              appearance="primary"
+              onClick={() => {
+                edit(item, null);
+              }}
+            >
+              {C.add[item]}
+            </Button>
+          </Inline>
+        )}
+        {formFor(item)}
+        {table}
+      </Stack>
+    </Box>
   );
 
   return (
@@ -285,57 +284,66 @@ function Catalogue(props: {
       {view.catalogue === null && !view.canEdit ? (
         <EmptyState {...C.empty} />
       ) : (
-        <Tabs
+        // Three tabs with counts do not fit a 280 px page on one row; the list wraps.
+        <WrappingTabs
           id="catalogue-tabs"
+          label={C.tabs.label}
           selected={tab}
           onChange={(next) => {
             // Each tab holds its own form; one left open on another tab would vanish.
-            setTab(next);
+            setTab(ITEMS.find((item) => item === next) ?? 'service');
             setEditing(null);
           }}
-          shouldUnmountTabPanelOnChange
-        >
-          <TabList>
-            <Tab>{C.tabs.services(catalogue.services.length)}</Tab>
-            <Tab>{C.tabs.customers(catalogue.customers.length)}</Tab>
-            <Tab>{C.tabs.contracts(catalogue.contracts.length)}</Tab>
-          </TabList>
-          {panel(
-            'service',
-            <DataTable
-              label={C.columns.service}
-              columns={services}
-              items={catalogue.services}
-              itemKey={(s) => s.id}
-              cardLabel={(s) => s.name}
-              empty={<EmptyState title={C.empties.services} description="" />}
-            />,
-          )}
-          {panel(
-            'customer',
-            <DataTable
-              label={C.columns.customer}
-              columns={customers}
-              items={catalogue.customers}
-              itemKey={(c) => c.id}
-              cardLabel={(c) => c.name}
-              empty={<EmptyState title={C.empties.customers} description="" />}
-            />,
-          )}
-          {panel(
-            'contract',
-            <DataTable
-              label={C.columns.contract}
-              columns={contracts}
-              items={catalogue.contracts}
-              itemKey={(c) => c.id}
-              cardLabel={(c) => contractName(catalogue, c)}
-              empty={<EmptyState title={C.empties.contracts} description="" />}
-            />,
-            // A clause names its customer, so there are none to add before customers exist.
-            catalogue.customers.length === 0,
-          )}
-        </Tabs>
+          tabs={[
+            {
+              id: 'service',
+              label: C.tabs.services(catalogue.services.length),
+              content: panel(
+                'service',
+                <DataTable
+                  label={C.columns.service}
+                  columns={services}
+                  items={catalogue.services}
+                  itemKey={(s) => s.id}
+                  cardLabel={(s) => s.name}
+                  empty={<EmptyState title={C.empties.services} description="" />}
+                />,
+              ),
+            },
+            {
+              id: 'customer',
+              label: C.tabs.customers(catalogue.customers.length),
+              content: panel(
+                'customer',
+                <DataTable
+                  label={C.columns.customer}
+                  columns={customers}
+                  items={catalogue.customers}
+                  itemKey={(c) => c.id}
+                  cardLabel={(c) => c.name}
+                  empty={<EmptyState title={C.empties.customers} description="" />}
+                />,
+              ),
+            },
+            {
+              id: 'contract',
+              label: C.tabs.contracts(catalogue.contracts.length),
+              content: panel(
+                'contract',
+                <DataTable
+                  label={C.columns.contract}
+                  columns={contracts}
+                  items={catalogue.contracts}
+                  itemKey={(c) => c.id}
+                  cardLabel={(c) => contractName(catalogue, c)}
+                  empty={<EmptyState title={C.empties.contracts} description="" />}
+                />,
+                // A clause names its customer, so there are none to add before customers exist.
+                catalogue.customers.length === 0,
+              ),
+            },
+          ]}
+        />
       )}
       {view.changed && (
         <Inline>

@@ -6,7 +6,7 @@ import type { ClassifyView } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { token } from '@atlaskit/tokens';
 import { Card, usePlatformContext } from '@clockwork/ui-shared';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { CLASSIFY_COPY } from '../../copy';
 import { definitionOf, knownKeys, outcomeLabel, verdictText, type KnownFactKey } from './format';
 
@@ -62,6 +62,7 @@ function AssessmentBlock(
 ) {
   const { regime, assessment, view } = props;
   const [allFacts, setAllFacts] = useState(false);
+  const factsId = useId();
   const [tests, setTests] = useState(false);
   const missing = knownKeys(assessment.missingFacts);
   const facts = allFacts ? missing : missing.slice(0, SHOWN_FACTS);
@@ -121,29 +122,40 @@ function AssessmentBlock(
       )}
       {missing.length > 0 && (
         <Stack space="space.075">
-          <Text size="small" weight="medium">
+          <Text size="small" weight="medium" id={factsId}>
             {assessment.verdict === 'judgement' ? C.factors : C.factsNeeded}
           </Text>
-          <Inline space="space.075" shouldWrap>
+          {/* The fact is named in text, not inside its button: a button cuts a long
+              name off ("Enter Data compromised by susp…") where text wraps. */}
+          <Box as="ul" aria-labelledby={factsId} xcss={styles.list}>
             {facts.map((fact) => {
               const label = definitionOf(fact.path).label;
-              return view.access.canEnterFacts ? (
-                <Button
-                  key={`${fact.entityId ?? ''}|${fact.path}`}
-                  spacing="compact"
-                  onClick={() => {
-                    props.onEnterFact(fact);
-                  }}
-                >
-                  {C.enter(label)}
-                </Button>
-              ) : (
-                <Text key={`${fact.entityId ?? ''}|${fact.path}`} size="small">
-                  {label}
-                </Text>
+              return (
+                <Box as="li" key={`${fact.entityId ?? ''}|${fact.path}`} xcss={styles.text}>
+                  <Inline space="space.100" alignBlock="center" spread="space-between">
+                    <Box xcss={styles.text}>
+                      <Text size="small">{label}</Text>
+                    </Box>
+                    {view.access.canEnterFacts && (
+                      <Box xcss={styles.mark}>
+                        <Button
+                          spacing="compact"
+                          aria-label={C.enter(label)}
+                          onClick={() => {
+                            props.onEnterFact(fact);
+                          }}
+                        >
+                          {C.enterShort}
+                        </Button>
+                      </Box>
+                    )}
+                  </Inline>
+                </Box>
               );
             })}
-            {hidden > 0 && (
+          </Box>
+          {hidden > 0 && (
+            <Box>
               <Button
                 appearance="subtle"
                 spacing="compact"
@@ -153,8 +165,8 @@ function AssessmentBlock(
               >
                 {C.moreNeeded(hidden)}
               </Button>
-            )}
-          </Inline>
+            </Box>
+          )}
         </Stack>
       )}
     </Stack>

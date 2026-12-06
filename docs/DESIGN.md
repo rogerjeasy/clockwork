@@ -98,7 +98,7 @@ Roles are Jira project roles or groups mapped in admin **[call]**. As built (F1.
 
 ## 5. Screens
 
-Wireframes are schematic. Widths: issue panel 480–720 px; global pages fluid.
+Wireframes are schematic. Widths: issue panel from about 300 px (Jira on a phone; about 332 px at a 1024 px window) to 720 px; global and admin pages fluid from 280 px.
 
 ### S1. Incident panel — summary strip (always visible)
 
@@ -115,6 +115,7 @@ Wireframes are schematic. Widths: issue panel 480–720 px; global pages fluid.
 - Before classification: "No obligations yet · awareness recorded 01:12 · 2 facts needed to assess DORA" with a `Classify` button.
 - When everything is submitted: "All obligations met · final report due in 27d".
 - The strip is also what the Jira mobile app and the Rovo agent summarise.
+- **Tabs at narrow widths (6 Dec 2026):** Jira's issue panel is about 300 px wide on a phone and about 332 px at a 1024 px window, and Atlaskit's tab list cut every label short there ("Impact" read "Impac"). The panel's tabs are `WrappingTabs` from `ui-shared`: real tabs (one tab in the Tab order, arrow keys, Home and End, a panel visited once stays mounted), with tighter padding below `xs` so all five share one row at 300 px, and a list that wraps onto a second row instead of clipping where they still do not fit. Product call: tabs stay tabs rather than the wall's toggle buttons below `xs`, because the panel is below `xs` almost everywhere in Jira, so buttons would replace its tabs for nearly everyone; the wall keeps its buttons (S10). The catalogue's tabs use the same component.
 - **As built (F11, soft guard):** when the incident sits in a Done status while it still owes a statutory deadline now (a decision needed, or a notice running, due soon or overdue), a warning above the strip reads "This incident is closed in Jira, but its obligations are not" and says how many are owed and that closing stops no clock. It counts by the workflow guard's rule (ADR-40): reports waiting on an earlier one, soft targets, paused, filed and not-required obligations do not count.
 
 ### S2. Tab: Clocks (Clock Board, per incident)
@@ -162,7 +163,7 @@ SEC · Item 1.05                         —  Not started       ● Needs decisi
 
 ### S3. Tab: Classify (Classification Assistant)
 
-As built in F2. The panel's tabs read Clocks · Classify · Impact; the tab's code loads the first time it is opened.
+As built in F2. The panel's tabs read Clocks · Classify · Impact; the tab's code loads the first time it is opened. Each missing fact is a list item, its full name in text beside a short "Enter" button whose accessible name is "Enter {fact}": a fact named inside its button was cut off in a 300 px panel ("Enter Data compromised by susp…"), and text wraps (6 Dec 2026).
 
 ```
 DORA major ICT-related incident reporting
@@ -170,7 +171,10 @@ Rules v2026.10 · Assessment from the rules, not a decision.
 [Criteria met] Meets the criteria: Major ICT-related incident
 [Show the 8 tests]  → ✓ Met · Impact in two or more Member States
                        CDR (EU) 2024/1772 Art. 9(4) (geographical spread) ↗ …
-Facts that could change this: [Enter Service downtime] [Enter Costs and losses] … [Show 8 more]
+Facts that could change this:
+  Service downtime                                     [Enter]
+  Costs and losses                                     [Enter]
+  [Show 8 more]
 [Show notes and Clockwork's reading]
 [Record decision…]
 ──────────────────────────────────────────────────────────────────────────────

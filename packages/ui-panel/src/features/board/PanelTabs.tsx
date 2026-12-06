@@ -1,7 +1,7 @@
 import { Box } from '@atlaskit/primitives/compiled';
-import Tabs, { Tab, TabList, TabPanel } from '@atlaskit/tabs';
 import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
+import { WrappingTabs } from '@clockwork/ui-shared';
 import { useState, type ReactNode } from 'react';
 import { PANEL_COPY } from '../../copy';
 
@@ -54,27 +54,22 @@ export function PanelTabs(props: {
   };
   const visible = TABS.filter((tab) => content[tab] !== undefined);
   const [selected, setSelected] = useState<PanelTab>(rememberedTab);
-  const index = Math.max(visible.indexOf(selected), 0);
   return (
-    <Tabs
+    // Five tabs do not fit a 300 px panel on one row; the list wraps (DESIGN.md S1).
+    <WrappingTabs
       id="cw-panel-tabs"
-      selected={index}
-      onChange={(next) => {
-        const tab = visible[next] ?? 'clocks';
+      label={PANEL_COPY.tabs.label}
+      tabs={visible.map((tab) => ({
+        id: tab,
+        label: PANEL_COPY.tabs[tab],
+        content: <Box xcss={styles.panel}>{content[tab]}</Box>,
+      }))}
+      selected={selected}
+      onChange={(id) => {
+        const tab = TABS.find((candidate) => candidate === id) ?? 'clocks';
         setSelected(tab);
         remember(tab);
       }}
-    >
-      <TabList>
-        {visible.map((tab) => (
-          <Tab key={tab}>{PANEL_COPY.tabs[tab]}</Tab>
-        ))}
-      </TabList>
-      {visible.map((tab) => (
-        <TabPanel key={tab}>
-          <Box xcss={styles.panel}>{content[tab]}</Box>
-        </TabPanel>
-      ))}
-    </Tabs>
+    />
   );
 }

@@ -200,6 +200,7 @@ export const PANEL_COPY = {
     load: 'Load demo data (Northwind)',
   },
   tabs: {
+    label: 'Incident views',
     clocks: 'Clocks',
     classify: 'Classify',
     impact: 'Impact',

@@ -15,6 +15,7 @@ export { useMutation, type Mutation } from './api/useMutation';
 export { useLiveUpdates, type LiveUpdates } from './api/useLiveUpdates';
 export { PageShell, type PageShellProps, type Density } from './layout/PageShell';
 export { ErrorBoundary } from './layout/ErrorBoundary';
+export { WrappingTabs, type TabItem, type WrappingTabsProps } from './layout/WrappingTabs';
 export { LoadingSkeleton } from './states/LoadingSkeleton';
 export { EmptyState } from './states/EmptyState';
 export { ErrorState } from './states/ErrorState';
