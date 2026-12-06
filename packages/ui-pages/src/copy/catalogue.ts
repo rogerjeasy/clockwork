@@ -4,13 +4,13 @@ import { plural } from './plural';
 export const CATALOGUE_COPY = {
   title: 'Services and customers',
   intro:
-    'What Clockwork needs to know beyond Jira: which services an incident can touch, whom they serve, and which contracts promise a notice. The Impact tab of every incident reads it.',
+    'Your services, whom they serve, and which contracts promise a notice. Every incident’s Impact tab reads it.',
   readOnly:
     'Jira admins, and Compliance Owners and Account Owners granted through a group, can change it.',
   empty: {
     title: 'No services or customers yet',
     description:
-      'Describe your services, the customers they serve and the contracts that promise a notice. Until then the Impact tab cannot say whom an incident touches.',
+      'Add services, customers and contracts so the Impact tab can say whom an incident touches.',
   },
   tabs: {
     label: 'Catalogue sections',

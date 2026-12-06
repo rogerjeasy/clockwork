@@ -15,7 +15,7 @@ export const SEED_COPY = {
     title: 'Incident project',
     found: (names: readonly string[]) =>
       `Clockwork runs on ${list(names)}, ${names.length === 1 ? 'a Jira Service Management project' : 'Jira Service Management projects'} with an Incident work type.`,
-    none: 'No Jira Service Management project with an Incident work type yet, so Clockwork’s panel and clocks have nowhere to run. Create one here: Clockwork makes an IT service management project with you as its lead. Or create it in Jira (Projects, Create project, IT service management), then check again.',
+    none: 'No service project with an Incident work type yet, so clocks have nowhere to run. Create one here (you become its lead), or in Jira, then check again.',
     unavailable: 'Jira did not list its projects just now. Check again in a moment.',
     name: 'Project name',
     key: 'Project key',
@@ -28,11 +28,11 @@ export const SEED_COPY = {
   rovo: {
     title: 'Rovo',
     // The agent ships with the app; Forge offers no way to tell whether Rovo is on, so this informs.
-    body: 'Clockwork comes with a Rovo agent, “Clockwork”, and its actions: ask it what an incident owes, by when, what is missing and where the evidence stands. It works wherever Rovo is on for this site. Clockwork cannot tell from inside Jira whether it is; everything else works without it.',
+    body: 'Ask the “Clockwork” Rovo agent what an incident owes, by when, and what is missing. It works wherever Rovo is on; everything else works without it.',
   },
   demo: {
     title: 'Northwind demo',
-    intro: `Loads Northwind, a fictional payments group, so you can try Clockwork end to end: its entity profile, services and customers as JSM organisations, roles for a one-person site, a live DORA incident and two past incidents with a resolved history. Every incident it creates is labelled ${CLOCKWORK_LABELS.demo}, and its evidence and every notice exported from it say it is demo data.`,
+    intro: `Loads Northwind, a fictional payments group: three legal entities, services, customers, a live DORA incident and two past ones. Everything it creates is labelled ${CLOCKWORK_LABELS.demo}.`,
     project: 'Load into',
     needsProject: 'Create an incident project first.',
     /** Shown instead of the start button: the same words the server refuses with. */

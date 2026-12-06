@@ -5,7 +5,7 @@ import { plural } from './plural';
 export const DRILLS_COPY = {
   title: 'Drills',
   intro:
-    'Rehearse an incident before a real one: Clockwork opens a real Jira incident marked DRILL, and its clocks run faster than real time. Escalations, drafts, approvals and filings all happen for real, and none of it is owed to anyone.',
+    'Rehearse on the real engine: a Jira incident marked DRILL whose clocks run faster than real time. Nothing is owed to anyone.',
   notConfigured: {
     title: 'Set up the entity profile first',
     description:

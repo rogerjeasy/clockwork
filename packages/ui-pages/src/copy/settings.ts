@@ -27,7 +27,7 @@ export const SETTINGS_COPY = {
     roles: {
       title: 'Roles',
       bootstrap: (roles: readonly string[]) =>
-        `Project administrators act as ${list(roles)}. Map these roles to groups or project roles, so the person who drafts a notice and the one who approves it can be two people.`,
+        `Project admins act as ${list(roles)}. Map roles to groups so drafting and approving are two people.`,
       mapped: (mapped: number, total: number) =>
         mapped === total
           ? 'Every role is mapped to Jira groups or project roles.'
@@ -62,14 +62,14 @@ export const SETTINGS_COPY = {
     guard: {
       title: 'Workflow guard',
       intro:
-        'Stop an incident from being closed while it still owes a regulator a decision or a notice. Clockwork ships a workflow validator; add it to your incident workflow once.',
+        'Stop an incident closing while it still owes a regulator. Add Clockwork’s validator to your incident workflow once.',
       steps: [
         'Open Settings › Work items › Workflows and edit the workflow your incident work type uses.',
         'Select each transition into a Done status, such as Resolved, Closed or Cancelled.',
         'Add a validator and choose “Clockwork – no open regulatory obligations”. Save, then publish the workflow.',
       ],
       behaviour:
-        'The transition is refused while the incident owes a statutory deadline now: a decision needed, or a notice running, due soon or overdue. The message names them and points to the Clockwork panel. Reports waiting on an earlier one, soft targets, paused, filed and not-required obligations do not block, nor do drill incidents. If Clockwork cannot read its data, the transition goes through and the error is logged, so an outage never stops a team closing incidents.',
+        'Blocks while a decision or a running notice is owed, and names them. Waiting, paused, filed and drill obligations never block. If Clockwork cannot read its data, the transition goes through.',
       stepsLabel: 'How to add the workflow guard',
     },
     rules: {

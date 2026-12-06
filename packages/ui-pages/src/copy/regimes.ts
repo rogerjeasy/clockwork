@@ -7,7 +7,7 @@ export const REGIMES_COPY = {
   intro:
     'The regimes this version of Clockwork ships, the law behind every clock. Each applies to the legal entities your entity profile says it covers.',
   readOnly:
-    'Rules come with Clockwork updates, each tested against the law’s own examples. A regime applies when the entity profile says so: to change what applies, change an entity’s sector or jurisdictions.',
+    'Rules ship with Clockwork, tested against the law’s own examples. To change what applies, change an entity’s sector or jurisdictions.',
   columns: {
     regime: 'Regime',
     jurisdiction: 'Jurisdiction',

@@ -113,7 +113,7 @@ export const PAGES_COPY = {
   notConfigured: {
     title: 'Clockwork is not set up yet',
     description:
-      'No entity profile is set up, so no regulatory clock runs. Describe your legal entities on Apps › Clockwork › Entity profile, or load the demo from the Clockwork panel on any incident.',
+      'No entity profile yet, so no clock runs. Describe your entities in Entity profile, or load the Northwind demo from Setup.',
   },
   readiness: {
     title: 'Project readiness',
