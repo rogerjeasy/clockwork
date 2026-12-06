@@ -15,7 +15,7 @@ export function TextInput(props: {
   readonly label: string;
   readonly help?: string;
   readonly value: string;
-  readonly inputMode?: 'decimal';
+  readonly inputMode?: 'decimal' | 'email' | 'tel';
   readonly onChange: (value: string) => void;
   readonly error?: string | false | undefined;
 }) {

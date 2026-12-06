@@ -208,6 +208,63 @@ describe('the Entity profile page (F1.1)', () => {
     expect(review).not.toHaveBeenCalled();
   });
 
+  it('shows the LEI, currency and contacts to editors, and the contacts to nobody else', async () => {
+    open(SETTINGS.profile.demo);
+    const payments = await screen.findByRole('article', { name: 'Northwind Payments Ltd' });
+    expect(within(payments).getByText('DEMO00NORTHWINDPAY44')).toBeVisible();
+    expect(within(payments).getByText('EUR')).toBeVisible();
+    expect(
+      within(payments).getByText(
+        C.card.contactLine('Aoife Byrne', 'aoife.byrne@northwind.example.com', '+44 20 7946 0101'),
+      ),
+    ).toBeVisible();
+  });
+
+  it('never receives the contacts as a reader, and shows the business identifiers', async () => {
+    open(SETTINGS.profile.readOnly);
+    const payments = await screen.findByRole('article', { name: 'Northwind Payments Ltd' });
+    expect(within(payments).getByText('DEMO00NORTHWINDPAY44')).toBeVisible();
+    expect(within(payments).queryByText(C.card.contact.primary)).toBeNull();
+  });
+
+  it('checks the LEI and the contacts before review, and sends them tidied', async () => {
+    const review = vi.fn(() => ok(SETTINGS.review.first));
+    open(SETTINGS.profile.demo, { 'v2.profile.review': review });
+    await userEvent.click(
+      await screen.findByRole('button', { name: C.editLabel('Northwind Payments Ltd') }),
+    );
+    const lei = await screen.findByLabelText(C.form.lei);
+    await userEvent.clear(lei);
+    await userEvent.type(lei, '529900t8bm49aursdo56');
+    const email = screen.getAllByLabelText(C.form.contactField.email)[0]!;
+    await userEvent.clear(email);
+    await userEvent.type(email, 'aoife');
+    await userEvent.click(screen.getByRole('button', { name: C.form.review }));
+    expect(screen.getByText(C.form.leiInvalid)).toBeVisible();
+    expect(screen.getByText(C.form.contactInvalid.email)).toBeVisible();
+    expect(review).not.toHaveBeenCalled();
+
+    await userEvent.clear(lei);
+    await userEvent.type(lei, '529900t8bm49aursdo55');
+    await userEvent.clear(email);
+    await userEvent.type(email, 'aoife@example.com');
+    await userEvent.click(screen.getByRole('button', { name: C.form.review }));
+    expect(review).toHaveBeenCalledWith(
+      expect.objectContaining({
+        profile: expect.objectContaining({
+          entities: expect.arrayContaining([
+            expect.objectContaining({
+              lei: '529900T8BM49AURSDO55',
+              contacts: expect.objectContaining({
+                primary: expect.objectContaining({ email: 'aoife@example.com' }) as unknown,
+              }) as unknown,
+            }),
+          ]) as unknown,
+        }) as unknown,
+      }),
+    );
+  });
+
   it('renames the profile through the same review', async () => {
     const review = vi.fn(() => ok(SETTINGS.review.first));
     open(SETTINGS.profile.demo, { 'v2.profile.review': review });

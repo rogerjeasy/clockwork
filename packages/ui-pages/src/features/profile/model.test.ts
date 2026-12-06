@@ -65,6 +65,57 @@ describe('profile page model (F1.1 P6)', () => {
     expect(entityFrom({ ...draft, calendar: '' }, 'x').calendar).toBe('weekends');
   });
 
+  it('carries the LEI, reporting currency and contacts through a draft', () => {
+    const contact = { name: 'Aoife Byrne', email: 'aoife@example.com', phone: '+44 20 7946 0101' };
+    const entity = {
+      ...payments,
+      lei: '529900T8BM49AURSDO55',
+      reportingCurrency: 'EUR',
+      contacts: { primary: contact },
+    };
+    expect(entityFrom(draftOf(entity, 'UTC'), entity.id)).toEqual(entity);
+  });
+
+  it('tidies the LEI and currency as typed, and leaves blank details and contacts out', () => {
+    const blank = { name: '', email: '', phone: '' };
+    const draft = {
+      ...draftOf(payments, 'UTC'),
+      lei: ' 529900t8bm49aursdo55 ',
+      reportingCurrency: 'eur',
+      contacts: { primary: blank, secondary: blank },
+    };
+    expect(problemsOf(draft)).toEqual({});
+    const entity = entityFrom(draft, 'x');
+    expect(entity).toMatchObject({ lei: '529900T8BM49AURSDO55', reportingCurrency: 'EUR' });
+    expect(entity).not.toHaveProperty('contacts');
+    const none = entityFrom({ ...draft, lei: ' ', reportingCurrency: '' }, 'x');
+    expect(none).not.toHaveProperty('lei');
+    expect(none).not.toHaveProperty('reportingCurrency');
+  });
+
+  it('says which reporting detail is wrong: the LEI, the currency or a contact’s field', () => {
+    const base = draftOf(payments, 'UTC');
+    const blank = { name: '', email: '', phone: '' };
+    expect(
+      problemsOf({
+        ...base,
+        lei: '529900T8BM49AURSDO56',
+        reportingCurrency: 'EURO',
+        contacts: {
+          primary: { name: '', email: 'aoife', phone: '01 555 0100' },
+          secondary: { ...blank, phone: '+44 20 7946 0199' },
+        },
+      }),
+    ).toEqual({
+      lei: 'invalid',
+      reportingCurrency: 'invalid',
+      contacts: {
+        primary: { name: 'required', email: 'invalid', phone: 'invalid' },
+        secondary: { name: 'required', email: 'required' },
+      },
+    });
+  });
+
   it('adds, replaces and removes an entity, and starts a first profile with its name', () => {
     const first = withEntity(null, payments, 'Contoso group');
     expect(first).toEqual({
