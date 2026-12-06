@@ -44,7 +44,8 @@ export const SCENARIO_META = [
   {
     id: 'panel-international',
     label: 'Panel · UK, Canada, Singapore, India and Australia (ADR-42)',
-    readyText: 'Next: MAS · Notification to MAS (MAS) · 30m left',
+    // Nothing is decided yet, so the strip leads with the decision and the backstop.
+    readyText: 'Backstop if notifiable: MAS · Notification to MAS (MAS) · 30m left',
   },
   {
     id: 'panel-ransom-paid',
