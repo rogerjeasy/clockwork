@@ -125,6 +125,25 @@ describe('beginJob (F12)', () => {
     expect(again.job.project).toEqual(PROJECT);
   });
 
+  it('loads afresh after a removal: an incident the removal left belongs to the person now', () => {
+    const kept = { role: 'live', id: '10051', key: 'INC-51', present: true, nonce: 'n-1' } as const;
+    const loaded = {
+      ...finishAll(started()),
+      created: { ...EMPTY_CREATED, organizationIds: ['7'] },
+    };
+    const removal = beginJob(
+      loaded,
+      { runId: 'r2', operation: 'remove', by: 'acc-admin', project: null },
+      T1,
+    ).job;
+    const removed = { ...finishAll(removal), created: { ...removal.created, incidents: [kept] } };
+    const other = { ...PROJECT, key: 'OPS' };
+    const reload = beginJob(removed, seed('r3', other), T1);
+    expect(reload.job.created.incidents).toEqual([]);
+    expect(reload.job.created.organizationIds).toEqual(['7']);
+    expect(reload.job.project).toEqual(other);
+  });
+
   it('removes in its own steps, in the project the demo was loaded into', () => {
     const done = finishAll(started());
     const begun = beginJob(

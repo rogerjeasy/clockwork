@@ -168,6 +168,12 @@ export function beginJob(previous: SeedJob | null, request: JobRequest, now: str
     return { kind: 'busy', job: previous };
   }
   const ids: readonly StepId[] = request.operation === 'seed' ? SEED_STEPS : REMOVE_STEPS;
+  // An incident a removal left in Jira was worked on: it is the person's now, so
+  // a later load creates its own rather than continue that one's story.
+  const carried =
+    previous?.operation === 'remove' && request.operation === 'seed'
+      ? { ...previous, created: { ...previous.created, incidents: [] } }
+      : previous;
   const resume = previous !== null && resumable(previous, request, now);
   const steps = ids.map((id) => {
     const earlier = previous?.steps.find((step) => step.id === id);
@@ -185,9 +191,9 @@ export function beginJob(previous: SeedJob | null, request: JobRequest, now: str
       requestedAt: now,
       updatedAt: now,
       finishedAt: null,
-      project: anchoredProject(previous) ?? request.project ?? previous?.project ?? null,
+      project: anchoredProject(carried) ?? request.project ?? previous?.project ?? null,
       steps,
-      created: previous?.created ?? EMPTY_CREATED,
+      created: carried?.created ?? EMPTY_CREATED,
     },
   };
 }
