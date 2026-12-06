@@ -40,7 +40,7 @@ export const DRILL_SCENARIOS: readonly DrillScenario[] = [
       'No sign of an attack so far: the operations team suspects a faulty configuration change. Client complaints are growing and a payments news site has asked for comment.',
     ],
     injects: [
-      'About one virtual hour in: 11 EU client organisations in 5 member states confirm failed transactions; the share of daily transactions affected passes 25 %.',
+      'About one virtual hour in: 11 client organisations in five EU member states and the UK confirm failed transactions; the share of daily transactions affected passes 25 %.',
       'Two virtual hours in: the outage is still unresolved; card data was never exposed.',
       'Later: service restored; root cause a configuration change outside the change process.',
     ],
