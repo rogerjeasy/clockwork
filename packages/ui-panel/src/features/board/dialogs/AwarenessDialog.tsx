@@ -56,7 +56,7 @@ function SignalItem({ signal, zone }: { readonly signal: AwarenessSignal; readon
             </Text>
           </Box>
         )}
-        {signal.link && (
+        {signal.link && /^https?:\/\//i.test(signal.link) && (
           <Box>
             <Link href={signal.link} target="_blank">
               {D.open}

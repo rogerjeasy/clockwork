@@ -56,7 +56,12 @@ export const awarenessSignalSchema = z.object({
   summary: z.string().max(300),
   /** The words a stated time was read from. */
   quote: z.string().max(300).optional(),
-  link: z.string().max(2000).nullable(),
+  /** Rendered as an href, so only an http(s) address; adapters drop any other. */
+  link: z
+    .string()
+    .max(2000)
+    .regex(/^https?:\/\//i)
+    .nullable(),
 });
 export type AwarenessSignal = z.infer<typeof awarenessSignalSchema>;
 

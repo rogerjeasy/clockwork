@@ -7,6 +7,7 @@ import type { SignalQuery, SignalReader, SourceRead } from '../../ports/awarenes
 import type { ConfluenceRequest } from '../confluence/confluenceAdapter';
 import { ensureOk, readJson, requestWithRetry, type RetryOptions } from '../http';
 import { unavailable } from './sourceErrors';
+import { webLink } from './webLink';
 
 // F13: Confluence pages that name the incident or an affected service, created
 // in the day before the ticket (CQL search, scope search:confluence). A page is
@@ -90,7 +91,7 @@ export function createConfluenceSignals(deps: ConfluenceSignalsDeps): SignalRead
           at,
           who: content.history?.createdBy?.displayName ?? null,
           summary: `Page created: ${content.title}`.slice(0, 300),
-          link: base && webui ? `${base}${webui}` : null,
+          link: base && webui ? webLink(`${base}${webui}`) : null,
         },
       ];
     });

@@ -5,6 +5,7 @@ import { UpstreamUnavailable } from '../../platform/errors';
 import type { SignalQuery, SignalReader, SourceRead } from '../../ports/awarenessSignals';
 import { ensureOk, readJson, type ResponseLike } from '../http';
 import { SOURCE_REASONS, unavailable } from './sourceErrors';
+import { webLink } from './webLink';
 
 // F13: the code activity linked to the incident, from the Teamwork Graph's
 // curated queries (Preview), read as the user (`read:graph:issue:jira`,
@@ -107,7 +108,7 @@ export function createGraphSignals(deps: GraphSignalsDeps): SignalReader {
             at,
             who: null,
             summary: `Pull request opened: ${title}`.slice(0, 300),
-            link: node.url ?? null,
+            link: webLink(node.url),
           },
         ];
       },
@@ -134,7 +135,7 @@ export function createGraphSignals(deps: GraphSignalsDeps): SignalReader {
               .filter(Boolean)
               .join(': ')
               .slice(0, 300),
-            link: node.url ?? null,
+            link: webLink(node.url),
           },
         ];
       },
