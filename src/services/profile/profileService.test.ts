@@ -1,3 +1,4 @@
+import { getProfile } from '@clockwork/shared';
 import type { EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it, vi } from 'vitest';
 import type { RecordChange } from '../../domain/evidence/changes';
@@ -110,6 +111,29 @@ describe('ProfileService.get (F1.1)', () => {
     await expect(compliance.service.get('acc-c')).resolves.toMatchObject({ canEdit: true });
     const legal = setup({ site: { roles: ['legal'], jiraAdmin: false } });
     await expect(legal.service.get('acc-l')).resolves.toMatchObject({ canEdit: false });
+  });
+
+  it('shows the regulator contacts only to those who may edit the profile: they are personal data', async () => {
+    const contact = { name: 'Aoife Byrne', email: 'aoife@example.com', phone: '+353 1 555 0100' };
+    const profile = withPayments({
+      lei: '529900T8BM49AURSDO55',
+      reportingCurrency: 'EUR',
+      contacts: { primary: contact },
+    });
+    const reader = await setup({
+      profile,
+      site: { roles: ['legal'], jiraAdmin: false },
+    }).service.get('acc-l');
+    const read = reader.profile?.entities.find((e) => e.id === payments.id);
+    expect(read).not.toHaveProperty('contacts');
+    // Business identifiers, not personal data: everyone reads them.
+    expect(read).toMatchObject({ lei: '529900T8BM49AURSDO55', reportingCurrency: 'EUR' });
+    expect(getProfile.output.safeParse(reader).success).toBe(true);
+
+    const editor = await setup({ profile }).service.get('acc-admin');
+    expect(editor.profile?.entities.find((e) => e.id === payments.id)?.contacts).toEqual({
+      primary: contact,
+    });
   });
 });
 
