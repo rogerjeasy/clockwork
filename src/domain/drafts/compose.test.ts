@@ -109,6 +109,45 @@ describe('compose (F5 D5)', () => {
       origin: 'filled',
     });
   });
+
+  it('fills a person’s field saved empty once the profile has the fact, such as the LEI', () => {
+    const view = compose(
+      [fresh('1.3', '529900T8BM49AURSDO55')],
+      saved({ '1.3': { value: null, origin: 'person', sources: [] } }),
+    );
+    expect(view[0]).toMatchObject({
+      value: '529900T8BM49AURSDO55',
+      origin: 'filled',
+      changedSince: null,
+    });
+  });
+});
+
+describe('applyEdits on a field the profile fills (prefill)', () => {
+  const shapes: Record<string, Pick<TemplateField, 'type' | 'fill' | 'choices'>> = {
+    '1.3': { type: 'text', fill: { kind: 'person', prefill: 'entity.lei', look_at: [] } },
+    '1.14': { type: 'text', fill: { kind: 'person', prefill: 'entity.parentLei', look_at: [] } },
+  };
+  const view = compose([fresh('1.3', '529900T8BM49AURSDO55'), fresh('1.14', null, 'person')], null);
+
+  it('records a change to the profile’s value as edited, and a value written in its absence as the person’s', () => {
+    const result = applyEdits(view, shapes, { '1.3': 'X', '1.14': 'Y' }, false);
+    expect(result).toEqual({
+      fields: {
+        '1.3': { value: 'X', origin: 'edited', sources: [] },
+        '1.14': { value: 'Y', origin: 'person', sources: [] },
+      },
+    });
+  });
+
+  it('goes back to the profile’s value when the edit is cleared', () => {
+    const result = applyEdits(view, shapes, { '1.3': null }, false);
+    expect(result).toMatchObject({
+      fields: {
+        '1.3': { value: '529900T8BM49AURSDO55', origin: 'filled' },
+      },
+    });
+  });
 });
 
 const FIELDS: Record<string, Pick<TemplateField, 'type' | 'fill' | 'choices'>> = {

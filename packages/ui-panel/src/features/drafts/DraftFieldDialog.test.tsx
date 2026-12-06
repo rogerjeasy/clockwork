@@ -122,9 +122,11 @@ describe('DraftFieldDialog: each kind of field (F5 D8)', () => {
       }),
     );
     const dialog = await screen.findByRole('form', { name: /^1\.15 / });
-    await userEvent.type(within(dialog).getByLabelText(D.value), 'EUR');
+    // 1.15 starts from the profile's reporting currency; the person changes it.
+    await userEvent.clear(within(dialog).getByLabelText(D.value));
+    await userEvent.type(within(dialog).getByLabelText(D.value), 'GBP');
     await userEvent.click(within(dialog).getByRole('button', { name: D.confirm }));
     expect(await within(dialog).findByText('Someone saved a newer version.')).toBeInTheDocument();
-    expect(within(dialog).getByLabelText(D.value)).toHaveValue('EUR');
+    expect(within(dialog).getByLabelText(D.value)).toHaveValue('GBP');
   });
 });

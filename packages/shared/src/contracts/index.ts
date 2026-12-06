@@ -22,6 +22,7 @@ export * from './v1/wall';
 export * from './v1/drafts';
 export * from './v1/settings';
 export * from './v2/settings';
+export * from './v2/profile';
 export * from './v1/record';
 export * from './v1/seed';
 export * from './v1/catalogue';

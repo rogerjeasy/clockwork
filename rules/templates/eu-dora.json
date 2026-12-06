@@ -63,6 +63,7 @@
       "type": "text",
       "fill": {
         "kind": "person",
+        "prefill": "entity.lei",
         "look_at": ["entity.name"],
         "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned."
       }
@@ -229,6 +230,7 @@
       "contact": true,
       "fill": {
         "kind": "person",
+        "prefill": "entity.contact.primary.name",
         "look_at": []
       }
     },
@@ -241,6 +243,7 @@
       "contact": true,
       "fill": {
         "kind": "person",
+        "prefill": "entity.contact.primary.email",
         "look_at": []
       }
     },
@@ -253,6 +256,7 @@
       "contact": true,
       "fill": {
         "kind": "person",
+        "prefill": "entity.contact.primary.phone",
         "look_at": []
       }
     },
@@ -265,6 +269,7 @@
       "contact": true,
       "fill": {
         "kind": "person",
+        "prefill": "entity.contact.secondary.name",
         "look_at": []
       }
     },
@@ -277,6 +282,7 @@
       "contact": true,
       "fill": {
         "kind": "person",
+        "prefill": "entity.contact.secondary.email",
         "look_at": []
       }
     },
@@ -289,6 +295,7 @@
       "contact": true,
       "fill": {
         "kind": "person",
+        "prefill": "entity.contact.secondary.phone",
         "look_at": []
       }
     },
@@ -311,6 +318,7 @@
       "type": "text",
       "fill": {
         "kind": "person",
+        "prefill": "entity.parentLei",
         "look_at": ["entity.parentName"],
         "guidance": "The LEI of the ultimate parent undertaking, when it applies."
       }
@@ -323,6 +331,7 @@
       "type": "text",
       "fill": {
         "kind": "person",
+        "prefill": "entity.reportingCurrency",
         "look_at": [],
         "guidance": "An ISO 4217 code, such as EUR."
       }

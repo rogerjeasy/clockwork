@@ -5,24 +5,35 @@ import type { ProfileStorePort } from '../../ports/profileStore';
 
 const OWN_PROFILE = 'This site already has its own entity profile.';
 
-// Fields added to the demo profile after it first shipped. A stored demo
-// profile without them is still the demo, and is brought up to date; one that
-// has them with other values was edited (F1.1), so it is the site's own.
-function withoutLaterFields(profile: EntityProfile): string {
+// Entity fields added to the demo profile after it first shipped, oldest first:
+// the group structure (F3), then the reporting details (6 Dec 2026). A stored
+// demo profile that lacks a generation and every later one is an older copy of
+// the demo, and is brought up to date; one that has them with other values was
+// edited (F1.1), so it is the site's own.
+type EntityKey = keyof EntityProfile['entities'][number];
+const LATER_FIELDS: readonly (readonly EntityKey[])[] = [
+  ['parentId'],
+  ['lei', 'reportingCurrency', 'contacts'],
+];
+
+function without(profile: EntityProfile, fields: readonly EntityKey[]): string {
   return canonicalJson({
     ...profile,
-    entities: profile.entities.map((entity) => {
-      const copy = { ...entity };
-      delete copy.parentId;
-      return copy;
-    }),
+    entities: profile.entities.map((entity) =>
+      Object.fromEntries(
+        Object.entries(entity).filter(([key]) => !fields.includes(key as EntityKey)),
+      ),
+    ),
   });
 }
 
 /** Whether a stored profile is the demo profile, possibly an older copy of it (D13). */
 export function isDemoProfile(profile: EntityProfile, demo: EntityProfile): boolean {
   const stored = canonicalJson(profile);
-  return stored === canonicalJson(demo) || stored === withoutLaterFields(demo);
+  return (
+    stored === canonicalJson(demo) ||
+    LATER_FIELDS.some((_, since) => stored === without(demo, LATER_FIELDS.slice(since).flat()))
+  );
 }
 
 /** Who loads the demo and when, recorded with the version it saves (F1.1 P5). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseEntityProfile, type EntityProfileInput } from './profile';
+import { isPhoneNumber, parseEntityProfile, type EntityProfileInput } from './profile';
 
 function profile(): EntityProfileInput {
   return {
@@ -109,5 +109,74 @@ describe('parseEntityProfile', () => {
     expect(
       issuesOf({ ...profile(), entities: [{ ...entity, regulators: { dora: regulator } }] }),
     ).not.toEqual([]);
+  });
+});
+
+describe('reporting details (LEI, currency, contacts)', () => {
+  const entity = () => profile().entities[0]!;
+  const withEntity = (patch: Record<string, unknown>) => ({
+    ...profile(),
+    entities: [{ ...entity(), ...patch }],
+  });
+  const contact = { name: 'Aoife Byrne', email: 'aoife@example.com', phone: '+353 1 555 0100' };
+
+  it('accepts an entity with its LEI, reporting currency and both contacts', () => {
+    const input = withEntity({
+      lei: '529900T8BM49AURSDO55',
+      reportingCurrency: 'EUR',
+      contacts: { primary: contact, secondary: { ...contact, name: 'Security operations' } },
+    });
+    expect(issuesOf(input)).toEqual([]);
+  });
+
+  it('keeps a profile stored before these details existed valid', () => {
+    expect(issuesOf(profile())).toEqual([]);
+  });
+
+  it('accepts one contact without the other', () => {
+    expect(issuesOf(withEntity({ contacts: { primary: contact } }))).toEqual([]);
+    expect(issuesOf(withEntity({ contacts: { secondary: contact } }))).toEqual([]);
+  });
+
+  it('refuses an LEI whose check digits are wrong', () => {
+    expect(issuesOf(withEntity({ lei: '529900T8BM49AURSDO56' }))).toContain(
+      'Must be an LEI (ISO 17442) with valid check digits',
+    );
+  });
+
+  it('refuses a currency that is not three upper-case letters', () => {
+    for (const reportingCurrency of ['eur', 'EU', 'EURO']) {
+      expect(issuesOf(withEntity({ reportingCurrency }))).toContain(
+        'Must be an ISO 4217 code such as EUR',
+      );
+    }
+  });
+
+  it('refuses a contact without a name, a valid email or an international phone number', () => {
+    const bad = (patch: Record<string, string>) =>
+      issuesOf(withEntity({ contacts: { primary: { ...contact, ...patch } } }));
+    expect(bad({ name: '' })).not.toEqual([]);
+    expect(bad({ email: 'aoife' })).not.toEqual([]);
+    for (const phone of ['01 555 0100', '+353', '+353 1 555 0100 ext. 2', `+${'1'.repeat(16)}`]) {
+      expect(bad({ phone })).toContain('Must be a phone number with its international prefix');
+    }
+  });
+
+  it('accepts the usual ways of writing an international number', () => {
+    for (const phone of [
+      '+35315550100',
+      '+1 (212) 555-0100',
+      '+44 20 7946 0000',
+      '+61.2.5550.0100',
+    ]) {
+      expect(isPhoneNumber(phone)).toBe(true);
+    }
+  });
+
+  it('refuses a contact field it does not know', () => {
+    expect(
+      issuesOf(withEntity({ contacts: { primary: { ...contact, title: 'CISO' } } })),
+    ).not.toEqual([]);
+    expect(issuesOf(withEntity({ contacts: { tertiary: contact } }))).not.toEqual([]);
   });
 });

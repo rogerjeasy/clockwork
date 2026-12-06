@@ -37,7 +37,10 @@ export function compose(
       stored?.value === null ||
       stored === undefined ||
       valueProblem(fresh.definition, stored.value) === null;
-    if (!stored || !fits) return { ...fresh, changedSince: null, fresh };
+    // A person's field saved empty takes the profile's fact once there is one
+    // (a prefill, such as the LEI): nobody wrote anything there to keep.
+    const unwritten = stored?.origin === 'person' && stored.value === null;
+    if (!stored || !fits || unwritten) return { ...fresh, changedSince: null, fresh };
     const clockDriven = fresh.sources.length > 0 && fresh.sources.every((s) => moving.has(s));
     const changedSince =
       !BY_PERSON.has(stored.origin) && !clockDriven && !same(stored.value, fresh.value)
@@ -132,11 +135,11 @@ export function applyEdits(
     const shown = view.find((f) => f.fieldId === fieldId);
     const shape = fields[fieldId];
     if (!shown || !shape) return { problem: `This notice has no field ${fieldId}.` };
-    const byPerson = shape.fill.kind === 'person';
+    // Written where Clockwork fills nothing, it is the person's; over a filled value, an edit.
+    const byPerson = shown.fresh.origin === 'person';
     if (value === null) {
-      result[fieldId] = byPerson
-        ? { value: null, origin: 'person', sources: [] }
-        : fromFresh(shown.fresh);
+      // Cleared, it goes back to Clockwork's fill, which is empty for a person's field.
+      result[fieldId] = fromFresh(shown.fresh);
       continue;
     }
     const problem = valueProblem(shape, value);

@@ -1,5 +1,12 @@
 import type { EntityReadinessView, ProfileView } from '@clockwork/shared';
 import type { CalendarId, Entity, EntityProfile } from '@clockwork/shared/rules';
+import {
+  reportingDraftOf,
+  reportingFrom,
+  reportingProblems,
+  type ReportingDraft,
+  type ReportingProblems,
+} from './reporting';
 
 // The Entity profile page's pure parts (F1.1 P6): one entity edited at a time
 // into the next version of the profile, which the server then reviews.
@@ -12,7 +19,7 @@ export interface RegulatorDraft {
 }
 
 /** An entity as the form edits it: free text until it is reviewed. */
-export interface EntityDraft {
+export interface EntityDraft extends ReportingDraft {
   readonly name: string;
   readonly country: string;
   readonly zone: string;
@@ -25,9 +32,10 @@ export interface EntityDraft {
 }
 
 export type DraftField = 'name' | 'country' | 'zone' | 'calendar' | 'turnover';
-export type DraftProblems = Partial<Record<DraftField, 'required' | 'invalid'>> & {
-  readonly regulators?: Readonly<Record<string, 'required' | 'short_too_long'>>;
-};
+export type DraftProblems = Partial<Record<DraftField, 'required' | 'invalid'>> &
+  ReportingProblems & {
+    readonly regulators?: Readonly<Record<string, 'required' | 'short_too_long'>>;
+  };
 
 /** The form's starting point: the entity as stored, or a blank one in the viewer's zone. */
 export function draftOf(entity: Entity | null, zone: string): EntityDraft {
@@ -41,12 +49,14 @@ export function draftOf(entity: Entity | null, zone: string): EntityDraft {
     parentId: entity?.parentId ?? '',
     turnover: entity?.annualTurnoverEur === undefined ? '' : String(entity.annualTurnoverEur),
     regulators: entity?.regulators ?? {},
+    ...reportingDraftOf(entity),
   };
 }
 
 /** What stops the draft from being reviewed, by field. Empty when it can be. */
 export function problemsOf(draft: EntityDraft): DraftProblems {
-  const problems: Partial<Record<DraftField, 'required' | 'invalid'>> = {};
+  const problems: Partial<Record<DraftField, 'required' | 'invalid'>> & ReportingProblems =
+    reportingProblems(draft);
   if (draft.name.trim() === '') problems.name = 'required';
   if (draft.country === '') problems.country = 'required';
   if (draft.zone === '') problems.zone = 'required';
@@ -89,6 +99,7 @@ export function entityFrom(draft: EntityDraft, id: string): Entity {
     ),
     ...(draft.parentId !== '' && { parentId: draft.parentId }),
     ...(turnover !== '' && { annualTurnoverEur: Number(turnover) }),
+    ...reportingFrom(draft),
   };
 }
 

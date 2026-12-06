@@ -1,14 +1,26 @@
-import type { EntityProfile } from '@clockwork/shared/rules';
+import { isLei, isPhoneNumber, type EntityProfile } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
 import { DEMO_PROFILE } from '../../domain/rules/builtin';
 import { ValidationError } from '../../platform/errors';
 import { createMemoryProfileStore } from '../../testing/fakes';
 import { ensureDemoProfile } from './demoProfile';
 
-// The demo profile as stored before F3, which had no group structure.
-const BEFORE_GROUPS: EntityProfile = {
+// The demo profile as stored before the reporting details (6 Dec 2026).
+const BEFORE_DETAILS: EntityProfile = {
   ...DEMO_PROFILE,
   entities: DEMO_PROFILE.entities.map((entity) => {
+    const copy = { ...entity };
+    delete copy.lei;
+    delete copy.reportingCurrency;
+    delete copy.contacts;
+    return copy;
+  }),
+};
+
+// The demo profile as stored before F3, which had no group structure either.
+const BEFORE_GROUPS: EntityProfile = {
+  ...BEFORE_DETAILS,
+  entities: BEFORE_DETAILS.entities.map((entity) => {
     const copy = { ...entity };
     delete copy.parentId;
     return copy;
@@ -37,6 +49,43 @@ describe('ensureDemoProfile (design D13)', () => {
     const profiles = createMemoryProfileStore(BEFORE_GROUPS);
     await expect(ensureDemoProfile(profiles, DEMO_PROFILE, STAMP)).resolves.toBe('upgraded');
     await expect(profiles.get()).resolves.toEqual(DEMO_PROFILE);
+  });
+
+  it('upgrades a demo profile stored before the LEIs, currencies and contacts', async () => {
+    const profiles = createMemoryProfileStore(BEFORE_DETAILS);
+    await expect(ensureDemoProfile(profiles, DEMO_PROFILE, STAMP)).resolves.toBe('upgraded');
+    await expect(profiles.get()).resolves.toEqual(DEMO_PROFILE);
+  });
+
+  it('treats a demo profile whose contacts someone changed as the site’s own', async () => {
+    const edited: EntityProfile = {
+      ...DEMO_PROFILE,
+      entities: DEMO_PROFILE.entities.map((entity) => ({
+        ...entity,
+        contacts: {
+          primary: { name: 'Real Person', email: 'real@acme.test', phone: '+1 212 555 0199' },
+        },
+      })),
+    };
+    const profiles = createMemoryProfileStore(edited);
+    await expect(ensureDemoProfile(profiles, DEMO_PROFILE, STAMP)).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    await expect(profiles.get()).resolves.toEqual(edited);
+  });
+
+  it('gives every demo entity reporting details that are plainly fictional', () => {
+    for (const entity of DEMO_PROFILE.entities) {
+      // Valid check digits under a "DEMO" prefix no issuer uses.
+      expect(entity.lei && isLei(entity.lei) && entity.lei.startsWith('DEMO00')).toBe(true);
+      expect(entity.reportingCurrency).toBe(entity.country === 'US' ? 'USD' : 'EUR');
+      for (const contact of [entity.contacts?.primary, entity.contacts?.secondary]) {
+        expect(contact?.email).toMatch(/@northwind\.example\.com$/);
+        expect(contact && isPhoneNumber(contact.phone)).toBe(true);
+        // Numbers set aside for drama: Ofcom's 020 7946 0000–0999, NANP's 555-0100–0199.
+        expect(contact?.phone).toMatch(/^(\+44 20 7946 0\d{3}|\+1 \d{3} 555 01\d{2})$/);
+      }
+    }
   });
 
   it('never touches a site’s own profile', async () => {

@@ -63,6 +63,17 @@ export function EntityCard(props: {
             ),
           ] as [string, string],
         ]),
+    ...(entity.lei === undefined ? [] : [[C.lei, entity.lei] as [string, string]]),
+    ...(entity.reportingCurrency === undefined
+      ? []
+      : [[C.currency, entity.reportingCurrency] as [string, string]]),
+    // Only people who may edit the profile receive the contacts (ARCHITECTURE.md §15).
+    ...(['primary', 'secondary'] as const).flatMap((slot): [string, string][] => {
+      const contact = entity.contacts?.[slot];
+      return contact
+        ? [[C.contact[slot], C.contactLine(contact.name, contact.email, contact.phone)]]
+        : [];
+    }),
   ];
   const applies = readiness?.applies ?? [];
   return (

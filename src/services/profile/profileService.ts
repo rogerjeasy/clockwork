@@ -26,14 +26,30 @@ interface ProfileSave extends ProfileEdit {
   readonly reason: string | null;
   readonly idempotencyKey: string;
 }
-type Review = OutputOf<'v1.profile.review'>;
-type History = OutputOf<'v1.profile.history'>;
+type Review = OutputOf<'v2.profile.review'>;
+type History = OutputOf<'v2.profile.history'>;
 
 const CHANGED =
   'Someone changed the entity profile since you opened it. Reload the page to see their change, then make yours again.';
 const REASON_NEEDED =
   'This change removes obligations that already have a decision, draft or submission. Say why, then save.';
 const HISTORY = 50;
+
+/**
+ * The profile as a reader who may not edit it sees it: regulator contacts are
+ * people's names, emails and phone numbers, so only editors receive them
+ * (security review, 6 Dec 2026). Notices still carry them, behind `draft.view`.
+ */
+function withoutContacts(profile: EntityProfile): EntityProfile {
+  return {
+    ...profile,
+    entities: profile.entities.map((entity) => {
+      const copy = { ...entity };
+      delete copy.contacts;
+      return copy;
+    }),
+  };
+}
 
 export interface ProfileServiceDeps {
   readonly profiles: ProfileStorePort;
@@ -68,12 +84,14 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
   async function view(accountId: string, current: SettingVersion<EntityProfile> | null) {
     const now = deps.now();
     const site = await deps.access.forSite({ accountId });
+    const canEdit = allows('profile.edit', { ...site, canEditIssues: false });
+    const doc = current?.doc ?? null;
     return {
-      profile: current?.doc ?? null,
+      profile: doc && (canEdit ? doc : withoutContacts(doc)),
       changed: current && { version: current.version, at: current.at, by: current.by },
-      readiness: readinessOf(current?.doc ?? null, now),
+      readiness: readinessOf(doc, now),
       regimes: deps.regimes.map(regimeSummary),
-      canEdit: allows('profile.edit', { ...site, canEditIssues: false }),
+      canEdit,
       people: await peopleNamed(deps.jira, [current?.by ?? null]),
     };
   }

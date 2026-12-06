@@ -168,6 +168,10 @@ export const SETTINGS_COPY = {
       jurisdictions: 'Jurisdictions',
       parent: 'Part of',
       turnover: 'Annual turnover',
+      lei: 'LEI',
+      currency: 'Reporting currency',
+      contact: { primary: 'Primary contact', secondary: 'Second contact' },
+      contactLine: (name: string, email: string, phone: string) => `${name}, ${email}, ${phone}`,
       applies: 'Regimes that apply',
       upcoming: (regime: string, date: string) => `${regime} from ${date}`,
       noRegime: 'No regime applies to this entity.',
@@ -192,6 +196,24 @@ export const SETTINGS_COPY = {
       parentHelp: 'A listed parent reports a subsidiary’s incident too, as SEC Item 1.05 requires.',
       turnover: 'Last financial year’s turnover (EUR)',
       turnoverHelp: 'Optional. NIS2 compares an incident’s losses with it.',
+      lei: 'Legal Entity Identifier (LEI)',
+      leiHelp:
+        'Optional. The 20-character code GLEIF lists for the entity. DORA notices ask for it.',
+      leiInvalid:
+        'Enter the 20-character LEI exactly as GLEIF lists it: its check digits do not match.',
+      currency: 'Reporting currency',
+      currencyHelp: 'Optional. The ISO 4217 code its notices report amounts in, such as EUR.',
+      currencyInvalid: 'Enter a three-letter ISO 4217 code, such as EUR or USD.',
+      contactsHelp:
+        'Who regulators call about this entity’s notices. Notices start from them; only people who can edit the profile see them.',
+      contact: { primary: 'Primary contact', secondary: 'Second contact (a person or a team)' },
+      contactField: { name: 'Contact name', email: 'Email', phone: 'Telephone' },
+      contactInvalid: {
+        name: 'Required',
+        email: 'Enter an email address, such as name@example.com.',
+        phone: 'Enter the number with its international prefix, such as +44 20 7946 0000.',
+      },
+      phoneHelp: 'With the international prefix, such as +44 20 7946 0000.',
       regulators: 'Regulators',
       regulatorsHelp:
         'Who receives each regime’s notices. Review the change to see which regimes apply.',
@@ -250,6 +272,9 @@ export const SETTINGS_COPY = {
       regulators: 'regulators',
       parentId: 'group parent',
       annualTurnoverEur: 'turnover',
+      lei: 'LEI',
+      reportingCurrency: 'reporting currency',
+      contacts: 'regulator contacts',
     },
     historyList: {
       title: 'Change history',

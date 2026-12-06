@@ -31,7 +31,7 @@
       "citation": "circular",
       "type": "text",
       "contact": true,
-      "fill": { "kind": "person", "look_at": [] }
+      "fill": { "kind": "person", "look_at": ["entity.contact.primary"] }
     },
     {
       "id": "staff_role",
@@ -48,7 +48,7 @@
       "citation": "circular",
       "type": "text",
       "contact": true,
-      "fill": { "kind": "person", "look_at": [] }
+      "fill": { "kind": "person", "look_at": ["entity.contact.primary"] }
     },
     {
       "id": "what_happened",

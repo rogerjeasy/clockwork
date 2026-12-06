@@ -506,11 +506,11 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'profile-edit': settings('profile', { 'v1.profile.get': ok(SETTINGS.profile.demo) }),
   'profile-review': settings('profile', {
     'v1.profile.get': ok(SETTINGS.profile.demo),
-    'v1.profile.review': ok(SETTINGS.review.removesRecorded),
+    'v2.profile.review': ok(SETTINGS.review.removesRecorded),
   }),
   'profile-history': settings('profile', {
     'v1.profile.get': ok(SETTINGS.profile.saved),
-    'v1.profile.history': ok(SETTINGS.history),
+    'v2.profile.history': ok(SETTINGS.history),
   }),
   'catalogue-demo': settings('catalogue', { 'v1.catalogue.get': ok(SETTINGS.catalogue.demo) }),
   'catalogue-read-only': settings('catalogue', {

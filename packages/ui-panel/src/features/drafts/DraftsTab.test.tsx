@@ -131,9 +131,7 @@ describe('issue panel: the Drafts tab (DESIGN.md S5)', () => {
     expect(
       within(form).getByText(/Text people wrote or edited stays as it is/),
     ).toBeInTheDocument();
-    expect(
-      within(form).getByText(/^Stays as written: 1\.15, 2\.4, 2\.7, 2\.9, 2\.10\.$/),
-    ).toBeInTheDocument();
+    expect(within(form).getByText(/^Stays as written: 2\.4, 2\.7, 2\.10\.$/)).toBeInTheDocument();
     await userEvent.click(within(form).getByRole('button', { name: C.form.refillConfirm }));
     expect(save).toHaveBeenCalledOnce();
     expect(await screen.findByText(C.done.refilled(3))).toBeInTheDocument();

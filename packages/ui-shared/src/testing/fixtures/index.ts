@@ -199,14 +199,14 @@ export const SETTINGS = {
   },
   review: {
     /** A first profile: every entity added, nothing runs yet. */
-    first: output('v1.profile.review', rawSettings.review.first),
+    first: output('v2.profile.review', rawSettings.review.first),
     /** Northwind Payments stops being a GDPR controller after GDPR was decided on INC-412. */
-    removesRecorded: output('v1.profile.review', rawSettings.review.removesRecorded),
+    removesRecorded: output('v2.profile.review', rawSettings.review.removesRecorded),
     /** A new NIS2 entity: its notices start on INC-412, and its regulator is still to name. */
-    addsEntity: output('v1.profile.review', rawSettings.review.addsEntity),
+    addsEntity: output('v2.profile.review', rawSettings.review.addsEntity),
   },
   /** The history after Ana renamed the demo profile. */
-  history: output('v1.profile.history', rawSettings.history.saved),
+  history: output('v2.profile.history', rawSettings.history.saved),
   regimes: {
     /** Every regime, with what each does for the Northwind entities. */
     list: output('v1.regimes.list', rawSettings.regimes.list),

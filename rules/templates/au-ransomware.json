@@ -39,7 +39,7 @@
       "citation": "rules",
       "type": "long_text",
       "contact": true,
-      "fill": { "kind": "person", "look_at": ["entity.name"] }
+      "fill": { "kind": "person", "look_at": ["entity.name", "entity.contact.primary"] }
     },
     {
       "id": "payer_details",

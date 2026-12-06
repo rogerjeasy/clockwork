@@ -3,7 +3,13 @@ import {
   isEuMemberState,
   type IncidentImpact,
 } from '@clockwork/shared/impact';
-import type { DraftSourcePath, EntityProfile, Regime } from '@clockwork/shared/rules';
+import type {
+  Contact,
+  DraftSourcePath,
+  Entity,
+  EntityProfile,
+  Regime,
+} from '@clockwork/shared/rules';
 import type { Classification } from '../../domain/classify/classification';
 import type { DraftValue } from '../../domain/drafts/draft';
 import { obligationKey, type IncidentRecords } from '../../domain/obligations/records';
@@ -25,8 +31,8 @@ const unique = (values: readonly string[]) => [...new Set(values)];
 // The EEA beyond the EU (EEA Agreement): DORA applies across the EEA.
 const EEA_ONLY: ReadonlySet<string> = new Set(['IS', 'LI', 'NO']);
 
-/** The top of an entity's group: DORA 1.13 asks for the ultimate parent undertaking. */
-function ultimateParent(profile: EntityProfile, entityId: string): string | undefined {
+/** The top of an entity's group: DORA 1.13 and 1.14 ask for the ultimate parent undertaking. */
+function ultimateParent(profile: EntityProfile, entityId: string): Entity | undefined {
   const byId = new Map(profile.entities.map((e) => [e.id, e]));
   const seen = new Set<string>([entityId]);
   let parent = byId.get(byId.get(entityId)?.parentId ?? '');
@@ -37,7 +43,32 @@ function ultimateParent(profile: EntityProfile, entityId: string): string | unde
     if (!next) break;
     parent = next;
   }
-  return parent?.name;
+  return parent;
+}
+
+/** A contact on one line, for a form with a single contact field. */
+const contactLine = (contact: Contact) => `${contact.name}, ${contact.email}, ${contact.phone}`;
+
+/** The entity's own facts from the profile, contacts included (F1). */
+function entitySources(profile: EntityProfile, entity: Entity) {
+  const parent = ultimateParent(profile, entity.id);
+  const { primary, secondary } = entity.contacts ?? {};
+  return new Map<DraftSourcePath, DraftValue | undefined>([
+    ['entity.name', entity.name],
+    ['entity.country', entity.country],
+    ['entity.sectorTags', entity.sectorTags],
+    ['entity.parentName', parent?.name],
+    ['entity.lei', entity.lei],
+    ['entity.parentLei', parent?.lei],
+    ['entity.reportingCurrency', entity.reportingCurrency],
+    ['entity.contact.primary', primary && contactLine(primary)],
+    ['entity.contact.primary.name', primary?.name],
+    ['entity.contact.primary.email', primary?.email],
+    ['entity.contact.primary.phone', primary?.phone],
+    ['entity.contact.secondary.name', secondary?.name],
+    ['entity.contact.secondary.email', secondary?.email],
+    ['entity.contact.secondary.phone', secondary?.phone],
+  ]);
 }
 
 /** Who the notice is owed to, as the form names them. */
@@ -97,10 +128,7 @@ export function draftSourcesFor(inputs: SourceInputs): ReadonlyMap<DraftSourcePa
 
   const entity = profile.entities.find((e) => e.id === obligation.entityId);
   if (entity) {
-    set('entity.name', entity.name);
-    set('entity.country', entity.country);
-    set('entity.sectorTags', entity.sectorTags);
-    set('entity.parentName', ultimateParent(profile, entity.id));
+    for (const [path, value] of entitySources(profile, entity)) set(path, value);
   }
 
   const decision = decisionOf(obligation, inputs.regimes);

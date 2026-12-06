@@ -93,68 +93,15 @@ export const getProfile = defineContract({
   output: profileViewSchema,
 });
 
-const entityFieldSchema = z.enum([
-  'name',
-  'country',
-  'zone',
-  'calendar',
-  'sectorTags',
-  'jurisdictions',
-  'regulators',
-  'parentId',
-  'annualTurnoverEur',
-]);
-
-/** One change between two versions of the profile (P7). */
-export const profileChangeSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('profile_named'), name: text }),
-  z.object({ kind: z.literal('entity_added'), entityId: id, name: text }),
-  z.object({ kind: z.literal('entity_removed'), entityId: id, name: text }),
-  z.object({
-    kind: z.literal('entity_changed'),
-    entityId: id,
-    name: text,
-    fields: z.array(entityFieldSchema).max(20),
-  }),
-  z.object({ kind: z.literal('closures_changed') }),
-]);
-export type ProfileChangeView = z.infer<typeof profileChangeSchema>;
-
-/** What an edit does to one obligation of an open incident (P7). */
-export const obligationEffectSchema = z.object({
-  issueKey: id,
-  summary: z.string().max(1000),
-  obligationKey: id,
-  title: text,
-  kind: z.enum(['added', 'removed', 'moved']),
-  /** For a removal: it has a decision, draft or submission, whose evidence stays on the incident. */
-  recorded: z.boolean(),
-  from: utcInstantSchema.nullable(),
-  to: utcInstantSchema.nullable(),
-});
-export type ObligationEffectView = z.infer<typeof obligationEffectSchema>;
-
-const profileEdit = {
+/** What a profile edit sends: the next profile and the version the editor read. */
+export const profileEdit = {
   profile: entityProfileSchema,
   /** The version the editor read: 0 for a profile not yet saved through Clockwork. */
   expectedVersion: z.int().nonnegative(),
 };
 
-export const reviewProfile = defineContract({
-  version: 'v1',
-  area: 'profile',
-  action: 'review',
-  input: z.strictObject(profileEdit),
-  output: z.object({
-    changes: z.array(profileChangeSchema).max(200),
-    readiness: z.array(entityReadinessSchema).max(50),
-    effects: z.array(obligationEffectSchema).max(200),
-    /** More effects than are listed, or incidents beyond the ones one read covers. */
-    truncated: z.boolean(),
-    /** Removing an obligation that carries a record needs a reason (P7). */
-    reasonRequired: z.boolean(),
-  }),
-});
+// The review and the history moved to v2 (`v2/profile.ts`) when the entity
+// fields a change names grew: a new value in an output enum breaks an older reader.
 
 export const saveProfile = defineContract({
   version: 'v1',
@@ -166,25 +113,4 @@ export const saveProfile = defineContract({
     idempotencyKey: idempotencyKeySchema,
   }),
   output: profileViewSchema,
-});
-
-export const profileHistory = defineContract({
-  version: 'v1',
-  area: 'profile',
-  action: 'history',
-  input: z.strictObject({}),
-  output: z.object({
-    entries: z
-      .array(
-        z.object({
-          version: z.int().nonnegative(),
-          at: utcInstantSchema,
-          by: id.nullable(),
-          reason: z.string().max(2000).nullable(),
-          changes: z.array(profileChangeSchema).max(200),
-        }),
-      )
-      .max(50),
-    people,
-  }),
 });

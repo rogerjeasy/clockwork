@@ -147,8 +147,6 @@ async function generate(): Promise<Record<string, DraftsView>> {
       '2.4':
         'Card authorisations for EU customers have failed since 01:05 CET. The authorisation gateway rejects requests after a configuration change; the cause is being confirmed.',
       '2.7': 'it_security',
-      '2.9': true,
-      '1.15': 'EUR',
     },
     refill: false,
     idempotencyKey: key(),
@@ -253,15 +251,8 @@ async function readyNotice() {
   await filing.service.save('INC-412', 'acc-tomasz', {
     obligationKey: DORA,
     basedOn: null,
+    // The entity's LEI, contacts and currency come from the demo profile.
     edits: {
-      '1.3': '549300NWPAYMENTS00012',
-      '1.7': 'Aoife Byrne',
-      '1.8': 'aoife.byrne@northwind.example',
-      '1.9': '+353 1 555 0100',
-      '1.10': 'Tomasz Nowak',
-      '1.11': 'tomasz.nowak@northwind.example',
-      '1.12': '+353 1 555 0101',
-      '1.15': 'EUR',
       '2.4':
         'Card authorisations for EU customers have failed since 01:05 CET. The authorisation gateway rejects requests after a configuration change; the change has been rolled back and recovery is under way.',
       '2.7': 'it_security',

@@ -33,6 +33,7 @@
       "contact": true,
       "fill": {
         "kind": "person",
+        "prefill": "entity.contact.primary",
         "look_at": [],
         "guidance": "Name, title, email address and phone number of the person DFS should call."
       }

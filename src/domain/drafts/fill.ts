@@ -103,8 +103,14 @@ function fillField(field: TemplateField, input: FillInput): Fill {
       const choice = toChoices(field, codes);
       return choice === null || isEmpty(choice) ? missingOf([path]) : filled(choice, [path]);
     }
-    case 'person':
-      return { value: null, origin: 'person', sources: [], missing: [] };
+    case 'person': {
+      // A stable fact, such as the entity's LEI, starts the field when the profile has it;
+      // without it the field is the person's to write, never flagged as missing.
+      const value = fill.prefill === undefined ? undefined : known(fill.prefill);
+      return fill.prefill === undefined || value === undefined || isEmpty(value)
+        ? { value: null, origin: 'person', sources: [], missing: [] }
+        : filled(asField(field, value, undefined), [fill.prefill]);
+    }
   }
 }
 

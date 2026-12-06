@@ -105,7 +105,7 @@
       "citation": "ico-form",
       "type": "text",
       "contact": true,
-      "fill": { "kind": "person", "look_at": [] }
+      "fill": { "kind": "person", "prefill": "entity.contact.primary", "look_at": [] }
     }
   ],
   "reports": [

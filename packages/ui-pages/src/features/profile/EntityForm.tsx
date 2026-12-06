@@ -35,6 +35,7 @@ import {
 import { Choice, TextInput, type Option } from '../fields';
 import { MULTI_SELECT } from '../multiSelect';
 import { RegulatorFields } from './RegulatorFields';
+import { ReportingFields } from './ReportingFields';
 
 const C = SETTINGS_COPY.profile.form;
 
@@ -238,6 +239,13 @@ export function EntityForm(props: {
             set({ turnover });
           }}
           error={show('turnover') && C.turnoverInvalid}
+        />
+        <ReportingFields
+          draft={draft}
+          problems={tried ? problems : {}}
+          onChange={(patch) => {
+            set(patch);
+          }}
         />
         <RegulatorFields
           slots={slots.map((slot) => ({

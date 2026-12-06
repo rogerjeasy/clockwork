@@ -158,6 +158,37 @@ describe('fillReport formats and edge cases', () => {
     ).toBe(2.5);
   });
 
+  it('starts a person’s field from the profile when it knows the fact, naming it', () => {
+    const lei: Omit<TemplateField, 'citation' | 'label' | 'description'> = {
+      id: '1.3',
+      type: 'text',
+      fill: { kind: 'person', prefill: 'entity.lei', look_at: ['entity.name'] },
+    };
+    expect(one(lei, { 'entity.lei': '529900T8BM49AURSDO55' })).toMatchObject({
+      value: '529900T8BM49AURSDO55',
+      origin: 'filled',
+      sources: ['entity.lei'],
+      missing: [],
+      lookAt: ['entity.name'],
+    });
+  });
+
+  it('leaves a prefilled field to a person, as before, while the profile lacks the fact', () => {
+    const lei: Omit<TemplateField, 'citation' | 'label' | 'description'> = {
+      id: '1.3',
+      type: 'text',
+      fill: { kind: 'person', prefill: 'entity.lei', look_at: [] },
+    };
+    for (const known of [{}, { 'entity.lei': '' }]) {
+      expect(one(lei, known)).toMatchObject({
+        value: null,
+        origin: 'person',
+        sources: [],
+        missing: [],
+      });
+    }
+  });
+
   it('writes a list or a number into a text field as text', () => {
     expect(
       one(
