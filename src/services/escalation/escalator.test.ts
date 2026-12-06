@@ -79,7 +79,7 @@ describe('escalator on a drill’s timeline (ADR-39)', () => {
     expect(escalation?.at).toBe('2026-11-14T14:00:00.000Z');
     const text = posted[0]?.map((paragraph) => paragraph.map(segmentText).join('')) ?? [];
     expect(text[0]).toBe(
-      'DRILL: this incident is a Clockwork tabletop exercise. Nothing is owed to anyone.',
+      'DRILL: this incident is a Clockwork tabletop exercise. Nothing is owed to anyone. Times are on the drill’s virtual clock.',
     );
   });
 

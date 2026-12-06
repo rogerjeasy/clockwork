@@ -25,6 +25,8 @@ const COPY = {
     `overdue since ${at} if notifiable, and the decision is still needed`,
   elapsed: (percent: number) => `${String(percent)}% of the time has passed`,
   owner: (role: string) => ` Owner: ${role}`,
+  entity: (name: string) => ` (${name})`,
+  drillTime: (at: string) => `${at}, drill time`,
   notice: {
     notDrafted: ' Notice: not drafted yet.',
     approved: (version: number) => ` Notice: version ${String(version)}, approved.`,
@@ -32,7 +34,8 @@ const COPY = {
       ` Notice: version ${String(version)}, awaiting approval by ${roles}.`,
   },
   footer: 'The Clockwork panel on this incident has the full board.',
-  drill: 'DRILL: this incident is a Clockwork tabletop exercise. Nothing is owed to anyone.',
+  drill:
+    'DRILL: this incident is a Clockwork tabletop exercise. Nothing is owed to anyone. Times are on the drill’s virtual clock.',
   underAMinute: 'under a minute',
 } as const;
 
@@ -68,19 +71,25 @@ export function formatRemaining(ms: number): string {
 function counterpartOf(
   obligation: ObligationView,
   profile: EntityProfile,
-): { to: string; zone: string } {
+): { to: string; zone: string; entity: string } {
   const { counterpart } = obligation;
   const entity =
     profile.entities.find((candidate) => candidate.id === obligation.entityId) ??
     profile.entities[0];
   const zone = entity?.zone ?? 'UTC';
+  // Two entities can owe the same regulator the same notice; naming the
+  // entity keeps the two lines from reading as a duplicate.
+  const named =
+    profile.entities.length > 1 && obligation.entityId !== null && entity
+      ? COPY.entity(entity.name)
+      : '';
   switch (counterpart.kind) {
     case 'regulator':
-      return { to: ` to ${counterpart.shortName}`, zone: counterpart.zone };
+      return { to: ` to ${counterpart.shortName}`, zone: counterpart.zone, entity: named };
     case 'party':
-      return { to: ` to ${counterpart.name}`, zone };
+      return { to: ` to ${counterpart.name}`, zone, entity: named };
     case 'missing_regulator':
-      return { to: '', zone };
+      return { to: '', zone, entity: named };
   }
 }
 
@@ -106,10 +115,13 @@ function paragraph(
   { escalation, mention, notice }: Chase,
   now: string,
   profile: EntityProfile,
+  drill: boolean,
 ): CommentSegment[] {
   const { obligation, window } = escalation;
-  const { to, zone } = counterpartOf(obligation, profile);
-  const status = statusOf(escalation, formatDual(window.dueAt, zone), now);
+  const { to, zone, entity } = counterpartOf(obligation, profile);
+  const due = formatDual(window.dueAt, zone);
+  // A drill's deadlines sit on its virtual clock; printed bare they read as real dates.
+  const status = statusOf(escalation, drill ? COPY.drillTime(due) : due, now);
   const role = obligation.ownerRole === null ? null : ROLE_LABELS[obligation.ownerRole];
   const owner =
     role === null
@@ -120,11 +132,14 @@ function paragraph(
   const segments: CommentSegment[] = [
     {
       kind: 'text',
-      text: `⏱ ${obligation.regime.shortName} · ${obligation.label}${to}: ${status}.${owner}`,
+      text: `⏱ ${obligation.regime.shortName} · ${obligation.label}${entity}${to}: ${status}.${owner}`,
     },
   ];
   if (mention !== null) segments.push({ kind: 'mention', accountId: mention });
-  if (notice) segments.push({ kind: 'text', text: noticeText(notice) });
+  // The owner part ends without a full stop (a mention may follow it), so the
+  // notice part supplies one.
+  if (notice)
+    segments.push({ kind: 'text', text: `${owner === '' ? '' : '.'}${noticeText(notice)}` });
   return segments;
 }
 
@@ -142,7 +157,7 @@ export function escalationComment(
   return [
     // A drill's comments say so first, so nobody mistakes them for a real deadline (F10).
     ...(options.drill === true ? [marker] : []),
-    ...chases.map((chase) => paragraph(chase, now, profile)),
+    ...chases.map((chase) => paragraph(chase, now, profile, options.drill === true)),
     [{ kind: 'text', text: COPY.footer }],
   ];
 }

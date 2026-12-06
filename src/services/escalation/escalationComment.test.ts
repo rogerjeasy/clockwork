@@ -96,7 +96,7 @@ describe('escalationComment', () => {
       text(escalationComment([{ escalation: due, mention: 'acc-tomasz' }], now, DEMO_PROFILE)),
     ).toBe(
       [
-        '⏱ DORA · Initial notification to CBI: due 2026-11-14 05:44 GMT (05:44 UTC), in 54 min. 75% of the time has passed. Owner: Compliance Owner, @acc-tomasz',
+        '⏱ DORA · Initial notification (Northwind Payments Ltd) to CBI: due 2026-11-14 05:44 GMT (05:44 UTC), in 54 min. 75% of the time has passed. Owner: Compliance Owner, @acc-tomasz',
         'The Clockwork panel on this incident has the full board.',
       ].join('\n'),
     );
@@ -110,11 +110,13 @@ describe('escalationComment', () => {
         escalationComment([{ escalation: due, mention: 'acc-tomasz', notice }], now, DEMO_PROFILE),
       ).split('\n')[0];
     expect(line({ version: 3, missing: ['legal', 'compliance'] })).toMatch(
-      /Owner: Compliance Owner, @acc-tomasz Notice: version 3, awaiting approval by Legal Approver and Compliance Owner\.$/,
+      /Owner: Compliance Owner, @acc-tomasz\. Notice: version 3, awaiting approval by Legal Approver and Compliance Owner\.$/,
     );
-    expect(line({ version: 3, missing: [] })).toMatch(/@acc-tomasz Notice: version 3, approved\.$/);
+    expect(line({ version: 3, missing: [] })).toMatch(
+      /@acc-tomasz\. Notice: version 3, approved\.$/,
+    );
     expect(line({ version: null, missing: ['legal'] })).toMatch(
-      /@acc-tomasz Notice: not drafted yet\.$/,
+      /@acc-tomasz\. Notice: not drafted yet\.$/,
     );
   });
 
@@ -124,7 +126,7 @@ describe('escalationComment', () => {
     expect(
       text(escalationComment([{ escalation: due, mention: null }], now, DEMO_PROFILE)),
     ).toContain(
-      '⏱ DORA · Initial notification to CBI: overdue since 2026-11-14 05:44 GMT (05:44 UTC). Owner: Compliance Owner\n',
+      '⏱ DORA · Initial notification (Northwind Payments Ltd) to CBI: overdue since 2026-11-14 05:44 GMT (05:44 UTC). Owner: Compliance Owner\n',
     );
   });
 
@@ -134,14 +136,14 @@ describe('escalationComment', () => {
     expect(
       text(escalationComment([{ escalation: due, mention: 'acc-priya' }], now, DEMO_PROFILE)),
     ).toContain(
-      '⏱ GDPR · Supervisory authority notification to DPC: a decision is needed. If notifiable, it is due 2026-11-17 01:12 GMT (01:12 UTC), in 11 h 12 min. Owner: DPO, @acc-priya',
+      '⏱ GDPR · Supervisory authority notification (Northwind Payments Ltd) to DPC: a decision is needed. If notifiable, it is due 2026-11-17 01:12 GMT (01:12 UTC), in 11 h 12 min. Owner: DPO, @acc-priya',
     );
     const late = '2026-11-17T02:00:00.000Z';
     const overdue = escalation(GDPR, late);
     expect(
       text(escalationComment([{ escalation: overdue, mention: null }], late, DEMO_PROFILE)),
     ).toContain(
-      '⏱ GDPR · Supervisory authority notification to DPC: overdue since 2026-11-17 01:12 GMT (01:12 UTC) if notifiable, and the decision is still needed. Owner: DPO',
+      '⏱ GDPR · Supervisory authority notification (Northwind Payments Ltd) to DPC: overdue since 2026-11-17 01:12 GMT (01:12 UTC) if notifiable, and the decision is still needed. Owner: DPO',
     );
   });
 
@@ -189,7 +191,7 @@ describe('escalationComment', () => {
     };
     const due = escalation(DORA, now, { decisions: [major] }, profile);
     expect(text(escalationComment([{ escalation: due, mention: null }], now, profile))).toContain(
-      '⏱ DORA · Initial notification: due 2026-11-14 05:44 GMT (05:44 UTC), in 54 min.',
+      '⏱ DORA · Initial notification (Northwind Payments Ltd): due 2026-11-14 05:44 GMT (05:44 UTC), in 54 min.',
     );
     // A profile without entities has no home zone, so the deadline reads in UTC.
     expect(

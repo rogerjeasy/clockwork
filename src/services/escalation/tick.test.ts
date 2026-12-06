@@ -159,7 +159,7 @@ describe('tick', () => {
     ]);
     expect(posted).toHaveLength(1);
     expect(posted[0]?.issueId).toBe('10042');
-    expect(text(posted[0]?.body)).toContain('Initial notification to CBI');
+    expect(text(posted[0]?.body)).toContain('Initial notification (Northwind Payments Ltd) to CBI');
     expect(text(posted[0]?.body)).toContain('@acc-tomasz');
   });
 
@@ -167,7 +167,7 @@ describe('tick', () => {
     const unsaved = setup();
     await unsaved.decide();
     await unsaved.tick.run();
-    expect(text(unsaved.posted[0]?.body)).toContain('@acc-tomasz Notice: not drafted yet.');
+    expect(text(unsaved.posted[0]?.body)).toContain('@acc-tomasz. Notice: not drafted yet.');
 
     const drafted = setup();
     await drafted.decide();
