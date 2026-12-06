@@ -7,7 +7,8 @@ export type JiraRequest = (
   init?: {
     readonly method: string;
     readonly headers: Record<string, string>;
-    readonly body: string;
+    /** Absent on a DELETE: the service desk API answers 415 to one that carries a body. */
+    readonly body?: string;
   },
 ) => Promise<ResponseLike>;
 

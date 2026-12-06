@@ -7,7 +7,7 @@ import created from './fixtures/issue-post-created.json';
 import projects from './fixtures/project-search-service-desk.json';
 import { createIncidentCreator, descriptionAdf } from './incidentCreator';
 
-type Init = { method: string; body: string } | undefined;
+type Init = { method: string; body?: string } | undefined;
 
 function creatorReturning(...responses: ResponseLike[]) {
   const requestJira = vi.fn<(path: Route, init?: Init) => Promise<ResponseLike>>();
@@ -19,7 +19,7 @@ function creatorReturning(...responses: ResponseLike[]) {
       requestJira.mock.calls.map(([path, init]) => ({
         path: path.value,
         method: init?.method ?? 'GET',
-        body: init ? (JSON.parse(init.body) as unknown) : null,
+        body: init?.body ? (JSON.parse(init.body) as unknown) : null,
       })),
   };
 }

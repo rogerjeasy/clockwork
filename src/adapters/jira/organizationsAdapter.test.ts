@@ -25,6 +25,8 @@ function adapterReturning(...responses: ResponseLike[]) {
   return {
     adapter,
     paths: () => requestJira.mock.calls.map(([path]) => path.value),
+    // The init a call was sent with; the typed fake names only the route.
+    inits: () => requestJira.mock.calls.map((call) => (call as unknown[])[1]),
     advance: (ms: number) => {
       now += ms;
     },
@@ -184,9 +186,12 @@ describe('OrganizationsAdapter.deleteOrganization (F12)', () => {
   const noContent = { ...jsonResponse(204, null), ok: true };
 
   it('deletes an organisation the demo created', async () => {
-    const { adapter, paths } = adapterReturning(noContent);
+    const { adapter, paths, inits } = adapterReturning(noContent);
     await expect(adapter.deleteOrganization('7')).resolves.toBe('deleted');
     expect(paths()).toEqual(['/rest/servicedeskapi/organization/7']);
+    // The service desk API answers 415 to a DELETE that carries a body, even an
+    // empty one (seen on a JSM site, 6 Dec 2026), so none is sent.
+    expect(inits()[0]).toEqual({ method: 'DELETE', headers: { Accept: 'application/json' } });
   });
 
   it('answers gone for one that no longer exists, and passes on a refusal', async () => {

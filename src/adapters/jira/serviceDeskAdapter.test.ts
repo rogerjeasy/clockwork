@@ -13,7 +13,7 @@ const noContent: ResponseLike = { ...jsonResponse(204, null), ok: true };
 
 function adapterReturning(...responses: ResponseLike[]) {
   const requestJira =
-    vi.fn<(r: Route, init?: { method: string; body: string }) => Promise<ResponseLike>>();
+    vi.fn<(r: Route, init?: { method: string; body?: string }) => Promise<ResponseLike>>();
   for (const r of responses) requestJira.mockResolvedValueOnce(r);
   const adapter = createOrganizationsAdapter({
     requestJira,
@@ -25,7 +25,7 @@ function adapterReturning(...responses: ResponseLike[]) {
     requestJira.mock.calls.map(([path, init]) => [
       init?.method ?? 'GET',
       path.value,
-      ...(init ? [JSON.parse(init.body) as unknown] : []),
+      ...(init?.body ? [JSON.parse(init.body) as unknown] : []),
     ]);
   return { adapter, calls };
 }

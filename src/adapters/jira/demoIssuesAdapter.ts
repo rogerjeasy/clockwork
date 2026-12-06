@@ -229,7 +229,6 @@ export function createDemoIssuesAdapter(deps: DemoIssuesAdapterDeps): DemoIssues
           deps.requestJira(route`/rest/api/3/issue/${issueId}`, {
             method: 'DELETE',
             headers: { Accept: 'application/json' },
-            body: '',
           }),
         deps.http,
       );

@@ -13,7 +13,7 @@ import templateMissing from './fixtures/project-template-missing.json';
 import labelled from './fixtures/search-created-by-app.json';
 import transitions from './fixtures/issue-transitions.json';
 
-type Init = { method: string; body: string } | undefined;
+type Init = { method: string; body?: string } | undefined;
 
 function returning(...responses: ResponseLike[]) {
   const requestJira = vi.fn<(path: Route, init?: Init) => Promise<ResponseLike>>();
@@ -28,6 +28,7 @@ function returning(...responses: ResponseLike[]) {
         method: init?.method ?? 'GET',
         body: init?.body ? (JSON.parse(init.body) as unknown) : null,
       })),
+    inits: () => requestJira.mock.calls.map(([, init]) => init),
   };
 }
 
@@ -227,9 +228,11 @@ describe('DemoIssues.inspect (F12, ADR-38)', () => {
 
 describe('DemoIssues.delete (F12, ADR-38)', () => {
   it('deletes the issue and never its sub-tasks', async () => {
-    const { issues, calls } = returning(ok);
+    const { issues, calls, inits } = returning(ok);
     await expect(issues.delete('10051')).resolves.toBe('deleted');
     expect(calls()[0]).toMatchObject({ path: '/rest/api/3/issue/10051', method: 'DELETE' });
+    // No body, not even an empty one: Atlassian's APIs may answer 415 to one.
+    expect(inits()[0]).toEqual({ method: 'DELETE', headers: { Accept: 'application/json' } });
   });
 
   it('says when it is gone, refused for its sub-tasks, or not permitted', async () => {

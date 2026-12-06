@@ -222,7 +222,6 @@ export function createOrganizationsAdapter(
           deps.requestJira(path, {
             method: 'DELETE',
             headers: { Accept: 'application/json' },
-            body: '',
           }),
         deps.http,
       );
