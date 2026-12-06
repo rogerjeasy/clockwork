@@ -103,6 +103,9 @@ export function ObligationRow(props: ObligationRowProps) {
   const note = statusNote(props);
   const unapproved = obligation.submission?.unapproved;
   const quiet = state === 'submitted' || state === 'not_required';
+  // Closed-day relief only moves a deadline still to be met. Once the notice is
+  // filed or no longer owed it is history, which "Explain" still tells.
+  const finished = quiet || state === 'amended' || Boolean(obligation.submission);
   // Only a confirmed, still-open deadline can be extended or paused; the server
   // refuses the rest (provisional, finished, or missed before a downgrade).
   const confirmedDeadline =
@@ -156,7 +159,7 @@ export function ObligationRow(props: ObligationRowProps) {
           </Stack>
         )}
 
-        {obligation.relief && (
+        {obligation.relief && !finished && (
           <Box xcss={styles.text}>
             <Text as="p" size="small" color="color.text.subtle">
               {R.relief(formatDual(obligation.relief.latestAt, zone))}

@@ -1,6 +1,7 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BOARD_CHANNEL, type Board } from '@clockwork/shared';
+import { formatDual } from '@clockwork/shared/time';
 import { COPY } from '@clockwork/ui-shared';
 import {
   BOARDS,
@@ -392,6 +393,34 @@ describe('issue panel: recording a submission', () => {
     expect(
       within(next).getByRole('button', { name: PANEL_COPY.actions.recordSubmission }),
     ).toBeInTheDocument();
+  });
+
+  it('drops closed-day relief from a filed obligation, and keeps it in the explanation', async () => {
+    const relief = BOARDS.submitted.obligations.find((o) => o.key === DORA)?.relief;
+    // The filed DORA deadline fell on a Saturday, so relief applied while it was open.
+    expect(relief).toBeTruthy();
+    show(BOARDS.submitted);
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^Show \d+ waiting or closed$/ }),
+    );
+    const row = screen.getByRole('article', { name: 'DORA · Initial notification' });
+    expect(within(row).queryByText(/closed-day relief/)).toBeNull();
+    // The explanation is the deadline's history, relief included.
+    await userEvent.click(within(row).getByRole('button', { name: PANEL_COPY.actions.explain }));
+    expect(
+      within(row).getByText(
+        COPY.explain.relief(
+          formatDual(relief?.latestAt ?? '', 'Europe/Paris'),
+          relief?.citation.ref ?? '',
+        ),
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('shows closed-day relief while the obligation is open', async () => {
+    show(BOARDS.overdue);
+    const row = await screen.findByRole('article', { name: 'DORA · Initial notification' });
+    expect(within(row).getByText(/\(closed-day relief\)$/)).toBeInTheDocument();
   });
 
   it('offers no submission to someone who may not file it', async () => {
