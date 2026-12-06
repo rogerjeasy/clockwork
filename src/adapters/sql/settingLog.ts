@@ -8,7 +8,7 @@ import {
   type SettingStore,
   type SettingVersion,
 } from '../../ports/settings';
-import type { SqlClient } from './client';
+import { sqlCount, type SqlClient } from './client';
 
 // Site-wide settings as a hash-chained log (F1.1 P5). Forge SQL has no
 // transactions, so a change and its audit record are one INSERT: the
@@ -159,10 +159,8 @@ export function createSqlSettingLog(deps: SqlSettingLogDeps): SqlSettingLog {
           while (versions.length < limit) {
             const size = Math.min(HISTORY_PAGE, limit - versions.length);
             const rows = await deps.client.select(
-              `SELECT ${COLUMNS} FROM setting_event WHERE kind = ? ORDER BY version DESC LIMIT ? OFFSET ?`,
+              `SELECT ${COLUMNS} FROM setting_event WHERE kind = ? ORDER BY version DESC LIMIT ${sqlCount(size)} OFFSET ${sqlCount(versions.length)}`,
               kind,
-              size,
-              versions.length,
             );
             versions.push(...rows.slice(0, size).map(toVersion));
             if (rows.length < size) break;

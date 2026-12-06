@@ -34,6 +34,16 @@ function codeOf(cause: unknown): { upstreamCode?: string } {
 }
 
 /**
+ * A count for a LIMIT or OFFSET, written into the query: Forge SQL rejects
+ * them as bound parameters. Only a safe, non-negative whole number from code
+ * gets this far, so nothing a caller typed can reach the SQL text.
+ */
+export function sqlCount(value: number): string {
+  if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('sqlCount');
+  return String(value);
+}
+
+/**
  * Wraps `@forge/sql`. Every statement is parameterised (one statement per call,
  * as Forge SQL requires); driver messages, which can quote SQL, never reach users.
  *

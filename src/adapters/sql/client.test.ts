@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { UpstreamUnavailable } from '../../platform/errors';
-import { createForgeSqlClient, type ForgeSqlApi } from './client';
+import { createForgeSqlClient, sqlCount, type ForgeSqlApi } from './client';
 
 // Result shapes as documented at
 // https://developer.atlassian.com/platform/forge/storage-reference/sql-api/
@@ -119,5 +119,18 @@ describe('createForgeSqlClient', () => {
     });
     expect((error as Error).message).not.toContain('CREATE');
     expect(prepare).not.toHaveBeenCalled();
+  });
+});
+
+describe('sqlCount', () => {
+  it('writes a whole number from code into a query', () => {
+    expect(sqlCount(3)).toBe('3');
+    expect(sqlCount(0)).toBe('0');
+  });
+
+  it('refuses anything that is not a safe, non-negative whole number', () => {
+    for (const bad of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53]) {
+      expect(() => sqlCount(bad)).toThrow(RangeError);
+    }
   });
 });

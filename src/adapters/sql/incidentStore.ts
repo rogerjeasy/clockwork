@@ -12,7 +12,7 @@ import { demoMarkOf } from '../../domain/evidence/demo';
 import type { IncidentFactPath } from '@clockwork/shared/rules';
 import { isIncidentFactPath } from '@clockwork/shared/rules';
 import { recordChangeSchema } from './changeSchema';
-import type { SqlClient } from './client';
+import { sqlCount, type SqlClient } from './client';
 
 // Event-sourced store (ADR-20). Forge SQL has no transactions, so a legal action
 // is exactly one INSERT at the place in the chain the service validated
@@ -231,12 +231,10 @@ export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStor
     },
 
     async activeSince(since, limit) {
-      // Forge SQL rejects a bound LIMIT, so the limit is written into the query;
-      // it comes from code, and only a positive whole number gets that far.
-      if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('limit');
+      if (limit < 1) throw new RangeError('limit');
       // `at` holds UTC ISO-8601 strings of one format, so text order is time order.
       const rows = await client.select(
-        `SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? AND issue_id NOT IN (SELECT issue_id FROM incident_event WHERE type = ?) GROUP BY issue_id ORDER BY last_at DESC LIMIT ${String(limit)}`,
+        `SELECT issue_id, MAX(at) AS last_at FROM incident_event WHERE at >= ? AND issue_id NOT IN (SELECT issue_id FROM incident_event WHERE type = ?) GROUP BY issue_id ORDER BY last_at DESC LIMIT ${sqlCount(limit)}`,
         since,
         // A drill's events carry its virtual time, hours ahead of real time; they
         // would push real incidents out of the limit (ADR-39). Drills are found by

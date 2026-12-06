@@ -159,17 +159,15 @@ describe('SqlSettingLog (F1.1 P5)', () => {
     await expect(log(sql).history(20)).resolves.toHaveLength(5);
     expect(sql.select).toHaveBeenNthCalledWith(
       1,
-      'SELECT version, doc_json, reason, actor, at, hash FROM setting_event WHERE kind = ? ORDER BY version DESC LIMIT ? OFFSET ?',
+      // Forge SQL rejects a bound LIMIT or OFFSET (seen on a real site, 6 Dec 2026),
+      // so both are written into the query.
+      'SELECT version, doc_json, reason, actor, at, hash FROM setting_event WHERE kind = ? ORDER BY version DESC LIMIT 3 OFFSET 0',
       'roles',
-      3,
-      0,
     );
     expect(sql.select).toHaveBeenNthCalledWith(
       2,
-      expect.stringContaining('LIMIT ? OFFSET ?'),
+      expect.stringContaining('LIMIT 3 OFFSET 3'),
       'roles',
-      3,
-      3,
     );
     expect(sql.select).toHaveBeenCalledTimes(2);
   });
@@ -180,7 +178,11 @@ describe('SqlSettingLog (F1.1 P5)', () => {
       [row(2), row(1), row(0)],
     ]);
     await expect(log(sql).history(4)).resolves.toHaveLength(4);
-    expect(sql.select).toHaveBeenNthCalledWith(2, expect.any(String), 'roles', 1, 3);
+    expect(sql.select).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('LIMIT 1 OFFSET 3'),
+      'roles',
+    );
   });
 
   it('measures a document in bytes, as the database stores it', async () => {
