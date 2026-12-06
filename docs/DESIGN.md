@@ -151,7 +151,7 @@ SEC · Item 1.05                         —  Not started       ● Needs decisi
   - **Folding:** waiting and finished rows (not started, submitted, not required) and upcoming regimes fold behind "Show N waiting or closed", so the board leads with what needs someone now.
   - **Change decision:** decided rows offer "Change decision", reusing the decision dialog. Reclassification is a new record, and the dialog offers only the regimes the person may decide.
   - **Degraded:** when Jira will not show a person user names, the board stays and says so ("Names are not available to you"), showing account ids.
-  - **After an action:** the success notice is a status region and takes focus, so keyboard and screen-reader users land on the result.
+  - **After an action:** the success notice is a status region, so its text is announced, and it takes focus where the panel may move it. After a dialog it cannot: the click was in the modal's iframe, and Jira's iframes do not grant `focus-without-user-activation`, so focus stays put and the status region alone announces the result (6 Dec 2026).
   - **Strip urgency:** shown by a thick coloured start edge plus words and icons. The surface stays neutral so secondary text keeps its contrast.
   - **Dialogs (F4.3):** every legal action opens in a Forge modal over the whole Jira page, not inside the panel, 600 px wide, with its buttons pinned below a scrolling form; Escape cancels. The dialog shows the record it will write and leaves the board behind it untouched. On success the modal closes and the panel shows the new board with its notice; a refusal stays in the dialog with the input kept.
 - Each row: regime badge (colour-coded per regime family, but state is carried by the lozenge), obligation kind, progress bar (elapsed/duration), relative time left, absolute due time in regulator time zone and user time zone (tooltip), anchor chip (hover shows the anchor event and evidence link), owner, approvers, primary action.
@@ -379,6 +379,7 @@ Generated per incident in the restricted space. Sections: header card (incident,
 
 - Target WCAG 2.1 AA (the app is sold to organisations under the EAA and public-sector rules).
 - Full keyboard operation; focus order follows reading order; modals trap focus; row action menus are reachable.
+- Focus moved by an effect goes through `focusIfAllowed` in `ui-shared`. Jira's Custom UI iframes do not grant `focus-without-user-activation`, so a `focus()` without a gesture in the same document logs a permissions-policy violation and does nothing; the helper skips it there, and whatever it would have announced is announced another way (a dialog named by its title, a status region).
 - Countdowns: `aria-live="polite"`, throttled; state communicated by icon + text + colour.
 - Contrast via ADS tokens; no custom colours.
 - Graph canvas has an equivalent "Details" tab with the same information in tables.

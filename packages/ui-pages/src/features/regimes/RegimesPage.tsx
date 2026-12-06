@@ -6,6 +6,7 @@ import {
   COPY,
   DataTable,
   EmptyState,
+  focusIfAllowed,
   LoadingSkeleton,
   PageShell,
   QueryBoundary,
@@ -103,7 +104,7 @@ function Regimes({
         `button[aria-label="${C.openLabel(regime.shortName)}"]`,
       ),
     ];
-    (buttons.find((b) => b.getClientRects().length > 0) ?? buttons[0])?.focus();
+    focusIfAllowed(buttons.find((b) => b.getClientRects().length > 0) ?? buttons[0] ?? null);
   }, [focusId, view.regimes]);
   const columns: readonly DataColumn<Row>[] = [
     {

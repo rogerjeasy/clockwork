@@ -9,6 +9,7 @@ import {
   Card,
   COPY,
   DegradedBanner,
+  focusIfAllowed,
   LoadingSkeleton,
   QueryBoundary,
   useQuery,
@@ -90,7 +91,7 @@ function Rule({ detail, regime }: { readonly detail: Detail; readonly regime: Re
   // Opening a regime moves focus to its name, as the list that held the button is gone.
   const title = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    title.current?.focus();
+    focusIfAllowed(title.current);
   }, []);
   const checklist = regime.trigger.checklist;
   return (

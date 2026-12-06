@@ -16,6 +16,7 @@ import { formatDual } from '@clockwork/shared/time';
 import {
   DataTable,
   EmptyState,
+  focusIfAllowed,
   LoadingSkeleton,
   PageShell,
   QueryBoundary,
@@ -91,7 +92,7 @@ function Catalogue(props: {
   // A saved change moves focus to its notice, as the form that held it is gone.
   const noticeRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (props.notice !== null) noticeRef.current?.focus();
+    if (props.notice !== null) focusIfAllowed(noticeRef.current);
   }, [props.notice]);
   const { timezone, locale } = usePlatformContext();
   const [tab, setTab] = useState<Item>('service');

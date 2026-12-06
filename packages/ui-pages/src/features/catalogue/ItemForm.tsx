@@ -3,7 +3,7 @@ import Heading from '@atlaskit/heading';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import SectionMessage, { SectionMessageAction } from '@atlaskit/section-message';
 import type { CatalogueChangeInput, CatalogueView } from '@clockwork/shared';
-import { Card, useMutation } from '@clockwork/ui-shared';
+import { Card, focusIfAllowed, useMutation } from '@clockwork/ui-shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CATALOGUE_COPY } from '../../copy';
 
@@ -56,10 +56,10 @@ export function ItemForm(props: {
   const heading = useRef<HTMLDivElement>(null);
   const confirmation = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    heading.current?.focus();
+    focusIfAllowed(heading.current);
   }, []);
   useEffect(() => {
-    if (confirming) confirmation.current?.focus();
+    if (confirming) focusIfAllowed(confirmation.current);
   }, [confirming]);
   return (
     <Card label={props.title}>

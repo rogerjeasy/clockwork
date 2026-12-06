@@ -3,6 +3,7 @@ import { Box, Stack } from '@atlaskit/primitives/compiled';
 import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { focusIfAllowed } from '../a11y/focus';
 
 const styles = cssMap({
   // Fills the Forge modal: the content scrolls and the actions stay in view.
@@ -26,7 +27,8 @@ const styles = cssMap({
     borderBlockStartStyle: 'solid',
     borderBlockStartColor: token('color.border'),
   },
-  // Focused on open so the title is announced; it is not a control, so no ring.
+  // Focused on open, where the modal's iframe allows it, so the title is
+  // announced; it is not a control, so no ring.
   title: { outlineStyle: 'none' },
 });
 
@@ -50,8 +52,10 @@ export interface DialogFrameProps {
 export function DialogFrame(props: DialogFrameProps) {
   const titleId = useId();
   const heading = useRef<HTMLDivElement>(null);
+  // A fresh Forge modal has seen no user gesture, so Jira's iframe refuses the
+  // focus; the dialog is still named by its title (aria-labelledby).
   useEffect(() => {
-    heading.current?.focus();
+    focusIfAllowed(heading.current);
   }, []);
   return (
     <Box
