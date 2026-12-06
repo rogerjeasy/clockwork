@@ -72,48 +72,51 @@ const organizations = createOrganizationsAdapter({
   fieldTtlMs: 60 * 60_000,
 });
 
-const runner = createSeedRunner({
-  jobs: createSqlSeedJobStore({
-    client: sqlClient,
-    now: nowIso,
-  }),
-  queue: createSeedQueue({ push: (event) => new Queue({ key: 'seed' }).push(event) }),
-  profiles,
-  catalogue,
-  roleMapping,
-  directory: createJiraDirectoryAdapter({ requestJira: asApp, http }),
-  serviceDesk: organizations,
-  organizations,
-  creator: createIncidentCreator({ requestJira: asApp, http }),
-  demoIssues: createDemoIssuesAdapter({ requestJira: asApp, http }),
-  reader: createIncidentReader({
-    jira: createJiraRestAdapter({ requestJira: asApp, http }),
-    incidents,
+const runner = createSeedRunner(
+  {
+    jobs: createSqlSeedJobStore({
+      client: sqlClient,
+      now: nowIso,
+    }),
+    queue: createSeedQueue({ push: (event) => new Queue({ key: 'seed' }).push(event) }),
     profiles,
     catalogue,
+    roleMapping,
+    directory: createJiraDirectoryAdapter({ requestJira: asApp, http }),
+    serviceDesk: organizations,
     organizations,
-    access: systemAccess,
+    creator: createIncidentCreator({ requestJira: asApp, http }),
+    demoIssues: createDemoIssuesAdapter({ requestJira: asApp, http }),
+    reader: createIncidentReader({
+      jira: createJiraRestAdapter({ requestJira: asApp, http }),
+      incidents,
+      profiles,
+      catalogue,
+      organizations,
+      access: systemAccess,
+      regimes: BUILTIN_REGIMES,
+      now: nowIso,
+      sha256,
+    }),
+    incidents,
+    events: createBoardEvents({ publish, logger }),
+    recordQueue,
+    recordSpace: createRecordSpace({
+      confluence,
+      state: recordState,
+      roleMapping: async () => (await roleMapping.current())?.doc ?? null,
+      now: nowIso,
+    }),
+    recordState,
+    confluence,
+    demo: { profile: DEMO_PROFILE, catalogue: DEMO_CATALOGUE, story: DEMO_STORY },
     regimes: BUILTIN_REGIMES,
     now: nowIso,
     sha256,
-  }),
-  incidents,
-  events: createBoardEvents({ publish, logger }),
-  recordQueue,
-  recordSpace: createRecordSpace({
-    confluence,
-    state: recordState,
-    roleMapping: async () => (await roleMapping.current())?.doc ?? null,
-    now: nowIso,
-  }),
-  recordState,
-  confluence,
-  demo: { profile: DEMO_PROFILE, catalogue: DEMO_CATALOGUE, story: DEMO_STORY },
-  regimes: BUILTIN_REGIMES,
-  now: nowIso,
-  sha256,
-  newId: randomUUID,
-});
+    newId: randomUUID,
+  },
+  logger,
+);
 
 /** The queue consumer (async events 2.x): one step of the demo job per event. */
 export async function handler(event: { readonly body?: unknown }): Promise<void> {

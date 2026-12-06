@@ -10,6 +10,7 @@ import {
   type StepId,
 } from '../../domain/seed/job';
 import { AppError } from '../../platform/errors';
+import { errorFields, type Logger } from '../../platform/logger';
 import type { StoredSeedJob } from '../../ports/seedJobs';
 import { StepRefused, type SeedDeps, type SeedProgress, type StepTable } from './deps';
 import { INCIDENT_STEPS } from './incidentSteps';
@@ -39,7 +40,10 @@ export interface SeedRunner {
  * for the platform to deliver again; anything else fails the step, and the
  * person resumes the job from it.
  */
-export function createSeedRunner(deps: SeedDeps): SeedRunner {
+export function createSeedRunner(
+  deps: SeedDeps,
+  logger: Pick<Logger, 'warn'> = { warn: () => undefined },
+): SeedRunner {
   async function save(stored: StoredSeedJob, job: SeedJob): Promise<StoredSeedJob | null> {
     const outcome = await deps.jobs.save(job, stored.version);
     return outcome === 'saved' ? { job, version: stored.version + 1 } : null;
@@ -47,6 +51,16 @@ export function createSeedRunner(deps: SeedDeps): SeedRunner {
 
   async function fail(stored: StoredSeedJob, step: StepId, error: unknown) {
     const refused = error instanceof StepRefused ? error : null;
+    // A refusal is explained on the page; anything else only says "something
+    // went wrong" there, so its name and status are what finds the cause.
+    if (refused === null && error !== null) {
+      logger.warn('seed.step_error', {
+        component: 'seed',
+        step,
+        outcome: 'failed',
+        ...errorFields(error),
+      });
+    }
     const failed = stepFailed(stored.job, step, deps.now(), refused?.note, refused?.detail);
     await save(stored, failed);
   }

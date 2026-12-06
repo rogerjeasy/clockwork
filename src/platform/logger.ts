@@ -17,6 +17,8 @@ const ALLOWED_FIELDS = [
   'attempt',
   // The product API a refusal came from, without its query: `PUT /wiki/rest/api/content/{id}/…`.
   'operation',
+  // A demo job's step id, such as `organizations`.
+  'step',
   // Counts from the scheduled tick.
   'incidents',
   'escalated',

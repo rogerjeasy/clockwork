@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { demoMarkOf } from '../../domain/evidence/demo';
 import { beginJob, type SeedOperation } from '../../domain/seed/job';
 import { DEMO_CATALOGUE, DEMO_PROFILE } from '../../domain/rules/builtin';
-import { RateLimited } from '../../platform/errors';
+import { RateLimited, UpstreamUnavailable } from '../../platform/errors';
+import type { LogFields } from '../../platform/logger';
 import {
   ADMIN,
   APP,
@@ -152,6 +153,45 @@ describe('SeedRunner: loading the Northwind demo (F12)', () => {
     }
     expect(delivered.filter((s) => s === 'roles')).toHaveLength(2);
     expect((await world.jobs.current())?.job.steps.every((s) => s.status === 'done')).toBe(true);
+  });
+
+  it('logs why a step failed, by name and status only, so the cause can be found', async () => {
+    const world = createSeedWorld();
+    await startJob(world, 'seed');
+    world.deps.directory.projectRoles = () =>
+      Promise.reject(new UpstreamUnavailable('Jira said no', { retryable: false, status: 400 }));
+    const warnings: { event: string; fields: LogFields | undefined }[] = [];
+    const runner = createSeedRunner(world.deps, {
+      warn: (event, fields) => warnings.push({ event, fields }),
+    });
+    for (let event = world.queue.pushed.shift(); event; event = world.queue.pushed.shift()) {
+      await runner.run(event);
+    }
+    expect(warnings).toEqual([
+      {
+        event: 'seed.step_error',
+        fields: {
+          component: 'seed',
+          step: 'roles',
+          outcome: 'failed',
+          errorCode: 'UPSTREAM_UNAVAILABLE',
+          errorName: 'UpstreamUnavailable',
+          status: 400,
+        },
+      },
+    ]);
+  });
+
+  it('does not log a refusal the page already explains', async () => {
+    const own = { ...DEMO_PROFILE, entities: DEMO_PROFILE.entities.slice(0, 1) };
+    const world = createSeedWorld({ profile: own });
+    await startJob(world, 'seed');
+    const warnings: string[] = [];
+    const runner = createSeedRunner(world.deps, { warn: (event) => warnings.push(event) });
+    for (let event = world.queue.pushed.shift(); event; event = world.queue.pushed.shift()) {
+      await runner.run(event);
+    }
+    expect(warnings).toEqual([]);
   });
 
   it('says what a person must do when the project has no service desk or Confluence is not connected', async () => {
