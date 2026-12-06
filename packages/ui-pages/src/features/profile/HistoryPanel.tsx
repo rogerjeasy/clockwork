@@ -25,7 +25,7 @@ const styles = cssMap({
 /** Every saved version of the profile: who, when, why and what changed (F1.1 P5). */
 export function HistoryPanel() {
   const { timezone } = usePlatformContext();
-  const query = useQuery('v1.profile.history', {});
+  const query = useQuery('v2.profile.history', {});
   return (
     <Card label={C.title}>
       <Stack space="space.150">

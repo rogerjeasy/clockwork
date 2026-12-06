@@ -44,7 +44,7 @@ const styles = cssMap({
   text: { minWidth: '0', overflowWrap: 'anywhere' },
 });
 
-type Review = OutputOf<'v1.profile.review'>;
+type Review = OutputOf<'v2.profile.review'>;
 
 /** The text of one change, as the review and the history list it. */
 export function changeText(change: ProfileChangeView): string {
@@ -74,7 +74,7 @@ export function ReviewPanel(props: {
   readonly onSaved: (view: ProfileView) => void;
 }) {
   const expectedVersion = props.view.changed?.version ?? 0;
-  const query = useQuery('v1.profile.review', { profile: props.next, expectedVersion });
+  const query = useQuery('v2.profile.review', { profile: props.next, expectedVersion });
   return (
     <Card label={C.title}>
       <Stack space="space.200">

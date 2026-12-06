@@ -48,6 +48,31 @@ describe('profileChanges (F1.1 P7)', () => {
     ]);
   });
 
+  it('names a change to the reporting details, such as the LEI or a contact', () => {
+    const contact = { name: 'Aoife Byrne', email: 'aoife@example.com', phone: '+353 1 555 0100' };
+    const next: EntityProfile = {
+      ...DEMO_PROFILE,
+      entities: DEMO_PROFILE.entities.map((e) =>
+        e.id === payments.id
+          ? {
+              ...e,
+              lei: '529900T8BM49AURSDO55',
+              reportingCurrency: 'GBP',
+              contacts: { primary: contact },
+            }
+          : e,
+      ),
+    };
+    expect(profileChanges(DEMO_PROFILE, next)).toEqual([
+      {
+        kind: 'entity_changed',
+        entityId: payments.id,
+        name: payments.name,
+        fields: ['lei', 'reportingCurrency', 'contacts'],
+      },
+    ]);
+  });
+
   it('reports closures and nothing else when only they change', () => {
     const next = {
       ...DEMO_PROFILE,

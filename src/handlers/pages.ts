@@ -190,8 +190,8 @@ const handlers = {
     scope: site,
     run: ({ caller }) => profile.get(caller.accountId),
   }),
-  'v1.profile.review': defineHandler({
-    contract: contracts['v1.profile.review'],
+  'v2.profile.review': defineHandler({
+    contract: contracts['v2.profile.review'],
     capability: 'profile.edit',
     scope: site,
     run: ({ input }) => profile.review(input),
@@ -202,8 +202,8 @@ const handlers = {
     scope: site,
     run: ({ input, caller }) => profile.save(caller.accountId, input),
   }),
-  'v1.profile.history': defineHandler({
-    contract: contracts['v1.profile.history'],
+  'v2.profile.history': defineHandler({
+    contract: contracts['v2.profile.history'],
     capability: 'settings.view',
     scope: site,
     run: () => profile.history(),

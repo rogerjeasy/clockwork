@@ -67,7 +67,7 @@ describe('the Entity profile page (F1.1)', () => {
   it('sets up a first profile: the entity, then a review, then the save', async () => {
     const review = vi.fn(() => ok(SETTINGS.review.first));
     const save = vi.fn(() => ok(SETTINGS.profile.saved));
-    open(SETTINGS.profile.none, { 'v1.profile.review': review, 'v1.profile.save': save });
+    open(SETTINGS.profile.none, { 'v2.profile.review': review, 'v1.profile.save': save });
     await userEvent.click(await screen.findByRole('button', { name: C.add }));
     await userEvent.click(await screen.findByRole('button', { name: C.form.review }));
     // Nothing is reviewed until the required fields are filled.
@@ -104,7 +104,7 @@ describe('the Entity profile page (F1.1)', () => {
   });
 
   it('keeps a first profile’s name when going back from the review', async () => {
-    open(SETTINGS.profile.none, { 'v1.profile.review': () => ok(SETTINGS.review.first) });
+    open(SETTINGS.profile.none, { 'v2.profile.review': () => ok(SETTINGS.review.first) });
     await userEvent.click(await screen.findByRole('button', { name: C.add }));
     await userEvent.type(await screen.findByLabelText(C.groupName), 'Contoso group');
     await userEvent.type(screen.getByLabelText(C.form.name), 'Contoso Payments Ltd');
@@ -129,7 +129,7 @@ describe('the Entity profile page (F1.1)', () => {
     };
     const save = vi.fn(() => ((calls += 1) === 1 ? refused : ok(SETTINGS.profile.saved)));
     open(SETTINGS.profile.demo, {
-      'v1.profile.review': () => ok(SETTINGS.review.first),
+      'v2.profile.review': () => ok(SETTINGS.review.first),
       'v1.profile.save': save,
     });
     await userEvent.click(await screen.findByRole('button', { name: C.rename }));
@@ -147,7 +147,7 @@ describe('the Entity profile page (F1.1)', () => {
   it('asks why before removing obligations that already have a record', async () => {
     const save = vi.fn(() => ok(SETTINGS.profile.saved));
     open(SETTINGS.profile.demo, {
-      'v1.profile.review': () => ok(SETTINGS.review.removesRecorded),
+      'v2.profile.review': () => ok(SETTINGS.review.removesRecorded),
       'v1.profile.save': save,
     });
     await userEvent.click(
@@ -180,7 +180,7 @@ describe('the Entity profile page (F1.1)', () => {
   });
 
   it('goes back to the form with the regulators the review found missing', async () => {
-    open(SETTINGS.profile.demo, { 'v1.profile.review': () => ok(SETTINGS.review.addsEntity) });
+    open(SETTINGS.profile.demo, { 'v2.profile.review': () => ok(SETTINGS.review.addsEntity) });
     await userEvent.click(await screen.findByRole('button', { name: C.add }));
     await userEvent.type(await screen.findByLabelText(C.form.name), 'Northwind Cloud Ltd');
     await choose(C.form.country, 'Irel');
@@ -195,7 +195,7 @@ describe('the Entity profile page (F1.1)', () => {
 
   it('refuses to remove an entity others name as their group parent', async () => {
     const review = vi.fn(() => ok(SETTINGS.review.first));
-    open(SETTINGS.profile.demo, { 'v1.profile.review': review });
+    open(SETTINGS.profile.demo, { 'v2.profile.review': review });
     await userEvent.click(
       await screen.findByRole('button', { name: C.editLabel('Northwind Holdings Inc.') }),
     );
@@ -210,7 +210,7 @@ describe('the Entity profile page (F1.1)', () => {
 
   it('renames the profile through the same review', async () => {
     const review = vi.fn(() => ok(SETTINGS.review.first));
-    open(SETTINGS.profile.demo, { 'v1.profile.review': review });
+    open(SETTINGS.profile.demo, { 'v2.profile.review': review });
     await userEvent.click(await screen.findByRole('button', { name: C.rename }));
     const name = await screen.findByLabelText(C.groupName);
     await userEvent.clear(name);
@@ -224,7 +224,7 @@ describe('the Entity profile page (F1.1)', () => {
   });
 
   it('shows who changed it, when, and what changed', async () => {
-    open(SETTINGS.profile.saved, { 'v1.profile.history': () => ok(SETTINGS.history) });
+    open(SETTINGS.profile.saved, { 'v2.profile.history': () => ok(SETTINGS.history) });
     expect(
       await screen.findByText(/^Last changed by Ana Ferreira, 2026-11-14 04:50/),
     ).toBeVisible();

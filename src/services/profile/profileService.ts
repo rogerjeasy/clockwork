@@ -26,8 +26,8 @@ interface ProfileSave extends ProfileEdit {
   readonly reason: string | null;
   readonly idempotencyKey: string;
 }
-type Review = OutputOf<'v1.profile.review'>;
-type History = OutputOf<'v1.profile.history'>;
+type Review = OutputOf<'v2.profile.review'>;
+type History = OutputOf<'v2.profile.history'>;
 
 const CHANGED =
   'Someone changed the entity profile since you opened it. Reload the page to see their change, then make yours again.';

@@ -19,13 +19,8 @@ import {
   changeCatalogue,
   getCatalogue,
 } from './v1/catalogue';
-import {
-  getProfile,
-  profileHistory,
-  reviewProfile,
-  saveProfile,
-  searchPrincipals,
-} from './v1/settings';
+import { getProfile, saveProfile, searchPrincipals } from './v1/settings';
+import { profileHistory, reviewProfile } from './v2/profile';
 import { getRoles, getSetup, saveRoles } from './v2/settings';
 import { grantRecordAccess } from './v1/record';
 import { listRegimes } from './v1/regimes';
@@ -99,9 +94,9 @@ export type ContractKey = keyof Contracts;
 export type PageContractKey =
   | 'v1.wall.get'
   | 'v1.profile.get'
-  | 'v1.profile.review'
+  | 'v2.profile.review'
   | 'v1.profile.save'
-  | 'v1.profile.history'
+  | 'v2.profile.history'
   | 'v1.catalogue.get'
   | 'v1.catalogue.change'
   | 'v1.catalogue.organizations'

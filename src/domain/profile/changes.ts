@@ -30,6 +30,9 @@ export const ENTITY_FIELDS = [
   'regulators',
   'parentId',
   'annualTurnoverEur',
+  'lei',
+  'reportingCurrency',
+  'contacts',
 ] as const satisfies readonly (keyof Entity)[];
 export type EntityField = (typeof ENTITY_FIELDS)[number];
 

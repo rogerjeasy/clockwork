@@ -250,6 +250,9 @@ export const SETTINGS_COPY = {
       regulators: 'regulators',
       parentId: 'group parent',
       annualTurnoverEur: 'turnover',
+      lei: 'LEI',
+      reportingCurrency: 'reporting currency',
+      contacts: 'regulator contacts',
     },
     historyList: {
       title: 'Change history',

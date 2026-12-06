@@ -20,6 +20,6 @@ export function readinessView(
 /** One change between profile versions (F1.1 P7). */
 export function changeView(
   change: ProfileChange,
-): OutputOf<'v1.profile.review'>['changes'][number] {
+): OutputOf<'v2.profile.review'>['changes'][number] {
   return change.kind === 'entity_changed' ? { ...change, fields: [...change.fields] } : change;
 }
