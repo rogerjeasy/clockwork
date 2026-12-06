@@ -60,8 +60,10 @@ describe('DraftService.get (F5)', () => {
     expect(field('2.4')?.lookAt).toContainEqual(
       expect.objectContaining({ path: 'impact.services', value: ['auth-gateway'] }),
     );
+    // The demo's fictional LEI, from the entity profile; the law's guidance still shows.
     expect(field('1.3')).toMatchObject({
-      origin: 'person',
+      value: 'DEMO00NORTHWINDPAY44',
+      origin: 'filled',
       guidance: expect.stringContaining('LEI'),
     });
   });
@@ -625,8 +627,25 @@ describe('DraftService.export (F5.2 E1–E5)', () => {
     const { service } = await savedNotice();
     const refused = service.export('INC-412', 'acc-tomasz', exporting({ version: 1 }));
     await expect(refused).rejects.toBeInstanceOf(RuleError);
-    // The first five by the form's order, then how many more.
-    await expect(refused).rejects.toThrow(
+    // The demo profile fills the entity's LEI, contacts and currency, so only these remain.
+    await expect(refused).rejects.toThrow('Complete the required fields to export: 2.7, 2.9.');
+  });
+
+  it('names the first five required fields still empty, then how many more', async () => {
+    const bare: EntityProfile = {
+      ...DEMO_PROFILE,
+      entities: DEMO_PROFILE.entities.map((e) => {
+        const copy = { ...e };
+        delete copy.lei;
+        delete copy.contacts;
+        return copy;
+      }),
+    };
+    const { service } = await setup(COMPLIANCE, { profile: bare });
+    await service.save('INC-412', 'acc-tomasz', save());
+    await expect(
+      service.export('INC-412', 'acc-tomasz', exporting({ version: 1 })),
+    ).rejects.toThrow(
       /^Complete the required fields to export: 1\.3, 1\.7, [\d., ]+ and \d+ more\.$/,
     );
   });

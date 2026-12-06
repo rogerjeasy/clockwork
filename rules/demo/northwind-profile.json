@@ -27,7 +27,21 @@
           "zone": "Europe/London"
         }
       },
-      "parentId": "northwind-holdings"
+      "parentId": "northwind-holdings",
+      "lei": "DEMO00NORTHWINDPAY44",
+      "reportingCurrency": "EUR",
+      "contacts": {
+        "primary": {
+          "name": "Aoife Byrne",
+          "email": "aoife.byrne@northwind.example.com",
+          "phone": "+44 20 7946 0101"
+        },
+        "secondary": {
+          "name": "Northwind Security Operations",
+          "email": "soc@northwind.example.com",
+          "phone": "+44 20 7946 0199"
+        }
+      }
     },
     {
       "id": "northwind-digital",
@@ -54,7 +68,21 @@
           "zone": "Europe/Dublin"
         }
       },
-      "parentId": "northwind-holdings"
+      "parentId": "northwind-holdings",
+      "lei": "DEMO00NORTHWINDDIG59",
+      "reportingCurrency": "EUR",
+      "contacts": {
+        "primary": {
+          "name": "Cian Walsh",
+          "email": "cian.walsh@northwind.example.com",
+          "phone": "+44 20 7946 0102"
+        },
+        "secondary": {
+          "name": "Northwind Security Operations",
+          "email": "soc@northwind.example.com",
+          "phone": "+44 20 7946 0199"
+        }
+      }
     },
     {
       "id": "northwind-holdings",
@@ -69,6 +97,20 @@
           "name": "U.S. Securities and Exchange Commission",
           "shortName": "SEC",
           "zone": "America/New_York"
+        }
+      },
+      "lei": "DEMO00NORTHWINDHLD30",
+      "reportingCurrency": "USD",
+      "contacts": {
+        "primary": {
+          "name": "Dana Whitfield",
+          "email": "dana.whitfield@northwind.example.com",
+          "phone": "+1 212 555 0101"
+        },
+        "secondary": {
+          "name": "Northwind Cyber Incident Response",
+          "email": "cirt@northwind.example.com",
+          "phone": "+1 212 555 0199"
         }
       }
     }

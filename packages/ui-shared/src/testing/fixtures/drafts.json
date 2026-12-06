@@ -311,9 +311,15 @@
           "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDPAY44",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.lei",
+              "label": "Entity LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -495,9 +501,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "Aoife Byrne",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.name",
+              "label": "Primary contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -512,9 +524,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "aoife.byrne@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.email",
+              "label": "Primary contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -529,9 +547,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0101",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.phone",
+              "label": "Primary contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -546,9 +570,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "Northwind Security Operations",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.name",
+              "label": "Second contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -563,9 +593,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "soc@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.email",
+              "label": "Second contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -580,9 +616,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0199",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.phone",
+              "label": "Second contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -620,9 +662,15 @@
           "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
           "required": "conditional",
           "condition": "if the FE belongs to a group",
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDHLD30",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentLei",
+              "label": "Parent undertaking LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -644,9 +692,15 @@
           "guidance": "An ISO 4217 code, such as EUR.",
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "EUR",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.reportingCurrency",
+              "label": "Reporting currency",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -2608,9 +2662,15 @@
           "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDPAY44",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.lei",
+              "label": "Entity LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -2792,9 +2852,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "Aoife Byrne",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.name",
+              "label": "Primary contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -2809,9 +2875,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "aoife.byrne@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.email",
+              "label": "Primary contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -2826,9 +2898,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0101",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.phone",
+              "label": "Primary contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -2843,9 +2921,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "Northwind Security Operations",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.name",
+              "label": "Second contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -2860,9 +2944,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "soc@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.email",
+              "label": "Second contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -2877,9 +2967,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0199",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.phone",
+              "label": "Second contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -2917,9 +3013,15 @@
           "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
           "required": "conditional",
           "condition": "if the FE belongs to a group",
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDHLD30",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentLei",
+              "label": "Parent undertaking LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -2942,8 +3044,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "EUR",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.reportingCurrency",
+              "label": "Reporting currency",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -3262,7 +3370,7 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": true,
+          "value": null,
           "origin": "person",
           "sources": [],
           "missing": [],
@@ -4705,20 +4813,20 @@
         "number": 2,
         "savedAt": "2026-11-14T03:20:00.000Z",
         "savedBy": "acc-tomasz",
-        "contentHash": "363a9c2d5d02306d79721a7b389641e4d10e8ea6bb0bb4ad95c04bf94904abdb"
+        "contentHash": "d9ab0bb310ab11db4a5aea78e1409a8c1fcb348b53c4f5316e61885fdc1c6f6e"
       },
       "versions": [
         {
           "number": 1,
           "savedAt": "2026-11-14T03:00:00.000Z",
           "savedBy": "acc-tomasz",
-          "contentHash": "dd5ec885fe074092930455a27a04285ea29a7d1453729dcd26733687b0223cba"
+          "contentHash": "c114a3bef8543682a33d000ee8f672f5a5c9da5b2b3ee4437eb0f7cfb9ff19c5"
         },
         {
           "number": 2,
           "savedAt": "2026-11-14T03:20:00.000Z",
           "savedBy": "acc-tomasz",
-          "contentHash": "363a9c2d5d02306d79721a7b389641e4d10e8ea6bb0bb4ad95c04bf94904abdb"
+          "contentHash": "d9ab0bb310ab11db4a5aea78e1409a8c1fcb348b53c4f5316e61885fdc1c6f6e"
         }
       ],
       "approval": {
@@ -4936,9 +5044,15 @@
           "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
           "required": "mandatory",
           "condition": null,
-          "value": "549300NWPAYMENTS00012",
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDPAY44",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.lei",
+              "label": "Entity LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -5121,8 +5235,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "Aoife Byrne",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.name",
+              "label": "Primary contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -5137,9 +5257,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "aoife.byrne@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "aoife.byrne@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.email",
+              "label": "Primary contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -5154,9 +5280,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0100",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0101",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.phone",
+              "label": "Primary contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -5171,9 +5303,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "Tomasz Nowak",
-          "origin": "person",
-          "sources": [],
+          "value": "Northwind Security Operations",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.name",
+              "label": "Second contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -5188,9 +5326,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "tomasz.nowak@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "soc@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.email",
+              "label": "Second contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -5205,9 +5349,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0101",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0199",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.phone",
+              "label": "Second contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -5245,9 +5395,15 @@
           "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
           "required": "conditional",
           "condition": "if the FE belongs to a group",
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDHLD30",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentLei",
+              "label": "Parent undertaking LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -5270,8 +5426,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "EUR",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.reportingCurrency",
+              "label": "Reporting currency",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -7025,14 +7187,14 @@
         "number": 1,
         "savedAt": "2026-11-14T04:30:00.000Z",
         "savedBy": "acc-tomasz",
-        "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+        "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
       },
       "versions": [
         {
           "number": 1,
           "savedAt": "2026-11-14T04:30:00.000Z",
           "savedBy": "acc-tomasz",
-          "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+          "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
         }
       ],
       "approval": {
@@ -7313,9 +7475,15 @@
           "guidance": "The data protection officer or another contact point, with how to reach them.",
           "required": "mandatory",
           "condition": null,
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "Aoife Byrne, aoife.byrne@northwind.example.com, +44 20 7946 0101",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary",
+              "label": "Primary contact",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -7598,9 +7766,15 @@
           "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
           "required": "mandatory",
           "condition": null,
-          "value": "549300NWPAYMENTS00012",
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDPAY44",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.lei",
+              "label": "Entity LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -7783,8 +7957,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "Aoife Byrne",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.name",
+              "label": "Primary contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -7799,9 +7979,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "aoife.byrne@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "aoife.byrne@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.email",
+              "label": "Primary contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -7816,9 +8002,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0100",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0101",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.phone",
+              "label": "Primary contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -7833,9 +8025,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "Tomasz Nowak",
-          "origin": "person",
-          "sources": [],
+          "value": "Northwind Security Operations",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.name",
+              "label": "Second contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -7850,9 +8048,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "tomasz.nowak@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "soc@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.email",
+              "label": "Second contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -7867,9 +8071,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0101",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0199",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.phone",
+              "label": "Second contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -7907,9 +8117,15 @@
           "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
           "required": "conditional",
           "condition": "if the FE belongs to a group",
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDHLD30",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentLei",
+              "label": "Parent undertaking LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -7932,8 +8148,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "EUR",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.reportingCurrency",
+              "label": "Reporting currency",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -9687,14 +9909,14 @@
         "number": 1,
         "savedAt": "2026-11-14T04:30:00.000Z",
         "savedBy": "acc-tomasz",
-        "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+        "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
       },
       "versions": [
         {
           "number": 1,
           "savedAt": "2026-11-14T04:30:00.000Z",
           "savedBy": "acc-tomasz",
-          "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+          "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
         }
       ],
       "approval": {
@@ -9914,9 +10136,15 @@
           "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
           "required": "mandatory",
           "condition": null,
-          "value": "549300NWPAYMENTS00012",
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDPAY44",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.lei",
+              "label": "Entity LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -10099,8 +10327,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "Aoife Byrne",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.name",
+              "label": "Primary contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -10115,9 +10349,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "aoife.byrne@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "aoife.byrne@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.email",
+              "label": "Primary contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -10132,9 +10372,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0100",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0101",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.phone",
+              "label": "Primary contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -10149,9 +10395,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "Tomasz Nowak",
-          "origin": "person",
-          "sources": [],
+          "value": "Northwind Security Operations",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.name",
+              "label": "Second contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -10166,9 +10418,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "tomasz.nowak@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "soc@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.email",
+              "label": "Second contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -10183,9 +10441,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0101",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0199",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.phone",
+              "label": "Second contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -10223,9 +10487,15 @@
           "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
           "required": "conditional",
           "condition": "if the FE belongs to a group",
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDHLD30",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentLei",
+              "label": "Parent undertaking LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -10248,8 +10518,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "EUR",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.reportingCurrency",
+              "label": "Reporting currency",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -12003,14 +12279,14 @@
         "number": 1,
         "savedAt": "2026-11-14T04:30:00.000Z",
         "savedBy": "acc-tomasz",
-        "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+        "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
       },
       "versions": [
         {
           "number": 1,
           "savedAt": "2026-11-14T04:30:00.000Z",
           "savedBy": "acc-tomasz",
-          "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+          "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
         }
       ],
       "approval": {
@@ -12240,9 +12516,15 @@
           "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
           "required": "mandatory",
           "condition": null,
-          "value": "549300NWPAYMENTS00012",
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDPAY44",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.lei",
+              "label": "Entity LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -12425,8 +12707,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "Aoife Byrne",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.name",
+              "label": "Primary contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -12441,9 +12729,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "aoife.byrne@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "aoife.byrne@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.email",
+              "label": "Primary contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -12458,9 +12752,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0100",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0101",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.phone",
+              "label": "Primary contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -12475,9 +12775,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "Tomasz Nowak",
-          "origin": "person",
-          "sources": [],
+          "value": "Northwind Security Operations",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.name",
+              "label": "Second contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -12492,9 +12798,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "tomasz.nowak@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "soc@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.email",
+              "label": "Second contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -12509,9 +12821,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0101",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0199",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.phone",
+              "label": "Second contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -12549,9 +12867,15 @@
           "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
           "required": "conditional",
           "condition": "if the FE belongs to a group",
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDHLD30",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentLei",
+              "label": "Parent undertaking LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -12574,8 +12898,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "EUR",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.reportingCurrency",
+              "label": "Reporting currency",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -14329,20 +14659,20 @@
         "number": 2,
         "savedAt": "2026-11-14T05:10:00.000Z",
         "savedBy": "acc-tomasz",
-        "contentHash": "7547a2d3e4c9e4c7dad17e926ff6a62ae53a45baa18bd61a1fed41ff6daa92b1"
+        "contentHash": "bb585c01215c2e7b359f04be7b664a31c9b22630a9fe392d21942978a15f2baf"
       },
       "versions": [
         {
           "number": 1,
           "savedAt": "2026-11-14T04:30:00.000Z",
           "savedBy": "acc-tomasz",
-          "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+          "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
         },
         {
           "number": 2,
           "savedAt": "2026-11-14T05:10:00.000Z",
           "savedBy": "acc-tomasz",
-          "contentHash": "7547a2d3e4c9e4c7dad17e926ff6a62ae53a45baa18bd61a1fed41ff6daa92b1"
+          "contentHash": "bb585c01215c2e7b359f04be7b664a31c9b22630a9fe392d21942978a15f2baf"
         }
       ],
       "approval": {
@@ -14574,9 +14904,15 @@
           "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
           "required": "mandatory",
           "condition": null,
-          "value": "549300NWPAYMENTS00012",
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDPAY44",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.lei",
+              "label": "Entity LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -14759,8 +15095,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "Aoife Byrne",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.name",
+              "label": "Primary contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -14775,9 +15117,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "aoife.byrne@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "aoife.byrne@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.email",
+              "label": "Primary contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -14792,9 +15140,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0100",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0101",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.phone",
+              "label": "Primary contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -14809,9 +15163,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "Tomasz Nowak",
-          "origin": "person",
-          "sources": [],
+          "value": "Northwind Security Operations",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.name",
+              "label": "Second contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -14826,9 +15186,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "tomasz.nowak@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "soc@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.email",
+              "label": "Second contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -14843,9 +15209,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0101",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0199",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.phone",
+              "label": "Second contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -14883,9 +15255,15 @@
           "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
           "required": "conditional",
           "condition": "if the FE belongs to a group",
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDHLD30",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentLei",
+              "label": "Parent undertaking LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -14908,8 +15286,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "EUR",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.reportingCurrency",
+              "label": "Reporting currency",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -16663,14 +17047,14 @@
         "number": 1,
         "savedAt": "2026-11-14T04:30:00.000Z",
         "savedBy": "acc-tomasz",
-        "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+        "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
       },
       "versions": [
         {
           "number": 1,
           "savedAt": "2026-11-14T04:30:00.000Z",
           "savedBy": "acc-tomasz",
-          "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+          "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
         }
       ],
       "approval": {
@@ -16900,9 +17284,15 @@
           "guidance": "The LEI of the entity submitting the report, or the code its competent authority assigned.",
           "required": "mandatory",
           "condition": null,
-          "value": "549300NWPAYMENTS00012",
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDPAY44",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.lei",
+              "label": "Entity LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -17085,8 +17475,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "Aoife Byrne",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.name",
+              "label": "Primary contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -17101,9 +17497,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "aoife.byrne@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "aoife.byrne@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.email",
+              "label": "Primary contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -17118,9 +17520,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0100",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0101",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.primary.phone",
+              "label": "Primary contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -17135,9 +17543,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "Tomasz Nowak",
-          "origin": "person",
-          "sources": [],
+          "value": "Northwind Security Operations",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.name",
+              "label": "Second contact name",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -17152,9 +17566,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "tomasz.nowak@northwind.example",
-          "origin": "person",
-          "sources": [],
+          "value": "soc@northwind.example.com",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.email",
+              "label": "Second contact email",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -17169,9 +17589,15 @@
           "guidance": null,
           "required": "mandatory",
           "condition": null,
-          "value": "+353 1 555 0101",
-          "origin": "person",
-          "sources": [],
+          "value": "+44 20 7946 0199",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.contact.secondary.phone",
+              "label": "Second contact telephone",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -17209,9 +17635,15 @@
           "guidance": "The LEI of the ultimate parent undertaking, when it applies.",
           "required": "conditional",
           "condition": "if the FE belongs to a group",
-          "value": null,
-          "origin": "person",
-          "sources": [],
+          "value": "DEMO00NORTHWINDHLD30",
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.parentLei",
+              "label": "Parent undertaking LEI",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [
             {
@@ -17234,8 +17666,14 @@
           "required": "mandatory",
           "condition": null,
           "value": "EUR",
-          "origin": "person",
-          "sources": [],
+          "origin": "filled",
+          "sources": [
+            {
+              "path": "entity.reportingCurrency",
+              "label": "Reporting currency",
+              "supplyAt": "profile"
+            }
+          ],
           "missing": [],
           "lookAt": [],
           "changedSince": null,
@@ -18989,14 +19427,14 @@
         "number": 1,
         "savedAt": "2026-11-14T04:30:00.000Z",
         "savedBy": "acc-tomasz",
-        "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+        "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
       },
       "versions": [
         {
           "number": 1,
           "savedAt": "2026-11-14T04:30:00.000Z",
           "savedBy": "acc-tomasz",
-          "contentHash": "83e4a28bb3270f5599248f70a7a965c0f82cf4a54e55bd21f78e08309fc97e36"
+          "contentHash": "6d2a4a57e163234cda24b12bf0fbda879e9f55bf708ca8b2918b8ba679437645"
         }
       ],
       "approval": {

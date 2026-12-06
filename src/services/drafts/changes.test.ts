@@ -47,7 +47,7 @@ describe('DraftService.changes', () => {
     expect(answer.changes.length).toBeGreaterThan(0);
     // Version 2 completed the fields version 1 left empty, and kept 2.4 as it was.
     expect(answer.changes).toContainEqual(
-      expect.objectContaining({ fieldId: '1.3', before: null, after: expect.anything() }),
+      expect.objectContaining({ fieldId: '2.7', before: null, after: expect.anything() }),
     );
     expect(answer.changes.map((change) => change.fieldId)).not.toContain('2.4');
   });
