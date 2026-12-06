@@ -26,6 +26,42 @@ const BASE = {
   'entity.country': { type: 'text', label: 'Entity country', supplyAt: 'profile' },
   'entity.sectorTags': { type: 'text_list', label: 'Entity sector', supplyAt: 'profile' },
   'entity.parentName': { type: 'text', label: 'Parent undertaking', supplyAt: 'profile' },
+  'entity.lei': { type: 'text', label: 'Entity LEI', supplyAt: 'profile' },
+  /** The ultimate parent undertaking's LEI: DORA 1.14. */
+  'entity.parentLei': { type: 'text', label: 'Parent undertaking LEI', supplyAt: 'profile' },
+  'entity.reportingCurrency': { type: 'text', label: 'Reporting currency', supplyAt: 'profile' },
+  /** The primary contact on one line ("Name, email, phone"), for forms with one contact field. */
+  'entity.contact.primary': { type: 'text', label: 'Primary contact', supplyAt: 'profile' },
+  'entity.contact.primary.name': {
+    type: 'text',
+    label: 'Primary contact name',
+    supplyAt: 'profile',
+  },
+  'entity.contact.primary.email': {
+    type: 'text',
+    label: 'Primary contact email',
+    supplyAt: 'profile',
+  },
+  'entity.contact.primary.phone': {
+    type: 'text',
+    label: 'Primary contact telephone',
+    supplyAt: 'profile',
+  },
+  'entity.contact.secondary.name': {
+    type: 'text',
+    label: 'Second contact name',
+    supplyAt: 'profile',
+  },
+  'entity.contact.secondary.email': {
+    type: 'text',
+    label: 'Second contact email',
+    supplyAt: 'profile',
+  },
+  'entity.contact.secondary.phone': {
+    type: 'text',
+    label: 'Second contact telephone',
+    supplyAt: 'profile',
+  },
   'decision.decidedAt': { type: 'datetime', label: 'Decision time', supplyAt: 'decision' },
   'decision.outcome': { type: 'text', label: 'Decision', supplyAt: 'decision' },
   /** The event time a decision states, such as when a ransomware payment was made (ADR-42). */

@@ -129,6 +129,29 @@ describe('templateSchema (F5 D2)', () => {
     );
   });
 
+  it('lets a person’s field start from a profile fact, such as the entity’s LEI', () => {
+    const t = sample();
+    t.fields[3] = {
+      ...t.fields[3]!,
+      type: 'text',
+      fill: { kind: 'person', prefill: 'entity.lei', look_at: [] },
+    };
+    expect(problems(t)).toEqual([]);
+  });
+
+  it('refuses a prefill whose type cannot fill the field, or that the vocabulary lacks', () => {
+    const t = sample();
+    t.fields[1] = { ...t.fields[1]!, fill: { kind: 'person', prefill: 'entity.lei', look_at: [] } };
+    expect(problems(t)).toContain(
+      'Field 2.2 is a datetime field and cannot be filled from entity.lei (text).',
+    );
+    t.fields[1] = {
+      ...t.fields[1],
+      fill: { kind: 'person', prefill: 'entity.fax', look_at: [] },
+    };
+    expect(problems(t).join()).toMatch(/source/);
+  });
+
   it('refuses a report that lists an unknown field, or one field twice', () => {
     const t = sample();
     t.reports[1] = {

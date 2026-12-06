@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { duplicates, slugSchema as slug } from './common';
-import { DRAFT_SOURCES, isDraftSourcePath, type DraftSourceType } from './draftSources';
+import {
+  DRAFT_SOURCES,
+  isDraftSourcePath,
+  type DraftSourcePath,
+  type DraftSourceType,
+} from './draftSources';
 import { FIELD_TYPES, REQUIREMENTS, type FieldType } from './templateTypes';
 
 export { FIELD_TYPES, REQUIREMENTS, type FieldType, type Requirement } from './templateTypes';
@@ -34,11 +39,14 @@ const fillSchema = z.discriminatedUnion('kind', [
   /** A source's values translated into the field's choices, e.g. sector tags to entity types. */
   z.strictObject({ kind: z.literal('mapped'), source, map: z.record(z.string(), slug) }),
   /**
-   * Only a person can write it. The law's description always shows; guidance
-   * adds practical help where it is worth it, and the sources to look at sit beside it.
+   * A person writes it. The law's description always shows; guidance adds
+   * practical help where it is worth it, and the sources to look at sit beside it.
+   * `prefill` names a stable fact, such as the entity's LEI from the profile,
+   * that fills it when known; unknown, the field is a person's to write as before.
    */
   z.strictObject({
     kind: z.literal('person'),
+    prefill: source.optional(),
     guidance: z.string().min(1).max(500).optional(),
     look_at: z.array(source).max(10),
   }),
@@ -121,20 +129,22 @@ function fillProblems(field: TemplateField, reports: ReadonlySet<string>): strin
       .filter((code) => !codes.has(code))
       .map((code) => `Field ${field.id} maps to "${code}", which is not one of its choices.`);
   const { fill } = field;
+  const fits = (path: DraftSourcePath) => {
+    const type = DRAFT_SOURCES[path].type;
+    return FILLS[field.type].includes(type)
+      ? []
+      : [`Field ${field.id} is a ${field.type} field and cannot be filled from ${path} (${type}).`];
+  };
   switch (fill.kind) {
     case 'source': {
-      const type = DRAFT_SOURCES[fill.source].type;
       if (fill.format !== undefined) {
-        const fits = fill.format === 'dd_hh_mm' ? field.type === 'text' : field.type === 'number';
-        return type === 'number' && fits
+        const type = DRAFT_SOURCES[fill.source].type;
+        const shaped = fill.format === 'dd_hh_mm' ? field.type === 'text' : field.type === 'number';
+        return type === 'number' && shaped
           ? []
           : [`Field ${field.id} cannot format ${fill.source} as ${fill.format}.`];
       }
-      return FILLS[field.type].includes(type)
-        ? []
-        : [
-            `Field ${field.id} is a ${field.type} field and cannot be filled from ${fill.source} (${type}).`,
-          ];
+      return fits(fill.source);
     }
     case 'by_report':
       return Object.entries(fill.values).flatMap(([report, v]) => [
@@ -151,7 +161,7 @@ function fillProblems(field: TemplateField, reports: ReadonlySet<string>): strin
         ? unknownCodes(Object.values(fill.map))
         : [`Field ${field.id} maps to choices but is not a choice field.`];
     case 'person':
-      return [];
+      return fill.prefill === undefined ? [] : fits(fill.prefill);
   }
 }
 

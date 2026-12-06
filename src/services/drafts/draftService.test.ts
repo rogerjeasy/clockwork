@@ -412,6 +412,73 @@ describe('DraftService source details (review of F5.1)', () => {
     expect(view.selected?.fields.find((f) => f.id === '1.13')?.value).toBe('Northwind Group plc');
   });
 
+  const primary = { name: 'Aoife Byrne', email: 'aoife@example.com', phone: '+353 1 555 0100' };
+  const secondary = {
+    name: 'Security operations',
+    email: 'soc@example.com',
+    phone: '+353 1 555 0199',
+  };
+  const detailed = (details: Partial<EntityProfile['entities'][number]>): EntityProfile => ({
+    ...DEMO_PROFILE,
+    entities: DEMO_PROFILE.entities.map((e) => {
+      const copy = { ...e };
+      delete copy.lei;
+      delete copy.reportingCurrency;
+      delete copy.contacts;
+      if (e.id === 'northwind-holdings') return { ...copy, lei: 'HWUPKR0MPOU8FGXBT394' };
+      return e.id === 'northwind-payments' ? { ...copy, ...details } : copy;
+    }),
+  });
+
+  it('fills DORA’s entity facts from the profile: LEI, parent LEI, currency and contacts', async () => {
+    const profile = detailed({
+      lei: '529900T8BM49AURSDO55',
+      reportingCurrency: 'EUR',
+      contacts: { primary, secondary },
+    });
+    const { service } = await setup(COMPLIANCE, { profile });
+    const fields = (await service.get('INC-412', 'acc-tomasz', DORA)).selected?.fields ?? [];
+    const value = (id: string) => fields.find((f) => f.id === id)?.value;
+    expect(fields.find((f) => f.id === '1.3')).toMatchObject({
+      value: '529900T8BM49AURSDO55',
+      origin: 'filled',
+      sources: [{ path: 'entity.lei', label: 'Entity LEI', supplyAt: 'profile' }],
+    });
+    expect(['1.7', '1.8', '1.9', '1.10', '1.11', '1.12'].map(value)).toEqual([
+      'Aoife Byrne',
+      'aoife@example.com',
+      '+353 1 555 0100',
+      'Security operations',
+      'soc@example.com',
+      '+353 1 555 0199',
+    ]);
+    expect(value('1.14')).toBe('HWUPKR0MPOU8FGXBT394');
+    expect(value('1.15')).toBe('EUR');
+    // A different affected entity's LEI is never the reporting entity's own.
+    expect(fields.find((f) => f.id === '1.6')).toMatchObject({ value: null, origin: 'person' });
+  });
+
+  it('leaves the entity facts to be written while the profile lacks them', async () => {
+    const { service } = await setup(COMPLIANCE, { profile: detailed({}) });
+    const fields = (await service.get('INC-412', 'acc-tomasz', DORA)).selected?.fields ?? [];
+    for (const id of ['1.3', '1.7', '1.8', '1.9', '1.10', '1.11', '1.12', '1.15']) {
+      expect(fields.find((f) => f.id === id)).toMatchObject({
+        value: null,
+        origin: 'person',
+        missing: [],
+      });
+    }
+  });
+
+  it('writes the primary contact on one line for a form with one contact field (GDPR)', async () => {
+    const { service } = await setup(COMPLIANCE, { profile: detailed({ contacts: { primary } }) });
+    const view = await service.get('INC-412', 'acc-tomasz', GDPR);
+    expect(view.selected?.fields.find((f) => f.id === 'contact_point')).toMatchObject({
+      value: 'Aoife Byrne, aoife@example.com, +353 1 555 0100',
+      origin: 'filled',
+    });
+  });
+
   it('leaves DORA 4.13 to a person, with the amount Clockwork knows in EUR beside it', async () => {
     const { service } = await setup();
     const view = await service.get('INC-412', 'acc-tomasz', 'northwind-payments:eu-dora:final');

@@ -182,7 +182,7 @@
       "citation": "portal",
       "type": "long_text",
       "contact": true,
-      "fill": { "kind": "person", "look_at": [] }
+      "fill": { "kind": "person", "look_at": ["entity.contact.primary"] }
     },
     {
       "id": "business_associate",
