@@ -1,4 +1,5 @@
 import type {
+  AwarenessView,
   Board,
   ClassifyView,
   DraftsView,
@@ -20,6 +21,7 @@ import {
   PageShell,
 } from '@clockwork/ui-shared';
 import {
+  awarenessFor,
   boardClock,
   BOARDS,
   CLASSIFY,
@@ -52,8 +54,13 @@ const panel = (board: Board, platform: FakePlatformOptions = {}): ScenarioSetup 
   render: () => <PanelApp />,
   platform: {
     now: boardClock(board),
-    handlers: { 'v1.clocks.getBoard': () => ({ ok: true, data: board }) },
     ...platform,
+    // Every panel reads its awareness (F13); a scenario may override it.
+    handlers: {
+      'v1.clocks.getBoard': () => ({ ok: true, data: board }),
+      'v1.awareness.get': () => ({ ok: true, data: awarenessFor(board, 'consistent') }),
+      ...platform.handlers,
+    },
   },
 });
 
@@ -264,6 +271,7 @@ const evidenceTab = (
       'v1.clocks.getBoard': () => ({ ok: true, data: BOARDS.submitted }),
       'v1.evidence.get': () => ({ ok: true, data: view }),
       'v1.evidence.verify': () => ({ ok: true, data: check }),
+      'v1.evidence.replay': () => ({ ok: true, data: EVIDENCE.replay }),
       // A ZIP the browser really downloads: the empty archive's end record.
       'v1.evidence.exportPack': () => ({
         ok: true,
@@ -283,7 +291,12 @@ const evidenceTab = (
 const dialog = (
   board: Board,
   request: PanelDialog,
-  views: { impact?: ImpactView; classify?: ClassifyView; drafts?: DraftsView } = {},
+  views: {
+    impact?: ImpactView;
+    classify?: ClassifyView;
+    drafts?: DraftsView;
+    awareness?: AwarenessView;
+  } = {},
   handlers: FakePlatformOptions['handlers'] = {},
 ): ScenarioSetup => ({
   render: () => <PanelApp />,
@@ -298,6 +311,9 @@ const DORA_INITIAL = 'northwind-payments:eu-dora:initial';
 
 const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-fresh': panel(BOARDS.fresh),
+  'panel-awareness': panel(BOARDS.fresh, {
+    handlers: { 'v1.awareness.get': ok(awarenessFor(BOARDS.fresh)) },
+  }),
   'panel-decided': panel(BOARDS.decided),
   'panel-overdue': panel(BOARDS.overdue),
   'panel-sec': panel(BOARDS.sec, { context: { timezone: 'America/New_York' } }),
@@ -346,6 +362,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'drafts-list': draftsTab(null),
   'drafts-fresh': draftsTab(DRAFTS.fresh),
   'drafts-saved': draftsTab(DRAFTS.saved),
+  'drafts-proposed': draftsTab(DRAFTS.proposed),
   'drafts-ready': draftsTab(DRAFTS.ready, BOARDS.decided),
   'drafts-exported': draftsTab(DRAFTS.ready, BOARDS.decided),
   'drafts-reviewable': draftsTab(DRAFTS.reviewable, BOARDS.decided),
@@ -379,6 +396,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'evidence-verified': evidenceTab(EVIDENCE.full),
   'evidence-broken': evidenceTab(EVIDENCE.full, EVIDENCE.broken),
   'evidence-pack': evidenceTab(EVIDENCE.full),
+  'evidence-replay': evidenceTab(EVIDENCE.full),
   'evidence-demo': evidenceTab({
     ...EVIDENCE.full,
     demo: { requestedBy: 'acc-ana', at: EVIDENCE.full.generatedAt },
@@ -610,6 +628,11 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     kind: 'submit',
     obligationKey: 'northwind-payments:eu-dora:initial',
   }),
+  'dialog-awareness': dialog(
+    BOARDS.fresh,
+    { kind: 'awareness' },
+    { awareness: awarenessFor(BOARDS.fresh) },
+  ),
   'dialog-extend': dialog(BOARDS.sec, {
     kind: 'extend',
     obligationKey: 'northwind-holdings:us-sec-8k:item_1_05',

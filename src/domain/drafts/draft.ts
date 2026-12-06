@@ -30,6 +30,8 @@ export interface DraftVersion {
   readonly contentHash: string;
   readonly savedBy: string;
   readonly savedAt: string;
+  /** Proposals (F5.3) a person took into this version; absent when none. */
+  readonly accepted?: readonly string[] | undefined;
 }
 
 /** A saved version taken out of Clockwork as a file, stored as a `draft.exported` evidence event (F5.2 E2). */

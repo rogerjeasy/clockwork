@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { canonicalJson, GENESIS_HASH, nextEvent, verifyChain } from './chain';
 import type { RecordChange } from './changes';
-import { decisionsFile, evidenceLog, packManifest, VERIFY_TEXT } from './pack';
+import { decisionsFile, evidenceLog, packManifest, timelineFile, VERIFY_TEXT } from './pack';
 import type { StoredEvent } from './timeline';
 
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
@@ -108,6 +108,33 @@ describe('packManifest', () => {
       generatedBy: 'acc-t',
       chain: { status: 'valid', events: 2, headHash: 'a'.repeat(64) },
       files: [{ path: 'evidence-log.json', bytes: 5, sha256: sha256Bytes(bytes) }],
+    });
+  });
+});
+
+describe('timelineFile (F7.4)', () => {
+  it('names who acted, and Clockwork itself for an event no person recorded', () => {
+    const entry = {
+      seq: 1,
+      at: '2026-11-14T01:12:00.000Z',
+      type: 'escalation.fired',
+      category: 'clock' as const,
+      actor: null,
+      title: 'Owner chased',
+      details: [],
+      hash: 'a'.repeat(64),
+      prevHash: '0'.repeat(64),
+    };
+    const file = timelineFile('INC-412', [entry, { ...entry, seq: 2, actor: 'acc-t' }], (id) =>
+      id === 'system' ? 'Clockwork' : 'Tomasz Nowak',
+    );
+    expect(file).toEqual({
+      format: 'clockwork.timeline.v1',
+      issueKey: 'INC-412',
+      entries: [
+        { seq: 1, at: entry.at, title: 'Owner chased', by: 'Clockwork', hash: entry.hash },
+        { seq: 2, at: entry.at, title: 'Owner chased', by: 'Tomasz Nowak', hash: entry.hash },
+      ],
     });
   });
 });

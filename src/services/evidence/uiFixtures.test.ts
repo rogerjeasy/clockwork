@@ -310,6 +310,7 @@ async function generate() {
     ).get('INC-412', 'acc-tomasz'),
     empty: await (await service(COMPLIANCE, { story: [] })).get('INC-412', 'acc-tomasz'),
     verified: await full.verify('INC-412', 'acc-tomasz'),
+    replay: await full.replay('INC-412', 'acc-tomasz'),
     broken: await (await service(COMPLIANCE, { tampered: true })).verify('INC-412', 'acc-tomasz'),
   };
 }

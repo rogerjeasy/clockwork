@@ -6,6 +6,7 @@ import type {
   DraftApproval,
 } from '../domain/drafts/approvals';
 import type { DraftVersion } from '../domain/drafts/draft';
+import type { ProposalDismissal, TextProposal } from '../domain/drafts/proposals';
 import type { AffectedServicesRecord } from '../domain/impact/resolve';
 import type { RecordChange } from '../domain/evidence/changes';
 import type { IncidentRecords } from '../domain/obligations/records';
@@ -35,6 +36,10 @@ export interface LoadedIncident {
   readonly withdrawals: readonly ApprovalWithdrawal[];
   /** Requests for approval, oldest first (F6.2 R2). */
   readonly requests: readonly ApprovalRequestRecord[];
+  /** Words agents proposed for narrative fields, oldest first (F5.3). */
+  readonly proposals: readonly TextProposal[];
+  /** Proposals people turned down (F5.3). */
+  readonly dismissals: readonly ProposalDismissal[];
   /** Null for an incident with no events yet. */
   readonly head: ChainHead | null;
   /** True for an incident the demo seed made (F12): every file from it says it is demo data. */

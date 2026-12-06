@@ -33,3 +33,4 @@ export * from './v1/drills';
 export * from './v1/portfolio';
 export * from './v1/agent';
 export * from './v1/agentAnswers';
+export * from './v1/awareness';

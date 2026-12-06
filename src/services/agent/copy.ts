@@ -31,6 +31,8 @@ export const AGENT_COPY = {
     decide: (regime: string, entities: string) =>
       `Confirm or reject the ${regime} classification${entities ? ` for ${entities}` : ''}`,
     draft: (title: string) => `Draft and save the ${title}`,
+    reviewProposal: (field: string, title: string) =>
+      `Read the proposed words for "${field}" in the ${title}, then accept or dismiss them`,
     approve: (title: string, roles: readonly string[]) =>
       `Get the ${title} approved by the ${roles.join(' and the ')}`,
     file: (title: string, counterpart: string, due: string | null) =>
@@ -81,6 +83,10 @@ export const AGENT_COPY = {
       'Nothing filed names a saved version of this notice or the one it follows, so there is nothing to compare with yet.',
     notSaved: 'Nothing is saved yet: this is the notice as Clockwork fills it from the facts now.',
     nothingSaved: 'This answer saved nothing and changed nothing in Clockwork.',
+    proposalOnly:
+      'This recorded a proposal only: the notice, its deadlines and every clock are unchanged until a person accepts the words in the Drafts tab.',
+    timeBeforeAwareness:
+      'The words state a time before the awareness the clocks count from. Check it with the team: if it is right, awareness may need reviewing in the Clocks tab.',
     truncatedValue: '…',
   },
   gaps: {

@@ -6,6 +6,7 @@ import { obligationEffects } from '../../domain/profile/changes';
 import type { IncidentStorePort, LoadedIncident } from '../../ports/incidentStore';
 import type { IncidentSearchPort, TrackedIncident } from '../../ports/jira';
 import { trackedIncidents } from '../incident/trackedIncidents';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 // What a profile edit does to the incidents the editor can open (F1.1 P7):
 // each is evaluated with the profile before and after, with the same pure
@@ -57,7 +58,10 @@ function incidentEffects(
     evaluate({
       profile,
       regimes: deps.regimes,
-      incident: { awarenessAt: incident.createdAt, ...loaded.records },
+      incident: {
+        awarenessAt: effectiveAwareness(incident.createdAt, loaded.records),
+        ...loaded.records,
+      },
       now,
     }).obligations;
   const before = run(profiles.before);

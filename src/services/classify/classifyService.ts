@@ -16,6 +16,7 @@ import { appendOnce, withoutKey } from '../incident/appendOnce';
 import { createIncidentReader, type IncidentSnapshot } from '../incident/incidentReader';
 import { toClassifyView } from './classifyView';
 import { validateFact } from './factRules';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface ClassifyServiceDeps {
   readonly jira: JiraPort;
@@ -77,7 +78,10 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
       evaluateInput: snapshot.profile && {
         profile: snapshot.profile,
         regimes: deps.regimes,
-        incident: { awarenessAt: snapshot.issue.createdAt, ...snapshot.records },
+        incident: {
+          awarenessAt: effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
+          ...snapshot.records,
+        },
         now: snapshot.now,
       },
       people,
@@ -135,7 +139,12 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
       const classification = classificationOf(snapshot);
       return {
         factsHash: classification.factsHash,
-        record: decisionBasis(classification, snapshot.issue.createdAt, regimeId, entityIds),
+        record: decisionBasis(
+          classification,
+          effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
+          regimeId,
+          entityIds,
+        ),
       };
     },
   };

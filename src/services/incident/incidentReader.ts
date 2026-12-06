@@ -8,6 +8,7 @@ import type {
   DraftApproval,
 } from '../../domain/drafts/approvals';
 import type { DraftVersion } from '../../domain/drafts/draft';
+import type { ProposalDismissal, TextProposal } from '../../domain/drafts/proposals';
 import { incidentNow } from '../../domain/drill/drill';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import {
@@ -21,6 +22,7 @@ import type { ChainHead, IncidentRecords, IncidentStorePort } from '../../ports/
 import type { JiraIssue, JiraPort } from '../../ports/jira';
 import type { OrganizationsPort } from '../../ports/organizations';
 import type { ProfileStorePort } from '../../ports/profileStore';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface IncidentReaderDeps {
   readonly jira: JiraPort;
@@ -47,6 +49,8 @@ export interface IncidentSnapshot {
   readonly approvals: readonly DraftApproval[];
   readonly withdrawals: readonly ApprovalWithdrawal[];
   readonly requests: readonly ApprovalRequestRecord[];
+  readonly proposals: readonly TextProposal[];
+  readonly dismissals: readonly ProposalDismissal[];
   readonly access: ProjectAccess;
   readonly stored: StoredCatalogue | null;
   readonly organizations: OrganizationsOnIncident;
@@ -93,6 +97,8 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
         approvals: loaded.approvals,
         withdrawals: loaded.withdrawals,
         requests: loaded.requests,
+        proposals: loaded.proposals,
+        dismissals: loaded.dismissals,
         access,
         stored,
         organizations,
@@ -108,7 +114,7 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
         profile: snapshot.profile,
         regimes: deps.regimes,
         impact: this.impactOf(snapshot),
-        awarenessAt: snapshot.issue.createdAt,
+        awarenessAt: effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
         // Jira's resolution time is real: a drill reads it on its own timeline.
         resolvedAt: resolvedOn(snapshot),
         now: snapshot.now,
@@ -124,7 +130,7 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
           catalogue: snapshot.stored?.catalogue ?? EMPTY_CATALOGUE,
           profile: snapshot.profile,
           regimes: deps.regimes,
-          awarenessAt: snapshot.issue.createdAt,
+          awarenessAt: effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
           affected: snapshot.affected,
           organizations: snapshot.organizations,
         })

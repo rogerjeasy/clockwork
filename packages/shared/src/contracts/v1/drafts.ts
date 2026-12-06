@@ -28,6 +28,23 @@ const sourceSchema = z.object({
   supplyAt: z.enum(['incident', 'profile', 'impact', 'classify', 'decision', 'submission']),
 });
 
+/** Words an agent proposed for a narrative field (F5.3): a proposal, never a value. */
+export const proposalViewSchema = z.object({
+  id,
+  text: z.string().min(1).max(8_000),
+  /** What the agent says it wrote from. */
+  basis: z.string().max(1000).nullable(),
+  via: z.enum(['agent']),
+  /** Who ran the agent. */
+  by: id,
+  at: utcInstantSchema,
+  /** Times the words state, and whether each is before the awareness the clocks count from. */
+  times: z
+    .array(z.object({ at: utcInstantSchema, quote: text, beforeAwareness: z.boolean() }))
+    .max(50),
+});
+export type ProposalView = z.infer<typeof proposalViewSchema>;
+
 export const draftFieldSchema = z.object({
   id,
   label: text,
@@ -51,6 +68,10 @@ export const draftFieldSchema = z.object({
   findings: z.array(
     z.object({ kind: z.enum(['card', 'iban', 'email', 'phone']), start: z.int(), end: z.int() }),
   ),
+  /** Whether an agent may propose this field's words (F5.3). Added after v1 shipped. */
+  proposable: z.boolean().optional(),
+  /** Words an agent proposed, waiting for a person to accept or dismiss (F5.3). Added after v1 shipped. */
+  proposal: proposalViewSchema.optional(),
 });
 export type DraftFieldView = z.infer<typeof draftFieldSchema>;
 
@@ -191,6 +212,21 @@ export const saveDraft = defineContract({
     refill: z.boolean(),
     /** Text fields whose flagged details (F5 D7) are replaced by a note of what was removed. */
     mask: z.array(z.string().min(1).max(64)).max(200).optional(),
+    /** Proposals (F5.3) whose words this save takes in, each into its own field. */
+    accepted: z.array(id).max(20).optional(),
+    idempotencyKey: idempotencyKeySchema,
+  }),
+  output: draftsViewSchema,
+});
+
+/** Turns a proposal down (F5.3), as evidence; the notice does not change. */
+export const dismissProposal = defineContract({
+  version: 'v1',
+  area: 'drafts',
+  action: 'dismissProposal',
+  input: z.strictObject({
+    obligationKey: id,
+    proposalId: id,
     idempotencyKey: idempotencyKeySchema,
   }),
   output: draftsViewSchema,

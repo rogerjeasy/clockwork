@@ -12,6 +12,7 @@ import type { IncidentSearchPort, JiraPort, JiraUser, TrackedIncident } from '..
 import type { ProfileStorePort } from '../../ports/profileStore';
 import { decisionOf } from '../clocks/boardMapper';
 import { trackedIncidents } from '../incident/trackedIncidents';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface WallDeps {
   /** Acts as the user: Jira returns only the incidents the caller may open (F4.4 D4). */
@@ -74,7 +75,7 @@ export function createWallService(deps: WallDeps): WallService {
       profile,
       regimes: deps.regimes,
       incident: {
-        awarenessAt: incident.createdAt,
+        awarenessAt: effectiveAwareness(incident.createdAt, loaded.records),
         ...loaded.records,
       },
       // A drill runs on its own virtual timeline (ADR-39).
@@ -84,7 +85,7 @@ export function createWallService(deps: WallDeps): WallService {
       issueKey: incident.key,
       summary: incident.summary,
       project: { key: incident.projectKey, name: incident.projectName },
-      awarenessAt: incident.createdAt,
+      awarenessAt: effectiveAwareness(incident.createdAt, loaded.records),
       decisions: decisionsOf(loaded),
       obligations: evaluation.obligations
         // Finished obligations stay on the incident's own board; the wall shows what is still owed.

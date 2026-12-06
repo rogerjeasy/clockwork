@@ -35,6 +35,10 @@ export const DRAFTS_COPY = {
       n === 1
         ? '1 field contains details that should not leave the incident unreviewed'
         : `${String(n)} fields contain details that should not leave the incident unreviewed`,
+    proposed: (n: number) =>
+      n === 1
+        ? '1 field has proposed words waiting for you to accept or dismiss'
+        : `${String(n)} fields have proposed words waiting for you to accept or dismiss`,
     changed: (n: number) =>
       n === 1
         ? '1 filled value has changed since this version'
@@ -140,6 +144,23 @@ export const DRAFTS_COPY = {
     nothing:
       'There is nothing for you to approve here now: the notice changed since this opened. Close it and check the Drafts tab.',
     close: 'Close',
+  },
+  /** F5.3: words an agent proposed, waiting beside their field. */
+  proposal: {
+    heading: 'Proposal: proposed words',
+    label: (field: string) => `Proposal for ${field}`,
+    by: (person: string, at: string) => `From an AI agent run by ${person}, ${at}`,
+    basis: (basis: string) => `Written from: ${basis}`,
+    beforeAwareness: (quote: string, at: string) =>
+      `States "${quote}" (${at}), before the awareness the clocks count from. Check it with the team; if it is right, review awareness in the Clocks tab.`,
+    notYet: 'Not in the notice until you accept it. Accepting saves a new version.',
+    acceptShort: 'Accept',
+    accept: (field: string) => `Accept the proposed words for ${field}`,
+    dismissShort: 'Dismiss',
+    dismiss: (field: string) => `Dismiss the proposed words for ${field}`,
+    accepted: (n: number) => `Proposed words accepted in version ${String(n)}`,
+    dismissed: 'Proposal dismissed',
+    someone: 'someone whose name Jira did not give',
   },
   field: {
     requirement: NOTICE_COPY.requirement,

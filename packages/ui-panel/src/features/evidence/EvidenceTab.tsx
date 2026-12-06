@@ -15,6 +15,7 @@ import { ChainCheck } from './ChainCheck';
 import { EvidenceEntry } from './EvidenceEntry';
 import { PackExport } from './PackExport';
 import { RecordStatus } from './RecordStatus';
+import { Replay } from './Replay';
 
 const C = EVIDENCE_TAB_COPY;
 const styles = cssMap({
@@ -61,6 +62,7 @@ export default function EvidenceTab(props: EvidenceTabProps) {
               {view.can.exportPack && <PackExport />}
               {view.record && <RecordStatus record={view.record} />}
               <ChainCheck />
+              <Replay />
               <Box>
                 {view.omitted > 0 && (
                   <Text as="p" size="small" color="color.text.subtle">

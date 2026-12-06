@@ -6,6 +6,7 @@ import { isEntityScoped, type FactValue } from '../../domain/classify/facts';
 import type { EvaluateInput } from '../../domain/evaluate';
 import type { JiraUser } from '../../ports/jira';
 import type { IncidentSnapshot } from '../incident/incidentReader';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 const KINDS: readonly DecisionKind[] = ['classification', 'materiality', 'data_risk'];
 
@@ -49,7 +50,7 @@ export function toClassifyView(args: {
   return {
     issueKey: snapshot.issue.key,
     generatedAt: snapshot.now,
-    awarenessAt: snapshot.issue.createdAt,
+    awarenessAt: effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
     factsHash: classification.factsHash,
     entities: (snapshot.profile?.entities ?? [])
       .filter((entity) => entityIds.has(entity.id))

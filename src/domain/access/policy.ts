@@ -21,7 +21,9 @@ export type Capability =
   | 'evidence.view'
   | 'evidence.export'
   | 'drill.run'
-  | 'portfolio.view';
+  | 'portfolio.view'
+  | 'awareness.record'
+  | 'awareness.correct';
 
 /** What the access check knows about a caller on one project. */
 export interface AccessFacts {
@@ -76,6 +78,9 @@ const EVIDENCE_READERS: readonly Role[] = ['compliance', 'legal', 'dpo', 'execut
 // to those who own compliance, answer to the board or audit it.
 const PORTFOLIO_READERS: readonly Role[] = ['compliance', 'executive', 'auditor'];
 
+// Awareness anchors most statutory clocks: the Compliance Owner keeps it (F13).
+const AWARENESS_KEEPERS: readonly Role[] = ['compliance'];
+
 const holdsAny = (facts: AccessFacts, roles: readonly Role[]) =>
   facts.roles.some((role) => roles.includes(role));
 
@@ -128,6 +133,14 @@ export function allows(capability: Capability, facts: AccessFacts, kind?: Decisi
       // Site-wide like the demo profile, but compliance work: a Compliance Owner
       // may edit it too, when the facts are site roles, granted through a group (P2).
       return facts.jiraAdmin || facts.roles.includes('compliance');
+    case 'awareness.record':
+      // Before the first decision, awareness is a fact a responder may record
+      // (PRODUCT principle 2); the service asks for `awareness.correct` after it.
+      return facts.canEditIssues || holdsAny(facts, AWARENESS_KEEPERS);
+    case 'awareness.correct':
+      // Once a decision rests on it, or when it would move later than the
+      // ticket, awareness is the Compliance Owner's to change (F13, ADR-44).
+      return holdsAny(facts, AWARENESS_KEEPERS);
     case 'evidence.view':
     case 'evidence.export':
       return holdsAny(facts, EVIDENCE_READERS);

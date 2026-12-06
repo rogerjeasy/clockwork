@@ -5,6 +5,7 @@ import { nextEvent, type EvidenceEvent } from '../domain/evidence/chain';
 import { firedEscalations } from '../domain/escalation/escalations';
 import { enteredFactsOf } from '../domain/classify/entered';
 import { approvalsOf, requestsOf, withdrawalsOf } from '../domain/drafts/approvals';
+import { proposalsOf } from '../domain/drafts/proposals';
 import { draftsOf } from '../domain/drafts/stored';
 import { affectedServicesOf } from '../domain/impact/affected';
 import { foldChanges, type RecordChange } from '../domain/evidence/changes';
@@ -48,6 +49,7 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
       approvals: approvalsOf(changes),
       withdrawals: withdrawalsOf(changes),
       requests: requestsOf(changes),
+      ...proposalsOf(changes),
       head:
         changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
       demo: changes.some((change) => change.kind === 'demo_marked'),

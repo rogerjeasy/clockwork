@@ -24,6 +24,7 @@ import {
   submissionChange,
 } from './rules';
 import { pauseChange, resumeChange } from './pauseRules';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface ClockServiceDeps {
   readonly jira: JiraPort;
@@ -103,7 +104,10 @@ export function createClockService(deps: ClockServiceDeps): ClockService {
       ? evaluate({
           profile,
           regimes: deps.regimes,
-          incident: { awarenessAt: issue.createdAt, ...loaded.records },
+          incident: {
+            awarenessAt: effectiveAwareness(issue.createdAt, loaded.records),
+            ...loaded.records,
+          },
           now,
         })
       : { obligations: [], upcoming: [] };

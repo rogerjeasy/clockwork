@@ -1,5 +1,7 @@
 import { uiContracts } from './registry';
 import {
+  agentAwarenessCheck,
+  agentProposeText,
   agentClassificationStatus,
   agentDraftNotification,
   agentEvidencePack,
@@ -21,6 +23,8 @@ const agentContracts = {
   [agentWhatChanged.key]: agentWhatChanged,
   [agentDraftNotification.key]: agentDraftNotification,
   [agentEvidencePack.key]: agentEvidencePack,
+  [agentAwarenessCheck.key]: agentAwarenessCheck,
+  [agentProposeText.key]: agentProposeText,
 } as const;
 
 /** Every callable, keyed by its versioned name. The backend and the contract tests import this map. */

@@ -1,7 +1,7 @@
 import { GENESIS_HASH } from './chain';
 import type { RecordChange } from './changes';
 import type { ChainStatus } from './report';
-import type { StoredEvent } from './timeline';
+import type { StoredEvent, TimelineEntry } from './timeline';
 
 // The machine-readable half of the evidence pack (F7 P2): the log exactly as
 // hashed, the decision records, and a manifest of every file's digest, so an
@@ -9,6 +9,8 @@ import type { StoredEvent } from './timeline';
 
 /** How to recompute the chain by hand; shipped in the pack as VERIFY.txt. */
 export const VERIFY_TEXT = `How to verify this evidence pack
+
+The quickest way: open verify.html in any browser and choose this folder. It runs the checks below on your own computer, sends nothing anywhere, and then lets you step through the timeline and the clocks as they stood after each event. To check by hand instead:
 
 1. Each file listed in manifest.json has the SHA-256 digest shown there. Recompute it with any SHA-256 tool (for example "shasum -a 256 <file>") and compare.
 
@@ -94,6 +96,25 @@ export function packManifest(input: ManifestInput, sha256: (bytes: Uint8Array) =
       path: file.path,
       bytes: file.bytes.byteLength,
       sha256: sha256(file.bytes),
+    })),
+  };
+}
+
+/** The record as a reader follows it: each event in words, who acted, and its hash. */
+export function timelineFile(
+  issueKey: string,
+  entries: readonly TimelineEntry[],
+  nameOf: (accountId: string) => string,
+) {
+  return {
+    format: 'clockwork.timeline.v1',
+    issueKey,
+    entries: entries.map((entry) => ({
+      seq: entry.seq,
+      at: entry.at,
+      title: entry.title,
+      by: nameOf(entry.actor ?? 'system'),
+      hash: entry.hash,
     })),
   };
 }

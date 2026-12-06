@@ -195,6 +195,43 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.records.manualObligations).toEqual([manual.manual]);
   });
 
+  it('reads back an awareness statement, the anchor every clock then counts from (F13)', async () => {
+    const statement = {
+      kind: 'awareness',
+      statement: {
+        id: 'aw-1',
+        outcome: 'corrected',
+        at: '2026-11-14T00:58:00.000Z',
+        previousAt: '2026-11-14T01:12:00.000Z',
+        recordedAt: '2026-11-14T01:30:00.000Z',
+        recordedBy: 'acc-tomasz',
+        reason: 'Maya was paged before the ticket was raised.',
+        signals: [
+          {
+            id: 'comment:20031:0',
+            kind: 'stated.time',
+            source: 'comment',
+            at: '2026-11-14T00:58:00.000Z',
+            link: null,
+          },
+        ],
+        seenSignalIds: ['comment:20031:0'],
+        unavailableSources: ['alert'],
+        signalsHash: 'c'.repeat(64),
+      },
+    } as const;
+    const { client } = scripted([
+      {
+        seq: '1',
+        type: 'awareness.stated',
+        payload_json: canonicalJson(statement),
+        hash: 'a'.repeat(64),
+      },
+    ]);
+    const loaded = await store(client).load('10042');
+    expect(loaded.records.awareness).toEqual(statement.statement);
+  });
+
   it('reads back a drill, its entities and its end (ADR-39)', async () => {
     const started = {
       kind: 'drill_started',
@@ -639,6 +676,7 @@ describe('SqlIncidentStore.loadReports (F11)', () => {
     'approval.request_unposted',
     'drill.started',
     'drill.ended',
+    'awareness.stated',
   ];
 
   it('reads only the events a report folds, never a saved notice’s text, in the order asked', async () => {

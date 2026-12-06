@@ -850,6 +850,665 @@
     "headHash": "b5cad205b173e355e2ae8f023648d961ad5edf0f8779fd9ff026493e796bce5b",
     "verifiedAt": "2026-11-14T06:10:00.000Z"
   },
+  "replay": {
+    "issueKey": "INC-412",
+    "steps": [
+      {
+        "seq": 1,
+        "at": "2026-11-14T01:20:00.000Z",
+        "asOf": "2026-11-14T01:20:00.000Z",
+        "title": "Affected services: auth-gateway, card-vault",
+        "category": "fact",
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "clocks": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "state": "needs_decision",
+            "dueAt": null
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "at": "2026-11-14T01:40:00.000Z",
+        "asOf": "2026-11-14T01:40:00.000Z",
+        "title": "Fact entered: Service downtime",
+        "category": "fact",
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "clocks": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "state": "needs_decision",
+            "dueAt": null
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "at": "2026-11-14T01:44:00.000Z",
+        "asOf": "2026-11-14T01:44:00.000Z",
+        "title": "DORA: Major ICT-related incident",
+        "category": "decision",
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "clocks": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "state": "running",
+            "dueAt": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "state": "needs_decision",
+            "dueAt": null
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "at": "2026-11-14T03:20:00.000Z",
+        "asOf": "2026-11-14T03:20:00.000Z",
+        "title": "Notice saved: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "category": "draft",
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "clocks": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "state": "running",
+            "dueAt": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "state": "needs_decision",
+            "dueAt": null
+          }
+        ]
+      },
+      {
+        "seq": 5,
+        "at": "2026-11-14T04:15:00.000Z",
+        "asOf": "2026-11-14T04:15:00.000Z",
+        "title": "Owner chased: DORA · Initial notification, Northwind Payments Ltd, 75 % of the time used",
+        "category": "clock",
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "clocks": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "state": "due_soon",
+            "dueAt": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "state": "needs_decision",
+            "dueAt": null
+          }
+        ]
+      },
+      {
+        "seq": 6,
+        "at": "2026-11-14T04:30:00.000Z",
+        "asOf": "2026-11-14T04:30:00.000Z",
+        "title": "Approval requested: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "category": "approval",
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "clocks": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "state": "due_soon",
+            "dueAt": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "state": "needs_decision",
+            "dueAt": null
+          }
+        ]
+      },
+      {
+        "seq": 7,
+        "at": "2026-11-14T05:00:00.000Z",
+        "asOf": "2026-11-14T05:00:00.000Z",
+        "title": "Approved as Legal Approver: DORA · Initial notification, Northwind Payments Ltd, version 2",
+        "category": "approval",
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "clocks": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "state": "due_soon",
+            "dueAt": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "state": "needs_decision",
+            "dueAt": null
+          }
+        ]
+      },
+      {
+        "seq": 8,
+        "at": "2026-11-14T05:35:00.000Z",
+        "asOf": "2026-11-14T05:35:00.000Z",
+        "title": "Notice exported: DORA · Initial notification, Northwind Payments Ltd, version 2 as PDF",
+        "category": "export",
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "clocks": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "state": "due_soon",
+            "dueAt": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "state": "needs_decision",
+            "dueAt": null
+          }
+        ]
+      },
+      {
+        "seq": 9,
+        "at": "2026-11-14T05:52:00.000Z",
+        "asOf": "2026-11-14T05:52:00.000Z",
+        "title": "Submitted: DORA · Initial notification, Northwind Payments Ltd",
+        "category": "submission",
+        "awarenessAt": "2026-11-14T01:12:00.000Z",
+        "clocks": [
+          {
+            "key": "northwind-payments:eu-dora:initial",
+            "state": "submitted",
+            "dueAt": "2026-11-14T05:44:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:intermediate",
+            "state": "running",
+            "dueAt": "2026-11-17T05:40:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-dora:final",
+            "state": "not_started",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-payments:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-nis2:early_warning",
+            "state": "needs_decision",
+            "dueAt": "2026-11-15T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:notification",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-nis2:final",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:supervisory_authority",
+            "state": "needs_decision",
+            "dueAt": "2026-11-17T01:12:00.000Z"
+          },
+          {
+            "key": "northwind-digital:eu-gdpr:data_subjects",
+            "state": "needs_decision",
+            "dueAt": null
+          },
+          {
+            "key": "northwind-holdings:us-sec-8k:item_1_05",
+            "state": "needs_decision",
+            "dueAt": null
+          }
+        ]
+      }
+    ],
+    "obligations": [
+      {
+        "key": "northwind-payments:eu-dora:initial",
+        "title": "DORA · Initial notification",
+        "entity": "Northwind Payments Ltd",
+        "counterpart": "Central Bank of Ireland"
+      },
+      {
+        "key": "northwind-payments:eu-dora:intermediate",
+        "title": "DORA · Intermediate report",
+        "entity": "Northwind Payments Ltd",
+        "counterpart": "Central Bank of Ireland"
+      },
+      {
+        "key": "northwind-payments:eu-dora:final",
+        "title": "DORA · Final report",
+        "entity": "Northwind Payments Ltd",
+        "counterpart": "Central Bank of Ireland"
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "entity": "Northwind Payments Ltd",
+        "counterpart": "Data Protection Commission"
+      },
+      {
+        "key": "northwind-payments:eu-gdpr:data_subjects",
+        "title": "GDPR · Communication to data subjects",
+        "entity": "Northwind Payments Ltd",
+        "counterpart": "Affected data subjects"
+      },
+      {
+        "key": "northwind-digital:eu-nis2:early_warning",
+        "title": "NIS2 · Early warning",
+        "entity": "Northwind Digital Services Ltd",
+        "counterpart": "National Cyber Security Centre"
+      },
+      {
+        "key": "northwind-digital:eu-nis2:notification",
+        "title": "NIS2 · Incident notification",
+        "entity": "Northwind Digital Services Ltd",
+        "counterpart": "National Cyber Security Centre"
+      },
+      {
+        "key": "northwind-digital:eu-nis2:final",
+        "title": "NIS2 · Final report",
+        "entity": "Northwind Digital Services Ltd",
+        "counterpart": "National Cyber Security Centre"
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:supervisory_authority",
+        "title": "GDPR · Supervisory authority notification",
+        "entity": "Northwind Digital Services Ltd",
+        "counterpart": "Data Protection Commission"
+      },
+      {
+        "key": "northwind-digital:eu-gdpr:data_subjects",
+        "title": "GDPR · Communication to data subjects",
+        "entity": "Northwind Digital Services Ltd",
+        "counterpart": "Affected data subjects"
+      },
+      {
+        "key": "northwind-holdings:us-sec-8k:item_1_05",
+        "title": "SEC · Form 8-K Item 1.05",
+        "entity": "Northwind Holdings Inc.",
+        "counterpart": "U.S. Securities and Exchange Commission"
+      }
+    ],
+    "omitted": 0
+  },
   "broken": {
     "status": "broken",
     "events": 9,

@@ -1,5 +1,7 @@
 import { CLOCKWORK_LABELS, DEMO_PROPERTY, type DemoIncidentRole } from '@clockwork/shared';
+import { toEpochMs } from '@clockwork/shared/time';
 import { decisionBasis } from '../../domain/classify/basis';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 import { canonicalJson } from '../../domain/evidence/chain';
 import type { DemoMark, RecordChange } from '../../domain/evidence/changes';
 import { demoMarkOf } from '../../domain/evidence/demo';
@@ -11,7 +13,9 @@ import {
   type SeedJob,
 } from '../../domain/seed/job';
 import type { DemoStamp } from '../../ports/demoIssues';
-import { storyIncident, type StoryIncident } from '../../domain/seed/story';
+import { storyDescription, storyIncident, type StoryIncident } from '../../domain/seed/story';
+import { signalsHash } from '../../domain/awareness/assess';
+import { statedTimes } from '../../domain/awareness/statedTime';
 import { AppError, UpstreamUnavailable, ValidationError } from '../../platform/errors';
 import { allObligations } from '../evidence/record';
 import type { IncidentSnapshot } from '../incident/incidentReader';
@@ -26,7 +30,6 @@ import { projectOf, StepRefused, type SeedDeps, type SeedProgress, type StepRun 
 const BUSY = 'Several changes reached a demo incident at once. Try again.';
 // Far more changes than any demo incident needs: a guard against a story that never settles.
 const MAX_CHANGES = 60;
-const PARAGRAPH = '\n\n';
 // The story every demo mark and stamp names.
 const DEMO_STORY_ID = 'northwind' as const;
 
@@ -65,7 +68,8 @@ async function create(
       projectKey: project.key,
       issueTypeId: project.issueTypeId,
       summary: story.summary,
-      description: story.description.join(PARAGRAPH),
+      // The note's times are read from the clock now; Jira stamps the issue moments later.
+      description: storyDescription(story, deps.now()),
       labels: [CLOCKWORK_LABELS.demo],
       properties: [{ key: DEMO_PROPERTY, value: stamp }],
     })
@@ -154,6 +158,47 @@ function opening(deps: SeedDeps, job: SeedJob, story: StoryIncident, actor: stri
   };
 }
 
+/**
+ * Records awareness corrected to the responder's page before the first
+ * decision (F13), as a Compliance Owner would after reviewing the signs.
+ */
+function awareness(deps: SeedDeps, story: StoryIncident, actor: string): NextChange {
+  return (snapshot) => {
+    const { issue, records } = snapshot;
+    if (!story.correctAwareness || records.awareness || records.decisions.length > 0) return null;
+    const text = storyDescription(story, issue.createdAt);
+    const stated = statedTimes(text, issue.createdAt)[0];
+    if (!stated || toEpochMs(stated.at) >= toEpochMs(issue.createdAt)) return null;
+    const signal = {
+      id: `description:${issue.id}:${String(stated.index)}`,
+      kind: 'stated.time',
+      source: 'comment',
+      at: stated.at,
+    } as const;
+    const hash = signalsHash(
+      [{ ...signal, strength: 'person', who: null, summary: '', link: null }],
+      deps.sha256,
+    );
+    return {
+      kind: 'awareness',
+      statement: {
+        id: deps.newId(),
+        outcome: 'corrected',
+        at: stated.at,
+        previousAt: issue.createdAt,
+        recordedAt: snapshot.now,
+        recordedBy: actor,
+        reason:
+          'Demo data: the on-call engineer was paged by the tokenisation alert before the ticket was raised; awareness runs from the page.',
+        signals: [{ ...signal, link: null }],
+        seenSignalIds: [signal.id],
+        unavailableSources: [],
+        signalsHash: hash,
+      },
+    };
+  };
+}
+
 /** Decides and files a past incident as its plan says, then stops. */
 function history(deps: SeedDeps, story: StoryIncident, actor: string): NextChange {
   return (snapshot) => {
@@ -166,7 +211,12 @@ function history(deps: SeedDeps, story: StoryIncident, actor: string): NextChang
       at: snapshot.now,
       // The demo's own facts, recorded with the decision; the app reviewed nothing, so it says so.
       basis: (regimeId, entityIds) => {
-        const basis = decisionBasis(classification, snapshot.issue.createdAt, regimeId, entityIds);
+        const basis = decisionBasis(
+          classification,
+          effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
+          regimeId,
+          entityIds,
+        );
         return basis;
       },
       newId: deps.newId,
@@ -204,7 +254,9 @@ async function playPast(
   const story = storyIncident(deps.demo.story, role);
   const issue = await ensureIncident(deps, job, story, progress);
   const both = (s: IncidentSnapshot, marked: boolean) =>
-    opening(deps, job, story, actor)(s, marked) ?? history(deps, story, actor)(s, marked);
+    opening(deps, job, story, actor)(s, marked) ??
+    awareness(deps, story, actor)(s, marked) ??
+    history(deps, story, actor)(s, marked);
   await play(deps, issue, actor, both);
   const resolved = !story.resolve || (await deps.demoIssues.resolve(issue.id));
   // Clocks that start at resolution (a final report) are filed too.

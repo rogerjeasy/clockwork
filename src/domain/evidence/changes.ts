@@ -1,6 +1,8 @@
+import type { AwarenessStatement } from '../awareness/statement';
 import type { EnteredFact } from '../classify/facts';
 import type { ApprovalRequest, ApprovalWithdrawal, DraftApproval } from '../drafts/approvals';
 import type { DraftExport, DraftVersion } from '../drafts/draft';
+import type { ProposalDismissal, TextProposal } from '../drafts/proposals';
 import type { DrillEnd, DrillRecord, DrillStart } from '../drill/drill';
 import type { Decision } from '../obligations/decisions';
 import type {
@@ -77,6 +79,16 @@ export type RecordChange =
       readonly draft: DraftVersion;
     }
   | {
+      /** Words an agent proposed for a narrative field (F5.3): evidence, never a value. */
+      readonly kind: 'draft_proposed';
+      readonly proposal: TextProposal;
+    }
+  | {
+      /** A proposal a person turned down (F5.3). */
+      readonly kind: 'draft_proposal_dismissed';
+      readonly dismissal: ProposalDismissal;
+    }
+  | {
       /** A saved version left Clockwork as a file (F5.2 E2): who took which text, and when. */
       readonly kind: 'draft_exported';
       readonly exported: DraftExport;
@@ -122,6 +134,15 @@ export type RecordChange =
     }
   | {
       /**
+       * Awareness recorded by a person (F13, ADR-44): corrected to a stated
+       * time or kept with a reason, bound to the signs they were shown. Every
+       * clock anchored on awareness runs from the latest one.
+       */
+      readonly kind: 'awareness';
+      readonly statement: AwarenessStatement;
+    }
+  | {
+      /**
        * The first event of an incident the demo seed created (F12, ADR-38): its
        * whole record is demo data, in the chain itself, so taking a Jira label
        * off can never make a fictional incident read as a real one.
@@ -160,6 +181,8 @@ export const EVENT_TYPE = {
   impact_services: 'impact.services_set',
   fact: 'fact.recorded',
   draft: 'draft.saved',
+  draft_proposed: 'draft.proposed',
+  draft_proposal_dismissed: 'draft.proposal_dismissed',
   draft_exported: 'draft.exported',
   draft_approved: 'draft.approved',
   draft_approval_withdrawn: 'draft.approval_withdrawn',
@@ -169,6 +192,7 @@ export const EVENT_TYPE = {
   drill_started: 'drill.started',
   drill_ended: 'drill.ended',
   demo_marked: 'demo.marked',
+  awareness: 'awareness.stated',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -179,6 +203,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
   const manualObligations: ManualObligation[] = [];
   const submissions: Submission[] = [];
   let drill: DrillRecord | null = null;
+  let awareness: AwarenessStatement | null = null;
   for (const change of changes) {
     switch (change.kind) {
       case 'decision':
@@ -210,6 +235,8 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'impact_services':
       case 'fact':
       case 'draft':
+      case 'draft_proposed':
+      case 'draft_proposal_dismissed':
       case 'draft_exported':
       case 'draft_approved':
       case 'draft_approval_withdrawn':
@@ -217,6 +244,10 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'approval_request_unposted':
       case 'pack_exported':
       case 'demo_marked':
+        break;
+      case 'awareness':
+        // The latest statement governs: a person may correct their own correction.
+        awareness = change.statement;
         break;
       case 'drill_started':
         // Only the first start counts: a drill's timeline never moves once recorded.
@@ -239,5 +270,6 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
     extensions,
     manualObligations,
     ...(drill === null ? {} : { drill }),
+    ...(awareness === null ? {} : { awareness }),
   };
 }

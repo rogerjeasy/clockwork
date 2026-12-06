@@ -6,7 +6,7 @@ import { token } from '@atlaskit/tokens';
 import type { DraftsView, Role } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { StatusIcon, usePlatformContext } from '@clockwork/ui-shared';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { DRAFTS_COPY } from '../../copy';
 import { ApprovalSection } from './ApprovalSection';
 import { DraftFieldRow } from './DraftFieldRow';
@@ -36,6 +36,7 @@ export function DraftForm(props: {
   readonly onCompare: () => void;
   readonly onRefill: () => Promise<void>;
   readonly onMask: (fieldId: string) => void;
+  readonly proposals: ComponentProps<typeof DraftFieldRow>['proposals'];
   /** Opens the review of the latest version for approval (F6 A7). */
   readonly onReview: () => void;
   /** Asks for approval of the latest version (F6.2 R2). */
@@ -56,11 +57,14 @@ export function DraftForm(props: {
   const kept = keptByRefill(selected);
   const changed = selected.fields.filter((f) => f.changedSince !== null).length;
   const flagged = selected.fields.filter((f) => f.findings.length > 0).length;
+  const proposed = selected.fields.filter((f) => f.proposal).length;
   const fillable = selected.fields.filter(
     (f) => f.origin === 'filled' || f.origin === 'missing',
   ).length;
-  // Optional fields fold away unless they already hold something.
-  const optional = selected.fields.filter((f) => f.required === 'optional' && f.value === null);
+  // An empty optional field folds away, unless proposed words wait on it (F5.3).
+  const optional = selected.fields.filter(
+    (f) => f.required === 'optional' && f.value === null && !f.proposal,
+  );
   const shown = selected.fields.filter((f) => showOptional || !optional.includes(f));
   const name = (accountId: string) =>
     props.view.people.find((p) => p.accountId === accountId)?.displayName ?? accountId;
@@ -99,6 +103,11 @@ export function DraftForm(props: {
               {missing === 0 ? C.complete : C.missingRequired(missing)}
             </Text>
           </Inline>
+          {proposed > 0 && (
+            <Text as="p" size="small" weight="medium">
+              {C.proposed(proposed)}
+            </Text>
+          )}
           {flagged > 0 && (
             <Inline space="space.075" alignBlock="start">
               <StatusIcon ok={false} label="" />
@@ -187,6 +196,7 @@ export function DraftForm(props: {
               field={field}
               onEdit={props.onEdit}
               onMask={props.onMask}
+              proposals={props.proposals}
             />
           ))}
         </Box>

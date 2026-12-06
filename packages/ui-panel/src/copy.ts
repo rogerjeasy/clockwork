@@ -1,6 +1,7 @@
 import { EVIDENCE_COPY, ROLE_LABELS } from '@clockwork/shared';
 // The Classify and Impact tabs load lazily, so their copy stays out of the
 // initial bundle: named exports here, not keys of PANEL_COPY.
+export { AWARENESS_COPY, gapText } from './copy/awareness';
 export { CLASSIFY_COPY } from './copy/classify';
 export { DRAFTS_COPY } from './copy/drafts';
 export { EVIDENCE_TAB_COPY } from './copy/evidence';

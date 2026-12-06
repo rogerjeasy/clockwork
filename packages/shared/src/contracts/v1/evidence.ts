@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { EVIDENCE_COPY } from '../../evidence';
 import { utcInstantSchema } from '../../schemas';
 import { defineContract } from '../define';
+import { obligationStateSchema } from './board';
 import { idempotencyKeySchema } from './mutations';
 
 // The Evidence tab (DESIGN.md S8, F7.1) and the evidence pack (F7.2). Tolerant
@@ -138,3 +139,57 @@ export const syncEvidenceRecord = defineContract({
   input: z.strictObject({}),
   output: z.object({ scheduled: z.literal(true) }),
 });
+
+/** The most steps a replay holds; a longer chain is replayed from its start (F7.4). */
+export const MAX_REPLAY_STEPS = 400;
+
+/**
+ * The supervisor's replay (F7.4): the clocks as they stood right after each
+ * recorded event, rebuilt from the chain by the deterministic engine.
+ */
+export const replayEvidence = defineContract({
+  version: 'v1',
+  area: 'evidence',
+  action: 'replay',
+  input: z.strictObject({}),
+  output: z.object({
+    issueKey: id,
+    steps: z
+      .array(
+        z.object({
+          seq: z.int().positive(),
+          at: utcInstantSchema,
+          /** The instant the clocks are read at; on a drill, its own timeline. */
+          asOf: utcInstantSchema,
+          title: z.string().min(1).max(1000),
+          category: z.enum(EVIDENCE_CATEGORIES),
+          awarenessAt: utcInstantSchema,
+          clocks: z
+            .array(
+              z.object({
+                key: id,
+                state: obligationStateSchema,
+                dueAt: utcInstantSchema.nullable(),
+              }),
+            )
+            .max(200),
+        }),
+      )
+      .max(MAX_REPLAY_STEPS),
+    /** Each obligation that appears at some step, named as it is today. */
+    obligations: z
+      .array(
+        z.object({
+          key: id,
+          title: z.string().min(1).max(500),
+          /** The legal entity that owes it; null for one not tied to an entity. */
+          entity: z.string().max(500).nullable(),
+          counterpart: z.string().max(500),
+        }),
+      )
+      .max(500),
+    /** Steps after the last one returned, left out. */
+    omitted: z.int().nonnegative(),
+  }),
+});
+export type ReplayView = z.infer<typeof replayEvidence.output>;

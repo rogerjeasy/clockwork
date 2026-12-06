@@ -263,6 +263,8 @@ describe('EVENT_TYPE', () => {
       impact_services: 'impact.services_set',
       fact: 'fact.recorded',
       draft: 'draft.saved',
+      draft_proposed: 'draft.proposed',
+      draft_proposal_dismissed: 'draft.proposal_dismissed',
       draft_exported: 'draft.exported',
       draft_approved: 'draft.approved',
       draft_approval_withdrawn: 'draft.approval_withdrawn',
@@ -272,6 +274,7 @@ describe('EVENT_TYPE', () => {
       drill_started: 'drill.started',
       drill_ended: 'drill.ended',
       demo_marked: 'demo.marked',
+      awareness: 'awareness.stated',
     });
   });
 });

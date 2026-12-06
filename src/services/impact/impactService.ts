@@ -16,6 +16,7 @@ import { appendOnce, withoutKey } from '../incident/appendOnce';
 import { createIncidentReader, type IncidentSnapshot } from '../incident/incidentReader';
 import { isDemoProfile } from '../profile/demoProfile';
 import { seedDemo, type DemoStory } from './demoSeed';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface ImpactServiceDeps {
   readonly jira: JiraPort;
@@ -69,7 +70,7 @@ export function createImpactService(deps: ImpactServiceDeps): ImpactService {
     return {
       issueKey: context.issue.key,
       generatedAt: context.now,
-      awarenessAt: context.issue.createdAt,
+      awarenessAt: effectiveAwareness(context.issue.createdAt, context.records),
       impact,
       catalogue: {
         services: catalogue.services.map(({ id, name, criticality, dataCategories }) => ({

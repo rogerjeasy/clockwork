@@ -252,6 +252,51 @@ describe('AgentService.impactSummary', () => {
   });
 });
 
+describe('AgentService.proposeText (F5.3)', () => {
+  it('records a proposal only, names the field and flags a time before awareness', async () => {
+    const { agent, incidents } = await agentSetup();
+    const before = incidents.applied.length;
+    const answer = valid(
+      'v1.agent.proposeText',
+      await agent.proposeText(
+        TOMASZ,
+        ISSUE,
+        { obligationKey: DORA },
+        {
+          fieldId: '3.34',
+          text: 'The first alert fired at 00:10 UTC. The change was rolled back.',
+          basis: null,
+        },
+      ),
+    );
+    expect(incidents.applied).toHaveLength(before + 1);
+    expect(answer.field.id).toBe('3.34');
+    expect(answer.times).toEqual([expect.objectContaining({ beforeAwareness: true })]);
+    expect(answer.notes).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^This recorded a proposal only/),
+        expect.stringMatching(/before the awareness/),
+      ]),
+    );
+    expect(answer.nextAction?.action).toMatch(/^Read the proposed words for/);
+  });
+
+  it('adds no awareness note when every time is after awareness', async () => {
+    const { agent } = await agentSetup();
+    const answer = await agent.proposeText(
+      TOMASZ,
+      ISSUE,
+      { obligationKey: DORA },
+      {
+        fieldId: '3.34',
+        text: 'Rolled back at 04:00 UTC.',
+        basis: 'Comments',
+      },
+    );
+    expect(answer.notes).toHaveLength(1);
+  });
+});
+
 describe('AgentService.draftNotification', () => {
   it('prefills the notice with each field’s source and what is missing, and saves nothing', async () => {
     const { agent, incidents } = await agentSetup();

@@ -3,6 +3,7 @@ import { canonicalJson, nextEvent, type Hasher } from '../../domain/evidence/cha
 import { firedEscalations } from '../../domain/escalation/escalations';
 import { enteredFactsOf } from '../../domain/classify/entered';
 import { approvalsOf, requestsOf, withdrawalsOf } from '../../domain/drafts/approvals';
+import { proposalsOf } from '../../domain/drafts/proposals';
 import { draftsOf } from '../../domain/drafts/stored';
 import { affectedServicesOf } from '../../domain/impact/affected';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
@@ -145,6 +146,8 @@ const REPORT_TYPES: readonly string[] = [
   // A report leaves drills out by their evidence (ADR-39), not by their label.
   EVENT_TYPE.drill_started,
   EVENT_TYPE.drill_ended,
+  // Every awareness clock runs from the latest recorded awareness (F13).
+  EVENT_TYPE.awareness,
 ];
 
 type EventRow = z.infer<typeof eventRowSchema>;
@@ -171,6 +174,7 @@ function loadedFrom(events: readonly EventRow[]): LoadedIncident {
     approvals: approvalsOf(changes),
     withdrawals: withdrawalsOf(changes),
     requests: requestsOf(changes),
+    ...proposalsOf(changes),
     head: last ? { seq: last.seq, hash: last.hash } : null,
     demo: demoMarkOf(changes.map((change) => ({ change }))) !== null,
   };

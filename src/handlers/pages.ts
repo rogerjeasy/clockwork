@@ -170,6 +170,9 @@ const defineHandler = createHandlerFactory({
     // Granted per project by the portfolio service: a role held through a group,
     // or a project role on the incidents' projects (ADR-40). Jira hides the rest.
     'portfolio.view': allow,
+    // Awareness is recorded in the incident's panel (F13).
+    'awareness.record': deny,
+    'awareness.correct': deny,
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),

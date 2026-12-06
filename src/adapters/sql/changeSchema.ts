@@ -5,10 +5,13 @@ import {
   factValueSchema,
   NOTICE_FORMATS,
   roleSchema,
+  signalKindSchema,
+  signalSourceSchema,
   submissionChannelSchema,
   utcInstantSchema,
 } from '@clockwork/shared';
 import { z } from 'zod';
+import type { RecordChange } from '../../domain/evidence/changes';
 
 // Validates stored change payloads at the edge (docs/standards/engineering.md).
 // Fact paths are plain text: a fact renamed or retired later must never make
@@ -163,7 +166,25 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       contentHash: text,
       savedBy: text,
       savedAt: text,
+      accepted: z.array(text).optional(),
     }),
+  }),
+  z.object({
+    kind: z.literal('draft_proposed'),
+    proposal: z.object({
+      id: text,
+      obligationKey: text,
+      fieldId: text,
+      text,
+      basis: text.nullable(),
+      via: z.enum(['agent']),
+      by: text,
+      at: text,
+    }),
+  }),
+  z.object({
+    kind: z.literal('draft_proposal_dismissed'),
+    dismissal: z.object({ proposalId: text, by: text, at: text }),
   }),
   z.object({
     kind: z.literal('draft_exported'),
@@ -252,6 +273,30 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
     }),
   }),
   z.object({
+    kind: z.literal('awareness'),
+    statement: z.object({
+      id: text,
+      outcome: z.enum(['corrected', 'kept']),
+      at: text,
+      previousAt: text,
+      recordedAt: text,
+      recordedBy: text,
+      reason: text,
+      signals: z.array(
+        z.object({
+          id: text,
+          kind: signalKindSchema,
+          source: signalSourceSchema,
+          at: text,
+          link: z.string().nullable(),
+        }),
+      ),
+      seenSignalIds: z.array(text),
+      unavailableSources: z.array(signalSourceSchema),
+      signalsHash: text,
+    }),
+  }),
+  z.object({
     kind: z.literal('impact_services'),
     services: z.array(z.object({ id: text, name: text })),
     reason: text.nullable(),
@@ -259,3 +304,10 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
     at: text,
   }),
 ]);
+
+// Every change the domain records has a stored schema: a kind added without one
+// would make each incident holding it unreadable (IntegrityError on load).
+type StoredKinds = z.infer<typeof recordChangeSchema>['kind'];
+type Unstored = Exclude<RecordChange['kind'], StoredKinds>;
+/** Does not compile while some kind of change lacks a schema above. */
+export const EVERY_KIND_STORED: [Unstored] extends [never] ? true : Unstored = true;

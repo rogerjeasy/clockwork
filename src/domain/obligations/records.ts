@@ -1,5 +1,6 @@
 import type { Role, SubmissionChannel } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
+import type { AwarenessStatement } from '../awareness/statement';
 import type { DrillRecord } from '../drill/drill';
 import type { Decision } from './decisions';
 
@@ -95,6 +96,8 @@ export interface IncidentRecords {
   readonly manualObligations: readonly ManualObligation[];
   /** Present when the incident is a drill (F10, ADR-39): its time runs on the drill's timeline. */
   readonly drill?: DrillRecord | undefined;
+  /** The latest awareness a person recorded (F13, ADR-44); absent while the issue's creation stands. */
+  readonly awareness?: AwarenessStatement | undefined;
 }
 
 /** Everything the engine needs about one incident: its records and awareness anchor. */

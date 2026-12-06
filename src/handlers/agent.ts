@@ -74,7 +74,11 @@ const defineAction = createActionFactory(
       // The services check each obligation's own regime as well (F5 D6).
       'draft.view': byRole('draft.view'),
       'evidence.view': byRole('evidence.view'),
-      // Every action reads; none decides, edits, approves or files (ADR-37).
+      // Only cw-propose-text writes, and only a proposal: the notice changes
+      // when a person accepts it in the Drafts tab (F5.3, ADR-45). So it needs
+      // the role that may write the notice; nothing else here edits.
+      'draft.edit': byRole('draft.edit'),
+      // No action decides, approves or files (ADR-37).
       'decision.record': deny,
       'clock.pauseExtend': deny,
       'obligation.addManual': deny,
@@ -82,13 +86,15 @@ const defineAction = createActionFactory(
       'profile.useDemo': deny,
       'impact.edit': deny,
       'facts.enter': deny,
-      'draft.edit': deny,
       'draft.approve': deny,
       'evidence.export': deny,
       'settings.manage': deny,
       'profile.edit': deny,
       'catalogue.edit': deny,
       'portfolio.view': deny,
+      // Awareness is recorded in the incident's panel (F13).
+      'awareness.record': deny,
+      'awareness.correct': deny,
       'drill.run': deny,
     }),
     newRequestId: randomUUID,
@@ -154,6 +160,17 @@ export const classificationStatus = defineAction({
   run: ({ scope, caller }) => agent.classificationStatus(caller.accountId, scope.issue),
 });
 
+// F13: the review the panel shows, read as the user; recording stays in the panel.
+export const awarenessCheck = defineAction({
+  contract: contracts['v1.agent.awarenessCheck'],
+  capability: 'incident.view',
+  scope: async (ctx, input) => ({
+    ...(await incidentScope(ctx, input)),
+    site: { cloudId: ctx.cloudId, siteUrl: ctx.siteUrl },
+  }),
+  run: ({ scope, caller }) => services.awareness.get(scope.issueKey, caller.accountId, scope.site),
+});
+
 export const impactSummary = defineAction({
   contract: contracts['v1.agent.impactSummary'],
   capability: 'incident.view',
@@ -173,6 +190,18 @@ export const draftNotification = defineAction({
   capability: 'draft.view',
   scope: noticeScope,
   run: ({ scope, caller }) => agent.draftNotification(caller.accountId, scope.issue, scope.target),
+});
+
+export const proposeText = defineAction({
+  contract: contracts['v1.agent.proposeText'],
+  capability: 'draft.edit',
+  scope: noticeScope,
+  run: ({ scope, caller, input }) =>
+    agent.proposeText(caller.accountId, scope.issue, scope.target, {
+      fieldId: input.fieldId,
+      text: input.text,
+      basis: input.basis ?? null,
+    }),
 });
 
 export const evidencePack = defineAction({

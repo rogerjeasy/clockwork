@@ -7,20 +7,23 @@
       "description": [
         "Demo data: this incident is part of Clockwork's Northwind demo. It is fictional: Northwind Payments Ltd, its customers and this outage do not exist.",
         "Card authorisations are failing for merchants across the EU. auth-gateway is timing out towards the card schemes, and card-vault tokenisation is slow. Acme Ltd raised it with the service desk.",
+        "Responder note: Maya (on-call) was paged by the auth-gateway error-rate alert at {pagedAt} UTC; this ticket was raised at {raisedAt} UTC.",
         "Walkthrough (Journey A): open Clockwork on this incident. Impact shows the services and customers it touches. Classify asks for the facts DORA needs, such as service downtime and the share of clients affected; confirming a major ICT-related incident starts the 4-hour initial notification clock. Drafts fills the notice from the facts, and Evidence keeps every step."
       ],
       "serviceIds": ["auth-gateway", "card-vault"],
       "organization": "acme",
       "facts": [],
       "outcomes": {},
-      "resolve": false
+      "resolve": false,
+      "pagedBeforeMinutes": 14
     },
     {
       "role": "history_major",
       "summary": "[Demo] Card vault tokenisation outage",
       "description": [
         "Demo data: a past incident of the fictional Northwind group, created by Clockwork's demo. Its facts, decisions and filings were recorded by the demo when it ran, not by people, and nothing was sent to any regulator.",
-        "In the story, card-vault could not tokenise card numbers for six hours after a failed certificate rotation, and 22% of merchants could not take card payments. Northwind classified it as a major ICT-related incident under DORA and reported it to the Central Bank of Ireland in the initial, intermediate and final reports; the other regimes did not require a notice."
+        "In the story, card-vault could not tokenise card numbers for six hours after a failed certificate rotation, and 22% of merchants could not take card payments. Northwind classified it as a major ICT-related incident under DORA and reported it to the Central Bank of Ireland in the initial, intermediate and final reports; the other regimes did not require a notice.",
+        "Responder note: on-call was paged by the card-vault tokenisation alert at {pagedAt} UTC, before this ticket was raised at {raisedAt} UTC."
       ],
       "serviceIds": ["card-vault"],
       "organization": null,
@@ -30,11 +33,23 @@
           "entityId": "northwind-payments",
           "value": true
         },
-        { "path": "incident.downtimeHours", "entityId": "northwind-payments", "value": 6 },
-        { "path": "incident.clientsAffectedPercent", "entityId": "northwind-payments", "value": 22 }
+        {
+          "path": "incident.downtimeHours",
+          "entityId": "northwind-payments",
+          "value": 6
+        },
+        {
+          "path": "incident.clientsAffectedPercent",
+          "entityId": "northwind-payments",
+          "value": 22
+        }
       ],
-      "outcomes": { "eu-dora": "major" },
-      "resolve": true
+      "outcomes": {
+        "eu-dora": "major"
+      },
+      "resolve": true,
+      "pagedBeforeMinutes": 20,
+      "correctAwareness": true
     },
     {
       "role": "history_minor",
@@ -51,7 +66,11 @@
           "entityId": "northwind-payments",
           "value": false
         },
-        { "path": "incident.downtimeHours", "entityId": "northwind-payments", "value": 0.7 }
+        {
+          "path": "incident.downtimeHours",
+          "entityId": "northwind-payments",
+          "value": 0.7
+        }
       ],
       "outcomes": {},
       "resolve": true

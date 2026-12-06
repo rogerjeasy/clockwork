@@ -44,12 +44,17 @@ export const EVIDENCE_COPY = {
   statement: { oral: 'Oral', written: 'Written' },
   channel: { portal: 'Regulator portal', email: 'Email', form: 'Form', other: 'Other' },
   format: { pdf: 'PDF', json: 'JSON' },
+  /** Who wrote a proposal's words (F5.3). */
+  via: { agent: 'AI agent' },
   system: 'Clockwork',
   title: {
     decision: (regime: string, outcome: string) => `${regime}: ${outcome}`,
     paused: (obligation: string) => `Clock paused: ${obligation}`,
     resumed: (obligation: string) => `Clock resumed: ${obligation}`,
     extended: (obligation: string) => `Deadline extended: ${obligation}`,
+    /** F13: awareness recorded by a person, every awareness clock follows it. */
+    awarenessCorrected: 'Awareness corrected',
+    awarenessKept: 'Awareness kept after review',
     added: (label: string) => `Obligation added: ${label}`,
     escalated: (obligation: string, threshold: number) =>
       threshold >= 1
@@ -70,6 +75,10 @@ export const EVIDENCE_COPY = {
     requested: (obligation: string, version: number) =>
       `Approval requested: ${obligation}, version ${String(version)}`,
     unposted: 'Approval request not posted',
+    /** F5.3: words an agent proposed; a proposal, never a value. */
+    proposed: (obligation: string, field: string, via: string) =>
+      `Proposal by ${via}: ${obligation}, field ${field}`,
+    proposalDismissed: 'Proposal dismissed',
     pack: 'Evidence pack exported',
     drillStarted: (scenario: string) => `DRILL started: ${scenario}`,
     drillEnded: 'DRILL ended',
@@ -96,6 +105,15 @@ export const EVIDENCE_COPY = {
     alsoPaused: 'Also paused',
     alsoResumed: 'Also resumed',
     newDue: 'New deadline',
+    awarenessAt: 'Awareness',
+    awarenessWas: 'Was',
+    signsCited: 'Signs cited',
+    sourcesUnavailable: 'Sources not readable then',
+    signsHash: 'Signs hash',
+    proposedText: 'Proposed text',
+    basis: 'Written from',
+    proposal: 'Proposal',
+    accepted: 'Proposals taken in',
     due: 'Due',
     counterpart: 'Recipient',
     owner: 'Owner',

@@ -5,11 +5,13 @@ import {
   classificationAnswerSchema,
   draftAnswerSchema,
   evidenceAnswerSchema,
+  proposalAnswerSchema,
   impactAnswerSchema,
   obligationsAnswerSchema,
   regimeAnswerSchema,
   whatChangedAnswerSchema,
 } from './agentAnswers';
+import { awarenessViewSchema } from './awareness';
 import { obligationKeySchema } from './mutations';
 
 // The Rovo agent's actions and the MCP server's tools (F8, F9; ARCHITECTURE.md
@@ -66,38 +68,42 @@ export function agentObligationId(issueKey: string, obligationKey: string): stri
 const regimeRef = z.string().trim().min(1).max(64);
 
 /** Which notice an action is about: its id from a list, or the incident and kind of notice. */
+const obligationTargetFields = {
+  obligationId: agentObligationIdSchema
+    .meta({
+      title: 'Obligation id',
+      description:
+        'The id of an obligation as cw-list-obligations returns it, such as INC-412/northwind-payments:eu-dora:initial. Preferred over incidentKey and kind.',
+    })
+    .optional(),
+  incidentKey: optionalIncidentKey,
+  kind: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .meta({
+      title: 'Kind of notice',
+      description:
+        'When there is no obligation id: the kind of notice, such as initial, intermediate, final or early_warning.',
+    })
+    .optional(),
+  regimeId: regimeRef
+    .meta({
+      title: 'Regime',
+      description:
+        'When there is no obligation id and several regimes owe that kind of notice: the regime, such as eu-dora or NIS2.',
+    })
+    .optional(),
+};
+
+const namesANotice = (target: { obligationId?: string | undefined; kind?: string | undefined }) =>
+  target.obligationId !== undefined || target.kind !== undefined;
+const NAME_A_NOTICE = 'Give an obligationId, or the kind of notice for the incident.';
+
 const obligationTargetSchema = z
-  .strictObject({
-    obligationId: agentObligationIdSchema
-      .meta({
-        title: 'Obligation id',
-        description:
-          'The id of an obligation as cw-list-obligations returns it, such as INC-412/northwind-payments:eu-dora:initial. Preferred over incidentKey and kind.',
-      })
-      .optional(),
-    incidentKey: optionalIncidentKey,
-    kind: z
-      .string()
-      .trim()
-      .min(1)
-      .max(64)
-      .meta({
-        title: 'Kind of notice',
-        description:
-          'When there is no obligation id: the kind of notice, such as initial, intermediate, final or early_warning.',
-      })
-      .optional(),
-    regimeId: regimeRef
-      .meta({
-        title: 'Regime',
-        description:
-          'When there is no obligation id and several regimes owe that kind of notice: the regime, such as eu-dora or NIS2.',
-      })
-      .optional(),
-  })
-  .refine((target) => target.obligationId !== undefined || target.kind !== undefined, {
-    message: 'Give an obligationId, or the kind of notice for the incident.',
-  });
+  .strictObject(obligationTargetFields)
+  .refine(namesANotice, { message: NAME_A_NOTICE });
 export type ObligationTargetInput = z.output<typeof obligationTargetSchema>;
 
 const incidentOnlySchema = z.strictObject({ incidentKey: optionalIncidentKey });
@@ -146,6 +152,15 @@ export const agentClassificationStatus = defineContract({
   output: classificationAnswerSchema,
 });
 
+/** When the organisation became aware, how it is recorded, and any earlier sign (F13). */
+export const agentAwarenessCheck = defineContract({
+  version: 'v1',
+  area: 'agent',
+  action: 'awarenessCheck',
+  input: incidentOnlySchema,
+  output: awarenessViewSchema,
+});
+
 export const agentImpactSummary = defineContract({
   version: 'v1',
   area: 'agent',
@@ -168,6 +183,47 @@ export const agentDraftNotification = defineContract({
   action: 'draftNotification',
   input: obligationTargetSchema,
   output: draftAnswerSchema,
+});
+
+/** The most text one proposal carries: a narrative field, not a document. */
+export const MAX_PROPOSAL_TEXT = 8_000;
+
+/**
+ * Words for one narrative field of a notice, proposed for a person to accept
+ * (F5.3). It writes a proposal as evidence and changes nothing else: no value,
+ * no time, no clock.
+ */
+export const agentProposeText = defineContract({
+  version: 'v1',
+  area: 'agent',
+  action: 'proposeText',
+  input: z
+    .strictObject({
+      ...obligationTargetFields,
+      fieldId: z.string().trim().min(1).max(64).meta({
+        title: 'Field id',
+        description:
+          'The id of a field cw-draft-notification lists with proposable: true, such as 2.4 or nature_of_breach.',
+      }),
+      text: z.string().trim().min(1).max(MAX_PROPOSAL_TEXT).meta({
+        title: 'Proposed text',
+        description:
+          "The words for the field: facts from the incident only, in the regulator's register. State a time only as written in the incident, with its zone.",
+      }),
+      basis: z
+        .string()
+        .trim()
+        .min(1)
+        .max(1000)
+        .meta({
+          title: 'Written from',
+          description:
+            'What the text is based on, such as the incident description, comments and the impact on record.',
+        })
+        .optional(),
+    })
+    .refine(namesANotice, { message: NAME_A_NOTICE }),
+  output: proposalAnswerSchema,
 });
 
 export const agentEvidencePack = defineContract({

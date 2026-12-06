@@ -176,7 +176,27 @@ async function generate(): Promise<Record<string, DraftsView>> {
   const gdpr = await (
     await setup('2026-11-14T04:50:00.000Z')
   ).service.get('INC-412', 'acc-tomasz', GDPR);
-  return { list, fresh, saved, ready: await ready(), gdpr, ...(await approvals()) };
+  return {
+    list,
+    fresh,
+    saved,
+    ready: await ready(),
+    gdpr,
+    proposed: await proposed(),
+    ...(await approvals()),
+  };
+}
+
+/** F5.3: words the Clockwork agent proposed for the recovery field, one time before awareness. */
+async function proposed(): Promise<DraftsView> {
+  const proposing = await setup('2026-11-14T04:40:00.000Z');
+  await proposing.service.propose('INC-412', 'acc-tomasz', DORA, {
+    fieldId: '3.34',
+    text: 'The configuration change to the authorisation gateway was rolled back at 05:05 CET; authorisations have succeeded since. The first gateway alert fired at 02:10 CET. Card-vault keys were rotated as a precaution.',
+    basis: 'The incident description, the comments of 14 November and the impact on record',
+  });
+  proposing.advance('2026-11-14T04:50:00.000Z');
+  return proposing.service.get('INC-412', 'acc-tomasz', DORA);
 }
 
 /**

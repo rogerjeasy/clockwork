@@ -4,13 +4,16 @@ import {
   type ClassificationAnswer,
   type DraftAnswer,
   type EvidenceAnswer,
+  type ProposalAnswer,
   type ImpactAnswer,
   type RegimeAnswer,
   type WhatChangedAnswer,
 } from '@clockwork/shared';
 import type { Regime } from '@clockwork/shared/rules';
 import { allows } from '../../domain/access/policy';
+import { timeClaims } from '../../domain/drafts/proposals';
 import { isDrill } from '../../domain/drill/drill';
+import { obligationTitle } from '../../domain/obligations/view';
 import { NotFoundError } from '../../platform/errors';
 import type { IncidentStorePort } from '../../ports/incidentStore';
 import type { JiraIssue } from '../../ports/jira';
@@ -18,6 +21,7 @@ import type { ViewerPort } from '../../ports/viewer';
 import type { ClassifyService } from '../classify/classifyService';
 import type { ClockService } from '../clocks/clockService';
 import type { DraftService } from '../drafts/draftService';
+import type { ProposalInput } from '../drafts/proposalRules';
 import type { EvidenceService } from '../evidence/evidenceService';
 import type { ImpactService } from '../impact/impactService';
 import type { RegimeLibrary } from '../regimes/regimeLibrary';
@@ -32,8 +36,10 @@ import {
   changesNextAction,
   draftFacts,
   draftNextAction,
+  noticeRef,
   resolveNotice,
 } from './notices';
+import { ownerOf } from './obligations';
 import { boardNaming } from './obligations';
 import { createPresenter, rolesAdmittedBy, type Presenter } from './present';
 import { findRegime, regimeFacts } from './regime';
@@ -43,7 +49,7 @@ export interface AgentServiceDeps {
   readonly wall: WallService;
   readonly classification: Pick<ClassifyService, 'get'>;
   readonly impact: Pick<ImpactService, 'get'>;
-  readonly drafts: Pick<DraftService, 'get' | 'changes'>;
+  readonly drafts: Pick<DraftService, 'get' | 'changes' | 'propose'>;
   readonly evidence: Pick<EvidenceService, 'get' | 'verify'>;
   readonly library: Pick<RegimeLibrary, 'get'>;
   /** Read to tell a drill by its evidence (ADR-39). */
@@ -85,6 +91,13 @@ export interface AgentService extends ObligationLists {
     target: NoticeTarget,
   ): Promise<DraftAnswer>;
   evidencePack(accountId: string, issue: AgentIssue): Promise<EvidenceAnswer>;
+  /** Records words for one narrative field as a proposal (F5.3); changes nothing else. */
+  proposeText(
+    accountId: string,
+    issue: AgentIssue,
+    target: NoticeTarget,
+    input: ProposalInput,
+  ): Promise<ProposalAnswer>;
 }
 
 const DISCLAIMER_TEXT = `${DISCLAIMER} ${AGENT_COPY.disclaimerSuffix}`;
@@ -225,6 +238,48 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
         ),
         incident,
         ...facts,
+      };
+    },
+
+    async proposeText(accountId, issue, target, input) {
+      const [p, found] = await Promise.all([presenter(), notice(accountId, issue, target)]);
+      const { obligation, naming } = found;
+      const { proposal, awarenessAt } = await deps.drafts.propose(
+        issue.key,
+        accountId,
+        obligation.key,
+        input,
+      );
+      const view = await deps.drafts.get(issue.key, accountId, obligation.key);
+      const field = view.selected?.fields.find((f) => f.id === proposal.fieldId);
+      const label = field?.label ?? proposal.fieldId;
+      const times = timeClaims(proposal.text, proposal.at, awarenessAt).slice(0, 50);
+      const incident = p.incident({ ...issue, drill: found.board.drill !== undefined });
+      const title = obligationTitle(obligation);
+      const where = AGENT_COPY.where.drafts(issue.key, title);
+      return {
+        ...p.base(
+          {
+            action: AGENT_COPY.next.reviewProposal(label, title),
+            owner: ownerOf(obligation, naming),
+            where,
+          },
+          [
+            AGENT_COPY.notes.proposalOnly,
+            ...(times.some((t) => t.beforeAwareness) ? [AGENT_COPY.notes.timeBeforeAwareness] : []),
+          ],
+          incident.drill,
+        ),
+        incident,
+        obligation: noticeRef(issue.key, obligation),
+        field: { id: proposal.fieldId, label },
+        proposal: { id: proposal.id, text: proposal.text },
+        times: times.map((t) => ({
+          at: p.time(t.at),
+          quote: t.quote,
+          beforeAwareness: t.beforeAwareness,
+        })),
+        open: where,
       };
     },
 

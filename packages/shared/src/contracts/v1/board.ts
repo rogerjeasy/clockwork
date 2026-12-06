@@ -266,7 +266,21 @@ export const boardSchema = z.object({
   issueKey: issueKeySchema,
   /** The server instant the board was evaluated at; countdowns run from the client clock. */
   generatedAt: utcInstantSchema,
-  awareness: z.object({ at: utcInstantSchema, source: awarenessSourceSchema }),
+  awareness: z.object({
+    at: utcInstantSchema,
+    source: awarenessSourceSchema,
+    /**
+     * Present once a person recorded awareness (F13, ADR-44): `at` is then
+     * the recorded awareness, which every awareness clock runs from.
+     */
+    statement: z
+      .object({
+        outcome: z.enum(['corrected', 'kept']),
+        by: z.string(),
+        recordedAt: utcInstantSchema,
+      })
+      .optional(),
+  }),
   profile: z.discriminatedUnion('status', [
     z.object({ status: z.literal('configured'), name: shortText }),
     z.object({ status: z.literal('missing') }),

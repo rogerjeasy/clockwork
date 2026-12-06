@@ -283,6 +283,10 @@ export const draftAnswerSchema = z.object({
         value: z.string().max(2100).nullable(),
         origin: z.enum(['filled', 'edited', 'person', 'missing']),
         sources: z.array(text).max(20),
+        /** The field's id, to name it to cw-propose-text. Added after v1 shipped. */
+        id: id.optional(),
+        /** Whether an agent may propose its words (F5.3). Added after v1 shipped. */
+        proposable: z.boolean().optional(),
       }),
     )
     .max(200),
@@ -291,6 +295,22 @@ export const draftAnswerSchema = z.object({
   open: text,
 });
 export type DraftAnswer = z.infer<typeof draftAnswerSchema>;
+
+/** A proposal recorded for a person to accept or dismiss in the Drafts tab (F5.3). */
+export const proposalAnswerSchema = z.object({
+  ...answerBase,
+  incident: agentIncidentSchema,
+  obligation: noticeRefSchema,
+  field: z.object({ id, label: text }),
+  proposal: z.object({ id, text: z.string().min(1).max(8_000) }),
+  /** Times the words state, checked against the awareness the clocks count from. */
+  times: z
+    .array(z.object({ at: agentTimeSchema, quote: text, beforeAwareness: z.boolean() }))
+    .max(50),
+  /** Where the person accepts or dismisses it; nothing in the notice changed. */
+  open: text,
+});
+export type ProposalAnswer = z.infer<typeof proposalAnswerSchema>;
 
 export const evidenceAnswerSchema = z.object({
   ...answerBase,

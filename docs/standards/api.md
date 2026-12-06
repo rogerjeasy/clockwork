@@ -53,4 +53,4 @@ A handler that bypasses `defineHandler` fails review.
 ## Resilience
 
 - Adapters retry 429 and 5xx responses with exponential backoff and jitter, honour `Retry-After`, cap the number of attempts, then raise `RateLimited` or `UpstreamUnavailable`.
-- Resolvers never call the LLM or the Teamwork Graph synchronously. They enqueue the work and return (`ARCHITECTURE.md` §4).
+- Resolvers never call the LLM or the Teamwork Graph synchronously. They enqueue the work and return (`ARCHITECTURE.md` §4). The one exception is the awareness review (ADR-44), which reads its signs as the user, in parallel, within a 4-second budget, and reports a slow source as unavailable.

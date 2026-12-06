@@ -2,10 +2,11 @@ import Button from '@atlaskit/button/new';
 import { cssMap } from '@atlaskit/css';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
-import type { DraftFieldView } from '@clockwork/shared';
+import type { DraftFieldView, ProposalView } from '@clockwork/shared';
 import { StatusIcon, usePlatformContext } from '@clockwork/ui-shared';
 import { DRAFTS_COPY } from '../../copy';
 import { fieldName, formatDraftValue, movesWithClock, originText } from './format';
+import { ProposalCard } from './ProposalCard';
 
 const F = DRAFTS_COPY.field;
 
@@ -40,6 +41,12 @@ export function DraftFieldRow(props: {
   readonly onEdit: (fieldId: string) => void;
   /** Replaces what the field's text flagged with a note of what was removed (F5 D7). */
   readonly onMask: (fieldId: string) => void;
+  /** Proposed words (F5.3): who ran the agent, and what accepting or dismissing does. */
+  readonly proposals: {
+    readonly nameOf: (accountId: string) => string;
+    readonly onAccept: (fieldId: string, proposal: ProposalView) => Promise<void>;
+    readonly onDismiss: (proposal: ProposalView) => Promise<void>;
+  };
 }) {
   const { field } = props;
   const { timezone, locale } = usePlatformContext();
@@ -84,6 +91,15 @@ export function DraftFieldRow(props: {
           <Text as="p" size="small" color="color.text.subtle">
             {F.movesWithClock}
           </Text>
+        )}
+        {field.proposal && (
+          <ProposalCard
+            fieldName={name}
+            proposal={field.proposal}
+            byName={props.proposals.nameOf(field.proposal.by)}
+            onAccept={(proposal) => props.proposals.onAccept(field.id, proposal)}
+            onDismiss={props.proposals.onDismiss}
+          />
         )}
         {field.changedSince && <Warning>{F.changed(value(field.changedSince.fresh))}</Warning>}
         {field.findings.map((finding) => (

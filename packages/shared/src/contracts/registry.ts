@@ -11,6 +11,7 @@ import {
   getDrafts,
   requestApproval,
   saveDraft,
+  dismissProposal,
   withdrawApproval,
 } from './v1/drafts';
 import {
@@ -26,11 +27,18 @@ import { grantRecordAccess } from './v1/record';
 import { listRegimes } from './v1/regimes';
 import { createIncidentProject, getSeed, removeSeed, startSeed } from './v1/seed';
 import { getRegime } from './v2/regimes';
-import { exportEvidencePack, getEvidence, syncEvidenceRecord, verifyEvidence } from './v1/evidence';
+import {
+  exportEvidencePack,
+  getEvidence,
+  replayEvidence,
+  syncEvidenceRecord,
+  verifyEvidence,
+} from './v1/evidence';
 import { getWall } from './v1/wall';
 import { endDrill, exportDrillReport, listDrills, startDrill } from './v1/drills';
 import type { contracts } from './all';
 import { getPortfolio } from './v1/portfolio';
+import { getAwareness, recordAwareness } from './v1/awareness';
 
 /**
  * The callables a Custom UI surface invokes. The UI client validates answers
@@ -53,6 +61,7 @@ export const uiContracts = {
   [getWall.key]: getWall,
   [getDrafts.key]: getDrafts,
   [saveDraft.key]: saveDraft,
+  [dismissProposal.key]: dismissProposal,
   [compareDrafts.key]: compareDrafts,
   [exportDraft.key]: exportDraft,
   [approveDraft.key]: approveDraft,
@@ -79,6 +88,7 @@ export const uiContracts = {
   [getRegime.key]: getRegime,
   [getEvidence.key]: getEvidence,
   [verifyEvidence.key]: verifyEvidence,
+  [replayEvidence.key]: replayEvidence,
   [exportEvidencePack.key]: exportEvidencePack,
   [syncEvidenceRecord.key]: syncEvidenceRecord,
   [listDrills.key]: listDrills,
@@ -86,6 +96,8 @@ export const uiContracts = {
   [endDrill.key]: endDrill,
   [exportDrillReport.key]: exportDrillReport,
   [getPortfolio.key]: getPortfolio,
+  [getAwareness.key]: getAwareness,
+  [recordAwareness.key]: recordAwareness,
 } as const;
 
 export type Contracts = typeof contracts;

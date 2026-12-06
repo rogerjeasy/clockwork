@@ -14,11 +14,12 @@ import type { RequestContext } from '../platform/requestContext';
 
 // Composition root for the issue panel: the incident services come from the
 // shared composition (also the Rovo actions'), with the panel's exporters.
-const { logger, access, classification, clocks, impact, drafts, evidence } = createCoreServices({
-  notice: createNoticePdf({ producer: PRODUCER }),
-  record: createEvidencePdf({ producer: PRODUCER }),
-  archive: createZipArchive(),
-});
+const { logger, access, classification, clocks, impact, drafts, evidence, awareness } =
+  createCoreServices({
+    notice: createNoticePdf({ producer: PRODUCER }),
+    record: createEvidencePdf({ producer: PRODUCER }),
+    archive: createZipArchive(),
+  });
 
 const projectScope = z.object({ projectKey: z.string() });
 
@@ -57,6 +58,9 @@ const defineHandler = createHandlerFactory({
     'drill.run': () => Promise.resolve(false),
     // Across incidents, on the global page (F11).
     'portfolio.view': () => Promise.resolve(false),
+    // F13: the service asks for `awareness.correct` once a decision rests on awareness.
+    'awareness.record': byRole('awareness.record'),
+    'awareness.correct': byRole('awareness.correct'),
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),
@@ -65,6 +69,12 @@ const defineHandler = createHandlerFactory({
 const issueScope = (ctx: RequestContext) => ({
   issueKey: ctx.issueKey(),
   projectKey: ctx.projectKey(),
+});
+
+/** The issue plus the site it lives on, which awareness sources are addressed by (F13). */
+const siteScope = (ctx: RequestContext) => ({
+  ...issueScope(ctx),
+  site: { cloudId: ctx.cloudId, siteUrl: ctx.siteUrl },
 });
 
 const handlers = {
@@ -159,6 +169,13 @@ const handlers = {
     scope: issueScope,
     run: ({ scope, caller, input }) => drafts.save(scope.issueKey, caller.accountId, input),
   }),
+  'v1.drafts.dismissProposal': defineHandler({
+    contract: contracts['v1.drafts.dismissProposal'],
+    capability: 'draft.edit',
+    scope: issueScope,
+    run: ({ scope, caller, input }) =>
+      drafts.dismissProposal(scope.issueKey, caller.accountId, input),
+  }),
   'v1.drafts.compare': defineHandler({
     contract: contracts['v1.drafts.compare'],
     capability: 'draft.view',
@@ -221,6 +238,13 @@ const handlers = {
     // The service raises the alert for a broken chain (F7 V7).
     run: ({ scope, caller }) => evidence.verify(scope.issueKey, caller.accountId),
   }),
+  // The supervisor's replay (F7.4): read-only, for whoever may read the evidence.
+  'v1.evidence.replay': defineHandler({
+    contract: contracts['v1.evidence.replay'],
+    capability: 'evidence.view',
+    scope: issueScope,
+    run: ({ scope, caller }) => evidence.replay(scope.issueKey, caller.accountId),
+  }),
   'v1.evidence.exportPack': defineHandler({
     contract: contracts['v1.evidence.exportPack'],
     capability: 'evidence.export',
@@ -232,6 +256,21 @@ const handlers = {
     capability: 'evidence.view',
     scope: issueScope,
     run: ({ scope, caller }) => evidence.syncRecord(scope.issueKey, caller.accountId),
+  }),
+  // F13 Awareness forensics: anyone who can browse the incident sees its signs;
+  // recording is a legal action whose finer rules the service checks.
+  'v1.awareness.get': defineHandler({
+    contract: contracts['v1.awareness.get'],
+    capability: 'incident.view',
+    scope: siteScope,
+    run: ({ scope, caller }) => awareness.get(scope.issueKey, caller.accountId, scope.site),
+  }),
+  'v1.awareness.record': defineHandler({
+    contract: contracts['v1.awareness.record'],
+    capability: 'awareness.record',
+    scope: siteScope,
+    run: ({ scope, caller, input }) =>
+      awareness.record(scope.issueKey, caller.accountId, scope.site, input),
   }),
 } satisfies Record<PanelContractKey, unknown>;
 

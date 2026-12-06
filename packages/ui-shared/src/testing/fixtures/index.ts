@@ -144,6 +144,8 @@ export const DRAFTS = {
   fresh: parseDrafts(rawDrafts.fresh),
   /** Version 2 saved: the description written, a card number flagged, clients changed since. */
   saved: parseDrafts(rawDrafts.saved),
+  /** F5.3: words the Clockwork agent proposed for the recovery field, one time before awareness. */
+  proposed: parseDrafts(rawDrafts.proposed),
   /** Version 1 with every required field answered: ready to export and file (F5.2). */
   ready: parseDrafts(rawDrafts.ready),
   /** The ready notice as Priya, the Legal Approver, sees it: hers to review and approve (F6). */
@@ -292,6 +294,8 @@ export const EVIDENCE = {
   empty: output('v1.evidence.get', rawEvidence.empty),
   /** Every hash of the full record recomputed and matched. */
   verified: output('v1.evidence.verify', rawEvidence.verified),
+  /** The clocks after each event of the same chain (F7.4). */
+  replay: output('v1.evidence.replay', rawEvidence.replay),
   /** The decision's stored rationale edited after it was recorded: broken at event 3. */
   broken: output('v1.evidence.verify', rawEvidence.broken),
 } as const;

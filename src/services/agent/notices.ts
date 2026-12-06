@@ -49,7 +49,7 @@ export function resolveNotice(
   return only;
 }
 
-const noticeRef = (issueKey: string, o: BoardObligation) => ({
+export const noticeRef = (issueKey: string, o: BoardObligation) => ({
   id: agentObligationId(issueKey, o.key),
   title: obligationTitle(o),
   counterpart: counterpartName(o),
@@ -99,6 +99,8 @@ export function draftFacts(
       value: valueText(field.value, field.choices, field.type === 'datetime' ? when : undefined),
       origin: field.origin,
       sources: field.sources.map((source) => source.label),
+      id: field.id,
+      proposable: field.proposable ?? false,
     })),
     missingRequired: selected.fields
       .filter((field) => field.required === 'mandatory' && valueText(field.value) === null)

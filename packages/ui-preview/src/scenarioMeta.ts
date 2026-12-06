@@ -10,6 +10,7 @@ import {
   SETTINGS_COPY,
 } from '@clockwork/ui-pages/copy';
 import {
+  AWARENESS_COPY,
   CLASSIFY_COPY,
   DRAFTS_COPY,
   EVIDENCE_TAB_COPY,
@@ -24,6 +25,11 @@ export const SCENARIO_META = [
     id: 'panel-fresh',
     label: 'Panel · nothing decided yet (backstops running)',
     readyText: 'DORA · Initial notification',
+  },
+  {
+    id: 'panel-awareness',
+    label: 'Panel · an earlier sign than awareness (F13)',
+    readyText: AWARENESS_COPY.line.review,
   },
   {
     id: 'panel-decided',
@@ -150,6 +156,11 @@ export const SCENARIO_META = [
     readyText: PANEL_COPY.dialog.decision.title,
   },
   {
+    id: 'dialog-awareness',
+    label: 'Dialog · review awareness against its signs (F13)',
+    readyText: AWARENESS_COPY.dialog.title,
+  },
+  {
     id: 'dialog-extend',
     label: 'Dialog · record an extension',
     readyText: PANEL_COPY.dialog.extend.title,
@@ -198,6 +209,11 @@ export const SCENARIO_META = [
     id: 'drafts-saved',
     label: 'Panel · DORA notice version 2, a card number flagged, a fact changed',
     readyText: DRAFTS_COPY.form.changed(1),
+  },
+  {
+    id: 'drafts-proposed',
+    label: 'Panel · DORA notice with words an AI agent proposed, one time before awareness',
+    readyText: DRAFTS_COPY.proposal.notYet,
   },
   {
     id: 'drafts-ready',
@@ -281,6 +297,12 @@ export const SCENARIO_META = [
     // Clicked in the browser, so the matrix also runs the real download.
     click: EVIDENCE_TAB_COPY.pack.button,
     readyText: 'downloaded, with 7 files',
+  },
+  {
+    id: 'evidence-replay',
+    label: 'Panel · Evidence tab, the supervisor replay of the clocks',
+    click: EVIDENCE_TAB_COPY.replay.open,
+    readyText: 'Event 9 of 9',
   },
   {
     id: 'evidence-record',

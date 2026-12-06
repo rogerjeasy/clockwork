@@ -18,6 +18,7 @@ import DraftFieldDialog from '../../drafts/DraftFieldDialog';
 import DraftWithdrawDialog from '../../drafts/DraftWithdrawDialog';
 import ServicesDialog from '../../impact/ServicesDialog';
 import AddObligationDialog from './AddObligationDialog';
+import AwarenessDialog from './AwarenessDialog';
 import ExtendDialog from './ExtendDialog';
 import PauseDialog from './PauseDialog';
 import RecordDecisionDialog from './RecordDecisionDialog';
@@ -56,6 +57,7 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
     !context.success ||
     (context.data.dialog.kind === 'services' && !context.data.impact) ||
     (context.data.dialog.kind === 'fact' && !context.data.classify) ||
+    (context.data.dialog.kind === 'awareness' && !context.data.awareness) ||
     ((context.data.dialog.kind === 'draftField' ||
       context.data.dialog.kind === 'draftCompare' ||
       context.data.dialog.kind === 'draftApprove' ||
@@ -73,7 +75,7 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
       </Box>
     );
   }
-  const { dialog, board, impact, classify, drafts } = context.data;
+  const { dialog, board, impact, classify, drafts, awareness } = context.data;
   // A drill's dialogs read its virtual clock, as its board does (ADR-39).
   return (
     <DrillTime drill={board.drill} generatedAt={board.generatedAt}>
@@ -158,6 +160,12 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
         return drafts && <DraftCompareDialog view={drafts} onClose={close} />;
       case 'draftApprove':
         return drafts && <DraftApproveDialog view={drafts} onClose={close} onDone={doneDrafts} />;
+      case 'awareness':
+        return (
+          awareness && (
+            <AwarenessDialog board={board} view={awareness} onClose={close} onDone={done} />
+          )
+        );
       case 'draftWithdraw':
         return (
           drafts && (

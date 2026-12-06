@@ -394,7 +394,7 @@ describe('EvidenceService.exportPack (F7.2)', () => {
     expect(pack).toMatchObject({
       filename: 'INC-412-evidence-20261114T0450Z.zip',
       mediaType: 'application/zip',
-      files: 7,
+      files: 10,
     });
     expect(pack.base64).toBe('UEsDBA==');
     const files = packed();
@@ -404,7 +404,10 @@ describe('EvidenceService.exportPack (F7.2)', () => {
       'notices/INC-412-eu-dora-initial-v2.json',
       'decisions.json',
       'evidence-log.json',
+      'timeline.json',
+      'replay.json',
       'VERIFY.txt',
+      'verify.html',
       'manifest.json',
     ]);
     const log = JSON.parse(text(files['evidence-log.json'])) as { events: { seq: number }[] };

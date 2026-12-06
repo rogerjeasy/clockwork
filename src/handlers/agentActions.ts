@@ -16,10 +16,12 @@ export interface AgentAction {
   readonly fn: `agent-${string}`;
   readonly name: string;
   /**
-   * Every action reads: none saves, approves or files anything, so each is GET
-   * and an agent run by an automation may call it too (ADR-37).
+   * Every action but one reads: none saves, approves or files anything, so
+   * each is GET and an agent run by an automation may call it too (ADR-37).
+   * Proposing words is CREATE, so Rovo asks the person before it records the
+   * proposal (F5.3, ADR-45).
    */
-  readonly verb: 'GET';
+  readonly verb: 'GET' | 'CREATE';
   /** What the model reads to decide when to call it. */
   readonly description: string;
   /** Exposed as a tool of the MCP server; the evidence pack stays inside Jira (F9). */
@@ -103,5 +105,27 @@ export const AGENT_ACTIONS = [
     description:
       "Verifies an incident's tamper-evident evidence chain now and says where the evidence pack is downloaded and where its Confluence regulatory record is. Does not build the pack.",
     mcp: false,
+  },
+  {
+    key: 'cw-awareness-check',
+    contract: 'v1.agent.awarenessCheck',
+    handler: 'awarenessCheck',
+    fn: 'agent-awareness',
+    name: 'Awareness check',
+    verb: 'GET',
+    description:
+      'When the organisation became aware of an incident as its clocks count it, who recorded it, the earliest earlier signs (alerts, comments, linked issues, pages, code) and the deadlines they would move. Read-only.',
+    mcp: true,
+  },
+  {
+    key: 'cw-propose-text',
+    contract: 'v1.agent.proposeText',
+    handler: 'proposeText',
+    fn: 'agent-propose',
+    name: 'Propose notice text',
+    verb: 'CREATE',
+    description:
+      'Proposes words for one free-text notice field (proposable: true in cw-draft-notification). Records a proposal a person accepts or dismisses in the Drafts tab; changes no value, deadline or clock.',
+    mcp: true,
   },
 ] as const satisfies readonly AgentAction[];

@@ -130,6 +130,8 @@ modules:
         - cw-what-changed
         - cw-draft-notification
         - cw-evidence-pack
+        - cw-awareness-check
+        - cw-propose-text
       skills:
         - cw-skill-clocks
   # Rovo skill (Preview): the procedure for regulatory incident questions,
@@ -146,8 +148,11 @@ modules:
           - cw-impact-summary
           - cw-what-changed
           - cw-draft-notification
-  # The MCP server (F9): the read and draft actions as tools for MCP clients
-  # such as Claude or an IDE, as the signed-in user. The evidence pack stays in Jira.
+          - cw-awareness-check
+          - cw-propose-text
+  # The MCP server (F9): the read and draft actions, and proposing a notice's
+  # words (F5.3), as tools for MCP clients such as Claude or an IDE, as the
+  # signed-in user. The evidence pack stays in Jira.
   rovo:mcp:
     - key: cw-mcp
       name: Clockwork
@@ -158,6 +163,8 @@ modules:
         - cw-impact-summary
         - cw-what-changed
         - cw-draft-notification
+        - cw-awareness-check
+        - cw-propose-text
   function:
     - key: resolver-panel
       handler: handlers/panel.handler
@@ -198,6 +205,10 @@ modules:
       handler: handlers/agent.draftNotification
     - key: agent-evidence
       handler: handlers/agent.evidencePack
+    - key: agent-awareness
+      handler: handlers/agent.awarenessCheck
+    - key: agent-propose
+      handler: handlers/agent.proposeText
   action:
     - key: cw-list-obligations
       name: List obligations
@@ -311,6 +322,58 @@ modules:
           type: string
           required: false
           description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
+    - key: cw-awareness-check
+      name: Awareness check
+      function: agent-awareness
+      actionVerb: GET
+      description: When the organisation became aware of an incident as its clocks count it, who recorded it, the earliest earlier signs (alerts, comments, linked issues, pages, code) and the deadlines they would move. Read-only.
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
+    - key: cw-propose-text
+      name: Propose notice text
+      function: agent-propose
+      actionVerb: CREATE
+      description: 'Proposes words for one free-text notice field (proposable: true in cw-draft-notification). Records a proposal a person accepts or dismisses in the Drafts tab; changes no value, deadline or clock.'
+      inputs:
+        obligationId:
+          title: Obligation id
+          type: string
+          required: false
+          description: The id of an obligation as cw-list-obligations returns it, such as INC-412/northwind-payments:eu-dora:initial. Preferred over incidentKey and kind.
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
+        kind:
+          title: Kind of notice
+          type: string
+          required: false
+          description: 'When there is no obligation id: the kind of notice, such as initial, intermediate, final or early_warning.'
+        regimeId:
+          title: Regime
+          type: string
+          required: false
+          description: 'When there is no obligation id and several regimes owe that kind of notice: the regime, such as eu-dora or NIS2.'
+        fieldId:
+          title: Field id
+          type: string
+          required: true
+          description: 'The id of a field cw-draft-notification lists with proposable: true, such as 2.4 or nature_of_breach.'
+        text:
+          title: Proposed text
+          type: string
+          required: true
+          description: "The words for the field: facts from the incident only, in the regulator's register. State a time only as written in the incident, with its zone."
+        basis:
+          title: Written from
+          type: string
+          required: false
+          description: What the text is based on, such as the incident description, comments and the impact on record.
 resources:
   - key: ui-panel
     path: packages/ui-panel/dist
@@ -377,6 +440,17 @@ permissions:
     - read:content-details:confluence
     # GET /wiki/rest/api/user/current: the app's own account, made admin of the space it creates.
     - read:confluence-user
+    # Awareness forensics (F13, ADR-44), every source read as the user who opens the review:
+    # GET /wiki/rest/api/search?cql= for pages naming the incident in the day before it (confluence signals).
+    - search:confluence
+    # GET /jsm/ops/api/{cloudId}/v1/alerts for the alerts in the day before the ticket (alert signals).
+    - read:ops-alert:jira-service-management
+    # Teamwork Graph curated queries jiraWorkItemLinkedExternalPullRequests and
+    # jiraWorkItemLinkedExternalDeployments (graph signals). A scope or connector that is
+    # missing answers empty, never an error.
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
+    - read:graph:deployment:external
   content:
     styles:
       # Atlaskit and Compiled inject <style> tags at runtime.

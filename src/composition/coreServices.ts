@@ -33,6 +33,11 @@ import { createEvidenceService } from '../services/evidence/evidenceService';
 import { recordStatusOf } from '../services/evidence/recordService';
 import { withRecordSync } from '../services/evidence/recordTrigger';
 import { createImpactService } from '../services/impact/impactService';
+import { createAwarenessService } from '../services/awareness/awarenessService';
+import { createAlertSignals } from '../adapters/signals/alertSignals';
+import { createConfluenceSignals } from '../adapters/signals/confluenceSignals';
+import { createGraphSignals } from '../adapters/signals/graphSignals';
+import { createJiraSignals } from '../adapters/signals/jiraSignals';
 import { createSqlClient } from './sql';
 
 // The incident services every surface that reads or acts on an incident
@@ -55,6 +60,10 @@ export const asUser: JiraRequest = watchConsent(
   (path, init) => api.asUser().requestJira(path, init),
   (error) => error instanceof NeedsAuthenticationError,
 );
+// Inside Custom UI's 25 s invoke limit with room for the incident read; a slower source is listed as unavailable.
+const AWARENESS_BUDGET_MS = 4_000;
+// A ticket raised minutes after its alert is normal practice, not late awareness.
+const AWARENESS_THRESHOLD_MINUTES = 5;
 const nowIso = () => new Date().toISOString();
 const sha256 = (input: string) => createHash('sha256').update(input).digest('hex');
 
@@ -142,9 +151,29 @@ function build(renderers: Renderers, logger: Logger) {
     newId: randomUUID,
     logger,
   });
+  // F13 (ADR-44): every source read as the caller, in parallel, inside one budget.
+  const awareness = createAwarenessService({
+    ...common,
+    organizations,
+    readers: [
+      createJiraSignals({ requestJira: asUser, http }),
+      createAlertSignals({ requestJira: asUser, http }),
+      createConfluenceSignals({
+        requestConfluence: (path, init) => api.asUser().requestConfluence(path, init),
+        http,
+      }),
+      createGraphSignals({
+        requestGraph: (query, variables) => api.asUser().requestTeamworkGraph(query, variables),
+      }),
+    ],
+    budgetMs: AWARENESS_BUDGET_MS,
+    thresholdMinutes: AWARENESS_THRESHOLD_MINUTES,
+    newId: randomUUID,
+  });
   return {
     logger,
     jira,
+    awareness,
     access,
     incidents,
     profiles,

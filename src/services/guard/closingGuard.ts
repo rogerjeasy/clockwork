@@ -11,6 +11,7 @@ import {
 import type { IncidentStorePort } from '../../ports/incidentStore';
 import type { ProfileStorePort } from '../../ports/profileStore';
 import type { WorkflowJiraPort } from '../../ports/workflow';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface ClosingGuardDeps {
   readonly jira: WorkflowJiraPort;
@@ -93,7 +94,10 @@ export function createClosingGuard(deps: ClosingGuardDeps): ClosingGuard {
     const { obligations } = evaluate({
       profile,
       regimes: deps.regimes,
-      incident: { awarenessAt: issue.createdAt, ...loaded.records },
+      incident: {
+        awarenessAt: effectiveAwareness(issue.createdAt, loaded.records),
+        ...loaded.records,
+      },
       now: deps.now(),
     });
     const open = obligations.filter(blocksClosing);

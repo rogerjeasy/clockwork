@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { roleSchema, utcInstantSchema } from '../../schemas';
+import { awarenessViewSchema } from './awareness';
 import { boardSchema, filedDraftSchema } from './board';
 import { classifyViewSchema, incidentFactPathSchema } from './classify';
 import { draftsViewSchema } from './drafts';
@@ -63,6 +64,8 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('draftApprove'), obligationKey }),
   /** Takes back the caller's own approval of the latest version in one role (F6.2 R1). */
   z.object({ kind: z.literal('draftWithdraw'), obligationKey, role: roleSchema }),
+  /** Reviews the incident's awareness against its earliest signs and records it (F13). */
+  z.object({ kind: z.literal('awareness') }),
 ]);
 export type PanelDialog = z.infer<typeof panelDialogSchema>;
 
@@ -81,6 +84,8 @@ export const panelModalContextSchema = z.object({
   classify: classifyViewSchema.optional(),
   /** The notice the person saw, for the draft dialogs. */
   drafts: draftsViewSchema.optional(),
+  /** The signs the person saw, which the awareness dialog binds its recording to (F13). */
+  awareness: awarenessViewSchema.optional(),
 });
 export type PanelModalContext = z.infer<typeof panelModalContextSchema>;
 

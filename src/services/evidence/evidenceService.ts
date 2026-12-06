@@ -28,6 +28,7 @@ import {
   chainStatus,
   namesOf,
   recordNamer,
+  replayView,
   timelineContext,
 } from './record';
 import type { Logger } from '../../platform/logger';
@@ -52,6 +53,8 @@ export interface EvidenceService {
     accountId: string,
     input: InputOf<'v1.evidence.exportPack'>,
   ): Promise<OutputOf<'v1.evidence.exportPack'>>;
+  /** The clocks as they stood after each recorded event (F7.4). */
+  replay(issueKey: string, accountId: string): Promise<OutputOf<'v1.evidence.replay'>>;
   /** Queues the Confluence record's update now (F7 C8). */
   syncRecord(issueKey: string, accountId: string): Promise<OutputOf<'v1.evidence.syncRecord'>>;
 }
@@ -149,6 +152,11 @@ export function createEvidenceService(deps: EvidenceServiceDeps): EvidenceServic
         });
       }
       return { ...check, verifiedAt: deps.now() };
+    },
+
+    async replay(issueKey, accountId) {
+      const { snapshot, events, obligations } = await read(issueKey, accountId);
+      return replayView(snapshot, events, deps.regimes, obligations);
     },
 
     async syncRecord(issueKey, accountId) {

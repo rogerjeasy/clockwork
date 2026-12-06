@@ -9,6 +9,7 @@ import type { CommentPort } from '../../ports/comments';
 import type { IncidentStorePort } from '../../ports/incidentStore';
 import type { TrackedIncident } from '../../ports/jira';
 import { escalationComment, mentionFor, type Chase } from './escalationComment';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface EscalatorDeps {
   readonly incidents: IncidentStorePort;
@@ -61,7 +62,10 @@ export function createEscalator(deps: EscalatorDeps): Escalator {
           const evaluation = evaluate({
             profile,
             regimes: deps.regimes,
-            incident: { awarenessAt: incident.createdAt, ...loaded.records },
+            incident: {
+              awarenessAt: effectiveAwareness(incident.createdAt, loaded.records),
+              ...loaded.records,
+            },
             now,
           });
           const [next] = escalationsDue(evaluation, loaded.escalated, since);

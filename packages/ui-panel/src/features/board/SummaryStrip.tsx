@@ -4,6 +4,7 @@ import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
 import VisuallyHidden from '@atlaskit/visually-hidden';
 import type { Board } from '@clockwork/shared';
+import type { ReactNode } from 'react';
 import { formatDual } from '@clockwork/shared/time';
 import { countdownText, StateLozenge, STATE_PRESENTATION } from '@clockwork/ui-shared';
 import { PANEL_COPY } from '../../copy';
@@ -57,6 +58,8 @@ export interface SummaryStripProps {
   readonly zone: string;
   readonly onRecordDecision: () => void;
   readonly onAddObligation: () => void;
+  /** The awareness line (F13), which reads its own signs. */
+  readonly awareness?: ReactNode;
 }
 
 /**
@@ -117,10 +120,15 @@ export function SummaryStrip(props: SummaryStripProps) {
                   decision.decidedBy,
                   formatDual(decision.decidedAt, zone),
                 )
-              : C.awareness(formatDual(board.awareness.at, zone))}
-            {open > 0 ? ` · ${C.decisionsNeeded(open)}` : ''}
+              : props.awareness
+                ? ''
+                : C.awareness(formatDual(board.awareness.at, zone))}
+            {open > 0
+              ? `${decision || !props.awareness ? ' · ' : ''}${C.decisionsNeeded(open)}`
+              : ''}
           </Text>
         </Box>
+        {props.awareness}
         {(board.access.can.recordDecision || board.access.can.addManual) && (
           <Inline space="space.100" shouldWrap>
             {board.access.can.recordDecision && open > 0 && (

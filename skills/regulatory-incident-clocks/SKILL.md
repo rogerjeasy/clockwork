@@ -1,7 +1,7 @@
 ---
 name: regulatory-incident-clocks
 description: Answers questions about the regulatory notifications an incident in Jira Service Management triggers (DORA, NIS2, GDPR, SEC Form 8-K and others) using Clockwork - what is owed and when, who owns and approves each notice, where classification stands, what the incident touches, what a notice would say and what changed since filing. Use it for "what do we owe", "should we report", "draft the notice" or "what is overdue" questions about incidents.
-allowed-tools: cw-list-obligations cw-explain-regime cw-classification-status cw-impact-summary cw-what-changed cw-draft-notification
+allowed-tools: cw-list-obligations cw-explain-regime cw-classification-status cw-impact-summary cw-what-changed cw-draft-notification cw-awareness-check cw-propose-text
 ---
 
 # Regulatory incident clocks
@@ -47,11 +47,25 @@ Clockwork computes regulatory notification deadlines for incidents from versione
 3. Present the form name and its legal basis, the prefilled fields with their sources, and the required fields still missing with where to supply each.
 4. Say plainly that nothing was saved: the user edits, saves and requests approval in the Drafts tab (`open`).
 
+### "Write the description of the incident for the <notice>"
+
+1. Call `cw-draft-notification` for the notice and pick the field by its `id`; it must have `proposable: true`. Times, numbers, choices and the fields Clockwork fills are never proposed.
+2. Write the words from the incident's facts, comments and impact only, in the regulator's register. State a time only as the incident states it, with its zone. Never guess a number, a cause or a name.
+3. Call `cw-propose-text` with the obligation id, the field id, the text and what it was written from (`basis`).
+4. Tell the user it is a proposal waiting in the Drafts tab (`open`) for a person to accept or dismiss, and that no deadline or clock changed. If any of `times` is `beforeAwareness`, say so and point to the Clocks tab.
+
 ### "What changed since we filed?"
 
 1. Call `cw-what-changed` with the obligation id, or the incident key and kind of notice.
 2. If `since` is null, nothing filed can be compared yet: say so.
 3. Otherwise list each changed field (before, after) and, separately, `factsMoved`: facts that changed since the draft was saved, which the saved draft does not show yet.
+
+### "When did we become aware?" or "Could our clocks start earlier?"
+
+1. Call `cw-awareness-check` for the incident.
+2. Say the awareness the clocks run from (`awarenessAt`) and its `basis`: the ticket's creation, or corrected or kept by a named person with their reason.
+3. If `verdict` is `earlier_sign`, give the earliest sign (`earliest`: when, what, who, and the quote when there is one), how much earlier it is (`gapMinutes`), and each deadline in `effects` that would move. Never say the organisation was aware then: only a person decides that, in the panel's awareness review.
+4. Name any `sources` that could not be read: the answer may be missing signs from them.
 
 ### "Explain <regime>"
 

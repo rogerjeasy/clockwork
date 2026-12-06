@@ -13,6 +13,7 @@ import type { DraftVersion } from '../../domain/drafts/draft';
 import type { AwaitingEvent, Evaluation } from '../../domain/evaluate';
 import { blocksClosing } from '../../domain/obligations/closing';
 import type { IncidentRecords } from '../../domain/obligations/records';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 import type { ObligationView } from '../../domain/obligations/view';
 import type { ProjectAccess } from '../../ports/access';
 import type { JiraIssue, JiraUser } from '../../ports/jira';
@@ -183,7 +184,18 @@ export function toBoard(source: BoardSource): Board {
   return {
     issueKey: source.issue.key,
     generatedAt: source.now,
-    awareness: { at: source.issue.createdAt, source: 'created' },
+    awareness: {
+      at: effectiveAwareness(source.issue.createdAt, source.records),
+      source: 'created',
+      // Additive (F13): who recorded awareness, when a person did.
+      ...(source.records.awareness && {
+        statement: {
+          outcome: source.records.awareness.outcome,
+          by: source.records.awareness.recordedBy,
+          recordedAt: source.records.awareness.recordedAt,
+        },
+      }),
+    },
     profile: profile ? { status: 'configured', name: profile.name } : { status: 'missing' },
     entities: (profile?.entities ?? []).map((entity) => ({ id: entity.id, name: entity.name })),
     people: [...source.people],

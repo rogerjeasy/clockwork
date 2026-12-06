@@ -8,12 +8,18 @@ import {
   type TimelineContext,
 } from '../../domain/evidence/timeline';
 import { evaluate } from '../../domain/evaluate';
-import { obligationTitle, type ObligationView } from '../../domain/obligations/view';
+import { replay } from '../../domain/evidence/replay';
+import {
+  counterpartName,
+  obligationTitle,
+  type ObligationView,
+} from '../../domain/obligations/view';
 import { PermissionError } from '../../platform/errors';
 import type { JiraPort, JiraUser } from '../../ports/jira';
-import { EVIDENCE_COPY } from '@clockwork/shared';
+import { EVIDENCE_COPY, MAX_REPLAY_STEPS, type ReplayView } from '@clockwork/shared';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import type { IncidentSnapshot } from '../incident/incidentReader';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 // What the Evidence tab and the evidence pack both read from an incident (F7):
 // the obligations to name events by, the chain as verified, and people's names.
@@ -32,7 +38,10 @@ export function allObligations(
   return evaluate({
     profile: snapshot.profile,
     regimes,
-    incident: { awarenessAt: snapshot.issue.createdAt, ...snapshot.records },
+    incident: {
+      awarenessAt: effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
+      ...snapshot.records,
+    },
     now: snapshot.now,
   }).obligations;
 }
@@ -108,4 +117,36 @@ export async function recordNamer(
     id === 'system'
       ? EVIDENCE_COPY.system
       : (people.find((p) => p.accountId === id)?.displayName ?? id);
+}
+
+/**
+ * The clocks after each recorded event (F7.4), as the Evidence tab and the
+ * evidence pack's replay.json both show them.
+ */
+export function replayView(
+  snapshot: IncidentSnapshot,
+  events: readonly StoredEvent[],
+  regimes: readonly Regime[],
+  obligations: readonly ObligationView[],
+): ReplayView {
+  const shown = events.slice(0, MAX_REPLAY_STEPS);
+  const result = replay({
+    events: shown,
+    createdAt: snapshot.issue.createdAt,
+    profile: snapshot.profile,
+    regimes,
+    context: timelineContext(snapshot.profile, regimes, obligations),
+  });
+  const entities = new Map(snapshot.profile?.entities.map((e) => [e.id, e.name]) ?? []);
+  return {
+    issueKey: snapshot.issue.key,
+    steps: result.steps.map((step) => ({ ...step, clocks: [...step.clocks] })),
+    obligations: result.obligations.map((obligation) => ({
+      key: obligation.key,
+      title: obligationTitle(obligation),
+      entity: obligation.entityId === null ? null : (entities.get(obligation.entityId) ?? null),
+      counterpart: counterpartName(obligation),
+    })),
+    omitted: events.length - shown.length,
+  };
 }

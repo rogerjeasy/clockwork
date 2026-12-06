@@ -44,6 +44,16 @@ import { noticeChanges, type NoticeChanges } from './changes';
 import { selectedView, wireValue } from './draftView';
 import { exportable, exportDocument, noticeFile, type Notice } from './noticeFile';
 import { draftSourcesFor } from './sources';
+import {
+  acceptedBy,
+  dismissalChange,
+  proposalChange,
+  proposalViews,
+  waitingOn,
+  type ProposalInput,
+} from './proposalRules';
+import type { TextProposal } from '../../domain/drafts/proposals';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface DraftServiceDeps extends IncidentReaderDeps {
   readonly templates: readonly Template[];
@@ -66,6 +76,22 @@ export interface DraftService {
   ): Promise<OutputOf<'v1.drafts.compare'>>;
   /** What changed in a notice since filed text, for the agent (F8); reads only. */
   changes(issueKey: string, accountId: string, obligationKey: string): Promise<NoticeChanges>;
+  /**
+   * Records words an agent proposed for one narrative field (F5.3), as
+   * evidence; nothing in the notice changes until a person accepts them.
+   */
+  propose(
+    issueKey: string,
+    accountId: string,
+    obligationKey: string,
+    input: ProposalInput,
+  ): Promise<{ readonly proposal: TextProposal; readonly awarenessAt: string }>;
+  /** Turns a waiting proposal down (F5.3), as evidence. */
+  dismissProposal(
+    issueKey: string,
+    accountId: string,
+    input: InputOf<'v1.drafts.dismissProposal'>,
+  ): Promise<DraftsView>;
   /** Approves the latest saved version in one role, as evidence (F6 A1–A4). */
   approve(
     issueKey: string,
@@ -95,6 +121,8 @@ export interface DraftService {
 const STALE =
   'Someone saved a newer version of this notice. Reopen it to see their changes, then save again.';
 const NO_TEMPLATE = 'Clockwork has no template for this notice yet.';
+const SAME_WORDS =
+  'The notice already holds these words. Dismiss the proposal instead, or change the text before accepting it.';
 
 function shortCounterpart(obligation: ObligationView): string {
   const { counterpart } = obligation;
@@ -110,7 +138,10 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
     return evaluate({
       profile: snapshot.profile,
       regimes: deps.regimes,
-      incident: { awarenessAt: snapshot.issue.createdAt, ...snapshot.records },
+      incident: {
+        awarenessAt: effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
+        ...snapshot.records,
+      },
       now: snapshot.now,
     }).obligations.filter((o) => o.state !== 'not_required');
   }
@@ -175,6 +206,8 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
       ...mine(snapshot.approvals).map((a) => a.by),
       ...mine(snapshot.withdrawals).map((w) => w.by),
       ...mine(snapshot.requests).flatMap((r) => [r.by, ...r.mentioned]),
+      // Whoever ran the agent behind a waiting proposal (F5.3).
+      ...(selected ? waitingOn(snapshot, selected.notice.obligation.key) : []).map((p) => p.by),
     ];
     const savers = [
       ...new Set([...(selected?.versions.map((v) => v.savedBy) ?? []), ...approvers]),
@@ -206,6 +239,7 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
           fields: selected.fields,
           sources: selected.sources,
           versions: selected.versions,
+          proposals: proposalViews(snapshot, selected.notice.obligation.key),
         }),
         approval: approvalView(
           subjectOf(snapshot, selected.notice),
@@ -229,6 +263,11 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
     if ((latest?.version ?? null) !== input.basedOn) throw new RuleError(STALE);
     const shapes = Object.fromEntries(notice.template.fields.map((f) => [f.id, f]));
     const edits = { ...input.edits, ...masked(fields, input.mask ?? []) };
+    const accepted = acceptedBy(
+      waitingOn(snapshot, notice.obligation.key),
+      input.accepted ?? [],
+      edits,
+    );
     const result = applyEdits(fields, shapes, edits, input.refill);
     if ('problem' in result) throw new ValidationError(result.problem);
     const template = {
@@ -242,8 +281,11 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
       latest &&
       canonicalJson({ template: latest.template, fields: latest.fields }) ===
         canonicalJson({ template, fields: result.fields })
-    )
+    ) {
+      // Taking in a proposal whose words the notice already holds changes nothing to save.
+      if (accepted.length > 0) throw new ValidationError(SAME_WORDS);
       return null;
+    }
     const obligationKey = notice.obligation.key;
     const draft: DraftVersion = {
       id: deps.newId(),
@@ -254,6 +296,7 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
       contentHash: contentHash({ obligationKey, template }, result.fields, deps.sha256),
       savedBy: accountId,
       savedAt: snapshot.now,
+      ...(accepted.length > 0 && { accepted }),
     };
     return { kind: 'draft', draft };
   }
@@ -308,6 +351,62 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
         request: { issueKey, ...withoutKey('draft', input) },
         actor: accountId,
         change: (snapshot) => draftChange(snapshot, accountId, input),
+        answer: (snapshot) => view(snapshot, accountId, input.obligationKey),
+      });
+    },
+
+    async propose(issueKey, accountId, obligationKey, input) {
+      const id = deps.newId();
+      // An agent's retry sends the same words: the same request answers once.
+      const idempotencyKey = deps
+        .sha256(canonicalJson({ issueKey, accountId, obligationKey, ...input }))
+        .slice(0, 32);
+      const snapshot = await appendOnce(deps, {
+        load: () => reader.read(issueKey, accountId),
+        idempotencyKey: `proposal-${idempotencyKey}`,
+        request: { issueKey, kind: 'draft_proposed', obligationKey, ...input },
+        actor: accountId,
+        change: (current) => {
+          const notice = noticeOf(current, obligationKey);
+          const { fields } = composed(current, notice);
+          return proposalChange({
+            template: notice.template,
+            reportFieldIds: fields.map((f) => f.fieldId),
+            obligationKey: notice.obligation.key,
+            input,
+            id,
+            by: accountId,
+            at: current.now,
+          });
+        },
+        answer: (current) => Promise.resolve(current),
+      });
+      const proposal = snapshot.proposals.findLast(
+        (p) =>
+          p.obligationKey === obligationKey && p.fieldId === input.fieldId && p.text === input.text,
+      );
+      if (!proposal) throw new NotFoundError('The proposal could not be read back.');
+      return {
+        proposal,
+        awarenessAt: effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
+      };
+    },
+
+    dismissProposal(issueKey, accountId, input) {
+      return appendOnce(deps, {
+        load: () => reader.read(issueKey, accountId),
+        idempotencyKey: input.idempotencyKey,
+        request: { issueKey, ...withoutKey('draft_proposal_dismissed', input) },
+        actor: accountId,
+        change: (snapshot) => {
+          const notice = noticeOf(snapshot, input.obligationKey);
+          return dismissalChange(
+            waitingOn(snapshot, notice.obligation.key),
+            input.proposalId,
+            accountId,
+            snapshot.now,
+          );
+        },
         answer: (snapshot) => view(snapshot, accountId, input.obligationKey),
       });
     },

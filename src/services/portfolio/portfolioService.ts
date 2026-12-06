@@ -16,6 +16,7 @@ import type { AccessPort } from '../../ports/access';
 import type { IncidentStorePort, ReportedIncident } from '../../ports/incidentStore';
 import type { IncidentHistoryPort, TrackedIncident } from '../../ports/jira';
 import type { ProfileStorePort } from '../../ports/profileStore';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface PortfolioDeps {
   /** Acts as the user: Jira returns only the incidents the caller may open. */
@@ -86,17 +87,20 @@ export function createPortfolioService(deps: PortfolioDeps): PortfolioService {
     const { obligations } = evaluate({
       profile,
       regimes: deps.regimes,
-      incident: { awarenessAt: incident.createdAt, ...loaded.records },
+      incident: {
+        awarenessAt: effectiveAwareness(incident.createdAt, loaded.records),
+        ...loaded.records,
+      },
       now,
     });
     return {
       issueKey: incident.key,
       summary: incident.summary,
       project: { key: incident.projectKey, name: incident.projectName },
-      awarenessAt: incident.createdAt,
+      awarenessAt: effectiveAwareness(incident.createdAt, loaded.records),
       demo: hasLabel(incident, CLOCKWORK_LABELS.demo),
       ...incidentMetrics({
-        awarenessAt: incident.createdAt,
+        awarenessAt: effectiveAwareness(incident.createdAt, loaded.records),
         records: loaded.records,
         approvals: loaded.approvals,
         requests: loaded.requests,

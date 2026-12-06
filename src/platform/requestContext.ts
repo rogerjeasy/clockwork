@@ -6,6 +6,9 @@ import { ValidationError } from './errors';
 // objects keep unknown keys so platform additions never break parsing.
 const forgeContextSchema = z.looseObject({
   accountId: z.string().min(1).optional(),
+  // Never fails the call: a context without a usable address only loses links.
+  siteUrl: z.string().optional().catch(undefined),
+  cloudId: z.string().min(1).max(100).optional().catch(undefined),
   extension: z
     .looseObject({
       type: z.string().optional(),
@@ -18,6 +21,10 @@ const forgeContextSchema = z.looseObject({
 /** The trusted, platform-provided context of one invocation. */
 export interface RequestContext {
   readonly accountId: string | undefined;
+  /** The site's cloud id, which JSM Operations and Teamwork Graph addresses need; null where Forge gave none. */
+  readonly cloudId: string | null;
+  /** The site's address, for links back to it; null where Forge gave none. */
+  readonly siteUrl: string | null;
   /** The issue the module is rendered on. Throws when the module has none. */
   issueKey(): string;
   /** The issue the module is rendered on, or null when it has none. */
@@ -32,7 +39,7 @@ export function parseRequestContext(raw: unknown): RequestContext {
   const parsed = forgeContextSchema.safeParse(raw);
   if (!parsed.success)
     throw new ValidationError('The request context was not valid.', { cause: parsed.error });
-  const { accountId, extension } = parsed.data;
+  const { accountId, extension, cloudId, siteUrl } = parsed.data;
   const projectKey = () => {
     const key = extension?.project?.key;
     if (key === undefined) throw new ValidationError('This action needs a project.');
@@ -40,6 +47,8 @@ export function parseRequestContext(raw: unknown): RequestContext {
   };
   return {
     accountId,
+    cloudId: cloudId ?? null,
+    siteUrl: siteUrl?.startsWith('https://') ? siteUrl.replace(/\/+$/, '') : null,
     issueKey: () => {
       const key = extension?.issue?.key;
       if (key === undefined) throw new ValidationError('This action needs an issue.');

@@ -1,4 +1,4 @@
-import type { DraftFieldView, DraftsView } from '@clockwork/shared';
+import type { DraftFieldView, DraftsView, ProposalView } from '@clockwork/shared';
 import {
   DRAFT_SOURCES,
   isDraftSourcePath,
@@ -8,6 +8,7 @@ import {
 } from '@clockwork/shared/rules';
 import type { ComposerField } from '../../domain/drafts/compose';
 import type { DraftValue, DraftVersion } from '../../domain/drafts/draft';
+import { isProposable } from '../../domain/drafts/proposals';
 import { scanForRedaction } from '../../domain/drafts/redaction';
 
 const sourceView = (path: string) =>
@@ -24,6 +25,7 @@ export function wireValue(value: DraftValue | null): DraftFieldView['value'] {
 function fieldView(
   field: ComposerField,
   sources: ReadonlyMap<DraftSourcePath, DraftValue>,
+  proposal: ProposalView | undefined,
 ): DraftFieldView {
   const { definition } = field;
   const text = typeof field.value === 'string' ? field.value : null;
@@ -49,6 +51,8 @@ function fieldView(
       text === null
         ? []
         : scanForRedaction(text, { contact: definition.contact ?? false }).map((f) => ({ ...f })),
+    proposable: isProposable(definition),
+    ...(proposal && { proposal: { ...proposal, times: [...proposal.times] } }),
   };
 }
 
@@ -60,6 +64,8 @@ export function selectedView(args: {
   readonly fields: readonly ComposerField[];
   readonly sources: ReadonlyMap<DraftSourcePath, DraftValue>;
   readonly versions: readonly DraftVersion[];
+  /** Proposals still waiting, by field (F5.3). */
+  readonly proposals: ReadonlyMap<string, ProposalView>;
 }): NonNullable<DraftsView['selected']> {
   const version = (draft: DraftVersion) => ({
     number: draft.version,
@@ -78,7 +84,9 @@ export function selectedView(args: {
       report: { id: args.report.id, label: args.report.label },
       citation: { ref: citation.ref, ...(citation.url !== undefined && { url: citation.url }) },
     },
-    fields: args.fields.map((field) => fieldView(field, args.sources)),
+    fields: args.fields.map((field) =>
+      fieldView(field, args.sources, args.proposals.get(field.fieldId)),
+    ),
     version: latest ? version(latest) : null,
     versions: args.versions.map(version),
   };

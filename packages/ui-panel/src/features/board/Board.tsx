@@ -2,6 +2,7 @@ import { Stack, Text } from '@atlaskit/primitives/compiled';
 import SectionMessage from '@atlaskit/section-message';
 import {
   panelModalResultSchema,
+  type AwarenessView,
   type Board as BoardData,
   type PanelDialog,
 } from '@clockwork/shared';
@@ -15,6 +16,7 @@ import {
 } from '@clockwork/ui-shared';
 import { lazy, Suspense, useMemo } from 'react';
 import { PANEL_COPY } from '../../copy';
+import { AwarenessLine } from './AwarenessLine';
 import { ClockList } from './ClockList';
 import { liveRows } from './model';
 import { Notice } from './Notice';
@@ -61,9 +63,9 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
   const rows = liveRows(board, now);
   // Dialogs open in a Forge modal over the whole Jira page, not inside this
   // narrow iframe. The modal hands back the new board when an action succeeds.
-  const setDialog = (dialog: PanelDialog) => {
+  const setDialog = (dialog: PanelDialog, awareness?: AwarenessView) => {
     void platform.openModal({
-      context: { v: 1, dialog, board },
+      context: { v: 1, dialog, board, ...(awareness && { awareness }) },
       // Medium (600 px, 520 px tall) fits a small laptop screen; a long form
       // scrolls above its pinned buttons. Large would push them off-screen.
       size: 'medium',
@@ -104,6 +106,17 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
         onAddObligation={() => {
           setDialog({ kind: 'manual' });
         }}
+        awareness={
+          // Keyed so it reads the signs again whenever the incident changes.
+          <AwarenessLine
+            key={`${String(liveVersion)}|${board.awareness.at}`}
+            fallbackAt={board.awareness.at}
+            zone={zone}
+            onReview={(view) => {
+              setDialog({ kind: 'awareness' }, view);
+            }}
+          />
+        }
       />
       <PanelTabs
         clocks={<ClockList board={board} rows={rows} now={now} zone={zone} setDialog={setDialog} />}

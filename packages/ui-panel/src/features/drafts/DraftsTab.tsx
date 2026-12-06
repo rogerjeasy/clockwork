@@ -5,6 +5,7 @@ import {
   type Board,
   type DraftsView,
   type PanelDialog,
+  type ProposalView,
 } from '@clockwork/shared';
 import {
   EmptyState,
@@ -137,6 +138,34 @@ function OpenNotice(props: {
       live.replace(view, envelope.error.message);
     }
   };
+  /** Takes a proposal's words into its field as a new version (F5.3). */
+  const accept = async (view: DraftsView, fieldId: string, proposal: ProposalView) => {
+    const envelope = await client.invoke('v1.drafts.save', {
+      obligationKey: props.obligationKey,
+      basedOn: view.selected?.version?.number ?? null,
+      edits: { [fieldId]: proposal.text },
+      refill: false,
+      accepted: [proposal.id],
+      idempotencyKey: crypto.randomUUID(),
+    });
+    if (envelope.ok) {
+      const n = envelope.data.selected?.version?.number ?? 1;
+      live.replace(envelope.data, C.proposal.accepted(n));
+    } else {
+      live.replace(view, envelope.error.message);
+    }
+  };
+  const dismiss = async (view: DraftsView, proposal: ProposalView) => {
+    const envelope = await client.invoke('v1.drafts.dismissProposal', {
+      obligationKey: props.obligationKey,
+      proposalId: proposal.id,
+      idempotencyKey: crypto.randomUUID(),
+    });
+    live.replace(
+      envelope.ok ? envelope.data : view,
+      envelope.ok ? C.proposal.dismissed : envelope.error.message,
+    );
+  };
   /** Asks for approval and shows whom it asked, or that Jira did not post the request (F6.2 R4). */
   const requestApproval = async (view: DraftsView) => {
     const version = view.selected?.version?.number;
@@ -215,6 +244,12 @@ function OpenNotice(props: {
                 }
                 onMask={(fieldId) => {
                   void saveAndShow(view, { mask: [fieldId] }, (n) => C.done.masked(n));
+                }}
+                proposals={{
+                  nameOf: (id) =>
+                    view.people.find((p) => p.accountId === id)?.displayName ?? C.proposal.someone,
+                  onAccept: (fieldId, proposal) => accept(view, fieldId, proposal),
+                  onDismiss: (proposal) => dismiss(view, proposal),
                 }}
                 filing={(missingRequired) =>
                   selected.version && (

@@ -125,6 +125,9 @@ const defineHandler = createHandlerFactory({
     'evidence.export': deny,
     'drill.run': deny,
     'portfolio.view': deny,
+    // Awareness is recorded in the incident's panel (F13).
+    'awareness.record': deny,
+    'awareness.correct': deny,
   }),
   newRequestId: randomUUID,
   now: () => performance.now(),

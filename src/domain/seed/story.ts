@@ -1,4 +1,5 @@
 import { DEMO_INCIDENT_ROLES, type DemoIncidentRole } from '@clockwork/shared';
+import { fromEpochMs, toEpochMs } from '@clockwork/shared/time';
 import { z } from 'zod';
 import type { HistoryPlan, StoryFact } from './history';
 
@@ -25,6 +26,13 @@ const incidentSchema = z.strictObject({
   outcomes: z.record(text, text),
   /** A past incident is resolved once its history is played. */
   resolve: z.boolean(),
+  /**
+   * How long before the ticket the responder was paged, written into the
+   * description as `{pagedAt}` (F13): an earlier sign the awareness review finds.
+   */
+  pagedBeforeMinutes: z.number().int().min(1).max(120).optional(),
+  /** The demo records awareness corrected to that page before its first decision (F13). */
+  correctAwareness: z.boolean().optional(),
 });
 
 const storySchema = z.strictObject({
@@ -46,6 +54,8 @@ export interface StoryIncident {
   readonly facts: readonly StoryFact[];
   readonly plan: HistoryPlan;
   readonly resolve: boolean;
+  readonly pagedBeforeMinutes?: number | undefined;
+  readonly correctAwareness?: boolean | undefined;
 }
 
 /** Validates the demo story, failing loudly: a broken story must never reach a judge's site. */
@@ -66,4 +76,19 @@ export function storyIncident(
   const found = story.find((incident) => incident.role === role);
   if (!found) throw new Error(`The demo story has no ${role} incident`);
   return found;
+}
+
+const PARAGRAPH = '\n\n';
+const hhmm = (iso: string) => iso.slice(11, 16);
+
+/**
+ * The incident's Jira description, its responder's note timed against
+ * `raisedAt`: the page `pagedBeforeMinutes` earlier, both in UTC.
+ */
+export function storyDescription(story: StoryIncident, raisedAt: string): string {
+  const paged = fromEpochMs(toEpochMs(raisedAt) - (story.pagedBeforeMinutes ?? 0) * 60_000);
+  return story.description
+    .join(PARAGRAPH)
+    .replaceAll('{pagedAt}', hhmm(paged))
+    .replaceAll('{raisedAt}', hhmm(raisedAt));
 }

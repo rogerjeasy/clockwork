@@ -6,10 +6,12 @@ import {
   decisionsFile,
   evidenceLog,
   packManifest,
+  timelineFile,
   VERIFY_TEXT,
   type PackFile,
 } from '../../domain/evidence/pack';
 import { evidenceReport, type ChainStatus } from '../../domain/evidence/report';
+import { VERIFY_PAGE } from '../../domain/evidence/verifyPage';
 import { timelineEntry, type StoredEvent } from '../../domain/evidence/timeline';
 import { templateReportFor } from '../../domain/rules/builtin';
 import type { ObligationView } from '../../domain/obligations/view';
@@ -18,7 +20,7 @@ import type { ArchivePort, EvidenceRendererPort } from '../../ports/evidencePack
 import type { NoticeRendererPort } from '../../ports/noticeRenderer';
 import { noticeBytes, onCurrentEdition, savedDocument } from '../drafts/noticeFile';
 import type { IncidentSnapshot } from '../incident/incidentReader';
-import { timelineContext } from './record';
+import { replayView, timelineContext } from './record';
 
 // The evidence pack (F7 P2): the record as a PDF, every filed notice, the
 // decision records, the log exactly as hashed, how to verify it, and a manifest
@@ -95,12 +97,13 @@ export async function assemblePack(deps: PackDeps, input: PackInput) {
   const context = timelineContext(snapshot.profile, deps.regimes, input.obligations);
   const changes = events.flatMap((e): RecordChange[] => (e.change ? [e.change] : []));
   const zone = snapshot.profile?.entities[0]?.zone ?? 'UTC';
+  const entries = events.map((event) => timelineEntry(event, context));
   const report = evidenceReport({
     issue: snapshot.issue,
     obligations: input.obligations,
     submissions: snapshot.records.submissions,
     decisions: changes.flatMap((c) => (c.kind === 'decision' ? [c] : [])),
-    entries: events.map((event) => timelineEntry(event, context)),
+    entries,
     chain: input.chain,
     generatedAt: snapshot.now,
     generatedBy: input.by,
@@ -115,7 +118,13 @@ export async function assemblePack(deps: PackDeps, input: PackInput) {
     ...(await filedNotices(deps, input)),
     { path: 'decisions.json', bytes: json(decisionsFile(snapshot.issue.key, changes)) },
     { path: 'evidence-log.json', bytes: json(evidenceLog(snapshot.issue.key, events)) },
+    { path: 'timeline.json', bytes: json(timelineFile(snapshot.issue.key, entries, input.nameOf)) },
+    {
+      path: 'replay.json',
+      bytes: json(replayView(snapshot, events, deps.regimes, input.obligations)),
+    },
     { path: 'VERIFY.txt', bytes: new TextEncoder().encode(VERIFY_TEXT) },
+    { path: 'verify.html', bytes: new TextEncoder().encode(VERIFY_PAGE) },
   ];
   const manifest = packManifest(
     {

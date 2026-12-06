@@ -186,6 +186,31 @@ function describe(change: RecordChange, context: TimelineContext): Described {
           alsoDetail(C.detail.alsoResumed, change.also, title),
         ],
       };
+    case 'awareness': {
+      const { statement } = change;
+      return {
+        category: 'clock',
+        title:
+          statement.outcome === 'corrected' ? C.title.awarenessCorrected : C.title.awarenessKept,
+        details: [
+          instant(C.detail.awarenessAt, statement.at),
+          statement.outcome === 'corrected'
+            ? instant(C.detail.awarenessWas, statement.previousAt)
+            : null,
+          text(C.detail.reason, statement.reason),
+          statement.signals.length > 0
+            ? text(
+                C.detail.signsCited,
+                statement.signals.map((signal) => `${signal.kind} ${signal.at}`).join('; '),
+              )
+            : null,
+          statement.unavailableSources.length > 0
+            ? text(C.detail.sourcesUnavailable, statement.unavailableSources.join(', '))
+            : null,
+          hash(C.detail.signsHash, statement.signalsHash),
+        ],
+      };
+    }
     case 'extension':
       return {
         category: 'clock',
@@ -243,9 +268,32 @@ function describe(change: RecordChange, context: TimelineContext): Described {
           text(C.detail.form, form),
           text(C.detail.fields, C.fields(fieldCounts(draft))),
           hash(C.detail.contentHash, draft.contentHash),
+          optional(draft.accepted?.join(', '), (v) => text(C.detail.accepted, v)),
         ],
       };
     }
+    case 'draft_proposed': {
+      const { proposal } = change;
+      return {
+        category: 'draft',
+        title: C.title.proposed(
+          title(proposal.obligationKey),
+          proposal.fieldId,
+          C.via[proposal.via],
+        ),
+        details: [
+          text(C.detail.proposedText, proposal.text),
+          optional(proposal.basis, (v) => text(C.detail.basis, v)),
+          text(C.detail.proposal, proposal.id),
+        ],
+      };
+    }
+    case 'draft_proposal_dismissed':
+      return {
+        category: 'draft',
+        title: C.title.proposalDismissed,
+        details: [text(C.detail.proposal, change.dismissal.proposalId)],
+      };
     case 'draft_exported': {
       const { exported } = change;
       return {
