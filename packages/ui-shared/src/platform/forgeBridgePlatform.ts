@@ -18,6 +18,9 @@ export const forgeBridgePlatform: Platform = {
     const project: unknown = context.extension['project'];
     const projectKey: unknown =
       typeof project === 'object' && project !== null && 'key' in project ? project.key : undefined;
+    const issue: unknown = context.extension['issue'];
+    const issueKey: unknown =
+      typeof issue === 'object' && issue !== null && 'key' in issue ? issue.key : undefined;
     return {
       ...(context.accountId !== undefined && { accountId: context.accountId }),
       timezone: context.timezone,
@@ -26,6 +29,7 @@ export const forgeBridgePlatform: Platform = {
       ...(context.extension['modal'] !== undefined && { modal: context.extension['modal'] }),
       ...(typeof moduleType === 'string' && { moduleType }),
       ...(typeof projectKey === 'string' && { projectKey }),
+      ...(typeof issueKey === 'string' && { issueKey }),
     };
   },
   invoke: (key, payload) => invoke(key, payload as Record<string, unknown>),

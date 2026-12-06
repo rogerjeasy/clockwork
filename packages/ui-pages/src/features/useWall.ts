@@ -1,4 +1,4 @@
-import { useLiveView } from '@clockwork/ui-shared';
+import { useLiveView, usePlatformContext } from '@clockwork/ui-shared';
 import { useEffect, useState } from 'react';
 
 // Realtime is scoped to one issue (ARCHITECTURE.md §13), so a page across
@@ -7,6 +7,7 @@ const REFRESH_MS = 5 * 60_000;
 
 /** The wall, refreshed every five minutes and on demand (F4.4 D9). */
 export function useWall() {
+  const { accountId, moduleType, projectKey } = usePlatformContext();
   const [version, setVersion] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => {
@@ -16,5 +17,8 @@ export function useWall() {
       clearInterval(timer);
     };
   }, []);
-  return useLiveView('v1.wall.get', {}, version);
+  return useLiveView('v1.wall.get', {}, version, {
+    cacheScope:
+      accountId === undefined ? undefined : `${accountId}|${moduleType ?? ''}|${projectKey ?? ''}`,
+  });
 }

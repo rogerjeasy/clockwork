@@ -1,7 +1,7 @@
 import type { UiContractKey, ErrorBody, InputOf, OutputOf } from '@clockwork/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useClient } from '../platform/PlatformProvider';
-import { useQuery, type Query } from './useQuery';
+import { type QueryOptions, useQuery, type Query } from './useQuery';
 
 export interface LiveView<K extends UiContractKey> {
   /** The first load, for the loading, error and no-access states. */
@@ -27,8 +27,9 @@ export function useLiveView<K extends UiContractKey>(
   key: K,
   input: InputOf<K>,
   liveVersion: number,
+  options: QueryOptions = {},
 ): LiveView<K> {
-  const query = useQuery(key, input);
+  const query = useQuery(key, input, options);
   const client = useClient();
   const [shown, setShown] = useState<{ view: OutputOf<K>; notice: string | null } | null>(null);
   const issued = useRef(0);

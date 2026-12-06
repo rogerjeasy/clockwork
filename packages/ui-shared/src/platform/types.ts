@@ -10,6 +10,8 @@ export interface PlatformContext {
   readonly modal?: unknown;
   /** The Forge module rendering this surface, such as `jira:projectPage`. */
   readonly moduleType?: string;
+  /** The issue the module is rendered on, when it has one. */
+  readonly issueKey?: string;
   /** The project the module is rendered in, when it has one. */
   readonly projectKey?: string;
   /** The Jira site, e.g. `https://example.atlassian.net`, for links that open in a new tab. */
