@@ -216,12 +216,13 @@ export function createOrganizationsAdapter(
 
     async deleteOrganization(orgId) {
       // DELETE /rest/servicedeskapi/organization/{id}: Jira admins only; it goes with every link it had.
+      // It answers 415 unless the request says JSON, though it carries no body (probed 6 Dec 2026).
       const path = route`/rest/servicedeskapi/organization/${orgId}`;
       const response = await requestWithRetry(
         () =>
           deps.requestJira(path, {
             method: 'DELETE',
-            headers: { Accept: 'application/json' },
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
           }),
         deps.http,
       );

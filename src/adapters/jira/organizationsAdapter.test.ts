@@ -189,9 +189,12 @@ describe('OrganizationsAdapter.deleteOrganization (F12)', () => {
     const { adapter, paths, inits } = adapterReturning(noContent);
     await expect(adapter.deleteOrganization('7')).resolves.toBe('deleted');
     expect(paths()).toEqual(['/rest/servicedeskapi/organization/7']);
-    // The service desk API answers 415 to a DELETE that carries a body, even an
-    // empty one (seen on a JSM site, 6 Dec 2026), so none is sent.
-    expect(inits()[0]).toEqual({ method: 'DELETE', headers: { Accept: 'application/json' } });
+    // The service desk API answers 415 to a DELETE without a JSON content type,
+    // body or not (probed on a JSM site, 6 Dec 2026); it is sent with no body.
+    expect(inits()[0]).toEqual({
+      method: 'DELETE',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    });
   });
 
   it('answers gone for one that no longer exists, and passes on a refusal', async () => {

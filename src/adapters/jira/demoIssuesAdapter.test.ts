@@ -231,7 +231,7 @@ describe('DemoIssues.delete (F12, ADR-38)', () => {
     const { issues, calls, inits } = returning(ok);
     await expect(issues.delete('10051')).resolves.toBe('deleted');
     expect(calls()[0]).toMatchObject({ path: '/rest/api/3/issue/10051', method: 'DELETE' });
-    // No body, not even an empty one: Atlassian's APIs may answer 415 to one.
+    // Jira's issue API takes a DELETE with no body and no content type.
     expect(inits()[0]).toEqual({ method: 'DELETE', headers: { Accept: 'application/json' } });
   });
 
