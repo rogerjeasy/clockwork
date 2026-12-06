@@ -11,6 +11,21 @@ modules:
         issueType:
           - Incident
           - '[System] Incident'
+  # The same board in the issue's context area (gap P0-2). An issue panel is a
+  # button under the title that each user can remove, and in one real session it
+  # did not show; the context area is always there, beside Status and Assignee.
+  jira:issueContext:
+    - key: cw-incident-context
+      resource: ui-panel
+      resolver:
+        function: resolver-panel
+      title: Regulatory clocks
+      label: Regulatory clocks
+      icon: resource:icons;clock.svg
+      displayConditions:
+        issueType:
+          - Incident
+          - '[System] Incident'
   # The Clock Board across incidents (F4.4): one resource for both pages, which
   # picks its view from the module type. Read-only; acting happens in the incident.
   jira:projectPage:
