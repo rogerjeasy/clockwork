@@ -10,7 +10,7 @@ import {
 } from '@clockwork/ui-shared';
 import { PANEL_COPY } from '../../copy';
 import { rowId, titleOf } from './format';
-import type { Row } from './model';
+import { isFirm, type Row } from './model';
 
 const HOUR = 3_600_000;
 // The smallest range that holds every running deadline (design §9.3).
@@ -76,9 +76,10 @@ function focusRow(key: string) {
  */
 export function DeadlineRunway(props: { rows: readonly Row[]; now: number; zone: string }) {
   const { now, zone } = props;
-  const running = props.rows.filter(
-    (row): row is Row & { obligation: { dueAt: string } } =>
-      row.timing !== null && row.obligation.dueAt !== null,
+  // Provisional backstops stay off the runway: it shows clocks a decision
+  // started, so it never opens as a row of bare markers over empty space.
+  const running = props.rows.filter((row): row is Row & { obligation: { dueAt: string } } =>
+    isFirm(row),
   );
   if (running.length < 2) return null;
   const range = rangeFor(

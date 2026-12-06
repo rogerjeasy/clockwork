@@ -40,9 +40,16 @@ export function App() {
 
 /** The Clock Board and Impact tab for this incident. */
 function Panel() {
-  const query = useQuery('v1.clocks.getBoard', {});
+  const { accountId, issueKey } = usePlatformContext();
+  const query = useQuery(
+    'v1.clocks.getBoard',
+    {},
+    {
+      cacheScope:
+        accountId === undefined || issueKey === undefined ? undefined : `${accountId}|${issueKey}`,
+    },
+  );
   const client = useClient();
-  const { accountId } = usePlatformContext();
   // Every action answers with the new board, so the panel updates in place.
   const [updated, setUpdated] = useState<{ board: BoardData; notice: string | null } | null>(null);
   // Bumped by every poll and teammate signal, so the Impact tab refreshes with the board.

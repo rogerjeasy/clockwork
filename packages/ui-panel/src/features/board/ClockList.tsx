@@ -2,10 +2,12 @@ import Button from '@atlaskit/button/new';
 import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
 import type { Board, ObligationState, PanelDialog } from '@clockwork/shared';
 import { Card, COPY, EmptyState, StateLozenge } from '@clockwork/ui-shared';
+import Heading from '@atlaskit/heading';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../copy';
 import { DeadlineRunway, LIST_ID } from './DeadlineRunway';
-import type { Row } from './model';
+import { byEntity, nextDeadline, type Row } from './model';
+import { countdownText } from '@clockwork/ui-shared';
 import { ObligationRow } from './ObligationRow';
 
 // Rows that need someone now stay open; waiting and finished ones fold away,
@@ -16,6 +18,18 @@ const LATER: ReadonlySet<ObligationState> = new Set([
   'amended',
   'not_required',
 ]);
+
+/** "3 open · next 3h 12m left" for one entity's group. */
+function entitySummary(rows: readonly Row[], now: number): string {
+  const next = nextDeadline(rows);
+  const dueAt = next?.obligation.dueAt ?? null;
+  const nextText =
+    next && dueAt !== null && next.timing !== null
+      ? countdownText({ dueAt, timing: next.timing, now })
+      : null;
+  const open = rows.filter((row) => !LATER.has(row.state)).length;
+  return PANEL_COPY.entity.summary(open, nextText);
+}
 
 /** The Clocks tab: the deadline runway and every obligation (DESIGN.md S2). */
 export function ClockList({
@@ -36,6 +50,10 @@ export function ClockList({
   const current = rows.filter((row) => !LATER.has(row.state));
   const later = rows.filter((row) => LATER.has(row.state));
   const folded = later.length + board.upcoming.length;
+  // One incident often binds several legal entities (DESIGN.md S2): each gets a
+  // heading and a one-line summary once there is more than one.
+  const groups = byEntity(board, [...current, ...(showLater ? later : [])]);
+  const multiEntity = new Set(rows.map((row) => row.obligation.entityId)).size > 1;
   const toggle = (key: string) => {
     setExplained((open) => {
       const next = new Set(open);
@@ -53,36 +71,50 @@ export function ClockList({
       ) : (
         <Box id={LIST_ID} as="section" aria-label={PANEL_COPY.title}>
           <Stack space="space.100">
-            {[...current, ...(showLater ? later : [])].map((row) => (
-              <ObligationRow
-                key={row.obligation.key}
-                row={row}
-                board={board}
-                now={now}
-                zone={zone}
-                explained={explained.has(row.obligation.key)}
-                onToggleExplain={() => {
-                  toggle(row.obligation.key);
-                }}
-                onDecide={() => {
-                  setDialog({ kind: 'decision', regimeId: row.obligation.regime.id });
-                }}
-                onChangeDecision={() => {
-                  setDialog({ kind: 'decision', regimeId: row.obligation.regime.id });
-                }}
-                onExtend={() => {
-                  setDialog({ kind: 'extend', obligationKey: row.obligation.key });
-                }}
-                onPause={() => {
-                  setDialog({ kind: 'pause', obligationKey: row.obligation.key });
-                }}
-                onResume={() => {
-                  setDialog({ kind: 'resume', obligationKey: row.obligation.key });
-                }}
-                onRecordSubmission={() => {
-                  setDialog({ kind: 'submit', obligationKey: row.obligation.key });
-                }}
-              />
+            {groups.map((group) => (
+              <Stack key={group.id ?? 'none'} space="space.100">
+                {multiEntity && (
+                  <Box as="header">
+                    <Heading size="xsmall" as="h3">
+                      {group.name ?? PANEL_COPY.entity.unassigned}
+                    </Heading>
+                    <Text as="p" size="small" color="color.text.subtle">
+                      {entitySummary(group.rows, now)}
+                    </Text>
+                  </Box>
+                )}
+                {group.rows.map((row) => (
+                  <ObligationRow
+                    key={row.obligation.key}
+                    row={row}
+                    board={board}
+                    now={now}
+                    zone={zone}
+                    explained={explained.has(row.obligation.key)}
+                    onToggleExplain={() => {
+                      toggle(row.obligation.key);
+                    }}
+                    onDecide={() => {
+                      setDialog({ kind: 'decision', regimeId: row.obligation.regime.id });
+                    }}
+                    onChangeDecision={() => {
+                      setDialog({ kind: 'decision', regimeId: row.obligation.regime.id });
+                    }}
+                    onExtend={() => {
+                      setDialog({ kind: 'extend', obligationKey: row.obligation.key });
+                    }}
+                    onPause={() => {
+                      setDialog({ kind: 'pause', obligationKey: row.obligation.key });
+                    }}
+                    onResume={() => {
+                      setDialog({ kind: 'resume', obligationKey: row.obligation.key });
+                    }}
+                    onRecordSubmission={() => {
+                      setDialog({ kind: 'submit', obligationKey: row.obligation.key });
+                    }}
+                  />
+                ))}
+              </Stack>
             ))}
             {folded > 0 && (
               <Box>

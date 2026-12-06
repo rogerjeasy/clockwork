@@ -68,3 +68,44 @@ export function latestDecision(board: Board) {
     decidedBy: person?.displayName ?? decided.decision.decidedBy,
   };
 }
+
+/** A clock counting down on a recorded decision, not a provisional backstop. */
+export function isFirm(row: Row): boolean {
+  return row.timing !== null && row.obligation.dueAt !== null && !row.obligation.awaitingDecision;
+}
+
+/** Rows grouped by legal entity, in board order; obligations with no entity come last. */
+export function byEntity(
+  board: Board,
+  rows: readonly Row[],
+): { id: string | null; name: string | null; rows: Row[] }[] {
+  const groups = new Map<string | null, Row[]>();
+  for (const row of rows) {
+    const id = row.obligation.entityId;
+    groups.set(id, [...(groups.get(id) ?? []), row]);
+  }
+  return [...groups.entries()]
+    .map(([id, grouped]) => ({
+      id,
+      name: id === null ? null : (board.entities.find((e) => e.id === id)?.name ?? id),
+      rows: grouped,
+    }))
+    .toSorted((a, b) => (a.id === null ? 1 : b.id === null ? -1 : 0));
+}
+
+/**
+ * The firm clocks a change started: those counting down on `after` that were
+ * not firm on `before`, soonest first.
+ */
+export function startedClocks(before: Board, after: Board, now: number): Row[] {
+  const wasFirm = new Set(
+    liveRows(before, now)
+      .filter(isFirm)
+      .map((row) => row.obligation.key),
+  );
+  return liveRows(after, now)
+    .filter((row) => isFirm(row) && !wasFirm.has(row.obligation.key))
+    .toSorted(
+      (a, b) => Date.parse(a.obligation.dueAt ?? '') - Date.parse(b.obligation.dueAt ?? ''),
+    );
+}

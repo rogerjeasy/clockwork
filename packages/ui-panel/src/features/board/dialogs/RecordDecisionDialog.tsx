@@ -13,8 +13,23 @@ import { PANEL_COPY } from '../../../copy';
 import { DecisionPreview } from '../../classify/DecisionPreview';
 import { toUtc } from './DueTimeFields';
 import { EventTimeFields } from './EventTimeFields';
+import { titleOf } from '../format';
+import { startedClocks } from '../model';
 
 const D = PANEL_COPY.dialog.decision;
+
+/** "3 clocks started. First: …": the moment a decision makes deadlines firm (gap P1-1). */
+export function decisionNotice(before: Board, after: Board, now: number, zone: string): string {
+  const started = startedClocks(before, after, now);
+  const first = started[0];
+  const dueAt = first?.obligation.dueAt ?? null;
+  if (first === undefined || dueAt === null) return PANEL_COPY.done.decision;
+  return PANEL_COPY.done.clocksStarted(
+    started.length,
+    titleOf(first.obligation),
+    formatDual(dueAt, zone),
+  );
+}
 
 export interface RecordDecisionDialogProps {
   readonly board: Board;
@@ -144,7 +159,10 @@ export default function RecordDecisionDialog(props: RecordDecisionDialogProps) {
           idempotencyKey,
         });
         if (!envelope.ok) return envelope.error;
-        props.onDone(envelope.data, PANEL_COPY.done.decision);
+        props.onDone(
+          envelope.data,
+          decisionNotice(props.board, envelope.data, platform.now(), zone),
+        );
         return null;
       }}
       record={[

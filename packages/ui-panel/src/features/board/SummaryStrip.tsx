@@ -9,7 +9,7 @@ import { formatDual } from '@clockwork/shared/time';
 import { countdownText, StateLozenge, STATE_PRESENTATION } from '@clockwork/ui-shared';
 import { PANEL_COPY } from '../../copy';
 import { titleOf, counterpartName } from './format';
-import { latestDecision, nextDeadline, stateCounts, type Row } from './model';
+import { isFirm, latestDecision, nextDeadline, stateCounts, type Row } from './model';
 
 const C = { ...PANEL_COPY.strip, live: PANEL_COPY.live };
 
@@ -73,12 +73,21 @@ export function SummaryStrip(props: SummaryStripProps) {
   const counts = stateCounts(rows);
   const open = board.decisionsNeeded.length;
   const nextDue = next?.obligation.dueAt ?? null;
-  const headline =
+  // Before anything is decided, the question is the headline and the soonest
+  // provisional deadline is the backstop under it (gap P1-1).
+  const decideFirst =
+    open > 0 && board.access.can.recordDecision && !rows.some(isFirm) && decision === undefined;
+  const nextText =
     next && nextDue !== null && next.timing !== null
-      ? C.next(
-          `${titleOf(next.obligation)} (${counterpartName(next.obligation.counterpart)})`,
-          countdownText({ dueAt: nextDue, timing: next.timing, now }),
-        )
+      ? {
+          what: `${titleOf(next.obligation)} (${counterpartName(next.obligation.counterpart)})`,
+          countdown: countdownText({ dueAt: nextDue, timing: next.timing, now }),
+        }
+      : null;
+  const headline = decideFirst
+    ? C.decideFirst(open)
+    : nextText !== null
+      ? C.next(nextText.what, nextText.countdown)
       : rows.length === 0
         ? C.nothingYet
         : rows.every((row) => ['submitted', 'not_required'].includes(row.state))
@@ -94,7 +103,24 @@ export function SummaryStrip(props: SummaryStripProps) {
             </Box>
           </Text>
         </Box>
-        {next && nextDue !== null && (
+        {decideFirst && (
+          <Box>
+            <Button appearance="primary" onClick={props.onRecordDecision}>
+              {PANEL_COPY.actions.decideNow}
+            </Button>
+          </Box>
+        )}
+        {decideFirst && nextText !== null && nextDue !== null && (
+          <Box xcss={styles.text}>
+            <Text as="p" color="color.text.subtle">
+              <Box as="span" xcss={styles.countdown}>
+                {C.backstop(nextText.what, nextText.countdown)}
+              </Box>
+              {` · ${C.due(formatDual(nextDue, zone))}`}
+            </Text>
+          </Box>
+        )}
+        {!decideFirst && next && nextDue !== null && (
           <Text as="p" color="color.text.subtle">
             {C.due(formatDual(nextDue, zone))}
             {next.obligation.awaitingDecision ? ` · ${C.ifNotifiable}` : ''}
@@ -104,7 +130,7 @@ export function SummaryStrip(props: SummaryStripProps) {
         <VisuallyHidden role="status" aria-live="polite">
           {next ? C.live(titleOf(next.obligation), STATE_PRESENTATION[next.state].label) : ''}
         </VisuallyHidden>
-        {counts.length > 0 && (
+        {counts.length > 0 && !decideFirst && (
           <Inline space="space.100" shouldWrap>
             {counts.map(({ state, count }) => (
               <StateLozenge key={state} state={state} count={count} />
@@ -123,7 +149,7 @@ export function SummaryStrip(props: SummaryStripProps) {
               : props.awareness
                 ? ''
                 : C.awareness(formatDual(board.awareness.at, zone))}
-            {open > 0
+            {open > 0 && !decideFirst
               ? `${decision || !props.awareness ? ' · ' : ''}${C.decisionsNeeded(open)}`
               : ''}
           </Text>
@@ -131,7 +157,7 @@ export function SummaryStrip(props: SummaryStripProps) {
         {props.awareness}
         {(board.access.can.recordDecision || board.access.can.addManual) && (
           <Inline space="space.100" shouldWrap>
-            {board.access.can.recordDecision && open > 0 && (
+            {board.access.can.recordDecision && open > 0 && !decideFirst && (
               <Button appearance="primary" onClick={props.onRecordDecision}>
                 {PANEL_COPY.actions.recordDecision}
               </Button>

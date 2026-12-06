@@ -67,8 +67,9 @@ describe('issue panel: the Clock Board', () => {
     const record = vi.fn(() => ({ ok: true as const, data: BOARDS.decided }));
     const { opened, closed } = show(BOARDS.fresh, { 'v1.decisions.record': record });
     const strip = await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    // Before any decision the strip leads with the one thing to do (gap P1-1).
     await userEvent.click(
-      within(strip).getByRole('button', { name: PANEL_COPY.actions.recordDecision }),
+      within(strip).getByRole('button', { name: PANEL_COPY.actions.decideNow }),
     );
     // A Forge modal over the whole page, carrying the board the person saw.
     // Medium fits a small laptop screen; a long form scrolls above its buttons.
@@ -85,8 +86,13 @@ describe('issue panel: the Clock Board', () => {
     await userEvent.click(
       within(dialog).getByRole('button', { name: PANEL_COPY.dialog.decision.confirm }),
     );
-    expect(await screen.findByText(PANEL_COPY.done.decision)).toBeInTheDocument();
-    expect(closed).toEqual([{ board: BOARDS.decided, notice: PANEL_COPY.done.decision }]);
+    // The moment the clocks start: how many, and the first one due.
+    expect(
+      await screen.findByText(/^Decision recorded\. \d+ clocks? started\. First: /),
+    ).toBeInTheDocument();
+    expect(closed).toEqual([
+      { board: BOARDS.decided, notice: expect.stringMatching(/clocks? started/) },
+    ]);
     expect(screen.queryByRole('form')).toBeNull();
     expect(record).toHaveBeenCalledWith({
       regimeId: 'eu-dora',
@@ -264,8 +270,9 @@ describe('issue panel: the Clock Board', () => {
     };
     show(dpo);
     const strip = await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    // Before any decision the strip leads with the one thing to do (gap P1-1).
     await userEvent.click(
-      within(strip).getByRole('button', { name: PANEL_COPY.actions.recordDecision }),
+      within(strip).getByRole('button', { name: PANEL_COPY.actions.decideNow }),
     );
     const dialog = await screen.findByRole('form');
     expect(within(dialog).queryByLabelText('DORA major ICT-related incident reporting')).toBeNull();

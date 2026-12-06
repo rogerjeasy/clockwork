@@ -65,7 +65,11 @@ describe('RecordDecisionDialog', () => {
         entityIds: ['northwind-payments'],
       }),
     );
-    expect(onDone).toHaveBeenCalledWith(BOARDS.decided, PANEL_COPY.done.decision);
+    // The notice names the clocks the decision started, soonest first.
+    expect(onDone).toHaveBeenCalledWith(
+      BOARDS.decided,
+      expect.stringMatching(/^Decision recorded\./),
+    );
   });
 
   it('previews only the ticked entities’ clocks, naming each entity (F2 D11)', async () => {

@@ -21,15 +21,22 @@ export const PANEL_COPY = {
     awareness: (at: string) => `Awareness ${at} (incident created)`,
     decisionsNeeded: (count: number) =>
       count === 1 ? '1 decision needed' : `${String(count)} decisions needed`,
+    // Before any decision the board leads with the one thing to do (gap P1-1).
+    decideFirst: (count: number) =>
+      count === 1
+        ? 'Is this notifiable? 1 decision starts the clocks'
+        : `Is this notifiable? ${String(count)} decisions start the clocks`,
+    backstop: (what: string, countdown: string) => `Backstop if notifiable: ${what} · ${countdown}`,
     confirmed: (regime: string, outcome: string, by: string, at: string) =>
       `${regime}: ${outcome} · confirmed ${at} by ${by}`,
   },
   access: {
     projectAdmin:
-      'You can act as Compliance Owner, Legal Approver and DPO because you administer this project. A Jira admin can map these roles to groups in Clockwork’s settings (Roles).',
+      'You act as Compliance, Legal and DPO (project admin). Map roles in Clockwork settings.',
   },
   actions: {
     recordDecision: 'Record decision',
+    decideNow: 'Classify now',
     addObligation: 'Add obligation',
     explain: 'Explain this clock',
     hideExplanation: 'Hide explanation',
@@ -72,14 +79,18 @@ export const PANEL_COPY = {
   closedWithOpen: {
     title: 'This incident is closed in Jira, but its obligations are not',
     body: (open: number) =>
-      `${open === 1 ? '1 regulatory obligation still needs' : `${String(open)} regulatory obligations still need`} a decision or a submission. Closing the incident stops no clock; they keep counting down below.`,
+      `${open === 1 ? '1 obligation is' : `${String(open)} obligations are`} still open. Closing the issue stops no clock.`,
   },
   degraded: {
     peopleTitle: 'Names are not available to you',
-    peopleBody:
-      'Jira does not let you browse users, so people show as account ids. Clocks and deadlines are unaffected.',
+    peopleBody: 'You cannot browse users, so people show as account ids. Clocks are unaffected.',
   },
   live: (what: string, state: string) => `${what}: ${state}`,
+  entity: {
+    summary: (open: number, next: string | null) =>
+      `${open === 1 ? '1 open' : `${String(open)} open`}${next === null ? '' : ` · next ${next}`}`,
+    unassigned: 'Not tied to an entity',
+  },
   list: {
     showLater: (count: number) =>
       count === 1 ? 'Show 1 waiting or closed' : `Show ${String(count)} waiting or closed`,
@@ -92,9 +103,8 @@ export const PANEL_COPY = {
   setup: {
     title: 'Clockwork is not set up for this site yet',
     descriptionAdmin:
-      'Load the Northwind demo to see every clock work on this incident: the entity profile, services, customers and contracts, with this incident linked to them. Your own setup comes with Clockwork settings.',
-    descriptionOther:
-      'A Jira admin needs to set up the entity profile before Clockwork can start clocks.',
+      'Load the Northwind demo to see every clock on this incident. Your own setup is in Clockwork settings.',
+    descriptionOther: 'A Jira admin must set up the entity profile before clocks can start.',
     loadedRefreshFailed:
       'Demo data loaded, but the board could not be read again. It updates within a minute, or reload the issue.',
   },
@@ -214,6 +224,8 @@ export const PANEL_COPY = {
   },
   done: {
     decision: 'Decision recorded. The clocks below are updated.',
+    clocksStarted: (count: number, first: string, due: string) =>
+      `Decision recorded. ${count === 1 ? '1 clock started' : `${String(count)} clocks started`}. First: ${first}, due ${due}.`,
     extension: 'Extension recorded.',
     pause: 'Clock paused.',
     resume: 'Clock resumed.',
