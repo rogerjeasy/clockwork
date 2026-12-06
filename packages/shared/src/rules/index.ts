@@ -3,6 +3,7 @@ export * from './facts';
 export * from './predicate';
 export * from './regime';
 export * from './profile';
+export * from './lei';
 export * from './jsonSchema';
 export * from './checklist';
 export * from './draftSources';
