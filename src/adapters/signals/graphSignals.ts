@@ -1,7 +1,7 @@
 import type { AwarenessSignal, SignalSource, SignalStrength } from '@clockwork/shared';
 import { toUtcInstant } from '@clockwork/shared/time';
 import { z } from 'zod';
-import { UpstreamUnavailable } from '../../platform/errors';
+import { NotFoundError, UpstreamUnavailable } from '../../platform/errors';
 import type { SignalQuery, SignalReader, SourceRead } from '../../ports/awarenessSignals';
 import { ensureOk, readJson, type ResponseLike } from '../http';
 import { SOURCE_REASONS, unavailable } from './sourceErrors';
@@ -87,12 +87,11 @@ export function createGraphSignals(deps: GraphSignalsDeps): SignalReader {
     // 401/403 say the user may not read it, 404 that it is not there, like every other source.
     ensureOk(response);
     const body = answerSchema.safeParse(await readJson(response));
-    if (!body.success || !body.data.data) {
-      throw new UpstreamUnavailable(undefined, {
-        retryable: false,
-        cause: body.success ? body.data.errors : body.error,
-      });
-    }
+    if (!body.success)
+      throw new UpstreamUnavailable(undefined, { retryable: false, cause: body.error });
+    // Errors and no data: the graph will not answer this query here (a scope not
+    // granted, the feature off for the site), which is the site, not a fault.
+    if (!body.data.data) throw new NotFoundError(undefined, { cause: body.data.errors });
     const pullRequests = (body.data.data.pullRequests?.edges ?? []).flatMap(
       ({ node }): AwarenessSignal[] => {
         const at = instant(node?.createdAt);
@@ -154,6 +153,7 @@ export function createGraphSignals(deps: GraphSignalsDeps): SignalReader {
           source,
           status: 'unavailable',
           reason: SOURCE_REASONS.noSite,
+          cause: 'failed',
         }));
       }
       try {

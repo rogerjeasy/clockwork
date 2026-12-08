@@ -38,7 +38,7 @@ describe('createAlertSignals', () => {
   it('answers unavailable without asking when the site is unknown', async () => {
     const { signals, requestJira } = reader();
     await expect(signals.read({ ...QUERY, cloudId: null })).resolves.toEqual([
-      { source: 'alert', status: 'unavailable', reason: SOURCE_REASONS.noSite },
+      { source: 'alert', status: 'unavailable', reason: SOURCE_REASONS.noSite, cause: 'failed' },
     ]);
     expect(requestJira).not.toHaveBeenCalled();
   });
@@ -149,21 +149,27 @@ describe('createAlertSignals', () => {
   });
 
   it.each([
-    [403, SOURCE_REASONS.permission],
-    [404, SOURCE_REASONS.notConnected],
-    [500, SOURCE_REASONS.unreachable],
-  ])('answers unavailable when the alerts API answers %i', async (status, reason) => {
+    [403, SOURCE_REASONS.permission, 'not_on_site'],
+    [404, SOURCE_REASONS.notConnected, 'not_on_site'],
+    [400, SOURCE_REASONS.notConnected, 'not_on_site'],
+    [500, SOURCE_REASONS.unreachable, 'failed'],
+  ])('answers unavailable when the alerts API answers %i', async (status, reason, cause) => {
     const requestJira = vi.fn<JiraRequest>().mockResolvedValue(jsonResponse(status, {}));
     const signals = createAlertSignals({ requestJira, http: instantRetries() });
     await expect(signals.read(QUERY)).resolves.toEqual([
-      { source: 'alert', status: 'unavailable', reason },
+      { source: 'alert', status: 'unavailable', reason, cause },
     ]);
   });
 
   it('answers unreachable when the answer is malformed', async () => {
     const { signals } = reader(jsonResponse(200, { values: [{ id: 1 }] }));
     await expect(signals.read(QUERY)).resolves.toEqual([
-      { source: 'alert', status: 'unavailable', reason: SOURCE_REASONS.unreachable },
+      {
+        source: 'alert',
+        status: 'unavailable',
+        reason: SOURCE_REASONS.unreachable,
+        cause: 'failed',
+      },
     ]);
   });
 
@@ -171,7 +177,12 @@ describe('createAlertSignals', () => {
     const requestJira = vi.fn<JiraRequest>().mockRejectedValue(new Error('socket hang up'));
     const signals = createAlertSignals({ requestJira, http: instantRetries() });
     await expect(signals.read(QUERY)).resolves.toEqual([
-      { source: 'alert', status: 'unavailable', reason: SOURCE_REASONS.unreachable },
+      {
+        source: 'alert',
+        status: 'unavailable',
+        reason: SOURCE_REASONS.unreachable,
+        cause: 'failed',
+      },
     ]);
   });
 });

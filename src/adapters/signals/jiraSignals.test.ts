@@ -294,6 +294,7 @@ describe('createJiraSignals', () => {
       source: 'linked_issue',
       status: 'unavailable',
       reason: SOURCE_REASONS.permission,
+      cause: 'not_on_site',
     });
   });
 
@@ -308,23 +309,24 @@ describe('createJiraSignals', () => {
       source: 'linked_issue',
       status: 'unavailable',
       reason: SOURCE_REASONS.unreachable,
+      cause: 'failed',
     });
   });
 
   it.each([
-    [403, SOURCE_REASONS.permission],
-    [401, SOURCE_REASONS.permission],
-    [404, SOURCE_REASONS.notConnected],
-    [500, SOURCE_REASONS.unreachable],
-    [429, SOURCE_REASONS.unreachable],
+    [403, SOURCE_REASONS.permission, 'not_on_site'],
+    [401, SOURCE_REASONS.permission, 'not_on_site'],
+    [404, SOURCE_REASONS.notConnected, 'not_on_site'],
+    [500, SOURCE_REASONS.unreachable, 'failed'],
+    [429, SOURCE_REASONS.unreachable, 'failed'],
   ])(
     'answers both sources as unavailable when the issue read fails with %i',
-    async (status, reason) => {
+    async (status, reason, cause) => {
       const requestJira = vi.fn<JiraRequest>().mockResolvedValue(jsonResponse(status, {}));
       const signals = createJiraSignals({ requestJira, http: instantRetries() });
       await expect(signals.read(QUERY)).resolves.toEqual([
-        { source: 'comment', status: 'unavailable', reason },
-        { source: 'linked_issue', status: 'unavailable', reason },
+        { source: 'comment', status: 'unavailable', reason, cause },
+        { source: 'linked_issue', status: 'unavailable', reason, cause },
       ]);
     },
   );
@@ -332,8 +334,18 @@ describe('createJiraSignals', () => {
   it('answers both sources as unreachable when the issue answer is malformed', async () => {
     const { signals } = reader(jsonResponse(200, { fields: { created: 7 } }));
     await expect(signals.read(QUERY)).resolves.toEqual([
-      { source: 'comment', status: 'unavailable', reason: SOURCE_REASONS.unreachable },
-      { source: 'linked_issue', status: 'unavailable', reason: SOURCE_REASONS.unreachable },
+      {
+        source: 'comment',
+        status: 'unavailable',
+        reason: SOURCE_REASONS.unreachable,
+        cause: 'failed',
+      },
+      {
+        source: 'linked_issue',
+        status: 'unavailable',
+        reason: SOURCE_REASONS.unreachable,
+        cause: 'failed',
+      },
     ]);
   });
 });

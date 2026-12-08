@@ -32,6 +32,11 @@ export const SCENARIO_META = [
     readyText: AWARENESS_COPY.line.review,
   },
   {
+    id: 'panel-awareness-fresh-site',
+    label: 'Panel · awareness on a fresh site: alerts and the graph not there (F13)',
+    readyText: AWARENESS_COPY.line.notOnSite('JSM alerts, Teamwork Graph'),
+  },
+  {
     id: 'panel-decided',
     label: 'Panel · decided, DORA due soon',
     readyText: 'Next: DORA · Initial notification (CBI) · 54m left',
@@ -441,11 +446,6 @@ export const SCENARIO_META = [
     readyText: SETTINGS_COPY.setup.profile.missing,
   },
   {
-    id: 'admin-setup-demo',
-    label: 'Admin page · setup with the demo loaded',
-    readyText: SETTINGS_COPY.setup.profile.ready(3, ['DORA', 'GDPR', 'NIS2', 'SEC']),
-  },
-  {
     id: 'admin-global-setup',
     label: 'Global page · Apps › Clockwork › Setup for a Jira admin',
     readyText: SETTINGS_COPY.setup.profile.missing,
@@ -454,6 +454,11 @@ export const SCENARIO_META = [
     id: 'admin-global-no-access',
     label: 'Global page · Setup for someone who is not a Jira admin',
     readyText: SETTINGS_COPY.admin.noAccess,
+  },
+  {
+    id: 'admin-setup-demo',
+    label: 'Admin page · setup with the demo loaded',
+    readyText: SETTINGS_COPY.setup.profile.ready(3, ['DORA', 'GDPR', 'NIS2', 'SEC']),
   },
   {
     id: 'admin-record-ready',

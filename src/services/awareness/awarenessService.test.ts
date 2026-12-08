@@ -141,8 +141,10 @@ describe('AwarenessService.get (F13)', () => {
     }
   });
 
-  it('reports a slow or refused source as unavailable, never as no sign', async () => {
-    const refused = reader([{ source: 'confluence', status: 'unavailable', reason: 'No access' }]);
+  it('reports a slow source as failed and a refused one as not on this site, never as no sign', async () => {
+    const refused = reader([
+      { source: 'confluence', status: 'unavailable', reason: 'No access', cause: 'not_on_site' },
+    ]);
     const { service } = setup({ readers: [hanging, refused], profile: null });
     const view = await service.get(ISSUE.key, 'acc-tomasz', { cloudId: null, siteUrl: null });
     expect(view.verdict).toBe('consistent');
@@ -150,8 +152,13 @@ describe('AwarenessService.get (F13)', () => {
     expect(view.signals[0]?.link).toBeNull();
     expect(view.sources).toEqual([
       { source: 'incident', status: 'ok' },
-      { source: 'alert', status: 'unavailable', reason: 'The source took too long to answer.' },
-      { source: 'confluence', status: 'unavailable', reason: 'No access' },
+      {
+        source: 'alert',
+        status: 'unavailable',
+        reason: 'The source took too long to answer.',
+        cause: 'failed',
+      },
+      { source: 'confluence', status: 'unavailable', reason: 'No access', cause: 'not_on_site' },
     ]);
   });
 

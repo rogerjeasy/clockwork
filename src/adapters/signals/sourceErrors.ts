@@ -1,5 +1,5 @@
-import type { SignalSource } from '@clockwork/shared';
-import { AppError, PermissionError } from '../../platform/errors';
+import type { SignalSource, SignalSourceCause } from '@clockwork/shared';
+import { AppError, PermissionError, UpstreamUnavailable } from '../../platform/errors';
 import type { SourceRead } from '../../ports/awarenessSignals';
 
 // What the review dialog says about a source it could not read. These are
@@ -12,16 +12,33 @@ export const SOURCE_REASONS = {
   timedOut: 'The source took too long to answer.',
 } as const;
 
-/** Every source as unavailable, with the reason an error gives. */
+/**
+ * Whether a source is simply not on this site, or failed. On a fresh site most
+ * sources have nothing to give: no access granted, the product not connected,
+ * the feature off (401, 403, 404, or another 4xx the source refuses for good).
+ * That is no fault, and the panel says so neutrally. An outage, a rate limit
+ * or an answer Clockwork could not read is one, worth trying again.
+ */
+function causeOf(error: unknown): { reason: string; cause: SignalSourceCause } {
+  if (error instanceof PermissionError) {
+    return { reason: SOURCE_REASONS.permission, cause: 'not_on_site' };
+  }
+  const refused =
+    (error instanceof AppError && error.code === 'NOT_FOUND') ||
+    (error instanceof UpstreamUnavailable &&
+      error.status !== undefined &&
+      error.status >= 400 &&
+      error.status < 500);
+  return refused
+    ? { reason: SOURCE_REASONS.notConnected, cause: 'not_on_site' }
+    : { reason: SOURCE_REASONS.unreachable, cause: 'failed' };
+}
+
+/** Every source as unavailable, with the reason and cause an error gives. */
 export function unavailable(
   sources: readonly SignalSource[],
   error: unknown,
 ): readonly SourceRead[] {
-  const reason =
-    error instanceof PermissionError
-      ? SOURCE_REASONS.permission
-      : error instanceof AppError && error.code === 'NOT_FOUND'
-        ? SOURCE_REASONS.notConnected
-        : SOURCE_REASONS.unreachable;
-  return sources.map((source) => ({ source, status: 'unavailable', reason }));
+  const { reason, cause } = causeOf(error);
+  return sources.map((source) => ({ source, status: 'unavailable', reason, cause }));
 }

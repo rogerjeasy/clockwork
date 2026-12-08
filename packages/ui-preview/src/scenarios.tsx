@@ -22,6 +22,7 @@ import {
 } from '@clockwork/ui-shared';
 import {
   awarenessFor,
+  FRESH_SITE_SOURCES,
   boardClock,
   BOARDS,
   CLASSIFY,
@@ -314,6 +315,15 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-awareness': panel(BOARDS.fresh, {
     handlers: { 'v1.awareness.get': ok(awarenessFor(BOARDS.fresh)) },
   }),
+  // A judge's fresh site: JSM alerts and the Teamwork Graph are not there, which is no fault.
+  'panel-awareness-fresh-site': panel(BOARDS.fresh, {
+    handlers: {
+      'v1.awareness.get': ok({
+        ...awarenessFor(BOARDS.fresh, 'consistent'),
+        sources: FRESH_SITE_SOURCES,
+      }),
+    },
+  }),
   'panel-decided': panel(BOARDS.decided),
   'panel-overdue': panel(BOARDS.overdue),
   'panel-sec': panel(BOARDS.sec, { context: { timezone: 'America/New_York' } }),
@@ -471,16 +481,6 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     }),
   }),
   'admin-setup-demo': settings('jira:adminPage', { 'v2.setup.get': ok(SETTINGS.setup.demo) }),
-  'admin-record-ready': settings('jira:adminPage', {
-    'v2.setup.get': ok({
-      ...SETTINGS.setup.demo,
-      record: {
-        status: 'ready',
-        space: {
-          key: 'CWRR',
-          url: 'https://northwind.atlassian.net/wiki/spaces/CWRR',
-          managedAccess: true,
-          readerGroups: 0,
   // Apps › Clockwork › Setup: the same Setup, as the global page's subpage (F1.1 P1).
   'admin-global-setup': settings('setup', { 'v2.setup.get': ok(SETTINGS.setup.fresh) }),
   'admin-global-no-access': settings('setup', {
@@ -494,6 +494,16 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
       },
     }),
   }),
+  'admin-record-ready': settings('jira:adminPage', {
+    'v2.setup.get': ok({
+      ...SETTINGS.setup.demo,
+      record: {
+        status: 'ready',
+        space: {
+          key: 'CWRR',
+          url: 'https://northwind.atlassian.net/wiki/spaces/CWRR',
+          managedAccess: true,
+          readerGroups: 0,
         },
         projectRolesOnly: true,
       },

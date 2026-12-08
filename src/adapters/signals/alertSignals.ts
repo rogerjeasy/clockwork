@@ -125,7 +125,14 @@ export function createAlertSignals(deps: AlertSignalsDeps): SignalReader {
     sources: SOURCES,
     async read(query) {
       if (query.cloudId === null) {
-        return [{ source: 'alert', status: 'unavailable', reason: SOURCE_REASONS.noSite }];
+        return [
+          {
+            source: 'alert',
+            status: 'unavailable',
+            reason: SOURCE_REASONS.noSite,
+            cause: 'failed',
+          },
+        ];
       }
       try {
         return await read(query, query.cloudId);

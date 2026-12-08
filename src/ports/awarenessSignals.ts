@@ -1,4 +1,4 @@
-import type { AwarenessSignal, SignalSource } from '@clockwork/shared';
+import type { AwarenessSignal, SignalSource, SignalSourceCause } from '@clockwork/shared';
 
 /** What every source is asked about one incident (F13). */
 export interface SignalQuery {
@@ -23,7 +23,13 @@ export type SourceRead =
       readonly status: 'ok';
       readonly signals: readonly AwarenessSignal[];
     }
-  | { readonly source: SignalSource; readonly status: 'unavailable'; readonly reason: string };
+  | {
+      readonly source: SignalSource;
+      readonly status: 'unavailable';
+      readonly reason: string;
+      /** Not on this site (normal on a fresh one), or failed. */
+      readonly cause: SignalSourceCause;
+    };
 
 /**
  * Reads signs from one system, as the calling user, so nobody sees a sign

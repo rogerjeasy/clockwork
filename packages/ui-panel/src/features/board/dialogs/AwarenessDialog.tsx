@@ -12,6 +12,7 @@ import { useMutation, usePlatformContext } from '@clockwork/ui-shared';
 import { ConfirmLegalAction } from '@clockwork/ui-shared/legal';
 import { useState } from 'react';
 import { AWARENESS_COPY, gapText } from '../../../copy';
+import { sourcesByCause } from '../awarenessSources';
 import { DueTimeFields, toUtc } from './DueTimeFields';
 
 const D = AWARENESS_COPY.dialog;
@@ -110,7 +111,7 @@ export default function AwarenessDialog(props: {
               Date.parse(signal.at) <= Date.parse(chosenAt),
           )
           .slice(0, 50);
-  const unread = view.sources.filter((source) => source.status === 'unavailable');
+  const unread = sourcesByCause(view.sources);
   const reasonOk = reason.trim().length >= 10 && reason.length <= 1000;
 
   const options = [
@@ -171,16 +172,23 @@ export default function AwarenessDialog(props: {
               <SignalItem key={signal.id} signal={signal} zone={zone} />
             ))}
           </Stack>
-          {unread.length > 0 && (
-            <Text as="p" size="small" color="color.text.subtle">
-              {D.unavailable}:{' '}
-              {unread
-                .map(
-                  (source) =>
-                    `${AWARENESS_COPY.source[source.source]}${source.reason ? ` (${source.reason})` : ''}`,
-                )
-                .join('; ')}
-            </Text>
+          {(
+            [
+              [D.notOnSite, unread.notOnSite],
+              [D.failed, unread.failed],
+            ] as const
+          ).map(([label, sources]) =>
+            sources.length > 0 ? (
+              <Text key={label} as="p" size="small" color="color.text.subtle">
+                {label}:{' '}
+                {sources
+                  .map(
+                    (source) =>
+                      `${AWARENESS_COPY.source[source.source]}${source.reason ? ` (${source.reason})` : ''}`,
+                  )
+                  .join('; ')}
+              </Text>
+            ) : null,
           )}
         </Stack>
         {earliest && view.gapMinutes !== null && (

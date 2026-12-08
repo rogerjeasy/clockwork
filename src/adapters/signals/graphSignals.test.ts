@@ -26,9 +26,9 @@ function reader(response: ResponseLike) {
 
 const edges = (...nodes: unknown[]) => ({ edges: nodes.map((node) => ({ node })) });
 
-const unavailableBoth = (reason: string) => [
-  { source: 'pull_request', status: 'unavailable', reason },
-  { source: 'deployment', status: 'unavailable', reason },
+const unavailableBoth = (reason: string, cause = 'failed') => [
+  { source: 'pull_request', status: 'unavailable', reason, cause },
+  { source: 'deployment', status: 'unavailable', reason, cause },
 ];
 
 describe('createGraphSignals', () => {
@@ -199,19 +199,24 @@ describe('createGraphSignals', () => {
   });
 
   it.each([
-    [403, SOURCE_REASONS.permission],
-    [404, SOURCE_REASONS.notConnected],
-    [500, SOURCE_REASONS.unreachable],
-  ])('answers both sources unavailable when the graph answers %i', async (status, reason) => {
-    const { signals } = reader(jsonResponse(status, {}));
-    await expect(signals.read(QUERY)).resolves.toEqual(unavailableBoth(reason));
-  });
+    [403, SOURCE_REASONS.permission, 'not_on_site'],
+    [404, SOURCE_REASONS.notConnected, 'not_on_site'],
+    [500, SOURCE_REASONS.unreachable, 'failed'],
+  ])(
+    'answers both sources unavailable when the graph answers %i',
+    async (status, reason, cause) => {
+      const { signals } = reader(jsonResponse(status, {}));
+      await expect(signals.read(QUERY)).resolves.toEqual(unavailableBoth(reason, cause));
+    },
+  );
 
-  it('answers both sources unreachable when the graph answers errors without data', async () => {
+  it('answers both sources as not on this site when the graph answers errors without data', async () => {
     const { signals } = reader(
       jsonResponse(200, { data: null, errors: [{ message: 'field not found' }] }),
     );
-    await expect(signals.read(QUERY)).resolves.toEqual(unavailableBoth(SOURCE_REASONS.unreachable));
+    await expect(signals.read(QUERY)).resolves.toEqual(
+      unavailableBoth(SOURCE_REASONS.notConnected, 'not_on_site'),
+    );
   });
 
   it('answers both sources unreachable when the answer is malformed', async () => {
@@ -230,11 +235,11 @@ describe('createGraphSignals', () => {
   });
 
   it.each([
-    [new PermissionError(), SOURCE_REASONS.permission],
-    [new NotFoundError(), SOURCE_REASONS.notConnected],
-  ])('answers the reason a refused request gives', async (error, reason) => {
+    [new PermissionError(), SOURCE_REASONS.permission, 'not_on_site'],
+    [new NotFoundError(), SOURCE_REASONS.notConnected, 'not_on_site'],
+  ])('answers the reason a refused request gives', async (error, reason, cause) => {
     const requestGraph = vi.fn<RequestGraph>().mockRejectedValue(error);
     const signals = createGraphSignals({ requestGraph });
-    await expect(signals.read(QUERY)).resolves.toEqual(unavailableBoth(reason));
+    await expect(signals.read(QUERY)).resolves.toEqual(unavailableBoth(reason, cause));
   });
 });
