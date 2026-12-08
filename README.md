@@ -70,9 +70,10 @@ Forge modules (`manifest.yml`):
 | `jira:globalPage`         | Obligations, Entity profile, Services and customers, Regime library, Drills, Portfolio                          |
 | `jira:adminPage`          | Setup (site readiness, Northwind demo, Confluence record, workflow guard, rule library) and Roles               |
 | `jira:workflowValidator`  | "Clockwork – no open regulatory obligations": refuses to close an incident that still owes a decision or notice |
+| `jira:entityProperty`     | Clockwork's state in JQL: `clockworkState`, `clockworkNextDue`, `clockworkRegime`, `clockworkOpen`              |
 | `sql`                     | Forge SQL: evidence log, entity profile, catalogue, settings, drills, demo job                                  |
 | `consumer` (3 queues)     | Confluence Regulatory Record sync, drill beats, demo load and removal                                           |
-| `scheduledTrigger`        | Escalation comments every 5 minutes; migrations hourly                                                          |
+| `scheduledTrigger`        | Escalation comments and the JQL state every 5 minutes; migrations hourly                                        |
 | `rovo:agent`, 9 `action`s | The "Clockwork" agent: eight read actions and `cw-propose-text`, which records proposed words for a person      |
 | `rovo:skill`              | `cw-regulatory-incident-clocks`, usable by other Rovo agents                                                    |
 | `rovo:mcp`                | `cw-mcp`: eight tools for Claude, IDEs and other MCP clients ([mcp/skill.md](mcp/skill.md))                     |
