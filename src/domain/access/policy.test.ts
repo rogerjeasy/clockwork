@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { allows, allowsDraft, allowsManual, allowsSubmission, type AccessFacts } from './policy';
+import {
+  allows,
+  allowsDraft,
+  allowsManual,
+  allowsSubmission,
+  rolesAdmitted,
+  type AccessFacts,
+} from './policy';
 
 const as = (
   roles: AccessFacts['roles'],
@@ -198,5 +205,20 @@ describe('evidence (F7 V1, DESIGN.md §4)', () => {
       expect(allows('evidence.view', as(roles, true, true))).toBe(false);
       expect(allows('evidence.export', as(roles, true, true))).toBe(false);
     }
+  });
+});
+
+describe('rolesAdmitted', () => {
+  it('names each role that may act on its own, as the policy decides', () => {
+    expect(rolesAdmitted((facts) => allows('decision.record', facts, 'data_risk'))).toEqual([
+      'compliance',
+      'legal',
+      'dpo',
+    ]);
+    expect(rolesAdmitted((facts) => allows('portfolio.view', facts))).toEqual([
+      'compliance',
+      'executive',
+      'auditor',
+    ]);
   });
 });

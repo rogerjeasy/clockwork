@@ -1,13 +1,12 @@
 import {
   ROLE_LABELS,
-  roleSchema,
   type AgentIncident,
   type AgentTime,
   type NextAction,
   type Role,
 } from '@clockwork/shared';
 import { formatDual, isValidZone } from '@clockwork/shared/time';
-import type { AccessFacts } from '../../domain/access/policy';
+import { rolesAdmitted, type AccessFacts } from '../../domain/access/policy';
 import type { ViewerPort } from '../../ports/viewer';
 import { AGENT_COPY } from './copy';
 
@@ -84,16 +83,9 @@ export function roleLabels(roles: readonly Role[]): string[] {
   return roles.map((role) => ROLE_LABELS[role]);
 }
 
-/**
- * The roles a policy check admits, asked of the one policy the server
- * enforces (src/domain/access/policy.ts), so the agent names exactly who may act.
- */
+/** The names of the roles a policy check admits (`rolesAdmitted`), so the agent names exactly who may act. */
 export function rolesAdmittedBy(check: (facts: AccessFacts) => boolean): string[] {
-  return roleLabels(
-    roleSchema.options.filter((role) =>
-      check({ roles: [role], jiraAdmin: false, canEditIssues: false }),
-    ),
-  );
+  return roleLabels(rolesAdmitted(check));
 }
 
 /**

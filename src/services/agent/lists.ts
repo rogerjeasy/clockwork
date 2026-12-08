@@ -16,9 +16,9 @@ import {
   entityName,
   entityNaming,
   obligationsNextAction,
-  openObligations,
   type Naming,
 } from './obligations';
+import { openObligations } from '../../domain/obligations/open';
 import { namesOf, type Presenter } from './present';
 
 // One answer stays small enough for a model to read whole (ARCHITECTURE.md §16:
