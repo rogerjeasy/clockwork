@@ -44,6 +44,43 @@
       "decisions": [{ "outcome": "not_nis_incident", "decidedAt": "2026-11-16T12:00:00.000Z" }],
       "now": "2026-11-16T13:00:00.000Z",
       "expect": { "notification": { "state": "not_required" } }
+    },
+    {
+      "name": "72 h across the end of British Summer Time is elapsed time: 12:00 BST Friday to 11:00 GMT Monday (reg. 11(3)(b)(i))",
+      "awarenessAt": "2026-10-23T11:00:00.000Z",
+      "decisions": [{ "outcome": "nis_incident", "decidedAt": "2026-10-23T12:00:00.000Z" }],
+      "now": "2026-10-23T13:00:00.000Z",
+      "expect": { "notification": { "state": "running", "dueAt": "2026-10-26T11:00:00.000Z" } }
+    },
+    {
+      "name": "Aware on 27 February 2028: the 72 h count 29 February and end on 1 March (reg. 11(3)(b)(i))",
+      "awarenessAt": "2028-02-27T12:00:00.000Z",
+      "decisions": [{ "outcome": "nis_incident", "decidedAt": "2028-02-27T13:00:00.000Z" }],
+      "now": "2028-02-27T14:00:00.000Z",
+      "expect": { "notification": { "state": "running", "dueAt": "2028-03-01T12:00:00.000Z" } }
+    },
+    {
+      "name": "Awareness corrected to three days earlier: the notification is overdue when decided (reg. 11(3)(b)(i))",
+      "awarenessAt": "2026-11-09T09:00:00.000Z",
+      "decisions": [{ "outcome": "nis_incident", "decidedAt": "2026-11-12T10:00:00.000Z" }],
+      "now": "2026-11-12T10:05:00.000Z",
+      "expect": { "notification": { "state": "overdue", "dueAt": "2026-11-12T09:00:00.000Z" } }
+    },
+    {
+      "name": "Notified within the 72 h: closed (reg. 11(1) and 11(3)(b))",
+      "awarenessAt": "2026-11-16T09:00:00.000Z",
+      "decisions": [{ "outcome": "nis_incident", "decidedAt": "2026-11-16T10:00:00.000Z" }],
+      "submissions": [{ "kind": "notification", "submittedAt": "2026-11-17T12:00:00.000Z" }],
+      "now": "2026-11-17T13:00:00.000Z",
+      "expect": { "notification": { "state": "submitted" } }
+    },
+    {
+      "name": "An entity that is not an operator of essential services owes no notification (reg. 11(1))",
+      "sectorTags": [],
+      "awarenessAt": "2026-11-16T09:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T10:00:00.000Z",
+      "expect": { "notification": { "state": "absent" } }
     }
   ]
 }

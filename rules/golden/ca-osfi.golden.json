@@ -42,6 +42,48 @@
         "initial": { "state": "not_required" },
         "update": { "state": "not_required" }
       }
+    },
+    {
+      "name": "24 h across the start of daylight time in Toronto: 07:00 EST Saturday to 08:00 EDT Sunday (Advisory, Reporting Requirements)",
+      "awarenessAt": "2027-03-13T12:00:00.000Z",
+      "decisions": [{ "outcome": "reportable", "decidedAt": "2027-03-13T13:00:00.000Z" }],
+      "now": "2027-03-13T14:00:00.000Z",
+      "expect": { "initial": { "state": "running", "dueAt": "2027-03-14T12:00:00.000Z" } }
+    },
+    {
+      "name": "Initial report filed late: the first update's target runs a day from the actual filing (Advisory, Subsequent Reporting Requirements)",
+      "awarenessAt": "2026-11-16T14:00:00.000Z",
+      "decisions": [{ "outcome": "reportable", "decidedAt": "2026-11-16T15:00:00.000Z" }],
+      "submissions": [{ "kind": "initial", "submittedAt": "2026-11-18T15:00:00.000Z" }],
+      "now": "2026-11-18T16:00:00.000Z",
+      "expect": {
+        "initial": { "state": "submitted" },
+        "update": { "state": "target", "dueAt": "2026-11-19T15:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Still undecided a day after awareness: the 24 h report is overdue (Advisory, Reporting Requirements)",
+      "awarenessAt": "2026-11-16T14:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-17T15:00:00.000Z",
+      "expect": {
+        "initial": { "state": "overdue", "dueAt": "2026-11-17T14:00:00.000Z" },
+        "update": { "state": "needs_decision", "dueAt": null }
+      }
+    },
+    {
+      "name": "Aware at 15:00 EST on New Year's Eve: due at 15:00 on New Year's Day, which is not skipped (Advisory, Reporting Requirements)",
+      "awarenessAt": "2026-12-31T20:00:00.000Z",
+      "decisions": [{ "outcome": "reportable", "decidedAt": "2026-12-31T21:00:00.000Z" }],
+      "now": "2026-12-31T22:00:00.000Z",
+      "expect": { "initial": { "state": "running", "dueAt": "2027-01-01T20:00:00.000Z" } }
+    },
+    {
+      "name": "Aware on 28 February 2028: due on 29 February (Advisory, Reporting Requirements)",
+      "awarenessAt": "2028-02-28T15:00:00.000Z",
+      "decisions": [{ "outcome": "reportable", "decidedAt": "2028-02-28T16:00:00.000Z" }],
+      "now": "2028-02-28T17:00:00.000Z",
+      "expect": { "initial": { "state": "running", "dueAt": "2028-02-29T15:00:00.000Z" } }
     }
   ]
 }

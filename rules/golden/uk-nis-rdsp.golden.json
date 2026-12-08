@@ -34,6 +34,42 @@
       "decisions": [{ "outcome": "not_substantial", "decidedAt": "2026-02-27T08:00:00.000Z" }],
       "now": "2026-02-27T09:00:00.000Z",
       "expect": { "notification": { "state": "not_required" } }
+    },
+    {
+      "name": "72 h across the start of British Summer Time: 09:00 GMT Friday to 10:00 BST Monday (reg. 12(6)(a))",
+      "awarenessAt": "2027-03-26T09:00:00.000Z",
+      "decisions": [{ "outcome": "substantial", "decidedAt": "2027-03-26T10:00:00.000Z" }],
+      "now": "2027-03-26T11:00:00.000Z",
+      "expect": { "notification": { "state": "running", "dueAt": "2027-03-29T09:00:00.000Z" } }
+    },
+    {
+      "name": "Aware at 23:30 on 27 February 2028: the 72 h count 29 February and end at 23:30 on 1 March (reg. 12(6)(a))",
+      "awarenessAt": "2028-02-27T23:30:00.000Z",
+      "decisions": [{ "outcome": "substantial", "decidedAt": "2028-02-28T00:30:00.000Z" }],
+      "now": "2028-02-28T01:00:00.000Z",
+      "expect": { "notification": { "state": "running", "dueAt": "2028-03-01T23:30:00.000Z" } }
+    },
+    {
+      "name": "First awareness corrected to three days earlier: the notification is overdue when decided (reg. 12(6)(a))",
+      "awarenessAt": "2026-11-09T09:00:00.000Z",
+      "decisions": [{ "outcome": "substantial", "decidedAt": "2026-11-12T10:00:00.000Z" }],
+      "now": "2026-11-12T10:05:00.000Z",
+      "expect": { "notification": { "state": "overdue", "dueAt": "2026-11-12T09:00:00.000Z" } }
+    },
+    {
+      "name": "Aware on 30 December: the 72 h run across New Year's Day, with no closed-day relief (reg. 12(6)(a))",
+      "awarenessAt": "2026-12-30T17:00:00.000Z",
+      "decisions": [{ "outcome": "substantial", "decidedAt": "2026-12-30T18:00:00.000Z" }],
+      "now": "2026-12-30T19:00:00.000Z",
+      "expect": { "notification": { "state": "running", "dueAt": "2027-01-02T17:00:00.000Z" } }
+    },
+    {
+      "name": "An entity that is not a relevant digital service provider owes no notification (reg. 12(3))",
+      "sectorTags": [],
+      "awarenessAt": "2026-11-16T09:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T10:00:00.000Z",
+      "expect": { "notification": { "state": "absent" } }
     }
   ]
 }
