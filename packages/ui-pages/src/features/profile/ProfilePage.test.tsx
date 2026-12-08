@@ -228,27 +228,30 @@ describe('the Entity profile page (F1.1)', () => {
   });
 
   it('checks the LEI and the contacts before review, and sends them tidied', async () => {
+    // Each keystroke re-renders the whole form: whole values are pasted, as a
+    // person often does, so the test stays fast in a loaded parallel run.
+    const user = userEvent.setup();
+    const replace = async (field: HTMLElement, value: string) => {
+      await user.clear(field);
+      await user.paste(value);
+    };
     const review = vi.fn(() => ok(SETTINGS.review.first));
     open(SETTINGS.profile.demo, { 'v2.profile.review': review });
-    await userEvent.click(
+    await user.click(
       await screen.findByRole('button', { name: C.editLabel('Northwind Payments Ltd') }),
     );
     const lei = await screen.findByLabelText(C.form.lei);
-    await userEvent.clear(lei);
-    await userEvent.type(lei, '529900t8bm49aursdo56');
+    await replace(lei, '529900t8bm49aursdo56');
     const email = screen.getAllByLabelText(C.form.contactField.email)[0]!;
-    await userEvent.clear(email);
-    await userEvent.type(email, 'aoife');
-    await userEvent.click(screen.getByRole('button', { name: C.form.review }));
+    await replace(email, 'aoife');
+    await user.click(screen.getByRole('button', { name: C.form.review }));
     expect(screen.getByText(C.form.leiInvalid)).toBeVisible();
     expect(screen.getByText(C.form.contactInvalid.email)).toBeVisible();
     expect(review).not.toHaveBeenCalled();
 
-    await userEvent.clear(lei);
-    await userEvent.type(lei, '529900t8bm49aursdo55');
-    await userEvent.clear(email);
-    await userEvent.type(email, 'aoife@example.com');
-    await userEvent.click(screen.getByRole('button', { name: C.form.review }));
+    await replace(lei, '529900t8bm49aursdo55');
+    await replace(email, 'aoife@example.com');
+    await user.click(screen.getByRole('button', { name: C.form.review }));
     expect(review).toHaveBeenCalledWith(
       expect.objectContaining({
         profile: expect.objectContaining({
