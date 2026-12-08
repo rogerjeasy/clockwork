@@ -69,6 +69,8 @@ export const SECTOR_TAGS: readonly SectorTag[] = [
     label: 'Managed security service provider',
     group: 'nis2',
   },
+  // NIS2 Art. 23(4), second subparagraph: its incident notification is due in 24 hours, not 72.
+  { id: 'trust_service_provider', label: 'Trust service provider', group: 'nis2' },
   { id: 'gdpr_controller', label: 'GDPR controller', group: 'data' },
   { id: 'sec_registrant', label: 'SEC registrant (files Form 8-K)', group: 'securities' },
   { id: 'uk_fca_regulated', label: 'FCA-regulated firm', group: 'uk' },

@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/regime.schema.json",
   "id": "eu-nis2",
-  "version": "2026.10",
+  "version": "2026.12",
   "name": "NIS2 significant incident reporting",
   "short_name": "NIS2",
   "jurisdiction": "EU",
@@ -16,6 +16,11 @@
     {
       "id": "nis2-23-4b",
       "ref": "Directive (EU) 2022/2555 Art. 23(4)(b)",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+    },
+    {
+      "id": "nis2-23-4-tsp",
+      "ref": "Directive (EU) 2022/2555 Art. 23(4), second subparagraph (trust service providers notify within 24 hours)",
       "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
     },
     {
@@ -423,6 +428,11 @@
       },
       "owner_role": "compliance",
       "approvals": ["legal"],
+      "applies_to": {
+        "fact": "entity.sectorTags",
+        "op": "noneOf",
+        "value": ["trust_service_provider"]
+      },
       "clocks": [
         {
           "id": "from_awareness",
@@ -439,6 +449,34 @@
       ]
     },
     {
+      "kind": "notification_trust_service",
+      "label": "Incident notification (trust service provider)",
+      "counterpart": {
+        "regulator": "nis2"
+      },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "applies_to": {
+        "fact": "entity.sectorTags",
+        "op": "anyOf",
+        "value": ["trust_service_provider"]
+      },
+      "clocks": [
+        {
+          "id": "from_awareness",
+          "label": "24 h from awareness",
+          "anchor": {
+            "event": "awareness"
+          },
+          "duration": {
+            "amount": 24,
+            "unit": "hours"
+          },
+          "citation": "nis2-23-4-tsp"
+        }
+      ]
+    },
+    {
       "kind": "final",
       "label": "Final report",
       "counterpart": {
@@ -446,6 +484,11 @@
       },
       "owner_role": "compliance",
       "approvals": ["legal"],
+      "applies_to": {
+        "fact": "entity.sectorTags",
+        "op": "noneOf",
+        "value": ["trust_service_provider"]
+      },
       "clocks": [
         {
           "id": "from_notification",
@@ -453,6 +496,35 @@
           "anchor": {
             "event": "submission",
             "of": "notification"
+          },
+          "duration": {
+            "amount": 1,
+            "unit": "months"
+          },
+          "citation": "nis2-23-4d"
+        }
+      ]
+    },
+    {
+      "kind": "final_trust_service",
+      "label": "Final report (trust service provider)",
+      "counterpart": {
+        "regulator": "nis2"
+      },
+      "owner_role": "compliance",
+      "approvals": ["legal"],
+      "applies_to": {
+        "fact": "entity.sectorTags",
+        "op": "anyOf",
+        "value": ["trust_service_provider"]
+      },
+      "clocks": [
+        {
+          "id": "from_notification",
+          "label": "1 month from the incident notification",
+          "anchor": {
+            "event": "submission",
+            "of": "notification_trust_service"
           },
           "duration": {
             "amount": 1,
