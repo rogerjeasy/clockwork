@@ -65,6 +65,14 @@ describe('the Obligations wall (DESIGN.md S10, F4.4)', () => {
     expect(within(grid).getByText('54m left')).toBeInTheDocument();
   });
 
+  it('counts an undecided incident’s backstop down only if notifiable', async () => {
+    open(WALLS.demo);
+    const grid = await table(C.wall.views.attention);
+    const undecided = within(grid).getByRole('link', { name: 'INC-301' }).closest('tr');
+    if (!undecided) throw new Error('INC-301 has a row');
+    expect(within(undecided).getByText(/^Overdue if notifiable: \d+d \d+h$/)).toBeVisible();
+  });
+
   it('switches to the deadlines due within a day', async () => {
     open(WALLS.demo);
     await table(C.wall.views.attention);
@@ -152,6 +160,8 @@ describe('the Obligations wall (DESIGN.md S10, F4.4)', () => {
     const onOpenPage = vi.fn();
     open(WALLS.noProfile, GLOBAL, vi.fn(), onOpenPage);
     expect(await screen.findByText(C.notConfigured.title)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: C.openSetup }));
+    expect(onOpenPage).toHaveBeenCalledWith('cw-global-page', 'setup');
   });
 
   it('says when names are unavailable, or the list was cut short', async () => {
@@ -160,8 +170,6 @@ describe('the Obligations wall (DESIGN.md S10, F4.4)', () => {
     expect(screen.getByText(C.truncated.title)).toBeInTheDocument();
   });
 });
-    await userEvent.click(screen.getByRole('button', { name: C.openSetup }));
-    expect(onOpenPage).toHaveBeenCalledWith('cw-global-page', 'setup');
 
 describe('the project page (DESIGN.md S9, F4.4)', () => {
   it('lists the project’s incidents with their decisions, next deadline and worst state', async () => {
@@ -195,11 +203,6 @@ describe('the project page (DESIGN.md S9, F4.4)', () => {
     expect(screen.getAllByText(C.project.empty.title).length).toBeGreaterThan(0);
   });
 
-  it('says so when the caller cannot see the project', async () => {
-    open({ code: 'NOT_FOUND' }, PROJECT);
-    expect(await screen.findByText(/access/i)).toBeInTheDocument();
-  });
-});
   it('links a project that is not ready to Setup', async () => {
     const onOpenPage = vi.fn();
     open(WALLS.projectNotReady, PROJECT, vi.fn(), onOpenPage);
@@ -208,3 +211,8 @@ describe('the project page (DESIGN.md S9, F4.4)', () => {
     expect(onOpenPage).toHaveBeenCalledWith('cw-global-page', 'setup');
   });
 
+  it('says so when the caller cannot see the project', async () => {
+    open({ code: 'NOT_FOUND' }, PROJECT);
+    expect(await screen.findByText(/access/i)).toBeInTheDocument();
+  });
+});

@@ -146,7 +146,7 @@ SEC · Item 1.05                         —  Not started       ● Needs decisi
 ```
 
 - **As built (F4.2):**
-  - **Clocks before the decision:** rows awaiting a decision show their provisional countdown with "if notifiable" (ADR-17).
+  - **Clocks before the decision:** rows awaiting a decision show their provisional countdown with "if notifiable" in the time itself ("5h 2m left if notifiable", "Overdue if notifiable: 1d 9h"); the state map is unchanged, and when such a backstop is next the strip reads "Next: decide NIS2 · Early warning (NCSC-IE) — overdue if notifiable" (ADR-17; wording of 8 Dec 2026).
   - **Explain this clock** opens inline under the row: each clock, its anchor, every arithmetic step in the viewer's zone, and the linked source with its rule version.
   - **Deadline runway:** a twelve-bucket track from now to 24 h, 72 h or 30 d, whichever fits, whose markers move focus to their row. Below `xs` it collapses to "next three deadlines".
   - **Folding:** waiting and finished rows (not started, submitted, not required) and upcoming regimes fold behind "Show N waiting or closed", so the board leads with what needs someone now.

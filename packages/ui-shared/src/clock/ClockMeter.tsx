@@ -7,19 +7,26 @@ import { formatSpan } from './countdown';
 import type { Tone } from './statePresentation';
 
 /** The countdown sentence for a clock at `now` (epoch ms). */
-export function countdownText(props: { dueAt: string; timing: Timing; now: number }): string {
+export function countdownText(props: {
+  dueAt: string;
+  timing: Timing;
+  now: number;
+  /** An undecided obligation's backstop, owed only if the incident is notifiable. */
+  ifNotifiable?: boolean;
+}): string {
   const left = Date.parse(props.dueAt) - props.now;
   const span = formatSpan(left);
+  const conditional = props.ifNotifiable === true;
   switch (props.timing) {
     case 'overdue':
-      return COPY.countdown.overdue(span);
+      return conditional ? COPY.countdown.overdueIfNotifiable(span) : COPY.countdown.overdue(span);
     case 'target':
       return COPY.countdown.target(span);
     case 'target_passed':
       return COPY.countdown.targetPassed(span);
     case 'running':
     case 'due_soon':
-      return COPY.countdown.left(span);
+      return conditional ? COPY.countdown.leftIfNotifiable(span) : COPY.countdown.left(span);
   }
 }
 

@@ -77,17 +77,27 @@ export function SummaryStrip(props: SummaryStripProps) {
   // provisional deadline is the backstop under it (gap P1-1).
   const decideFirst =
     open > 0 && board.access.can.recordDecision && !rows.some(isFirm) && decision === undefined;
+  // An undecided obligation is owed only if notifiable: the headline says so in its own words.
+  const conditional = next?.obligation.awaitingDecision === true;
   const nextText =
     next && nextDue !== null && next.timing !== null
       ? {
           what: `${titleOf(next.obligation)} (${counterpartName(next.obligation.counterpart)})`,
           countdown: countdownText({ dueAt: nextDue, timing: next.timing, now }),
+          headline: !conditional
+            ? null
+            : C.nextDecide(
+                `${titleOf(next.obligation)} (${counterpartName(next.obligation.counterpart)})`,
+                next.state === 'overdue'
+                  ? C.overdueIfNotifiable
+                  : countdownText({ dueAt: nextDue, timing: next.timing, now, ifNotifiable: true }),
+              ),
         }
       : null;
   const headline = decideFirst
     ? C.decideFirst(open)
     : nextText !== null
-      ? C.next(nextText.what, nextText.countdown)
+      ? (nextText.headline ?? C.next(nextText.what, nextText.countdown))
       : rows.length === 0
         ? C.nothingYet
         : rows.every((row) => ['submitted', 'not_required'].includes(row.state))
@@ -123,12 +133,13 @@ export function SummaryStrip(props: SummaryStripProps) {
         {!decideFirst && next && nextDue !== null && (
           <Text as="p" color="color.text.subtle">
             {C.due(formatDual(nextDue, zone))}
-            {next.obligation.awaitingDecision ? ` · ${C.ifNotifiable}` : ''}
           </Text>
         )}
         {/* Announces when the next deadline changes state, not every minute. */}
         <VisuallyHidden role="status" aria-live="polite">
-          {next ? C.live(titleOf(next.obligation), STATE_PRESENTATION[next.state].label) : ''}
+          {next
+            ? C.live(titleOf(next.obligation), STATE_PRESENTATION[next.state].label, conditional)
+            : ''}
         </VisuallyHidden>
         {counts.length > 0 && !decideFirst && (
           <Inline space="space.100" shouldWrap>

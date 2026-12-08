@@ -80,4 +80,4 @@ Clockwork computes regulatory notification deadlines for incidents from versione
 
 ## Obligation states
 
-`needs_decision`: a person must decide before the clock is final. `not_started`: waits for an earlier notice. `running`, `due_soon`, `overdue`, `paused`. `target` and `target_passed`: a soft clock, a target rather than a statutory deadline. `submitted`, `amended`, `not_required`.
+`needs_decision`: a person must decide before the clock is final. `not_started`: waits for an earlier notice. `running`, `due_soon`, `overdue`, `paused`. `target` and `target_passed`: a soft clock, a target rather than a statutory deadline. `submitted`, `amended`, `not_required`. When `awaitingDecision` is true, the clock is a backstop owed only if the incident is notifiable: say "overdue if notifiable" or "due … if notifiable", never plain "overdue", and name the decision as the next step.

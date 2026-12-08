@@ -13,8 +13,10 @@ export const PANEL_COPY = {
   strip: {
     region: 'Clockwork summary',
     next: (what: string, countdown: string) => `Next: ${what} · ${countdown}`,
+    /** The next deadline is an undecided obligation's backstop: the decision comes first. */
+    nextDecide: (what: string, when: string) => `Next: decide ${what} — ${when}`,
+    overdueIfNotifiable: 'overdue if notifiable',
     due: (at: string) => `Due ${at}`,
-    ifNotifiable: 'if notifiable',
     noneOpen: 'No open obligations',
     allMet: 'All obligations met',
     nothingYet: 'No obligations yet',
@@ -85,7 +87,8 @@ export const PANEL_COPY = {
     peopleTitle: 'Names are not available to you',
     peopleBody: 'You cannot browse users, so people show as account ids. Clocks are unaffected.',
   },
-  live: (what: string, state: string) => `${what}: ${state}`,
+  live: (what: string, state: string, ifNotifiable: boolean) =>
+    `${what}: ${state}${ifNotifiable ? ' if notifiable' : ''}`,
   entity: {
     summary: (open: number, next: string | null) =>
       `${open === 1 ? '1 open' : `${String(open)} open`}${next === null ? '' : ` · next ${next}`}`,

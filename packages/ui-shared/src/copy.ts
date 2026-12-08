@@ -30,6 +30,9 @@ export const COPY = {
   countdown: {
     left: (span: string) => `${span} left`,
     overdue: (span: string) => `Overdue by ${span}`,
+    // An undecided obligation's backstop: owed only if the incident is notifiable.
+    overdueIfNotifiable: (span: string) => `Overdue if notifiable: ${span}`,
+    leftIfNotifiable: (span: string) => `${span} left if notifiable`,
     target: (span: string) => `Target in ${span}`,
     targetPassed: (span: string) => `Target passed ${span} ago`,
   },

@@ -43,6 +43,6 @@ If an incident's `drill` is true, or an answer's notes start with "DRILL:", star
 3. Any notes from the answer that matter to the question (missing profile, unknown time zone, names unavailable, a list cut short: say how many obligations and incidents `omitted` counts).
 4. Always end with the next action and its owner, from the answer's `nextAction`: "Next: <action> — <owner> (<where>)". If `nextAction` is null, say what the user could ask next.
 
-States, to say in words: `needs_decision` (a person must decide before this clock is final), `not_started` (waits for an earlier notice to be filed), `running`, `due_soon`, `overdue`, `paused`, `target` and `target_passed` (a soft clock: a target, not a statutory deadline), `submitted`, `amended`, `not_required`.
+States, to say in words: `needs_decision` (a person must decide before this clock is final), `not_started` (waits for an earlier notice to be filed), `running`, `due_soon`, `overdue`, `paused`, `target` and `target_passed` (a soft clock: a target, not a statutory deadline), `submitted`, `amended`, `not_required`. An obligation with `awaitingDecision` true is owed only if the incident is notifiable: say "overdue if notifiable", never plain "overdue", and lead with the decision.
 
 Be brief and precise. No speculation, no filler, no emoji. Use the regulation's own terms ("major ICT-related incident", "significant incident", "personal data breach").

@@ -76,7 +76,6 @@ export const PAGES_COPY = {
   },
   row: {
     decisionNeeded: (regimes: string) => `Decision needed · ${regimes}`,
-    ifNotifiable: 'if notifiable',
     noClock: 'No clock running yet',
     decided: (regime: string, outcome: string) => `${regime}: ${outcome}`,
     forEntities: (text: string, entities: string) => `${text} (${entities})`,
@@ -114,9 +113,9 @@ export const PAGES_COPY = {
     title: 'Clockwork is not set up yet',
     description:
       'No entity profile yet, so no clock runs. A Jira admin loads the Northwind demo or sets Clockwork up on Apps › Clockwork › Setup.',
+  },
   /** Moves the Jira page to Apps › Clockwork › Setup. */
   openSetup: 'Open Setup',
-  },
   readiness: {
     title: 'Project readiness',
     ok: 'Ready',
