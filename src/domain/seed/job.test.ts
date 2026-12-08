@@ -90,6 +90,14 @@ describe('beginJob (F12)', () => {
       detail: 'Impact is required.',
     });
     expect(job.steps[1]?.detail).toBeNull();
+    // A step done in part says what is left for the person, in its detail.
+    const partly = stepFinished(
+      stepStarted(started(), 'profile', T1),
+      'profile',
+      { status: 'attention', note: 'not_permitted', count: 1, detail: 'Add it by hand.' },
+      T1,
+    );
+    expect(partly.steps[0]).toMatchObject({ status: 'attention', detail: 'Add it by hand.' });
     const begun = beginJob(job, seed('r2'), LATE);
     expect(begun.kind).toBe('started');
     expect(begun.job.runId).toBe('r2');

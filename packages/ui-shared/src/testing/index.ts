@@ -6,7 +6,7 @@ export {
   type FakePlatformOptions,
 } from './fakePlatform';
 export { boardClock } from './boardClock';
-export { awarenessFor } from './fixtures/awareness';
+export { awarenessFor, FRESH_SITE_SOURCES } from './fixtures/awareness';
 export { readsAs, textOf } from './readsAs';
 export { renderWithPlatform } from './render';
 export {

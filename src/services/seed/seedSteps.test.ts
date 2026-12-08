@@ -48,6 +48,30 @@ describe('Seed steps when something gets in the way (F12)', () => {
     expect(step(link.job, 'organizations')).toMatchObject({ status: 'attention' });
   });
 
+  // On 8 Dec 2026 a live incident showed Organizations: None. The step said
+  // Done because it swallowed every failure; now it names what is left to do.
+  it('names the customer on the live incident, or says what a person must do instead', async () => {
+    const named = await seeded();
+    const live = named.job?.created.incidents.find((i) => i.role === 'live');
+    expect(named.world.desk.onIssue.get(live?.key ?? '')).toHaveLength(1);
+    expect(step(named.job, 'live')).toMatchObject({ status: 'done', detail: null });
+
+    for (const issueField of ['refused', 'missing'] as const) {
+      const { job: done } = await seeded({ issueField });
+      const key = done?.created.incidents.find((i) => i.role === 'live')?.key ?? '';
+      expect(step(done, 'live')).toMatchObject({
+        status: 'attention',
+        note: 'not_permitted',
+        detail: expect.stringContaining(`Acme Ltd to the Organizations field of ${key}`) as unknown,
+      });
+    }
+  });
+
+  it('leaves the live step to run again when Jira is down while naming the customer', async () => {
+    const { job: done } = await seeded({ issueField: 'unavailable' });
+    expect(step(done, 'live')?.status).toBe('running');
+  });
+
   it('stops at a site’s own catalogue', async () => {
     const own = { ...DEMO_CATALOGUE, services: DEMO_CATALOGUE.services.slice(1) };
     const { job: done } = await seeded({ catalogue: own });

@@ -139,23 +139,28 @@ describe('createConfluenceSignals', () => {
   });
 
   it.each([
-    [403, SOURCE_REASONS.permission],
-    [404, SOURCE_REASONS.notConnected],
-    [500, SOURCE_REASONS.unreachable],
-  ])('answers unavailable when the search answers %i', async (status, reason) => {
+    [403, SOURCE_REASONS.permission, 'not_on_site'],
+    [404, SOURCE_REASONS.notConnected, 'not_on_site'],
+    [500, SOURCE_REASONS.unreachable, 'failed'],
+  ])('answers unavailable when the search answers %i', async (status, reason, cause) => {
     const requestConfluence = vi
       .fn<ConfluenceRequest>()
       .mockResolvedValue(jsonResponse(status, {}));
     const signals = createConfluenceSignals({ requestConfluence, http: instantRetries() });
     await expect(signals.read(QUERY)).resolves.toEqual([
-      { source: 'confluence', status: 'unavailable', reason },
+      { source: 'confluence', status: 'unavailable', reason, cause },
     ]);
   });
 
   it('answers unreachable when the answer is malformed', async () => {
     const { signals } = reader(jsonResponse(200, { results: 'none' }));
     await expect(signals.read(QUERY)).resolves.toEqual([
-      { source: 'confluence', status: 'unavailable', reason: SOURCE_REASONS.unreachable },
+      {
+        source: 'confluence',
+        status: 'unavailable',
+        reason: SOURCE_REASONS.unreachable,
+        cause: 'failed',
+      },
     ]);
   });
 });

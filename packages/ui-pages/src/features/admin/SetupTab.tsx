@@ -9,6 +9,8 @@ import {
   COPY,
   DataTable,
   EmptyState,
+  GLOBAL_PAGE,
+  GLOBAL_ROUTES,
   QueryBoundary,
   useClient,
   usePlatform,
@@ -25,8 +27,6 @@ import { Item } from './SetupItem';
 import { WorkflowGuardCard } from './WorkflowGuardCard';
 
 const C = SETTINGS_COPY.setup;
-/** The global page's manifest key, whose `profile` subpage holds the editor. */
-export const GLOBAL_PAGE = 'cw-global-page';
 
 const styles = cssMap({
   tab: { paddingBlockStart: token('space.200') },
@@ -42,7 +42,7 @@ export function SetupTab(props: { readonly onMapRoles: () => void }) {
   const [updated, setUpdated] = useState<SetupView | null>(null);
   return (
     <Box xcss={styles.tab}>
-      <QueryBoundary query={query}>
+      <QueryBoundary query={query} noAccessBody={SETTINGS_COPY.admin.noAccess}>
         {(view) => (
           <Setup
             view={updated ?? view}
@@ -108,7 +108,7 @@ function Setup({
         action={
           <Button
             onClick={() => {
-              void platform.openPage(GLOBAL_PAGE, 'profile');
+              void platform.openPage(GLOBAL_PAGE, GLOBAL_ROUTES.profile);
             }}
           >
             {C.profile.open}
@@ -136,7 +136,7 @@ function Setup({
         action={
           <Button
             onClick={() => {
-              void platform.openPage(GLOBAL_PAGE, 'catalogue');
+              void platform.openPage(GLOBAL_PAGE, GLOBAL_ROUTES.catalogue);
             }}
           >
             {C.catalogue.open}
@@ -158,7 +158,7 @@ function Setup({
           <Inline>
             <Button
               onClick={() => {
-                void platform.openPage(GLOBAL_PAGE, 'regimes');
+                void platform.openPage(GLOBAL_PAGE, GLOBAL_ROUTES.regimes);
               }}
             >
               {C.rules.open}

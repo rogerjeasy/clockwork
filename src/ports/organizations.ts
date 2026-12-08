@@ -36,8 +36,12 @@ export interface ServiceDeskPort {
   ensureOrganizations(names: readonly string[]): Promise<ReadonlyMap<string, string>>;
   /** Adds organisations to a service desk; ones already there are fine. */
   addToServiceDesk(serviceDeskId: string, orgIds: readonly string[]): Promise<void>;
-  /** Adds organisations to the issue's Organizations field, keeping any already there. */
-  addToIssue(issueKey: string, orgIds: readonly string[]): Promise<void>;
+  /**
+   * Adds organisations to the issue's Organizations field, keeping any already
+   * there: `set`, or `no_field` on a site without the field. Jira refuses (400)
+   * when the field is not on the work type's screens.
+   */
+  addToIssue(issueKey: string, orgIds: readonly string[]): Promise<'set' | 'no_field'>;
   /**
    * Who else uses an organisation the demo created (F12, ADR-38), or `gone`
    * when it no longer exists. Throws PermissionError when the caller may not read it.

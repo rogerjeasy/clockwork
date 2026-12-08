@@ -62,7 +62,8 @@ Jira Service Management
     ├─ Regime Library
     ├─ Entity Profile
     ├─ Drill Mode
-    └─ Metrics (as built: Portfolio, F11)
+    ├─ Metrics (as built: Portfolio, F11)
+    └─ Setup (as built, 8 Dec 2026: the admin page's Setup and Roles, for Jira admins)
 Jira settings → Apps → Clockwork                  [jira:adminPage]
     ├─ Setup wizard · Roles · Calendars · Demo data · Health
 Confluence → space "Regulatory Records"           (generated pages, one per incident)
@@ -145,7 +146,7 @@ SEC · Item 1.05                         —  Not started       ● Needs decisi
 ```
 
 - **As built (F4.2):**
-  - **Clocks before the decision:** rows awaiting a decision show their provisional countdown with "if notifiable" (ADR-17).
+  - **Clocks before the decision:** rows awaiting a decision show their provisional countdown with "if notifiable" in the time itself ("5h 2m left if notifiable", "Overdue if notifiable: 1d 9h"); the state map is unchanged, and when such a backstop is next the strip reads "Next: decide NIS2 · Early warning (NCSC-IE) — overdue if notifiable" (ADR-17; wording of 8 Dec 2026).
   - **Explain this clock** opens inline under the row: each clock, its anchor, every arithmetic step in the viewer's zone, and the linked source with its rule version.
   - **Deadline runway:** a twelve-bucket track from now to 24 h, 72 h or 30 d, whichever fits, whose markers move focus to their row. Below `xs` it collapses to "next three deadlines".
   - **Folding:** waiting and finished rows (not started, submitted, not required) and upcoming regimes fold behind "Show N waiting or closed", so the board leads with what needs someone now.
@@ -327,7 +328,7 @@ A table of incidents in this project with: key, summary, classification, open ob
 
 ### S11. Admin page (setup wizard)
 
-As built (F1.1): the app's admin page, opened from Administration › Connected apps as "Get started" or "Configure" (Jira's settings no longer list app admin pages, ECO-1592; its URL is `/jira/settings/apps/configure/{appId}/{envId}`), with two tabs (Forge allows no subpages on that page). **Setup** shows items 1–3 and 7 below as a checklist: the entity profile (missing, regulators still to name, or which regimes apply), the roles (who stands in until mapped), the services and customers, and the rule library as a table (regime, jurisdiction, rule version, in force). **Roles** shows each role, what it may do and who holds it, edited one role at a time with a picker of groups and project roles; a group or role Jira no longer has is flagged. Roles lists Executive and Auditor since F7. The Jira fields, the Confluence space, demo data and health beyond the rule library come with F12 and F7.3.
+As built (F1.1): the app's admin page, opened from Administration › Connected apps as "Get started" or "Configure" (Jira's settings no longer list app admin pages, ECO-1592; its URL is `/jira/settings/apps/configure/{appId}/{envId}`), and since 8 Dec 2026 also the global page's last subpage, **Apps › Clockwork › Setup**, where an admin finds it (the same page and resolver handlers; anyone who is not a Jira admin sees who can do it), with two tabs (Forge allows no subpages on that page). **Setup** shows items 1–3 and 7 below as a checklist: the entity profile (missing, regulators still to name, or which regimes apply), the roles (who stands in until mapped), the services and customers, and the rule library as a table (regime, jurisdiction, rule version, in force). **Roles** shows each role, what it may do and who holds it, edited one role at a time with a picker of groups and project roles; a group or role Jira no longer has is flagged. Roles lists Executive and Auditor since F7. The Jira fields, the Confluence space, demo data and health beyond the rule library come with F12 and F7.3.
 
 1. Permissions check (scopes granted, Assets available, Teamwork Graph access status from a probe query on the seeded incident, with a link to Connected apps > Permissions where an org admin grants the graph scopes).
 2. Entity Profile (or "load demo profile").

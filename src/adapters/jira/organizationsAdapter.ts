@@ -233,10 +233,11 @@ export function createOrganizationsAdapter(
 
     async addToIssue(issueKey, orgIds) {
       const id = await fieldId();
-      if (id === null) return;
+      if (id === null) return 'no_field';
       const current = (await onIssue(issueKey)).map((org) => org.id);
       const all = [...new Set([...current, ...orgIds])].map(Number);
       await send(deps, route`/rest/api/3/issue/${issueKey}`, jsonPut({ fields: { [id]: all } }));
+      return 'set';
     },
   };
 }

@@ -65,11 +65,21 @@ export const awarenessSignalSchema = z.object({
 });
 export type AwarenessSignal = z.infer<typeof awarenessSignalSchema>;
 
+/**
+ * Why a source was not read: `not_on_site` when this site does not offer it
+ * to the viewer (no access granted, product not connected, feature off), which
+ * is normal on a fresh site; `failed` when it errored or ran out of time.
+ */
+export const signalSourceCauseSchema = z.enum(['not_on_site', 'failed']);
+export type SignalSourceCause = z.infer<typeof signalSourceCauseSchema>;
+
 export const signalSourceStatusSchema = z.object({
   source: signalSourceSchema,
   status: z.enum(['ok', 'unavailable']),
   /** Why a source could not be read, safe to show. */
   reason: z.string().max(300).optional(),
+  /** Set on an unavailable source (added 8 Dec 2026); a reader treats one without it as failed. */
+  cause: signalSourceCauseSchema.optional(),
 });
 export type SignalSourceStatus = z.infer<typeof signalSourceStatusSchema>;
 

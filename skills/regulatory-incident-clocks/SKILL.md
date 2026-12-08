@@ -65,7 +65,7 @@ Clockwork computes regulatory notification deadlines for incidents from versione
 1. Call `cw-awareness-check` for the incident.
 2. Say the awareness the clocks run from (`awarenessAt`) and its `basis`: the ticket's creation, or corrected or kept by a named person with their reason.
 3. If `verdict` is `earlier_sign`, give the earliest sign (`earliest`: when, what, who, and the quote when there is one), how much earlier it is (`gapMinutes`), and each deadline in `effects` that would move. Never say the organisation was aware then: only a person decides that, in the panel's awareness review.
-4. Name any `sources` that could not be read: the answer may be missing signs from them.
+4. Name any `sources` whose `cause` is `failed` (or that have no `cause`): the answer may be missing signs from them. Mention sources whose `cause` is `not_on_site` only briefly, as not available on this site (no access, not connected or switched off), not as an error.
 
 ### "Brief the incident" / "Post the regulatory brief" / "Update the incident"
 
@@ -87,4 +87,4 @@ Clockwork computes regulatory notification deadlines for incidents from versione
 
 ## Obligation states
 
-`needs_decision`: a person must decide before the clock is final. `not_started`: waits for an earlier notice. `running`, `due_soon`, `overdue`, `paused`. `target` and `target_passed`: a soft clock, a target rather than a statutory deadline. `submitted`, `amended`, `not_required`.
+`needs_decision`: a person must decide before the clock is final. `not_started`: waits for an earlier notice. `running`, `due_soon`, `overdue`, `paused`. `target` and `target_passed`: a soft clock, a target rather than a statutory deadline. `submitted`, `amended`, `not_required`. When `awaitingDecision` is true, the clock is a backstop owed only if the incident is notifiable: say "overdue if notifiable" or "due … if notifiable", never plain "overdue", and name the decision as the next step.

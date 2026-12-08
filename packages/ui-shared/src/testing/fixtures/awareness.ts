@@ -7,6 +7,35 @@ const MINUTE = 60_000;
 const at = (iso: string, minutes: number) =>
   new Date(Date.parse(iso) + minutes * MINUTE).toISOString().replace(/\.\d{3}Z$/, '.000Z');
 
+/**
+ * The sources as a fresh site answers them: the incident, its comments and
+ * linked work read; JSM alerts and the Teamwork Graph not on the site.
+ */
+export const FRESH_SITE_SOURCES: AwarenessView['sources'] = [
+  { source: 'incident', status: 'ok' },
+  { source: 'comment', status: 'ok' },
+  { source: 'linked_issue', status: 'ok' },
+  {
+    source: 'alert',
+    status: 'unavailable',
+    reason: 'Not connected on this site.',
+    cause: 'not_on_site',
+  },
+  { source: 'confluence', status: 'ok' },
+  {
+    source: 'pull_request',
+    status: 'unavailable',
+    reason: 'You cannot read this source, or Clockwork was not granted access to it.',
+    cause: 'not_on_site',
+  },
+  {
+    source: 'deployment',
+    status: 'unavailable',
+    reason: 'You cannot read this source, or Clockwork was not granted access to it.',
+    cause: 'not_on_site',
+  },
+];
+
 /** The awareness view of `board`: `earlier` shows a sign 14 minutes before it. */
 export function awarenessFor(
   board: Board,

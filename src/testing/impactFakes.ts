@@ -1,5 +1,5 @@
 import type { ImpactCatalogue } from '@clockwork/shared/impact';
-import { PermissionError } from '../platform/errors';
+import { PermissionError, UpstreamUnavailable } from '../platform/errors';
 import type { ImpactCataloguePort, StoredCatalogue } from '../ports/impactCatalogue';
 import { createMemorySettingStore, type MemorySettingStore } from './fakes';
 import type {
@@ -40,6 +40,12 @@ export function createFakeServiceDesk(
     readonly forbidden?: 'desk' | 'create' | 'addToDesk' | 'delete';
     readonly noDesk?: boolean;
     readonly issueFieldFails?: boolean;
+    /**
+     * How Jira answers naming an organisation on an issue: `refused` as when the
+     * field is not on the work type's screen (400), `missing` on a site without
+     * the field, `unavailable` as an outage.
+     */
+    readonly issueField?: 'refused' | 'missing' | 'unavailable';
   } = {},
 ) {
   const orgs = new Map<string, string>();
@@ -82,8 +88,15 @@ export function createFakeServiceDesk(
     },
     addToIssue(issueKey, orgIds) {
       if (options.issueFieldFails) return Promise.reject(new Error('field not on screen'));
+      if (options.issueField === 'refused') {
+        return Promise.reject(
+          new UpstreamUnavailable(undefined, { retryable: false, status: 400 }),
+        );
+      }
+      if (options.issueField === 'unavailable') return Promise.reject(new UpstreamUnavailable());
+      if (options.issueField === 'missing') return Promise.resolve('no_field' as const);
       onIssue.set(issueKey, [...new Set([...(onIssue.get(issueKey) ?? []), ...orgIds])]);
-      return Promise.resolve();
+      return Promise.resolve('set' as const);
     },
   };
   return { desk, orgs, onDesk, onIssue, used };

@@ -22,27 +22,54 @@ function open(
     roles?: OutputOf<'v2.roles.get'>;
     handlers?: FakeHandlers;
     denied?: boolean;
+    /** The admin page Manage apps opens, or the global page's Setup subpage. */
+    where?: 'admin' | 'global';
   } = {},
 ) {
   const onOpenPage = vi.fn();
+  const global = options.where === 'global';
+  const denied = {
+    ok: false as const,
+    error: { code: 'PERMISSION' as const, message: 'No', retryable: false, requestId: 'r' },
+  };
   const platform = createFakePlatform({
     onOpenPage,
+    ...(global && { route: 'setup' }),
     handlers: {
       'v2.setup.get': () =>
-        options.denied === true
-          ? {
-              ok: false as const,
-              error: { code: 'PERMISSION', message: 'No', retryable: false, requestId: 'r' },
-            }
-          : ok(options.setup ?? SETTINGS.setup.fresh),
-      'v2.roles.get': () => ok(options.roles ?? SETTINGS.roles.bootstrap),
+        options.denied === true ? denied : ok(options.setup ?? SETTINGS.setup.fresh),
+      'v2.roles.get': () =>
+        options.denied === true ? denied : ok(options.roles ?? SETTINGS.roles.bootstrap),
       'v1.roles.searchPrincipals': () => ok(SETTINGS.principals),
       ...options.handlers,
     },
   });
-  renderWithPlatform(<App />, platform, { moduleType: 'jira:adminPage', timezone: 'UTC' });
+  renderWithPlatform(<App />, platform, {
+    moduleType: global ? 'jira:globalPage' : 'jira:adminPage',
+    timezone: 'UTC',
+  });
   return { onOpenPage };
 }
+
+// Jira no longer lists app admin pages in its settings, so Setup is also a
+// subpage of the global page: Apps › Clockwork › Setup (F1.1 P1).
+describe('Setup on the global page', () => {
+  it('gives a Jira admin the same Setup and Roles tabs as the admin page', async () => {
+    open({ where: 'global' });
+    expect(await screen.findByText(C.setup.profile.missing)).toBeVisible();
+    expect(screen.getByRole('heading', { name: C.admin.title, level: 1 })).toBeVisible();
+    await userEvent.click(screen.getByRole('tab', { name: C.admin.tabs.roles }));
+    expect(await screen.findByRole('article', { name: 'Legal Approver' })).toBeVisible();
+  });
+
+  it('tells everyone else that a Jira admin sets Clockwork up', async () => {
+    open({ where: 'global', denied: true });
+    expect(await screen.findByText(COPY.noAccess.title)).toBeVisible();
+    expect(screen.getByText(C.admin.noAccess)).toBeVisible();
+    await userEvent.click(screen.getByRole('tab', { name: C.admin.tabs.roles }));
+    expect(await screen.findByText(C.admin.noAccess)).toBeVisible();
+  });
+});
 
 describe('the Setup tab (F1.1 P10, DESIGN.md S11)', () => {
   it('says what a fresh site lacks, each with where to fix it', async () => {

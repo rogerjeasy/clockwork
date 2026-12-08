@@ -121,7 +121,10 @@ export type PageContractKey =
   | 'v1.drills.start'
   | 'v1.drills.end'
   | 'v1.drills.exportReport';
-/** The callables the admin page's resolver serves, for Jira admins (F1.1 P1). */
+/**
+ * Setup and Roles, for Jira admins (F1.1 P1): served by the admin page's resolver
+ * and, for the global page's Setup subpage, by the full pages' resolver too.
+ */
 export type AdminContractKey =
   | 'v2.setup.get'
   | 'v2.roles.get'

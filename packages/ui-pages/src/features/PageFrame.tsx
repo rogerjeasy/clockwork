@@ -12,6 +12,7 @@ import {
 } from '@clockwork/ui-shared';
 import { useState, type ReactNode } from 'react';
 import { PAGES_COPY } from '../copy';
+import { OpenSetup } from './OpenSetup';
 import { useWall } from './useWall';
 
 const C = PAGES_COPY;
@@ -80,7 +81,7 @@ export function PageFrame(props: {
               )}
               {view.degraded.includes('people') && <DegradedBanner {...C.namesUnavailable} />}
               {view.profile === 'missing' && props.handlesNotConfigured !== true ? (
-                <EmptyState {...C.notConfigured} />
+                <EmptyState {...C.notConfigured} action={<OpenSetup />} />
               ) : (
                 props.children(view)
               )}

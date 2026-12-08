@@ -76,7 +76,6 @@ export const PAGES_COPY = {
   },
   row: {
     decisionNeeded: (regimes: string) => `Decision needed · ${regimes}`,
-    ifNotifiable: 'if notifiable',
     noClock: 'No clock running yet',
     decided: (regime: string, outcome: string) => `${regime}: ${outcome}`,
     forEntities: (text: string, entities: string) => `${text} (${entities})`,
@@ -113,8 +112,10 @@ export const PAGES_COPY = {
   notConfigured: {
     title: 'Clockwork is not set up yet',
     description:
-      'No entity profile yet, so no clock runs. Describe your entities in Entity profile, or load the Northwind demo from Setup.',
+      'No entity profile yet, so no clock runs. A Jira admin loads the Northwind demo or sets Clockwork up on Apps › Clockwork › Setup.',
   },
+  /** Moves the Jira page to Apps › Clockwork › Setup. */
+  openSetup: 'Open Setup',
   readiness: {
     title: 'Project readiness',
     ok: 'Ready',
@@ -123,12 +124,12 @@ export const PAGES_COPY = {
       profile: {
         ok: 'Entity profile set up',
         missing:
-          'No entity profile. Describe your legal entities on Apps › Clockwork › Entity profile, or load the demo from the Clockwork panel on any incident.',
+          'No entity profile. Describe your legal entities on Apps › Clockwork › Entity profile, or load the Northwind demo on Apps › Clockwork › Setup.',
       },
       catalogue: {
         ok: 'Impact catalogue loaded',
         missing:
-          'No impact catalogue, so affected customers and contracts are unknown. Load the demo from an incident’s Impact tab.',
+          'No impact catalogue, so affected customers and contracts are unknown. Describe them on Apps › Clockwork › Services and customers, or load the Northwind demo on Apps › Clockwork › Setup.',
       },
       issue_types: {
         ok: 'Incident issue type in use',

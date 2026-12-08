@@ -23,6 +23,8 @@ export function showPanel(board: Board, handlers: FakeHandlers = {}, accountId?:
   const now = boardClock(board);
   const opened: ModalRequest[] = [];
   const closed: unknown[] = [];
+  // The app's pages the panel moved Jira to, as [module key, route].
+  const pages: (readonly [string, string | undefined])[] = [];
   const openModal = (request: ModalRequest) => {
     opened.push(request);
     const modal = renderWithPlatform(
@@ -41,8 +43,13 @@ export function showPanel(board: Board, handlers: FakeHandlers = {}, accountId?:
   };
   const panel = renderWithPlatform(
     <App />,
-    createFakePlatform({ now, handlers: all, onOpenModal: openModal }),
+    createFakePlatform({
+      now,
+      handlers: all,
+      onOpenModal: openModal,
+      onOpenPage: (moduleKey, route) => pages.push([moduleKey, route]),
+    }),
     viewer,
   );
-  return { opened, closed, unmount: panel.unmount };
+  return { opened, closed, pages, unmount: panel.unmount };
 }

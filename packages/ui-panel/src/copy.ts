@@ -13,8 +13,10 @@ export const PANEL_COPY = {
   strip: {
     region: 'Clockwork summary',
     next: (what: string, countdown: string) => `Next: ${what} · ${countdown}`,
+    /** The next deadline is an undecided obligation's backstop: the decision comes first. */
+    nextDecide: (what: string, when: string) => `Next: decide ${what} — ${when}`,
+    overdueIfNotifiable: 'overdue if notifiable',
     due: (at: string) => `Due ${at}`,
-    ifNotifiable: 'if notifiable',
     noneOpen: 'No open obligations',
     allMet: 'All obligations met',
     nothingYet: 'No obligations yet',
@@ -32,7 +34,7 @@ export const PANEL_COPY = {
   },
   access: {
     projectAdmin:
-      'You act as Compliance, Legal and DPO (project admin). Map roles in Clockwork settings.',
+      'You act as Compliance, Legal and DPO (project admin). A Jira admin maps roles on Apps › Clockwork › Setup.',
   },
   actions: {
     recordDecision: 'Record decision',
@@ -85,7 +87,8 @@ export const PANEL_COPY = {
     peopleTitle: 'Names are not available to you',
     peopleBody: 'You cannot browse users, so people show as account ids. Clocks are unaffected.',
   },
-  live: (what: string, state: string) => `${what}: ${state}`,
+  live: (what: string, state: string, ifNotifiable: boolean) =>
+    `${what}: ${state}${ifNotifiable ? ' if notifiable' : ''}`,
   entity: {
     summary: (open: number, next: string | null) =>
       `${open === 1 ? '1 open' : `${String(open)} open`}${next === null ? '' : ` · next ${next}`}`,
@@ -103,8 +106,10 @@ export const PANEL_COPY = {
   setup: {
     title: 'Clockwork is not set up for this site yet',
     descriptionAdmin:
-      'Load the Northwind demo to see every clock on this incident. Your own setup is in Clockwork settings.',
-    descriptionOther: 'A Jira admin must set up the entity profile before clocks can start.',
+      'Load the Northwind demo to see every clock on this incident. Set up your own entities on Apps › Clockwork › Setup.',
+    descriptionOther:
+      'A Jira admin sets Clockwork up on Apps › Clockwork › Setup before clocks can start.',
+    openSetup: 'Open Setup',
     loadedRefreshFailed:
       'Demo data loaded, but the board could not be read again. It updates within a minute, or reload the issue.',
   },

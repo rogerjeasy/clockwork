@@ -22,6 +22,35 @@ describe('countdownText', () => {
       countdownText({ dueAt: DUE, timing: 'target_passed', now: at('2026-11-14T06:00:00.000Z') }),
     ).toBe('Target passed 1h 0m ago');
   });
+
+  // An undecided obligation's backstop counts down only if the incident is
+  // notifiable, so the qualifier is part of the time, not small print beside it.
+  it('says a backstop is overdue, or has time left, only if notifiable', () => {
+    expect(
+      countdownText({
+        dueAt: DUE,
+        timing: 'overdue',
+        now: at('2026-11-14T07:14:00.000Z'),
+        ifNotifiable: true,
+      }),
+    ).toBe('Overdue if notifiable: 2h 14m');
+    expect(
+      countdownText({
+        dueAt: DUE,
+        timing: 'running',
+        now: at('2026-11-14T02:46:00.000Z'),
+        ifNotifiable: true,
+      }),
+    ).toBe('2h 14m left if notifiable');
+    expect(
+      countdownText({
+        dueAt: DUE,
+        timing: 'target',
+        now: at('2026-11-14T04:00:00.000Z'),
+        ifNotifiable: true,
+      }),
+    ).toBe('Target in 1h 0m');
+  });
 });
 
 describe('shareSegments', () => {

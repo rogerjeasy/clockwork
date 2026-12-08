@@ -224,13 +224,33 @@ function history(deps: SeedDeps, story: StoryIncident, actor: string): NextChang
   };
 }
 
-/** Names the demo customer in the live incident's Organizations field, when it is a JSM organisation. */
-async function nameCustomer(deps: SeedDeps, issue: DemoIncidentRef, story: StoryIncident) {
-  if (story.organization === null) return;
+// The organisation is a nicety: Impact names the customer either way, from the
+// catalogue. A site that refuses it is told what to do, never shown "Done".
+const CUSTOMER_NOT_NAMED = (customer: string, issueKey: string) =>
+  `Jira would not add ${customer} to the Organizations field of ${issueKey}, usually because the field is not on the Incident work type's screens. Add it there by hand to see it in Jira; Clockwork's Impact tab names the customer either way.`;
+
+/**
+ * Names the demo customer in the live incident's Organizations field, when it
+ * is a JSM organisation (the organisations step says when it is not). Answers
+ * what a person must do instead when Jira will not, or the site has no field.
+ */
+async function nameCustomer(
+  deps: SeedDeps,
+  issue: DemoIncidentRef,
+  story: StoryIncident,
+): Promise<string | null> {
+  if (story.organization === null) return null;
   const stored = await deps.catalogue.get();
-  const orgId = stored?.catalogue.customers.find((c) => c.id === story.organization)?.orgId;
-  // Best effort: the demo works without it when the field is not on the project's screens.
-  if (orgId) await deps.serviceDesk.addToIssue(issue.key, [orgId]).catch(() => undefined);
+  const customer = stored?.catalogue.customers.find((c) => c.id === story.organization);
+  if (!customer?.orgId) return null;
+  const named = await deps.serviceDesk
+    .addToIssue(issue.key, [customer.orgId])
+    .catch((error: unknown) => {
+      // An outage is tried again with the step; a refusal is the site's configuration.
+      if (error instanceof AppError && error.retryable) throw error;
+      return 'refused' as const;
+    });
+  return named === 'set' ? null : CUSTOMER_NOT_NAMED(customer.name, issue.key);
 }
 
 const live: StepRun = async (deps, job, progress) => {
@@ -238,9 +258,14 @@ const live: StepRun = async (deps, job, progress) => {
   const issue = await ensureIncident(deps, job, story, progress);
   const actor = await deps.demoIssues.appAccountId();
   await play(deps, issue, actor, opening(deps, job, story, actor));
-  await nameCustomer(deps, issue, story);
+  const unnamed = await nameCustomer(deps, issue, story);
   await deps.events.boardChanged(actor);
-  return { outcome: { status: 'done', note: null, count: 1 } };
+  return {
+    outcome:
+      unnamed === null
+        ? { status: 'done', note: null, count: 1 }
+        : { status: 'attention', note: 'not_permitted', count: 1, detail: unnamed },
+  };
 };
 
 /** One past incident: opened, decided, filed, resolved, then settled again after resolution. */

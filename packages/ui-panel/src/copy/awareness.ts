@@ -29,8 +29,22 @@ export const AWARENESS_COPY = {
     consistent: 'No earlier sign found',
     reviewed: 'Earlier signs reviewed',
     drill: 'Fixed for the drill',
-    unread: (count: number) =>
-      count === 1 ? '1 source could not be read' : `${String(count)} sources could not be read`,
+    /** A source that failed or timed out: a gap in the answer, worth trying again. */
+    unread: (names: string) => `Could not read ${names}`,
+    // Sources this site does not offer (no access, not connected, feature off) are
+    // normal on a fresh site, so they are listed calmly, apart from failures.
+    checked: (names: string) => `Checked: ${names}.`,
+    notOnSite: (names: string) => `Not on this site: ${names}.`,
+    /** Each source in the line's words; the incident itself is the baseline, not a check. */
+    sourceName: {
+      incident: null,
+      comment: 'description, comments',
+      linked_issue: 'linked work',
+      alert: 'JSM alerts',
+      confluence: 'Confluence',
+      pull_request: 'Teamwork Graph',
+      deployment: 'Teamwork Graph',
+    } satisfies Record<SignalSource, string | null>,
     failed: 'Could not check for earlier signs.',
     retry: 'Try again',
     earlier: (gap: string) => `Earlier sign ${gap} before awareness`,
@@ -51,7 +65,8 @@ export const AWARENESS_COPY = {
       'Most notification clocks run from awareness. Clockwork found these signs; you decide what they mean. Every clock follows what you record, and the evidence keeps your reason.',
     signals: 'Signs, earliest first',
     noSignals: 'No sign before the ticket was raised.',
-    unavailable: 'Not read',
+    notOnSite: 'Not on this site',
+    failed: 'Could not read',
     sources: 'Sources',
     strength: {
       baseline: 'Baseline',

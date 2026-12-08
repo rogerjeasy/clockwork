@@ -75,7 +75,12 @@ function withBudget(reader: SignalReader, query: SignalQuery, ms: number) {
   const late = new Promise<readonly SourceRead[]>((resolve) => {
     timer = setTimeout(() => {
       resolve(
-        reader.sources.map((source) => ({ source, status: 'unavailable', reason: TIMED_OUT })),
+        reader.sources.map((source) => ({
+          source,
+          status: 'unavailable',
+          reason: TIMED_OUT,
+          cause: 'failed',
+        })),
       );
     }, ms);
   });
@@ -121,7 +126,7 @@ export function createAwarenessService(deps: AwarenessServiceDeps): AwarenessSer
       ...reads.map((read): SignalSourceStatus =>
         read.status === 'ok'
           ? { source: read.source, status: 'ok' }
-          : { source: read.source, status: 'unavailable', reason: read.reason },
+          : { source: read.source, status: 'unavailable', reason: read.reason, cause: read.cause },
       ),
     ];
     return { signals, sources };

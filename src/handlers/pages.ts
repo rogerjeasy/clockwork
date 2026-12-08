@@ -29,13 +29,17 @@ import { createPortfolioService } from '../services/portfolio/portfolioService';
 import { createProfileService } from '../services/profile/profileService';
 import { createRegimeLibrary } from '../services/regimes/regimeLibrary';
 import { createWallService } from '../services/wall/wallService';
+import { createAdminHandlers } from '../composition/admin';
 import { PRODUCER } from '../composition/product';
 import { createSqlClient } from '../composition/sql';
 
 // Composition root for the full-page surfaces: the project page, and the global
 // page's Obligations wall, Entity profile and Portfolio (F4.4, F1.1, F11). Every Jira read is
 // as the user, so Jira itself returns only the incidents the caller may open
-// (F4.4 D4). The global page's Drills route starts and reviews drills (F10).
+// (F4.4 D4). The global page's Drills route starts and reviews drills (F10),
+// and its Setup route serves Setup and Roles to Jira admins with the admin
+// page's own handlers and checks (composition/admin.ts), because Jira no
+// longer lists app admin pages where an admin would look for them.
 const logger = createLogger();
 const http = { logger };
 const asUser: JiraRequest = (path, init) => api.asUser().requestJira(path, init);
@@ -281,6 +285,8 @@ const handlers = {
 } satisfies Record<PageContractKey, unknown>;
 
 const resolver = new Resolver();
-for (const [key, handler] of Object.entries(handlers)) resolver.define(key, handler);
+for (const [key, handler] of Object.entries({ ...handlers, ...createAdminHandlers(logger) })) {
+  resolver.define(key, handler);
+}
 
 export const handler = resolver.getDefinitions();

@@ -59,9 +59,17 @@ modules:
         # F11: figures across incidents for Compliance, Executives and Auditors (ADR-40).
         - title: Portfolio
           route: portfolio
+        # Setup and Roles for Jira admins (F1.1 P1): the admin page's own handlers,
+        # registered in resolver-pages too. Jira no longer lists app admin pages in
+        # its settings, so this is where an admin finds Setup. Last, as settings sit
+        # in Jira's own sidebars: the wall stays the page every user opens on, and a
+        # first-time admin is sent here by the wall's, the panel's and the project
+        # page's not-set-up states, each of which links to it.
+        - title: Setup
+          route: setup
   # Jira settings → Apps (F1.1 P1): Setup and role mapping, for Jira admins, as
   # tabs on one page, because the page Manage apps opens as "Get started" and
-  # "Configure" cannot have subpages.
+  # "Configure" cannot have subpages. The global page's Setup subpage shows the same.
   jira:adminPage:
     - key: cw-admin-page
       resource: ui-pages

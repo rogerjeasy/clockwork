@@ -27,7 +27,7 @@ export const PORTFOLIO_COPY = {
   demo: (count: number) =>
     `${plural(count, 'demo incident is', 'demo incidents are')} counted and marked Demo.`,
   noAccess:
-    'The portfolio is for Compliance Owners, Executives, Auditors and Jira admins. Ask your Jira admin to map you to one of these roles on Clockwork’s Roles page.',
+    'The portfolio is for Compliance Owners, Executives, Auditors and Jira admins. Ask your Jira admin to map you to one of these roles on Apps › Clockwork › Setup, under Roles.',
   notConfigured: {
     title: 'Clockwork is not set up yet',
     description:

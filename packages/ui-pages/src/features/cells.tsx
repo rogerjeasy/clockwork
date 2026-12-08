@@ -73,16 +73,9 @@ export function ObligationCell({ row, view }: { row: WallRow; view: WallView }) 
   if (row.kind === 'decision') {
     return (
       <Box xcss={styles.text}>
-        <Stack space="space.025">
-          <Text as="span" weight="medium">
-            {C.decisionNeeded(row.regimes.join(', '))}
-          </Text>
-          {row.dueAt !== null && (
-            <Text as="span" size="small" color="color.text.subtle">
-              {C.ifNotifiable}
-            </Text>
-          )}
-        </Stack>
+        <Text as="span" weight="medium">
+          {C.decisionNeeded(row.regimes.join(', '))}
+        </Text>
       </Box>
     );
   }
@@ -127,6 +120,8 @@ export function TimeLeftCell({ row, now }: { row: WallRow; now: number }) {
           dueAt: row.dueAt,
           timing: row.timing,
           now: incidentClock(row.incident, now),
+          // Undecided obligations are owed only if the incident is notifiable.
+          ifNotifiable: row.kind === 'decision' || row.obligation.awaitingDecision,
         })}
       </Text>
     </Box>

@@ -25,7 +25,12 @@ function entitySummary(rows: readonly Row[], now: number): string {
   const dueAt = next?.obligation.dueAt ?? null;
   const nextText =
     next && dueAt !== null && next.timing !== null
-      ? countdownText({ dueAt, timing: next.timing, now })
+      ? countdownText({
+          dueAt,
+          timing: next.timing,
+          now,
+          ifNotifiable: next.obligation.awaitingDecision,
+        })
       : null;
   const open = rows.filter((row) => !LATER.has(row.state)).length;
   return PANEL_COPY.entity.summary(open, nextText);

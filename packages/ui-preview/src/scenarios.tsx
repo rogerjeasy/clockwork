@@ -22,6 +22,7 @@ import {
 } from '@clockwork/ui-shared';
 import {
   awarenessFor,
+  FRESH_SITE_SOURCES,
   boardClock,
   BOARDS,
   CLASSIFY,
@@ -85,9 +86,9 @@ const ok =
   <T,>(data: T) =>
   () => ({ ok: true as const, data });
 
-/** A settings page (F1.1): the admin page, or the global page's Entity profile subpage. */
+/** A settings page (F1.1): the admin page, or one of the global page's subpages. */
 const settings = (
-  where: 'jira:adminPage' | 'profile' | 'catalogue' | 'regimes',
+  where: 'jira:adminPage' | 'profile' | 'catalogue' | 'regimes' | 'setup',
   handlers: FakeHandlers,
 ): ScenarioSetup => ({
   render: () => <PagesApp />,
@@ -322,6 +323,15 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-awareness': panel(BOARDS.fresh, {
     handlers: { 'v1.awareness.get': ok(awarenessFor(BOARDS.fresh)) },
   }),
+  // A judge's fresh site: JSM alerts and the Teamwork Graph are not there, which is no fault.
+  'panel-awareness-fresh-site': panel(BOARDS.fresh, {
+    handlers: {
+      'v1.awareness.get': ok({
+        ...awarenessFor(BOARDS.fresh, 'consistent'),
+        sources: FRESH_SITE_SOURCES,
+      }),
+    },
+  }),
   'panel-decided': panel(BOARDS.decided),
   'panel-overdue': panel(BOARDS.overdue),
   'panel-sec': panel(BOARDS.sec, { context: { timezone: 'America/New_York' } }),
@@ -479,6 +489,19 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
     }),
   }),
   'admin-setup-demo': settings('jira:adminPage', { 'v2.setup.get': ok(SETTINGS.setup.demo) }),
+  // Apps › Clockwork › Setup: the same Setup, as the global page's subpage (F1.1 P1).
+  'admin-global-setup': settings('setup', { 'v2.setup.get': ok(SETTINGS.setup.fresh) }),
+  'admin-global-no-access': settings('setup', {
+    'v2.setup.get': () => ({
+      ok: false,
+      error: {
+        code: 'PERMISSION',
+        message: 'You do not have permission to do this.',
+        retryable: false,
+        requestId: '0b6c1f4e-7d2a-4e8b-9a31-5c2d8e7f6a10',
+      },
+    }),
+  }),
   'admin-record-ready': settings('jira:adminPage', {
     'v2.setup.get': ok({
       ...SETTINGS.setup.demo,

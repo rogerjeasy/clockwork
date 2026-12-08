@@ -140,7 +140,12 @@ export function ObligationRow(props: ObligationRowProps) {
           <Stack space="space.075">
             <Box xcss={styles.countdown}>
               <Text as="p" size="large" weight="bold">
-                {countdownText({ dueAt: obligation.dueAt, timing, now })}
+                {countdownText({
+                  dueAt: obligation.dueAt,
+                  timing,
+                  now,
+                  ifNotifiable: obligation.awaitingDecision,
+                })}
               </Text>
             </Box>
             <ClockProgress
@@ -153,7 +158,6 @@ export function ObligationRow(props: ObligationRowProps) {
             <Box xcss={styles.text}>
               <Text as="p" size="small">
                 {PANEL_COPY.strip.due(formatDual(obligation.dueAt, zone))}
-                {obligation.awaitingDecision ? ` · ${PANEL_COPY.strip.ifNotifiable}` : ''}
               </Text>
             </Box>
           </Stack>

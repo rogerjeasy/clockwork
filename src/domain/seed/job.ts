@@ -28,7 +28,10 @@ export interface StepState {
   readonly status: SeedStepStatus;
   readonly note: SeedNote | null;
   readonly count: number | null;
-  /** What Jira said, when a step failed on something a person must fix (a required field). */
+  /**
+   * What a person must fix: Jira's words when a step failed (a required field),
+   * or what a step done in part left to do by hand.
+   */
   readonly detail: string | null;
 }
 
@@ -37,6 +40,8 @@ export interface StepOutcome {
   readonly status: 'done' | 'skipped' | 'attention';
   readonly note: SeedNote | null;
   readonly count: number | null;
+  /** What is left for a person, in words, when a step is done only in part. */
+  readonly detail?: string;
 }
 
 /** An incident the demo created in Jira. */
@@ -221,7 +226,7 @@ export function stepFinished(
   now: string,
   created: Partial<SeedCreated> = {},
 ): SeedJob {
-  const next = update(job, id, { ...outcome, detail: null }, now);
+  const next = update(job, id, { ...outcome, detail: outcome.detail ?? null }, now);
   return { ...next, created: { ...job.created, ...created } };
 }
 

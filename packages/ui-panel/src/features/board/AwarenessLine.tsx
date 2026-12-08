@@ -6,6 +6,7 @@ import type { AwarenessView } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { StatusIcon, useQuery } from '@clockwork/ui-shared';
 import { AWARENESS_COPY, gapText } from '../../copy';
+import { lineNames, sourcesByCause } from './awarenessSources';
 
 const A = AWARENESS_COPY.line;
 
@@ -31,6 +32,16 @@ function basisText(view: AwarenessView): string {
   if (view.basis === 'corrected') return A.basis.corrected(by);
   if (view.basis === 'kept') return A.basis.kept(by);
   return A.basis.created;
+}
+
+/** "Checked: …. Not on this site: …." — calm, because a fresh site lacks most sources. */
+function coverageText(names: ReturnType<typeof lineNames>): string {
+  return [
+    names.checked && A.checked(names.checked),
+    names.notOnSite && A.notOnSite(names.notOnSite),
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 function verdictText(view: AwarenessView): string {
@@ -70,7 +81,17 @@ export function AwarenessLine(props: {
     );
   }
   const view = query.data;
-  const unread = view.sources.filter((source) => source.status === 'unavailable').length;
+  const names = lineNames(sourcesByCause(view.sources));
+  // Only a source that failed is a problem worth naming in the headline.
+  const unread = names.failed ? ` · ${A.unread(names.failed)}` : '';
+  const coverage = coverageText(names);
+  const coverageLine = coverage && (
+    <Box xcss={styles.line}>
+      <Text as="p" size="small" color="color.text.subtle">
+        {coverage}
+      </Text>
+    </Box>
+  );
   const head = `${A.at(formatDual(view.awarenessAt, zone))} · ${basisText(view)}`;
   const reviewButton = (label: string) =>
     view.verdict === 'drill' ? null : (
@@ -109,9 +130,10 @@ export function AwarenessLine(props: {
           <Box xcss={styles.line}>
             <Text as="p" size="small" color="color.text.subtle">
               {head} · {A.effects(view.effects.length)}
-              {unread > 0 ? ` · ${A.unread(unread)}` : ''}
+              {unread}
             </Text>
           </Box>
+          {coverageLine}
           <Box>{reviewButton(A.review)}</Box>
         </Stack>
       </Box>
@@ -119,15 +141,18 @@ export function AwarenessLine(props: {
   }
   return (
     <Box as="section" aria-label={A.region} xcss={styles.plain}>
-      <Inline space="space.100" alignBlock="center" shouldWrap>
-        <Box xcss={styles.line}>
-          <Text as="p" size="small" color="color.text.subtle">
-            {head} · {verdictText(view)}
-            {unread > 0 ? ` · ${A.unread(unread)}` : ''}
-          </Text>
-        </Box>
-        {reviewButton(A.details)}
-      </Inline>
+      <Stack space="space.050">
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Box xcss={styles.line}>
+            <Text as="p" size="small" color="color.text.subtle">
+              {head} · {verdictText(view)}
+              {unread}
+            </Text>
+          </Box>
+          {reviewButton(A.details)}
+        </Inline>
+        {coverageLine}
+      </Stack>
     </Box>
   );
 }
