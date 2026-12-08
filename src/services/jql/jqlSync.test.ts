@@ -1,10 +1,10 @@
-import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
+import { canonicalJson } from '../../domain/evidence/chain';
 import type { JqlDocument } from '../../domain/obligations/jql';
 import type { RecordChange } from '../../domain/evidence/changes';
 import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
 import { UpstreamUnavailable } from '../../platform/errors';
-import type { IssuePropertyWriter, JqlWriteLog } from '../../ports/issueProperty';
+import type { IssuePropertyWriter } from '../../ports/issueProperty';
 import type { JiraIssue } from '../../ports/jira';
 import { createMemoryIncidentStore, createMemoryProfileStore, fakeJira } from '../../testing/fakes';
 import { createJqlSync } from './jqlSync';
@@ -53,11 +53,6 @@ function setup(
       return Promise.resolve();
     }),
   };
-  const hashes = new Map<string, string>();
-  const log: JqlWriteLog = {
-    lastHash: (issueId) => Promise.resolve(hashes.get(issueId) ?? null),
-    remember: (issueId, hash) => Promise.resolve(void hashes.set(issueId, hash)),
-  };
   const jira = fakeJira(options.issue ?? ISSUE);
   const getIssue = vi.spyOn(jira, 'getIssue');
   const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
@@ -66,10 +61,8 @@ function setup(
     profiles: createMemoryProfileStore(options.profile === false ? null : DEMO_PROFILE),
     jira,
     writer,
-    log,
     regimes: BUILTIN_REGIMES,
     now: () => now,
-    sha256: (input) => createHash('sha256').update(input).digest('hex'),
     logger,
   });
   const append = (change: RecordChange, key: string) =>
@@ -86,7 +79,6 @@ function setup(
   return {
     jql,
     written,
-    hashes,
     getIssue,
     logger,
     append,
@@ -112,21 +104,12 @@ describe('JqlSync.incidentChanged (ADR-46)', () => {
     expect(written[0]?.document.regimes).toContain('DORA');
   });
 
-  it('writes nothing when the document has not changed since the last write', async () => {
+  it('writes after every change, so a copy someone overwrote is repaired at once', async () => {
     const { jql, written, append } = setup();
     await append(major, 'k1');
     await jql.incidentChanged(ISSUE.id, ISSUE.key);
-    await expect(jql.incidentChanged(ISSUE.id, ISSUE.key)).resolves.toBe('unchanged');
-    expect(written).toHaveLength(1);
-  });
-
-  it('writes again once time moves the state on', async () => {
-    const { jql, written, append, at } = setup();
-    await append(major, 'k1');
-    await jql.incidentChanged(ISSUE.id, ISSUE.key);
-    at('2026-11-14T06:00:00.000Z');
     await expect(jql.incidentChanged(ISSUE.id, ISSUE.key)).resolves.toBe('written');
-    expect(written.at(-1)?.document.state).toBe('overdue');
+    expect(written).toHaveLength(2);
   });
 
   it('leaves a drill alone: its clocks run on virtual time (ADR-39)', async () => {
@@ -149,10 +132,9 @@ describe('JqlSync.incidentChanged (ADR-46)', () => {
       .fn<IssuePropertyWriter['writeState']>()
       .mockRejectedValueOnce(new UpstreamUnavailable())
       .mockResolvedValue();
-    const { jql, hashes, logger, append } = setup({ writer: { writeState } });
+    const { jql, logger, append } = setup({ writer: { writeState } });
     await append(major, 'k1');
     await expect(jql.incidentChanged(ISSUE.id, ISSUE.key)).resolves.toBe('failed');
-    expect(hashes.size).toBe(0);
     expect(logger.warn).toHaveBeenCalledWith(
       'jql.write_failed',
       expect.objectContaining({ component: 'jql', issueKey: ISSUE.key, outcome: 'unwritten' }),
@@ -170,11 +152,42 @@ describe('JqlSync.tracked (ADR-46)', () => {
     expect(written[0]?.document.state).toBe('needs_decision');
   });
 
-  it('leaves a stamped drill alone without reading its evidence', async () => {
-    const { jql, written } = setup();
+  it('writes nothing while Jira already holds the document', async () => {
+    const { jql, written, append } = setup();
+    await append(major, 'k1');
+    await jql.tracked(ISSUE, DEMO_PROFILE);
+    const held = { ...ISSUE, jqlStateJson: canonicalJson(written[0]?.document) };
+    await expect(jql.tracked(held, DEMO_PROFILE)).resolves.toBe('unchanged');
+    expect(written).toHaveLength(1);
+  });
+
+  it('rewrites a property someone overwrote, at the next tick', async () => {
+    const { jql, written, append } = setup();
+    await append(major, 'k1');
+    await jql.tracked(ISSUE, DEMO_PROFILE);
+    const document = written[0]?.document;
+    const tampered = { ...ISSUE, jqlStateJson: canonicalJson({ ...document, state: 'all_filed' }) };
+    await expect(jql.tracked(tampered, DEMO_PROFILE)).resolves.toBe('written');
+    expect(written[1]?.document).toEqual(document);
+  });
+
+  it('writes again once time moves the state on', async () => {
+    const { jql, written, append, at } = setup();
+    await append(major, 'k1');
+    await jql.tracked(ISSUE, DEMO_PROFILE);
+    const held = { ...ISSUE, jqlStateJson: canonicalJson(written[0]?.document) };
+    at('2026-11-14T06:00:00.000Z');
+    await expect(jql.tracked(held, DEMO_PROFILE)).resolves.toBe('written');
+    expect(written.at(-1)?.document.state).toBe('overdue');
+  });
+
+  it('leaves a drill alone, by its stamp or by its chain', async () => {
+    const { jql, written, append } = setup();
     await expect(jql.tracked({ ...ISSUE, drillId: 'drill-1' }, DEMO_PROFILE)).resolves.toBe(
       'skipped',
     );
+    await append(drillStarted, 'k1');
+    await expect(jql.tracked(ISSUE, DEMO_PROFILE)).resolves.toBe('skipped');
     expect(written).toEqual([]);
   });
 });

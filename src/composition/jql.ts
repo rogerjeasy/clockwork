@@ -3,7 +3,6 @@ import { createIssuePropertyAdapter } from '../adapters/jira/issuePropertyAdapte
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
 import { createSqlIncidentStore } from '../adapters/sql/incidentStore';
-import { createSqlJqlWriteLog } from '../adapters/sql/jqlWriteLog';
 import { createSqlProfileStore } from '../adapters/sql/profileStore';
 import type { SqlClient } from '../adapters/sql/client';
 import { BUILTIN_REGIMES } from '../domain/rules/builtin';
@@ -32,10 +31,8 @@ export function createJql(deps: JqlCompositionDeps): JqlSync {
     profiles: createSqlProfileStore({ client: deps.client, sha256: deps.sha256 }),
     jira: createJiraRestAdapter({ requestJira: asApp, http }),
     writer: createIssuePropertyAdapter({ requestJira: asApp, http }),
-    log: createSqlJqlWriteLog({ client: deps.client, now: deps.now }),
     regimes: BUILTIN_REGIMES,
     now: deps.now,
-    sha256: deps.sha256,
     logger: deps.logger,
   });
 }

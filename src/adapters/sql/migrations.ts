@@ -137,17 +137,6 @@ export const MIGRATIONS: readonly Migration[] = [
       UNIQUE KEY uq_drill_idempotency (idempotency_key)
     )`,
   },
-  // Clockwork's state in JQL (ADR-46): the hash of the `clockwork.state`
-  // document last written to each incident, so the tick writes only changes.
-  // Bookkeeping only; a lost row costs one extra write.
-  {
-    name: 'v009_jql_state',
-    statement: `CREATE TABLE IF NOT EXISTS jql_state (
-      issue_id VARCHAR(32) NOT NULL PRIMARY KEY,
-      doc_hash CHAR(64) NOT NULL,
-      updated_at VARCHAR(32) NOT NULL
-    )`,
-  },
 ];
 
 /** The part of `@forge/sql`'s migration runner this module uses. */

@@ -4,7 +4,9 @@ import { z } from 'zod';
 import { IntegrityError, NotFoundError, UpstreamUnavailable } from '../../platform/errors';
 import type { IncidentHistoryPort, IncidentSearchPort, TrackedIncident } from '../../ports/jira';
 import { ensureOk, readJson, requestWithRetry, type RetryOptions } from '../http';
+import { STATE_PROPERTY } from '../../domain/obligations/jql';
 import { DRILL_PROPERTY, drillStampOf, issuePropertiesSchema } from './drillStamp';
+import { jqlStateOf } from './issuePropertyAdapter';
 import { jsonPost, type JiraRequest } from './request';
 
 // The issue types the panel shows on (manifest.yml, displayConditions). JSM
@@ -109,8 +111,9 @@ export function createIncidentSearchAdapter(
       const request = {
         jql,
         fields: ['summary', 'created', 'project', 'assignee', 'labels'],
-        // A drill's incident is told apart from a real one by its stamp (ADR-39).
-        properties: [DRILL_PROPERTY],
+        // A drill's incident is told apart from a real one by its stamp (ADR-39); the
+        // tick compares the JQL state Jira holds with what it would write (ADR-46).
+        properties: [DRILL_PROPERTY, STATE_PROPERTY],
         maxResults: Math.min(PAGE_SIZE, limit - found.length),
         ...(typeof nextPageToken === 'string' && { nextPageToken }),
       };
@@ -131,6 +134,7 @@ export function createIncidentSearchAdapter(
           assignee: issue.fields.assignee?.accountId ?? null,
           ...(issue.fields.labels && { labels: issue.fields.labels }),
           ...drillStampOf(issue.properties),
+          ...jqlStateOf(issue.properties),
         };
         if (keep(incident)) found.push(incident);
       }

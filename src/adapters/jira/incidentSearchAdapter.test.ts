@@ -58,7 +58,7 @@ describe('IncidentSearchAdapter.recentIncidents', () => {
     expect(bodyOf(requestJira.mock.calls[1])).toEqual({
       jql: 'issuetype in (10004, 10020) AND created >= "2026-08-16" ORDER BY created DESC',
       fields: ['summary', 'created', 'project', 'assignee', 'labels'],
-      properties: ['clockwork.drill'],
+      properties: ['clockwork.drill', 'clockwork.state'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[2])).toMatchObject({ nextPageToken: 'page-2' });
@@ -144,7 +144,7 @@ describe('IncidentSearchAdapter.incidentsByIds', () => {
     expect(bodyOf(requestJira.mock.calls[0])).toEqual({
       jql: `id in (${ids.slice(0, 100).join(', ')})`,
       fields: ['summary', 'created', 'project', 'assignee', 'labels'],
-      properties: ['clockwork.drill'],
+      properties: ['clockwork.drill', 'clockwork.state'],
       maxResults: 100,
     });
     expect(bodyOf(requestJira.mock.calls[1])).toMatchObject({ jql: 'id in (10100)' });
@@ -159,6 +159,19 @@ describe('IncidentSearchAdapter.incidentsByIds', () => {
     const found = await search.incidentsByIds(page2.issues.map((issue) => issue.id));
     expect(found[0]).toMatchObject({ drillId: 'drill-1' });
     expect(found.slice(1).some((issue) => 'drillId' in issue)).toBe(false);
+  });
+
+  it('reads the JQL state Jira holds, whoever wrote it, for the tick to compare (ADR-46)', async () => {
+    const [first, ...rest] = page2.issues;
+    const value = { open: 3, state: 'due_soon', schemaVersion: 1, regimes: ['DORA'] };
+    const held = { ...first, properties: { 'clockwork.state': value } };
+    const { search } = adapterReturning(jsonResponse(200, { ...page2, issues: [held, ...rest] }));
+    const found = await search.incidentsByIds(page2.issues.map((issue) => issue.id));
+    // Canonical: keys sorted, so it compares with what Clockwork would write.
+    expect(found[0]?.jqlStateJson).toBe(
+      '{"open":3,"regimes":["DORA"],"schemaVersion":1,"state":"due_soon"}',
+    );
+    expect(found.slice(1).some((issue) => 'jqlStateJson' in issue)).toBe(false);
   });
 
   it('limits the ids to one project when asked', async () => {
@@ -203,7 +216,7 @@ describe('IncidentSearchAdapter.createdBetween (F11)', () => {
     expect(bodyOf(requestJira.mock.calls[1])).toEqual({
       jql: 'issuetype in (10004, 10020) AND created >= "2026-08-15" AND created < "2026-11-16" ORDER BY created DESC',
       fields: ['summary', 'created', 'project', 'assignee', 'labels'],
-      properties: ['clockwork.drill'],
+      properties: ['clockwork.drill', 'clockwork.state'],
       maxResults: 100,
     });
   });
