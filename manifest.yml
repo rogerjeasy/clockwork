@@ -82,6 +82,27 @@ modules:
       projectTypes:
         - company-managed
         - team-managed
+  # Clockwork's state in JQL (ADR-46): Jira indexes the `clockwork.state` issue
+  # property, which Clockwork writes after every change to an incident's evidence
+  # and on each tick, so filters, boards and dashboards can use it:
+  # clockworkState = overdue, clockworkNextDue < 4h, clockworkRegime = DORA, clockworkOpen > 0.
+  jira:entityProperty:
+    - key: cw-jql
+      entityType: issue
+      propertyKey: clockwork.state
+      values:
+        - path: state
+          type: string
+          searchAlias: clockworkState
+        - path: nextDue
+          type: date
+          searchAlias: clockworkNextDue
+        - path: regimes
+          type: string
+          searchAlias: clockworkRegime
+        - path: open
+          type: number
+          searchAlias: clockworkOpen
   # Forge SQL: the evidence log and the entity profile. Adding it forced a major version.
   sql:
     - key: main
@@ -415,7 +436,9 @@ permissions:
     # PUT /rest/api/3/issue/{key} to name the demo customer in the Organizations field (organizations adapter);
     # POST /rest/api/3/issue to create the demo's incidents and, as the user, a drill's incident
     # (incident creator, F12, F10), and POST /rest/api/3/issue/{id}/transitions and
-    # DELETE /rest/api/3/issue/{id} to resolve and remove the demo's (demo issues adapter, F12).
+    # DELETE /rest/api/3/issue/{id} to resolve and remove the demo's (demo issues adapter, F12);
+    # PUT /rest/api/3/issue/{id}/properties/clockwork.state, as the app, for Clockwork's state
+    # in JQL (issue property adapter, ADR-46).
     - write:jira-work
     # GET /rest/api/3/user/bulk for the names shown as "Confirmed by" (Jira adapter);
     # GET /rest/api/3/myself, as the app, for the account the demo records as (demo issues adapter).

@@ -32,12 +32,14 @@ import { createDraftService } from '../services/drafts/draftService';
 import { createEvidenceService } from '../services/evidence/evidenceService';
 import { recordStatusOf } from '../services/evidence/recordService';
 import { withRecordSync } from '../services/evidence/recordTrigger';
+import { withJqlSync } from '../services/jql/jqlTrigger';
 import { createImpactService } from '../services/impact/impactService';
 import { createAwarenessService } from '../services/awareness/awarenessService';
 import { createAlertSignals } from '../adapters/signals/alertSignals';
 import { createConfluenceSignals } from '../adapters/signals/confluenceSignals';
 import { createGraphSignals } from '../adapters/signals/graphSignals';
 import { createJiraSignals } from '../adapters/signals/jiraSignals';
+import { createJql } from './jql';
 import { createSqlClient } from './sql';
 
 // The incident services every surface that reads or acts on an incident
@@ -86,11 +88,11 @@ function build(renderers: Renderers, logger: Logger) {
     push: (event) => new Queue({ key: 'regulatory-record' }).push(event),
   });
   const recordState = createSqlRecordStateStore({ client: sqlClient, now: nowIso });
-  // Every change that lands schedules the incident's Confluence record (F7 C4).
-  const incidents = withRecordSync(
-    createSqlIncidentStore({ client: sqlClient, sha256 }),
-    recordQueue,
-    logger,
+  // Every change that lands schedules the incident's Confluence record (F7 C4)
+  // and brings its state in JQL up to date (ADR-46).
+  const incidents = withJqlSync(
+    withRecordSync(createSqlIncidentStore({ client: sqlClient, sha256 }), recordQueue, logger),
+    createJql({ client: sqlClient, logger, sha256, now: nowIso }),
   );
   const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
   const events = createBoardEvents({ publish, logger });

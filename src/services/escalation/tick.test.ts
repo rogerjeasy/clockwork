@@ -5,6 +5,7 @@ import { BUILTIN_REGIMES, DEMO_PROFILE } from '../../domain/rules/builtin';
 import type { CommentBody, CommentPort } from '../../ports/comments';
 import type { TrackedIncident } from '../../ports/jira';
 import { createMemoryIncidentStore, createMemoryProfileStore } from '../../testing/fakes';
+import type { JqlSync } from '../jql/jqlSync';
 import { createTickService } from './tick';
 import { segmentText } from '../../testing/comments';
 
@@ -53,8 +54,10 @@ function setup(
   const incidentsByIds = vi.fn((ids: readonly string[]) =>
     Promise.resolve((options.older ?? []).filter((incident) => ids.includes(incident.id))),
   );
+  const jql = { tracked: vi.fn<JqlSync['tracked']>(() => Promise.resolve('written')) };
   const tick = createTickService({
     search: { recentIncidents, incidentsByIds },
+    jql,
     incidents: store,
     profiles: createMemoryProfileStore(
       options.profile === false ? null : DEMO_PROFILE,
@@ -109,6 +112,7 @@ function setup(
     store,
     posted,
     comments,
+    jql,
     recentIncidents,
     incidentsByIds,
     decide,
@@ -261,8 +265,16 @@ describe('tick', () => {
     expect(posted).toHaveLength(0);
   });
 
+  it('brings each incident’s JQL state up to date, after its escalations (ADR-46)', async () => {
+    const { tick, decide, jql, escalations } = setup();
+    await decide();
+    await tick.run();
+    expect(escalations()).toHaveLength(1);
+    expect(jql.tracked).toHaveBeenCalledExactlyOnceWith(INCIDENT, DEMO_PROFILE);
+  });
+
   it('does nothing before the entity profile is set up', async () => {
-    const { tick, decide, posted, recentIncidents } = setup({ profile: false });
+    const { tick, decide, posted, recentIncidents, jql } = setup({ profile: false });
     await decide();
     await expect(tick.run()).resolves.toEqual({
       profile: false,
@@ -273,11 +285,12 @@ describe('tick', () => {
     });
     expect(recentIncidents).not.toHaveBeenCalled();
     expect(posted).toHaveLength(0);
+    expect(jql.tracked).not.toHaveBeenCalled();
   });
 
   it('reports an incident that fails and carries on with the rest', async () => {
     const other: TrackedIncident = { ...INCIDENT, id: '10043', key: 'INC-413' };
-    const { tick, decide, store, posted } = setup({ incidents: [INCIDENT, other] });
+    const { tick, decide, store, posted, jql } = setup({ incidents: [INCIDENT, other] });
     await decide();
     await decide(other);
     const load = store.load.bind(store);
@@ -289,6 +302,8 @@ describe('tick', () => {
     expect(report.failures).toEqual([{ issueKey: 'INC-412', error: broken }]);
     expect(report.escalated).toBe(1);
     expect(posted.map((comment) => comment.issueId)).toEqual(['10043']);
+    // The JQL state of both is still brought up to date (ADR-46).
+    expect(jql.tracked.mock.calls.map(([issue]) => issue.key)).toEqual(['INC-412', 'INC-413']);
   });
 
   it('keeps the evidence when the comment cannot be posted, and reports it', async () => {

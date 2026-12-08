@@ -17,10 +17,12 @@ import { createLogger, errorFields } from '../platform/logger';
 import { createDrillWatchdog } from '../services/drill/drillWatchdog';
 import { createTickService } from '../services/escalation/tick';
 import { withRecordSync } from '../services/evidence/recordTrigger';
+import { createJql } from '../composition/jql';
 import { createSqlClient } from '../composition/sql';
 
 // Composition root for the five-minute tick. It has no user, so Jira is read
-// and written as the app (ARCHITECTURE.md §15: scheduled tick, internal comments).
+// and written as the app (ARCHITECTURE.md §15: scheduled tick, internal comments,
+// the incident's JQL state).
 const logger = createLogger();
 const http = { logger };
 const nowIso = () => new Date().toISOString();
@@ -42,6 +44,7 @@ const tick = createTickService({
   ),
   profiles,
   comments: createCommentAdapter({ requestJira: asApp, http }),
+  jql: createJql({ client: sqlClient, logger, sha256, now: nowIso }),
   regimes: BUILTIN_REGIMES,
   now: nowIso,
   sha256,

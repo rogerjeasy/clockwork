@@ -4,6 +4,7 @@ import type { CommentPort } from '../../ports/comments';
 import type { IncidentStorePort } from '../../ports/incidentStore';
 import type { ProfileStorePort } from '../../ports/profileStore';
 import { trackedIncidents, type TrackedIncidentsDeps } from '../incident/trackedIncidents';
+import type { JqlSync } from '../jql/jqlSync';
 import { createEscalator } from './escalator';
 
 export interface TickDeps {
@@ -11,6 +12,8 @@ export interface TickDeps {
   readonly incidents: IncidentStorePort;
   readonly profiles: ProfileStorePort;
   readonly comments: CommentPort;
+  /** Keeps each incident's state in JQL current as time moves it on (ADR-46). */
+  readonly jql: Pick<JqlSync, 'tracked'>;
   readonly regimes: readonly Regime[];
   readonly now: () => string;
   readonly sha256: Hasher;
@@ -69,6 +72,9 @@ export function createTickService(deps: TickDeps): TickService {
         } catch (error) {
           failures.push({ issueKey: incident.key, error });
         }
+        // Time alone turns running into due soon and overdue, with no change to
+        // write after: the tick is what keeps the property current. It never throws.
+        await deps.jql.tracked(incident, profile);
       }
       return { profile: true, incidents: incidents.length, escalated, truncated, failures };
     },
