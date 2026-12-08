@@ -50,6 +50,11 @@ export interface TrackedIncident extends JiraIssue {
    * incident and `clockwork-demo` one the demo seed created.
    */
   readonly labels?: readonly string[] | undefined;
+  /**
+   * The `clockwork.state` property as Jira holds it, in canonical JSON, so the
+   * tick can tell a stale or overwritten copy (ADR-48); absent where there is none.
+   */
+  readonly jqlStateJson?: string | undefined;
 }
 
 export interface IncidentProject {

@@ -153,6 +153,7 @@ Grouped by the journey: configure, detect, decide, traverse, count down, draft, 
 - Business-day and time-zone correctness: SEC uses US business days with US federal holidays; others are calendar hours, with closed-day relief where the regulator grants it. The due time is shown in the regulator's time zone and the user's, with UTC.
 - Dependent and conditional clocks: ransom-payment clocks start only when a payment is recorded; data-subject notification runs only if the DPO marks high risk; HIPAA media notice only when 500+ in one state.
 - **Pause and extension** records with justification (law-enforcement request, regulator-granted extension), shown on the timeline.
+- **Clockwork state in JQL** (as built, ARCHITECTURE ADR-48): each incident carries its state as the indexed issue property `clockwork.state`, so filters, boards and dashboards can use it with no admin setup: `clockworkState = overdue` or `clockworkState in (needs_decision, overdue)` (the most urgent open obligation's state; `all_filed` when everything is filed or not required, `none` when nothing applies), `clockworkNextDue < 4h` (the earliest open deadline), `clockworkRegime = DORA` and `clockworkOpen > 0`. Clockwork writes it after every change to the incident's evidence, and the five-minute tick rewrites any copy that no longer matches the board; drills are never written. It is a convenience index derived from the evidence log, never the record: anyone who may edit an issue can overwrite its properties, and the tick repairs such a value within five minutes.
 - As built (US regimes, ARCHITECTURE ADR-41): the library ships **NYDFS 23 NYCRR 500.17** (a cybersecurity-incident notice 72 hours after the determination, with the three limbs of 500.1(g) as its checklist; a separate "NYDFS ransom" regime for an extortion payment: a notice within 24 hours and a written explanation within 30 days, both counted from when the payment was made), the **HIPAA Breach Notification Rule** (individuals within 60 calendar days of discovery; HHS at the same time for 500 or more, otherwise on the annual log within 60 days after the end of the calendar year; prominent media for more than 500 residents of one State; a business associate's notice to its covered entity; the 164.412 law-enforcement delay as a pause with its reason and statement: an oral statement's pause ends by itself after 30 days unless a written one replaces it for its stated period, and every running notice of the breach can be paused and resumed together) and **US CIRCIA**, shown as awaiting its final rule and starting no clocks (CISA sent the final rule for OMB review on 1 Oct 2026; nothing was in the Federal Register on 5 Dec 2026). Recording the determination or the payment asks when it was made, with the stated event time of ADR-42; until a payment is stated, the payment regime owes and asks nothing. Each notice has a template with the regulator's fields (the DFS Portal's incident and extortion-payment questions, 164.404(c), the HHS breach portal). Entities opt in through sector tags (NYDFS covered entity, HIPAA covered entity or business associate, CIRCIA covered entity).
 
 ### F5. Notification Composer
@@ -260,9 +261,10 @@ modules:
   jira:globalPage: # Obligations, Entity profile, Services and customers, Regime library, Drills, Portfolio
   jira:adminPage: # Setup (site readiness, Northwind demo, Confluence record, workflow guard, rule library) and Roles
   jira:workflowValidator: # "Clockwork – no open regulatory obligations": refuses to close an incident that still owes
+  jira:entityProperty: # cw-jql: indexes the clockwork.state issue property (clockworkState, clockworkNextDue, clockworkRegime, clockworkOpen)
   sql: # Forge SQL: the hash-chained evidence log, the entity profile, the catalogue, settings, drills, demo job
   trigger: # migrations on install and upgrade
-  scheduledTrigger: # every 5 min: escalations; hourly: migrations
+  scheduledTrigger: # every 5 min: escalations and the JQL state; hourly: migrations
   consumer: # queues: Confluence Regulatory Record sync, drill beats, demo load and removal
   rovo:agent: # "Clockwork", nine actions
   action: # cw-list-obligations, cw-explain-regime, cw-classification-status, cw-impact-summary, cw-what-changed,
@@ -384,7 +386,6 @@ Targets, not yet measured with real users:
 Not built today. Each item is a candidate, not a promise.
 
 - **Forge LLM assistance**, flag-gated, if Forge LLM billing becomes acceptable (ADR-26, ADR-29): an "Explain this deadline in plain words" helper and classification proposals with reasons. Neither would touch a deadline, a decision or a filing.
-- **Jira custom fields** (Regulatory classification, Awareness time, Classification time) so JQL and dashboards can use Clockwork's state.
 - **An admin Health page**: granted scopes, Teamwork Graph access from a probe query, Confluence connection, queue backlog.
 - **Richer impact sources**: JSM Affected Services, Compass components and Assets objects; Teamwork Graph owners, teams, runbooks and prior decisions; a drawn graph beside the tree.
 - **JSM Operations alerts** to on-call responders at escalation thresholds, and configurable thresholds.

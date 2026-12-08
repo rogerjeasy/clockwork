@@ -1,0 +1,10 @@
+{
+  "key": "clockwork.state",
+  "value": {
+    "schemaVersion": 1,
+    "state": "due_soon",
+    "nextDue": "2026-11-14T05:44:00Z",
+    "regimes": ["DORA", "GDPR", "NIS2"],
+    "open": 3
+  }
+}

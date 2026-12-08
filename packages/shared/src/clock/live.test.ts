@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { boardOrder, liveState, type LiveInput } from './live';
+import { OBLIGATION_STATES } from '../contracts/v1/board';
+import { boardOrder, isSettled, liveState, STATE_URGENCY, type LiveInput } from './live';
 
 const base: LiveInput = {
   key: 'a',
@@ -111,5 +112,25 @@ describe('boardOrder (DESIGN.md S2)', () => {
       'done',
       'cleared',
     ]);
+  });
+});
+
+describe('STATE_URGENCY', () => {
+  it('ranks every state that still owes something, in board order', () => {
+    const open = OBLIGATION_STATES.filter((state) => !isSettled(state));
+    expect(STATE_URGENCY.filter((state) => !isSettled(state)).toSorted()).toEqual(open.toSorted());
+    // Never against the board's order: no state ranks above one the board puts first.
+    const row = (state: LiveInput['state']) => ({ key: '', state, dueAt: null });
+    for (const [index, state] of STATE_URGENCY.entries()) {
+      const next = STATE_URGENCY[index + 1];
+      if (next) expect(boardOrder(row(state), row(next))).toBeLessThanOrEqual(0);
+    }
+    expect(STATE_URGENCY.slice(0, 3)).toEqual(['overdue', 'needs_decision', 'due_soon']);
+  });
+});
+
+describe('isSettled', () => {
+  it('is true only where nothing is left to do: filed, amended or not required', () => {
+    expect(OBLIGATION_STATES.filter(isSettled)).toEqual(['submitted', 'amended', 'not_required']);
   });
 });

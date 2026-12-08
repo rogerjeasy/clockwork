@@ -24,6 +24,8 @@ import { createLogger, errorFields } from '../platform/logger';
 import type { AccessPort } from '../ports/access';
 import { createRecordSpace } from '../services/evidence/recordSpace';
 import { withRecordSync } from '../services/evidence/recordTrigger';
+import { withJqlSync } from '../services/jql/jqlTrigger';
+import { createJql } from '../composition/jql';
 import { createIncidentReader } from '../services/incident/incidentReader';
 import { createSeedRunner } from '../services/seed/seedRunner';
 import { createSqlClient } from '../composition/sql';
@@ -51,10 +53,10 @@ const sqlClient = createSqlClient();
 const recordQueue = createRecordQueue({
   push: (event) => new Queue({ key: 'regulatory-record' }).push(event),
 });
-const incidents = withRecordSync(
-  createSqlIncidentStore({ client: sqlClient, sha256 }),
-  recordQueue,
-  logger,
+// The demo's incidents are searchable by their state in JQL as soon as they are seeded (ADR-48).
+const incidents = withJqlSync(
+  withRecordSync(createSqlIncidentStore({ client: sqlClient, sha256 }), recordQueue, logger),
+  createJql({ client: sqlClient, logger, sha256, now: nowIso }),
 );
 const profiles = createSqlProfileStore({ client: sqlClient, sha256 });
 const catalogue = createSqlCatalogueStore({ client: sqlClient, sha256 });

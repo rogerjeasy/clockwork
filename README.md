@@ -70,9 +70,10 @@ Forge modules (`manifest.yml`):
 | `jira:globalPage`                       | Obligations, Entity profile, Services and customers, Regime library, Drills, Portfolio                                                               |
 | `jira:adminPage`                        | Setup (site readiness, Northwind demo, Confluence record, workflow guard, rule library) and Roles                                                    |
 | `jira:workflowValidator`                | "Clockwork – no open regulatory obligations": refuses to close an incident that still owes a decision or notice                                      |
+| `jira:entityProperty`                   | Clockwork's state in JQL: `clockworkState`, `clockworkNextDue`, `clockworkRegime`, `clockworkOpen`                                                   |
 | `sql`                                   | Forge SQL: evidence log, entity profile, catalogue, settings, drills, demo job                                                                       |
 | `consumer` (3 queues)                   | Confluence Regulatory Record sync, drill beats, demo load and removal                                                                                |
-| `scheduledTrigger`                      | Escalation comments every 5 minutes; migrations hourly                                                                                               |
+| `scheduledTrigger`                      | Escalation comments and the JQL state every 5 minutes; migrations hourly                                                                             |
 | `rovo:agent`, 10 `action`s              | The "Clockwork" agent: eight read actions, `cw-propose-text` (proposed words for a person) and `cw-post-brief`                                       |
 | `automation:actionProvider`, 1 `action` | "Post the regulatory brief" (`cw-post-brief-rule`) as a Jira Automation action, with its config form in `ui-pages`: a rule briefs every new incident |
 | `rovo:skill`                            | `cw-regulatory-incident-clocks`, usable by other Rovo agents                                                                                         |

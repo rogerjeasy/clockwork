@@ -59,6 +59,29 @@ const RANK: Record<ObligationState, number> = {
   not_required: 5,
 };
 
+const SETTLED: ReadonlySet<ObligationState> = new Set(['submitted', 'amended', 'not_required']);
+
+/** True where nothing is left to do: filed, amended, or found not required. */
+export function isSettled(state: ObligationState): boolean {
+  return SETTLED.has(state);
+}
+
+/**
+ * Every state in board order, broken into a strict order where the board ties
+ * them: the summary strip's counts, and an incident's one state in JQL.
+ */
+export const STATE_URGENCY = [
+  'overdue',
+  'needs_decision',
+  'due_soon',
+  'running',
+  'target_passed',
+  'target',
+  'paused',
+  'not_started',
+  'submitted',
+] as const satisfies readonly ObligationState[];
+
 /** Sorts board rows: by rank, then soonest due (undated last), then key for stability. */
 export function boardOrder(
   a: Pick<LiveInput, 'key' | 'state' | 'dueAt'>,
