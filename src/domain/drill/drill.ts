@@ -1,4 +1,4 @@
-import { virtualInstant, type DrillTimeline } from '@clockwork/shared/clock';
+import { isSettled, virtualInstant, type DrillTimeline } from '@clockwork/shared/clock';
 import type { DrillMark, ObligationState } from '@clockwork/shared';
 import { drillScenarioTitle } from './scenarios';
 
@@ -79,14 +79,12 @@ export function drillStopped(drill: DrillRecord, realNow: string): boolean {
   return drill.end !== null || realNow >= drill.start.stopsBy;
 }
 
-const SETTLED: ReadonlySet<ObligationState> = new Set(['submitted', 'amended', 'not_required']);
-
 /**
  * True when every obligation the drill started is closed: filed, amended or
  * found not required. A drill that started none has nothing to complete.
  */
 export function drillSettled(obligations: readonly { readonly state: ObligationState }[]): boolean {
-  return obligations.length > 0 && obligations.every((o) => SETTLED.has(o.state));
+  return obligations.length > 0 && obligations.every((o) => isSettled(o.state));
 }
 
 /** How the board and the pages mark a drill and run its countdowns. */

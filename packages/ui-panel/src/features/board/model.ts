@@ -1,5 +1,5 @@
 import type { Board, BoardObligation, ObligationState } from '@clockwork/shared';
-import { boardOrder, liveState, type Timing } from '@clockwork/shared/clock';
+import { boardOrder, liveState, STATE_URGENCY, type Timing } from '@clockwork/shared/clock';
 
 /** An obligation with its state re-derived at the current time. */
 export interface Row {
@@ -30,21 +30,9 @@ export function nextDeadline(rows: readonly Row[]): Row | undefined {
     )[0];
 }
 
-const URGENCY: readonly ObligationState[] = [
-  'overdue',
-  'needs_decision',
-  'due_soon',
-  'running',
-  'target_passed',
-  'target',
-  'paused',
-  'not_started',
-  'submitted',
-];
-
 /** At most three state counts for the summary strip, most urgent first. */
 export function stateCounts(rows: readonly Row[]): { state: ObligationState; count: number }[] {
-  return URGENCY.map((state) => ({
+  return STATE_URGENCY.map((state) => ({
     state,
     count: rows.filter((row) => row.state === state).length,
   }))

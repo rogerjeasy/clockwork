@@ -7,7 +7,7 @@ import {
   type NextAction,
   type WallObligation,
 } from '@clockwork/shared';
-import { approvalNeeds, boardOrder } from '@clockwork/shared/clock';
+import { approvalNeeds, boardOrder, isSettled } from '@clockwork/shared/clock';
 import type { Regime } from '@clockwork/shared/rules';
 import { allows } from '../../domain/access/policy';
 import { counterpartName, obligationTitle } from '../../domain/obligations/view';
@@ -16,9 +16,6 @@ import { namesOf, rolesAdmittedBy, roleLabels, type Presenter } from './present'
 
 /** An obligation as the board or the wall carries it; only the board knows a filing. */
 export type ListedObligation = WallObligation & Pick<Partial<BoardObligation>, 'submission'>;
-
-// Filed and finished obligations stay listed for one incident, but nothing is left to do.
-const CLOSED: ReadonlySet<string> = new Set(['submitted', 'amended', 'not_required']);
 
 export interface Naming {
   readonly person: (accountId: string | null) => string | null;
@@ -82,7 +79,7 @@ export function agentObligation(
 
 /** The obligations still to act on, most urgent first, as the board orders them. */
 export function openObligations<T extends ListedObligation>(obligations: readonly T[]): T[] {
-  return obligations.filter((o) => !CLOSED.has(o.state)).toSorted(boardOrder);
+  return obligations.filter((o) => !isSettled(o.state)).toSorted(boardOrder);
 }
 
 /**
