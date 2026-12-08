@@ -62,20 +62,21 @@ Rovo agent, MCP tools ──► actions (as the user) ─────┤
 
 Forge modules (`manifest.yml`):
 
-| Module                    | What it is                                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `jira:issuePanel`         | **Clockwork**: Clocks, Classify, Impact, Drafts and Evidence tabs on incidents                                  |
-| `jira:issueContext`       | **Regulatory clocks**: the same board in the issue's context area                                               |
-| `jira:projectPage`        | The Clock Board for one project, with a readiness card                                                          |
-| `jira:globalPage`         | Obligations, Entity profile, Services and customers, Regime library, Drills, Portfolio                          |
-| `jira:adminPage`          | Setup (site readiness, Northwind demo, Confluence record, workflow guard, rule library) and Roles               |
-| `jira:workflowValidator`  | "Clockwork – no open regulatory obligations": refuses to close an incident that still owes a decision or notice |
-| `sql`                     | Forge SQL: evidence log, entity profile, catalogue, settings, drills, demo job                                  |
-| `consumer` (3 queues)     | Confluence Regulatory Record sync, drill beats, demo load and removal                                           |
-| `scheduledTrigger`        | Escalation comments every 5 minutes; migrations hourly                                                          |
-| `rovo:agent`, 9 `action`s | The "Clockwork" agent: eight read actions and `cw-propose-text`, which records proposed words for a person      |
-| `rovo:skill`              | `cw-regulatory-incident-clocks`, usable by other Rovo agents                                                    |
-| `rovo:mcp`                | `cw-mcp`: eight tools for Claude, IDEs and other MCP clients ([mcp/skill.md](mcp/skill.md))                     |
+| Module                                  | What it is                                                                                                                                           |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jira:issuePanel`                       | **Clockwork**: Clocks, Classify, Impact, Drafts and Evidence tabs on incidents                                                                       |
+| `jira:issueContext`                     | **Regulatory clocks**: the same board in the issue's context area                                                                                    |
+| `jira:projectPage`                      | The Clock Board for one project, with a readiness card                                                                                               |
+| `jira:globalPage`                       | Obligations, Entity profile, Services and customers, Regime library, Drills, Portfolio                                                               |
+| `jira:adminPage`                        | Setup (site readiness, Northwind demo, Confluence record, workflow guard, rule library) and Roles                                                    |
+| `jira:workflowValidator`                | "Clockwork – no open regulatory obligations": refuses to close an incident that still owes a decision or notice                                      |
+| `sql`                                   | Forge SQL: evidence log, entity profile, catalogue, settings, drills, demo job                                                                       |
+| `consumer` (3 queues)                   | Confluence Regulatory Record sync, drill beats, demo load and removal                                                                                |
+| `scheduledTrigger`                      | Escalation comments every 5 minutes; migrations hourly                                                                                               |
+| `rovo:agent`, 10 `action`s              | The "Clockwork" agent: eight read actions, `cw-propose-text` (proposed words for a person) and `cw-post-brief`                                       |
+| `automation:actionProvider`, 1 `action` | "Post the regulatory brief" (`cw-post-brief-rule`) as a Jira Automation action, with its config form in `ui-pages`: a rule briefs every new incident |
+| `rovo:skill`                            | `cw-regulatory-incident-clocks`, usable by other Rovo agents                                                                                         |
+| `rovo:mcp`                              | `cw-mcp`: eight tools for Claude, IDEs and other MCP clients ([mcp/skill.md](mcp/skill.md))                                                          |
 
 No `llm` module, no custom fields, no external egress.
 

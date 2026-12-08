@@ -10,7 +10,7 @@ Allow about 30 minutes for the whole walkthrough, or 5 minutes for sections A to
 
 - A Jira Cloud site with **Jira Service Management** (Free is enough) and an account that is a Jira admin.
 - Optional: **Confluence** on the same site, for the Regulatory Record (section L).
-- Optional: **Rovo** on the site, for the agent (section M).
+- Optional: **Rovo** on the site, for the agent (section M). Jira Automation, on every Jira plan, posts the regulatory brief without Rovo (section N).
 - Optional: a **second account** on the site, to see an approval go through (section F). With one account you will see the four-eyes refusal, which is the point of the step.
 - A desktop browser. Clockwork also works on a phone-sized window, but the steps assume a desktop.
 
@@ -149,7 +149,7 @@ Allow about 30 minutes for the whole walkthrough, or 5 minutes for sections A to
 ## M. The Rovo agent
 
 47. Open Rovo chat on the site and choose the agent **Clockwork** (or open Rovo from the live incident so it knows the incident in view).
-    **Expect:** the conversation starters "What do we owe and when for this incident?", "Which notification is due first and who approves it?", "Does this incident meet DORA's major criteria yet?", "Which customers have contractual notification clauses here?", "Draft the NIS2 early warning", "What changed since the initial notification?" and "Show everything overdue across all incidents".
+    **Expect:** the conversation starters "What do we owe and when for this incident?", "Which notification is due first and who approves it?", "Does this incident meet DORA's major criteria yet?", "Which customers have contractual notification clauses here?", "Draft the NIS2 early warning", "What changed since the initial notification?", "Show everything overdue across all incidents" and "Post the regulatory brief on this incident".
 48. Ask "What do we owe and when for INC-n?" (the live incident's key).
     **Expect:** a headline, then each obligation with its counterpart, due time (your zone, with UTC), owner and state, ending "Next: … — <owner> (<where>)". The times match the panel exactly; the agent reports them and never computes them.
 49. Ask "When did we become aware of INC-n?"
@@ -161,10 +161,18 @@ Allow about 30 minutes for the whole walkthrough, or 5 minutes for sections A to
 52. Before you write field 2.4 yourself (step 19), ask "Propose the description for field 2.4 of the DORA initial notification on INC-n". Any free-text field that `cw-draft-notification` lists as proposable works; a drill incident is a good place to try it again.
     **Expect:** Rovo asks you to confirm, because this action records something. Then, in the Drafts tab, the field shows "Proposal: proposed words", "From an AI agent run by <you>, …", and **Accept** / **Dismiss**. Nothing in the notice changes until you accept, which saves a new version. Times, numbers, choices and fields Clockwork fills are refused as proposals.
 
-## N. The MCP server
+## N. In the workflow: the regulatory brief
 
-53. A site admin enables it once: Atlassian Administration › Apps › Sites › your site › Connected apps › Clockwork, then allow MCP access.
-54. Add the server to an MCP client. The endpoint is `https://mcp.atlassian.com/forge/b549a9b3-54d0-4189-98a1-c650315c36f4`. With Claude Code:
+53. In Jira, open the incident project: **Project settings › Automation › Create rule**. Choose the trigger **Work item created**, add the condition **Work item fields condition** with **Work type** equals **Incident**, then add the action **Clockwork: Post the regulatory brief** (it can take up to 20 minutes to appear after an install). Its one field, **Incident key**, is already `{{issue.key}}`; keep it. Name the rule "Brief every new incident" and turn it on. The rule runs as the user its connection names, who must be able to view the incident. If the rule's audit log says Clockwork needs that user's consent, have them allow Clockwork under Connected apps, then run the rule again.
+54. Create a new incident in that project (Northwind payments down, for example).
+    **Expect:** within a minute, an internal comment from Clockwork: "INC-n owes … regulatory notifications; first due …", one line per open obligation (regime · notice · counterpart · entity · due time · state · owner), the decisions still needed and who may take them, "Next: …" with its owner, and the disclaimer. It quotes nothing from the incident's description or comments. The Evidence tab shows "Regulatory brief posted". Ask for the brief again on the same incident (step 55): nothing new is posted while it would say the same thing.
+55. In Rovo, ask the Clockwork agent "Post the regulatory brief on INC-n" (the live incident). The conversation starter "Post the regulatory brief on this incident" does the same from inside the incident.
+    **Expect:** Rovo asks you to confirm, because this action posts a comment. Then the brief appears as an internal comment, or the agent says it is unchanged since the last one. The agent reminds you that a person still takes every legal action; the brief changes no clock, decision or notice.
+
+## O. The MCP server
+
+56. A site admin enables it once: Atlassian Administration › Apps › Sites › your site › Connected apps › Clockwork, then allow MCP access.
+57. Add the server to an MCP client. The endpoint is `https://mcp.atlassian.com/forge/b549a9b3-54d0-4189-98a1-c650315c36f4`. With Claude Code:
 
     ```sh
     claude mcp add --transport http clockwork https://mcp.atlassian.com/forge/b549a9b3-54d0-4189-98a1-c650315c36f4
@@ -172,8 +180,8 @@ Allow about 30 minutes for the whole walkthrough, or 5 minutes for sections A to
 
     Then run `/mcp`, sign in with your Atlassian account and approve the consent screen (OAuth 2.1; no API token).
 
-55. Ask the client "What does INC-n owe next, and who approves it?"
-    **Expect:** the same answer the panel and Rovo give, from `cw-list-obligations`, as you: it sees only incidents you can browse. Eight tools are listed; the evidence pack is not one of them. If a tool answers `CONSENT_REQUIRED`, disconnect and reconnect the server and approve the consent screen. [mcp/skill.md](../mcp/skill.md) has the details.
+58. Ask the client "What does INC-n owe next, and who approves it?"
+    **Expect:** the same answer the panel and Rovo give, from `cw-list-obligations`, as you: it sees only incidents you can browse. Eight tools are listed; the evidence pack and posting the brief are not among them. If a tool answers `CONSENT_REQUIRED`, disconnect and reconnect the server and approve the consent screen. [mcp/skill.md](../mcp/skill.md) has the details.
 
 ## Troubleshooting
 
