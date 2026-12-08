@@ -77,6 +77,30 @@ export const PANEL_COPY = {
     now: 'Now',
     marker: (what: string, at: string) => `${what}, due ${at}. Go to this clock.`,
   },
+  timeline: {
+    label: 'Timeline',
+    marker: {
+      awareness: 'Awareness',
+      decision: 'First decision',
+      now: 'Now',
+      sign: 'Earliest sign',
+    },
+    markerAt: (what: string, at: string) => `${what} · ${at}`,
+    end: (at: string) => `Range ends ${at}`,
+    bar: (p: {
+      title: string;
+      entity: string;
+      due: string;
+      state: string;
+      ifNotifiable: boolean;
+      later: boolean;
+    }) =>
+      `${p.title}, ${p.entity}, due ${p.due}${p.ifNotifiable ? ' if notifiable' : ''}, ${p.state}${p.later ? ', later than shown' : ''}`,
+    later: 'later',
+    noDeadline: 'No deadline running yet',
+    ghostToggle: 'Show if awareness was at the earliest sign',
+    ghostDue: (at: string) => `If aware at the earliest sign: due ${at}`,
+  },
   // F11 soft guard: the incident moved to a Done status with obligations still owed.
   closedWithOpen: {
     title: 'This incident is closed in Jira, but its obligations are not',
