@@ -1,7 +1,15 @@
 import Button from '@atlaskit/button/new';
-import { Stack, Text } from '@atlaskit/primitives/compiled';
 import type { Board } from '@clockwork/shared';
-import { EmptyState, ErrorState, useClient, useMutation } from '@clockwork/ui-shared';
+import { Inline, Stack, Text } from '@atlaskit/primitives/compiled';
+import {
+  EmptyState,
+  ErrorState,
+  GLOBAL_PAGE,
+  GLOBAL_ROUTES,
+  useClient,
+  useMutation,
+  usePlatform,
+} from '@clockwork/ui-shared';
 import { useState } from 'react';
 import { PANEL_COPY } from '../../copy';
 
@@ -18,6 +26,7 @@ export function SetupState(props: {
 }) {
   const { run, pending, error } = useMutation('v1.impact.loadDemo');
   const client = useClient();
+  const platform = usePlatform();
   // One key per visit, so a retry after a network failure cannot load twice.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const allowed = props.board.access.can.useDemoProfile;
@@ -41,9 +50,17 @@ export function SetupState(props: {
         description={allowed ? S.descriptionAdmin : S.descriptionOther}
         action={
           allowed ? (
-            <Button appearance="primary" onClick={() => void loadDemo()} isLoading={pending}>
-              {PANEL_COPY.demo.load}
-            </Button>
+            <Inline space="space.100" shouldWrap>
+              <Button appearance="primary" onClick={() => void loadDemo()} isLoading={pending}>
+                {PANEL_COPY.demo.load}
+              </Button>
+              <Button
+                appearance="subtle"
+                onClick={() => void platform.openPage(GLOBAL_PAGE, GLOBAL_ROUTES.setup)}
+              >
+                {S.openSetup}
+              </Button>
+            </Inline>
           ) : undefined
         }
       />

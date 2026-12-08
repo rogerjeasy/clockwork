@@ -8,6 +8,7 @@ export {
 } from './platform/PlatformProvider';
 export { startSurface } from './platform/startSurface';
 export { useRoute } from './platform/useRoute';
+export { GLOBAL_PAGE, GLOBAL_ROUTES } from './platform/appPages';
 export { createClient, CLIENT_REQUEST_ID, type Client } from './api/client';
 export { useQuery, type Query, type QueryOptions, type QueryState } from './api/useQuery';
 export { useNow } from './api/useNow';

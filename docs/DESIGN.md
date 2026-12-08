@@ -62,7 +62,8 @@ Jira Service Management
     ├─ Regime Library
     ├─ Entity Profile
     ├─ Drill Mode
-    └─ Metrics (as built: Portfolio, F11)
+    ├─ Metrics (as built: Portfolio, F11)
+    └─ Setup (as built, 8 Dec 2026: the admin page's Setup and Roles, for Jira admins)
 Jira settings → Apps → Clockwork                  [jira:adminPage]
     ├─ Setup wizard · Roles · Calendars · Demo data · Health
 Confluence → space "Regulatory Records"           (generated pages, one per incident)
@@ -327,7 +328,7 @@ A table of incidents in this project with: key, summary, classification, open ob
 
 ### S11. Admin page (setup wizard)
 
-As built (F1.1): the app's admin page, opened from Administration › Connected apps as "Get started" or "Configure" (Jira's settings no longer list app admin pages, ECO-1592; its URL is `/jira/settings/apps/configure/{appId}/{envId}`), with two tabs (Forge allows no subpages on that page). **Setup** shows items 1–3 and 7 below as a checklist: the entity profile (missing, regulators still to name, or which regimes apply), the roles (who stands in until mapped), the services and customers, and the rule library as a table (regime, jurisdiction, rule version, in force). **Roles** shows each role, what it may do and who holds it, edited one role at a time with a picker of groups and project roles; a group or role Jira no longer has is flagged. Roles lists Executive and Auditor since F7. The Jira fields, the Confluence space, demo data and health beyond the rule library come with F12 and F7.3.
+As built (F1.1): the app's admin page, opened from Administration › Connected apps as "Get started" or "Configure" (Jira's settings no longer list app admin pages, ECO-1592; its URL is `/jira/settings/apps/configure/{appId}/{envId}`), and since 8 Dec 2026 also the global page's last subpage, **Apps › Clockwork › Setup**, where an admin finds it (the same page and resolver handlers; anyone who is not a Jira admin sees who can do it), with two tabs (Forge allows no subpages on that page). **Setup** shows items 1–3 and 7 below as a checklist: the entity profile (missing, regulators still to name, or which regimes apply), the roles (who stands in until mapped), the services and customers, and the rule library as a table (regime, jurisdiction, rule version, in force). **Roles** shows each role, what it may do and who holds it, edited one role at a time with a picker of groups and project roles; a group or role Jira no longer has is flagged. Roles lists Executive and Auditor since F7. The Jira fields, the Confluence space, demo data and health beyond the rule library come with F12 and F7.3.
 
 1. Permissions check (scopes granted, Assets available, Teamwork Graph access status from a probe query on the seeded incident, with a link to Connected apps > Permissions where an org admin grants the graph scopes).
 2. Entity Profile (or "load demo profile").

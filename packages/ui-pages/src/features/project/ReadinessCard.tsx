@@ -5,6 +5,7 @@ import { token } from '@atlaskit/tokens';
 import { READINESS_ITEMS, type ReadinessItem, type WallView } from '@clockwork/shared';
 import { Card, StatusIcon } from '@clockwork/ui-shared';
 import { PAGES_COPY } from '../../copy';
+import { OpenSetup } from '../OpenSetup';
 
 const C = PAGES_COPY.readiness;
 
@@ -28,8 +29,12 @@ const isKnown = (entry: {
 }): entry is { item: ReadinessItem; ok: boolean } =>
   (READINESS_ITEMS as readonly string[]).includes(entry.item);
 
+// What a Jira admin settles on Setup, where the Northwind demo loads both.
+const SET_UP_ON_SETUP: ReadonlySet<ReadinessItem> = new Set(['profile', 'catalogue']);
+
 /** What Clockwork can check about this project's setup (DESIGN.md S9, F4.4 D10). */
 export function ReadinessCard({ view }: { view: WallView }) {
+  const items = view.readiness.filter(isKnown);
   return (
     <Card label={C.title}>
       <Stack space="space.150">
@@ -37,7 +42,7 @@ export function ReadinessCard({ view }: { view: WallView }) {
           {C.title}
         </Heading>
         <Box as="ul" xcss={styles.list}>
-          {view.readiness.filter(isKnown).map(({ item, ok }) => (
+          {items.map(({ item, ok }) => (
             <Box as="li" key={item}>
               <Inline space="space.100" alignBlock="start">
                 <StatusIcon ok={ok} label={ok ? C.ok : C.missing} />
@@ -50,6 +55,11 @@ export function ReadinessCard({ view }: { view: WallView }) {
             </Box>
           ))}
         </Box>
+        {items.some(({ item, ok }) => !ok && SET_UP_ON_SETUP.has(item)) && (
+          <Box>
+            <OpenSetup />
+          </Box>
+        )}
       </Stack>
     </Card>
   );

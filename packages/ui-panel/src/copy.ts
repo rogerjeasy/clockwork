@@ -32,7 +32,7 @@ export const PANEL_COPY = {
   },
   access: {
     projectAdmin:
-      'You act as Compliance, Legal and DPO (project admin). Map roles in Clockwork settings.',
+      'You act as Compliance, Legal and DPO (project admin). A Jira admin maps roles on Apps › Clockwork › Setup.',
   },
   actions: {
     recordDecision: 'Record decision',
@@ -103,8 +103,10 @@ export const PANEL_COPY = {
   setup: {
     title: 'Clockwork is not set up for this site yet',
     descriptionAdmin:
-      'Load the Northwind demo to see every clock on this incident. Your own setup is in Clockwork settings.',
-    descriptionOther: 'A Jira admin must set up the entity profile before clocks can start.',
+      'Load the Northwind demo to see every clock on this incident. Set up your own entities on Apps › Clockwork › Setup.',
+    descriptionOther:
+      'A Jira admin sets Clockwork up on Apps › Clockwork › Setup before clocks can start.',
+    openSetup: 'Open Setup',
     loadedRefreshFailed:
       'Demo data loaded, but the board could not be read again. It updates within a minute, or reload the issue.',
   },

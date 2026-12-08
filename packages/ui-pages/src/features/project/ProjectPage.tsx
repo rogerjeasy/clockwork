@@ -9,6 +9,7 @@ import { DueCell, IncidentCell, ObligationCell, ownerText, TimeLeftCell } from '
 import { ALL, ChoiceFilter } from '../ChoiceFilter';
 import { PageFrame } from '../PageFrame';
 import { filterRows, incidentSummaries, wallRows, type IncidentSummary } from '../wall/model';
+import { OpenSetup } from '../OpenSetup';
 import { ReadinessCard } from './ReadinessCard';
 
 const C = PAGES_COPY;
@@ -43,7 +44,7 @@ export function ProjectPage() {
       {(view) => (
         <Box xcss={styles.layout}>
           {view.profile === 'missing' ? (
-            <EmptyState {...C.notConfigured} />
+            <EmptyState {...C.notConfigured} action={<OpenSetup />} />
           ) : (
             <Incidents view={view} />
           )}

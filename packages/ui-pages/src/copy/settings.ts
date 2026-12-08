@@ -7,6 +7,8 @@ export const SETTINGS_COPY = {
   admin: {
     title: 'Clockwork setup',
     tabs: { setup: 'Setup', roles: 'Roles' },
+    noAccess:
+      'Setup is for Jira admins. Ask one to load the Northwind demo or set Clockwork up here, on Apps › Clockwork › Setup.',
   },
   setup: {
     ...SEED_COPY,

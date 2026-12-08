@@ -9,11 +9,12 @@ const RolesTab = lazy(() => import('./RolesTab').then((m) => ({ default: m.Roles
 const C = SETTINGS_COPY.admin;
 
 /**
- * Clockwork's admin page (F1.1 P1, DESIGN.md S11): the setup checklist and
- * role mapping, for Jira admins. Jira no longer lists app admin pages in its
- * settings; admins open it from Administration › Connected apps (Get started
- * or Configure) or by its URL, /jira/settings/apps/configure/{appId}/{envId}. Tabs, not subpages: Manage
- * apps opens this page as "Get started", which Forge allows no subpages.
+ * Clockwork's Setup (F1.1 P1, DESIGN.md S11): the setup checklist and role
+ * mapping, for Jira admins. Two pages show it: the global page's Setup subpage
+ * (Apps › Clockwork › Setup), where an admin finds it, because Jira no longer
+ * lists app admin pages in its settings; and the admin page, which Manage apps
+ * opens as Get started and Configure. Tabs, not subpages: Forge allows the
+ * Get started page none.
  */
 export function AdminPage() {
   const [tab, setTab] = useState(0);

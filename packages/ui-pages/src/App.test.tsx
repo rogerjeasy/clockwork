@@ -17,10 +17,12 @@ function open(
   view: WallView | { code: 'NOT_FOUND' },
   context: Partial<PlatformContext> = GLOBAL,
   onNavigate = vi.fn(),
+  onOpenPage = vi.fn(),
 ) {
   const platform = createFakePlatform({
     now: NOW,
     onNavigate,
+    onOpenPage,
     handlers: {
       'v1.wall.get': () =>
         'code' in view
@@ -146,8 +148,9 @@ describe('the Obligations wall (DESIGN.md S10, F4.4)', () => {
     expect(await screen.findAllByText(C.wall.empty.attention.title)).not.toHaveLength(0);
   });
 
-  it('says Clockwork is not set up before there is an entity profile', async () => {
-    open(WALLS.noProfile);
+  it('says Clockwork is not set up before there is an entity profile, and links to Setup', async () => {
+    const onOpenPage = vi.fn();
+    open(WALLS.noProfile, GLOBAL, vi.fn(), onOpenPage);
     expect(await screen.findByText(C.notConfigured.title)).toBeInTheDocument();
   });
 
@@ -157,6 +160,8 @@ describe('the Obligations wall (DESIGN.md S10, F4.4)', () => {
     expect(screen.getByText(C.truncated.title)).toBeInTheDocument();
   });
 });
+    await userEvent.click(screen.getByRole('button', { name: C.openSetup }));
+    expect(onOpenPage).toHaveBeenCalledWith('cw-global-page', 'setup');
 
 describe('the project page (DESIGN.md S9, F4.4)', () => {
   it('lists the project’s incidents with their decisions, next deadline and worst state', async () => {
@@ -195,3 +200,11 @@ describe('the project page (DESIGN.md S9, F4.4)', () => {
     expect(await screen.findByText(/access/i)).toBeInTheDocument();
   });
 });
+  it('links a project that is not ready to Setup', async () => {
+    const onOpenPage = vi.fn();
+    open(WALLS.projectNotReady, PROJECT, vi.fn(), onOpenPage);
+    const card = await screen.findByRole('article', { name: C.readiness.title });
+    await userEvent.click(within(card).getByRole('button', { name: C.openSetup }));
+    expect(onOpenPage).toHaveBeenCalledWith('cw-global-page', 'setup');
+  });
+

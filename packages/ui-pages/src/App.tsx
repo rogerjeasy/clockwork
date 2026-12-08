@@ -1,5 +1,6 @@
 import {
   ErrorBoundary,
+  GLOBAL_ROUTES,
   LoadingSkeleton,
   PageShell,
   usePlatformContext,
@@ -47,11 +48,13 @@ const loading = (
 
 /**
  * The global page's sidebar (F1.1 P1, F1.2 C1, F1.3 L1, F10, F11): the wall, the
- * profile, the catalogue, the regimes, the drills and the portfolio.
+ * profile, the catalogue, the regimes, the drills, the portfolio and Setup.
  */
 function GlobalPage() {
   const route = useRoute();
   if (route === null) return loading;
+  // The admin page's own Setup and Roles: Jira no longer lists app admin pages in its settings.
+  if (route === GLOBAL_ROUTES.setup) return <AdminPage />;
   if (route === 'profile') return <ProfilePage />;
   if (route === 'regimes') return <RegimesPage />;
   if (route === 'drills') return <DrillsPage />;
@@ -62,7 +65,8 @@ function GlobalPage() {
 /**
  * Clockwork's full pages. Forge loads this one resource for the project page,
  * the global page and the admin page; the module type says which (F4.4 D7).
- * It loads it into a modal too, for the Setup page's dialog (F12).
+ * It loads it into a modal too, for the Setup page's dialog (F12), whichever
+ * of the two pages that show Setup opened it.
  */
 export function App() {
   const { moduleType, modal } = usePlatformContext();

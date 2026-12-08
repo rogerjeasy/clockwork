@@ -9,7 +9,7 @@ Codegeist 2026 entry, category _Apps for Specialized Industries_. Bonus prize en
 You need a Jira site with Jira Service Management. Confluence is optional: with it, Clockwork also keeps a Regulatory Record page per incident.
 
 1. Install Clockwork from `<INSTALL_LINK>`.
-2. Open Clockwork's **Setup** page: in Jira, Settings (cog) › Apps, then Clockwork's **Get started** or **Configure**. You can also reach it from Atlassian Administration › Connected apps › Clockwork.
+2. Open Clockwork's **Setup** page: in Jira, **Apps › Clockwork › Setup** (Setup is the last item in Clockwork's sidebar).
 3. If the site has no incident project, choose **Create the project** under _Incident project_. Then, under _Northwind demo_, choose **Load the demo** and wait for "Demo loaded." The first load on a new site can take several seconds while Forge SQL provisions.
 4. Open the live incident it lists: **[Demo] Card authorisation failures, EU**.
 5. Find Clockwork on the incident, in either place:
@@ -67,8 +67,8 @@ Forge modules (`manifest.yml`):
 | `jira:issuePanel`         | **Clockwork**: Clocks, Classify, Impact, Drafts and Evidence tabs on incidents                                  |
 | `jira:issueContext`       | **Regulatory clocks**: the same board in the issue's context area                                               |
 | `jira:projectPage`        | The Clock Board for one project, with a readiness card                                                          |
-| `jira:globalPage`         | Obligations, Entity profile, Services and customers, Regime library, Drills, Portfolio                          |
-| `jira:adminPage`          | Setup (site readiness, Northwind demo, Confluence record, workflow guard, rule library) and Roles               |
+| `jira:globalPage`         | Obligations, Entity profile, Services and customers, Regime library, Drills, Portfolio, Setup                   |
+| `jira:adminPage`          | Setup (readiness, Northwind demo, Confluence record, workflow guard, rules) and Roles, as Get started           |
 | `jira:workflowValidator`  | "Clockwork – no open regulatory obligations": refuses to close an incident that still owes a decision or notice |
 | `sql`                     | Forge SQL: evidence log, entity profile, catalogue, settings, drills, demo job                                  |
 | `consumer` (3 queues)     | Confluence Regulatory Record sync, drill beats, demo load and removal                                           |

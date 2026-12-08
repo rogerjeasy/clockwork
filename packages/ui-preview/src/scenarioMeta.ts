@@ -446,6 +446,16 @@ export const SCENARIO_META = [
     readyText: SETTINGS_COPY.setup.profile.ready(3, ['DORA', 'GDPR', 'NIS2', 'SEC']),
   },
   {
+    id: 'admin-global-setup',
+    label: 'Global page · Apps › Clockwork › Setup for a Jira admin',
+    readyText: SETTINGS_COPY.setup.profile.missing,
+  },
+  {
+    id: 'admin-global-no-access',
+    label: 'Global page · Setup for someone who is not a Jira admin',
+    readyText: SETTINGS_COPY.admin.noAccess,
+  },
+  {
     id: 'admin-record-ready',
     label: 'Admin page · the Confluence record space, no group yet, project roles flagged',
     readyText: SETTINGS_COPY.setup.record.projectRoles,

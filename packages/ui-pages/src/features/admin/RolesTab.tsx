@@ -68,7 +68,7 @@ export function RolesTab() {
   const live = useLiveView('v2.roles.get', {}, 0);
   return (
     <Box xcss={styles.tab}>
-      <QueryBoundary query={live.query}>
+      <QueryBoundary query={live.query} noAccessBody={SETTINGS_COPY.admin.noAccess}>
         {() =>
           live.view && (
             <Roles

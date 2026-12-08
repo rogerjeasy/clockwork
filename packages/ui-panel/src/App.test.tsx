@@ -203,6 +203,13 @@ describe('issue panel: the Clock Board', () => {
     expect(screen.getByRole('article', { name: 'DORA · Initial notification' })).toHaveFocus();
   });
 
+  it('sends a Jira admin to Apps › Clockwork › Setup for their own setup', async () => {
+    const { pages } = show(BOARDS.missingProfile);
+    expect(await screen.findByText(PANEL_COPY.setup.descriptionAdmin)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: PANEL_COPY.setup.openSetup }));
+    expect(pages).toEqual([['cw-global-page', 'setup']]);
+  });
+
   it('tells someone who cannot load the demo who can set Clockwork up', async () => {
     const board: Board = {
       ...BOARDS.missingProfile,

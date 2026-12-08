@@ -137,7 +137,7 @@ const DRILL_NOTE =
 export function nobodyToAsk(roles: readonly Role[]): RuleError {
   const names = roles.map((role) => ROLE_LABELS[role]).join(' or ');
   return new RuleError(
-    `No one else can approve this as ${names} on this project. Until roles are mapped in Clockwork settings, a project administrator who did not write the text approves; ask a Jira admin to add one.`,
+    `No one else can approve this as ${names} on this project. Until roles are mapped on Apps › Clockwork › Setup, a project administrator who did not write the text approves; ask a Jira admin to add one.`,
   );
 }
 
