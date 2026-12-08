@@ -1,7 +1,8 @@
 import type { AgentContractKey } from '@clockwork/shared';
 
 /**
- * One Rovo action (F8), and, with `mcp`, one tool of the MCP server (F9).
+ * One Rovo action (F8), and, with `mcp`, one tool of the MCP server (F9); with
+ * `automation`, one Jira Automation action instead (ADR-46).
  * manifest.yml declares each from this list: `npm run manifest:actions`
  * writes the action modules, and agentManifest.test.ts fails when the
  * manifest drifts from it or from the contracts' input schemas.
@@ -16,16 +17,22 @@ export interface AgentAction {
   readonly fn: `agent-${string}`;
   readonly name: string;
   /**
-   * Every action but one reads: none saves, approves or files anything, so
-   * each is GET and an agent run by an automation may call it too (ADR-37).
-   * Proposing words is CREATE, so Rovo asks the person before it records the
-   * proposal (F5.3, ADR-45).
+   * The read actions save, approve and file nothing, so each is GET and an
+   * agent run by an automation may call it too (ADR-37). Proposing words and
+   * posting the brief are CREATE, so Rovo asks the person first (ADR-45,
+   * ADR-46).
    */
   readonly verb: 'GET' | 'CREATE';
   /** What the model reads to decide when to call it. */
   readonly description: string;
   /** Exposed as a tool of the MCP server; the evidence pack stays inside Jira (F9). */
   readonly mcp: boolean;
+  /**
+   * Offered to Jira Automation rules through `automation:actionProvider`
+   * instead of to the agent, with its config form (ADR-46). A rule's call
+   * gets its own action, so the evidence says truly where a brief came from.
+   */
+  readonly automation?: true;
 }
 
 export const AGENT_ACTIONS = [
@@ -127,5 +134,29 @@ export const AGENT_ACTIONS = [
     description:
       'Proposes words for one free-text notice field (proposable: true in cw-draft-notification). Records a proposal a person accepts or dismisses in the Drafts tab; changes no value, deadline or clock.',
     mcp: true,
+  },
+  {
+    key: 'cw-post-brief',
+    contract: 'v1.agent.postBrief',
+    handler: 'postBrief',
+    fn: 'agent-brief',
+    name: 'Post the regulatory brief',
+    verb: 'CREATE',
+    description:
+      "Posts Clockwork's current obligations for an incident as an internal comment: due times, states, owners, decisions needed and the next action. Changes no clock, decision or notice.",
+    // An external client never writes into a Jira incident (F9).
+    mcp: false,
+  },
+  {
+    key: 'cw-post-brief-rule',
+    contract: 'v1.agent.postBrief',
+    handler: 'postBriefFromRule',
+    fn: 'agent-brief-rule',
+    name: 'Post the regulatory brief',
+    verb: 'CREATE',
+    description:
+      "Posts Clockwork's current obligations for the incident as an internal comment: due times, states, owners, decisions needed and the next action. Changes no clock, decision or notice.",
+    mcp: false,
+    automation: true,
   },
 ] as const satisfies readonly AgentAction[];

@@ -1,5 +1,20 @@
-import { invoke, Modal, realtime, router, view } from '@forge/bridge';
+import { events, invoke, Modal, realtime, router, view } from '@forge/bridge';
 import type { Platform } from './types';
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * The inputs Automation saved, when it renders this resource as an action's
+ * config form (ADR-46). Atlassian documents `extension.data.inputs` but not the
+ * module type it reports, so either sign is taken.
+ */
+function automationOf(extension: Record<string, unknown>, moduleType: unknown) {
+  const data = extension['data'];
+  const inputs = isRecord(data) ? data['inputs'] : undefined;
+  if (isRecord(inputs)) return { inputs };
+  return typeof moduleType === 'string' && /action/i.test(moduleType) ? { inputs: {} } : undefined;
+}
 
 // Realtime may deliver the payload as the JSON text it was published as.
 function parseJson(text: string): unknown {
@@ -21,6 +36,7 @@ export const forgeBridgePlatform: Platform = {
     const issue: unknown = context.extension['issue'];
     const issueKey: unknown =
       typeof issue === 'object' && issue !== null && 'key' in issue ? issue.key : undefined;
+    const automation = automationOf(context.extension, moduleType);
     return {
       ...(context.accountId !== undefined && { accountId: context.accountId }),
       timezone: context.timezone,
@@ -30,6 +46,7 @@ export const forgeBridgePlatform: Platform = {
       ...(typeof moduleType === 'string' && { moduleType }),
       ...(typeof projectKey === 'string' && { projectKey }),
       ...(typeof issueKey === 'string' && { issueKey }),
+      ...(automation !== undefined && { automation }),
     };
   },
   invoke: (key, payload) => invoke(key, payload as Record<string, unknown>),
@@ -68,6 +85,17 @@ export const forgeBridgePlatform: Platform = {
     return history.listen((location) => {
       onRoute(routeOf(location.pathname));
     });
+  },
+  submitConfig: (inputs) => view.submit(inputs),
+  // The event Automation's rule editor sends a config form when the step is saved
+  // (developer.atlassian.com: automation action, "Custom UI configuration form").
+  async watchAutomation({ onSubmit }) {
+    const subscription = await events.on('AUTOMATION_ACTION_SUBMIT', () => {
+      onSubmit();
+    });
+    return () => {
+      subscription.unsubscribe();
+    };
   },
   now: () => Date.now(),
 };

@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
+import api from '@forge/api';
 import { contracts, parseAgentObligationId, type ObligationTargetInput } from '@clockwork/shared';
 import { z } from 'zod';
+import { createCommentAdapter } from '../adapters/jira/commentAdapter';
 import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
 import { createViewerAdapter } from '../adapters/jira/viewerAdapter';
 import { asUser, createCoreServices } from '../composition/coreServices';
 import { allows, type Capability } from '../domain/access/policy';
 import { BUILTIN_REGIMES } from '../domain/rules/builtin';
-import { createActionFactory } from '../platform/actionInvocation';
+import { createActionFactory, forAutomation } from '../platform/actionInvocation';
 import { createAuthorizer, type Policy } from '../platform/capabilities';
 import { createHandlerFactory } from '../platform/defineHandler';
 import { ValidationError } from '../platform/errors';
@@ -17,6 +19,8 @@ import {
   type NoticeTarget,
 } from '../services/agent/agentService';
 import { AGENT_COPY } from '../services/agent/copy';
+import { createBriefService } from '../services/brief/briefService';
+import type { BriefSource } from '../domain/brief/brief';
 import { createRegimeLibrary } from '../services/regimes/regimeLibrary';
 import { createWallService } from '../services/wall/wallService';
 
@@ -24,9 +28,29 @@ import { createWallService } from '../services/wall/wallService';
 // (F8, F9, ADR-37). They read through the panel's services, as the invoking
 // user, so an answer can never say what the panel would not show that user.
 // They export no files, so they pass no renderers.
-const { logger, jira, access, incidents, profiles, catalogue, ...services } = createCoreServices();
+const { logger, jira, access, incidents, profiles, catalogue, events, sha256, ...services } =
+  createCoreServices();
 const http = { logger };
 const nowIso = () => new Date().toISOString();
+
+// ADR-46: the board is read as the caller; the comment is posted as the app,
+// like escalations (ARCHITECTURE.md §15, "Post the regulatory brief").
+const briefs = createBriefService({
+  jira,
+  clocks: services.clocks,
+  awareness: services.awareness,
+  profiles,
+  incidents,
+  events,
+  comments: createCommentAdapter({
+    requestJira: (path, init) => api.asApp().requestJira(path, init),
+    http,
+  }),
+  regimes: BUILTIN_REGIMES,
+  sha256,
+  newId: randomUUID,
+  now: nowIso,
+});
 
 const agent = createAgentService({
   clocks: services.clocks,
@@ -203,6 +227,28 @@ export const proposeText = defineAction({
       basis: input.basis ?? null,
     }),
 });
+
+/**
+ * ADR-46: the brief repeats what the caller's board shows, so seeing the
+ * incident is enough; Jira refuses one they cannot browse. Each caller has
+ * its own action, so the evidence says truly whether the agent or a rule asked.
+ */
+const postBriefFrom = (source: BriefSource) =>
+  defineAction({
+    contract: contracts['v1.agent.postBrief'],
+    capability: 'incident.view',
+    scope: async (ctx, input) => ({
+      ...(await incidentScope(ctx, input)),
+      site: { cloudId: ctx.cloudId, siteUrl: ctx.siteUrl },
+    }),
+    run: ({ scope, caller }) =>
+      briefs.post({ issueKey: scope.issueKey, actor: caller.accountId, source, site: scope.site }),
+  });
+
+export const postBrief = postBriefFrom('agent');
+
+/** Jira Automation runs it as the user of the rule's connection (ADR-46). */
+export const postBriefFromRule = forAutomation(postBriefFrom('automation'));
 
 export const evidencePack = defineAction({
   contract: contracts['v1.agent.evidencePack'],

@@ -114,7 +114,7 @@ async function setup(now: string) {
     catalogue: createMemoryCatalogueStore(DEMO_CATALOGUE),
     organizations: fakeOrganizations([]),
     access: fixedAccess(COMPLIANCE, ['acc-tomasz', 'acc-priya']),
-    comments: { addInternal: () => Promise.resolve() },
+    comments: { addInternal: () => Promise.resolve(null) },
     regimes: BUILTIN_REGIMES,
     templates: BUILTIN_TEMPLATES,
     now: () => clock,

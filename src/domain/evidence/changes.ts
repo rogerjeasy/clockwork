@@ -1,4 +1,5 @@
 import type { AwarenessStatement } from '../awareness/statement';
+import type { BriefPosted } from '../brief/brief';
 import type { EnteredFact } from '../classify/facts';
 import type { ApprovalRequest, ApprovalWithdrawal, DraftApproval } from '../drafts/approvals';
 import type { DraftExport, DraftVersion } from '../drafts/draft';
@@ -143,6 +144,14 @@ export type RecordChange =
     }
   | {
       /**
+       * The regulatory brief was posted as an internal comment (ADR-46): what
+       * the team was told, by its content hash, never a change to any record.
+       */
+      readonly kind: 'brief_posted';
+      readonly brief: BriefPosted;
+    }
+  | {
+      /**
        * The first event of an incident the demo seed created (F12, ADR-38): its
        * whole record is demo data, in the chain itself, so taking a Jira label
        * off can never make a fictional incident read as a real one.
@@ -193,6 +202,7 @@ export const EVENT_TYPE = {
   drill_ended: 'drill.ended',
   demo_marked: 'demo.marked',
   awareness: 'awareness.stated',
+  brief_posted: 'brief.posted',
 } as const satisfies Record<RecordChange['kind'], string>;
 
 /** Rebuilds an incident's records from its changes, oldest first. */
@@ -244,6 +254,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'approval_request_unposted':
       case 'pack_exported':
       case 'demo_marked':
+      case 'brief_posted':
         break;
       case 'awareness':
         // The latest statement governs: a person may correct their own correction.

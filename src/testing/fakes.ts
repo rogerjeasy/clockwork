@@ -9,6 +9,7 @@ import { proposalsOf } from '../domain/drafts/proposals';
 import { draftsOf } from '../domain/drafts/stored';
 import { affectedServicesOf } from '../domain/impact/affected';
 import { foldChanges, type RecordChange } from '../domain/evidence/changes';
+import { lastBriefOf } from '../domain/brief/brief';
 import { PermissionError } from '../platform/errors';
 import type { AccessPort, ProjectAccess } from '../ports/access';
 import type { BoardEventsPort } from '../ports/boardEvents';
@@ -53,6 +54,7 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
       head:
         changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
       demo: changes.some((change) => change.kind === 'demo_marked'),
+      lastBrief: lastBriefOf(changes),
     };
   };
   return {

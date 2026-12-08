@@ -312,6 +312,22 @@ export const proposalAnswerSchema = z.object({
 });
 export type ProposalAnswer = z.infer<typeof proposalAnswerSchema>;
 
+/** What posting the regulatory brief did (ADR-46): posted, or why not, and what it said first. */
+export const briefAnswerSchema = z.object({
+  issueKey: issueKeySchema,
+  posted: z.boolean(),
+  /** The internal comment's id, when Jira gave one. */
+  commentId: z.string().min(1).max(100).optional(),
+  /** Why nothing was posted: the last brief already said the same. */
+  reason: z.enum(['unchanged']).optional(),
+  /** The brief's opening sentence, for the agent to repeat. */
+  headline: text,
+  nextAction: nextActionSchema,
+  /** Read with the answer: a person still takes every legal action. */
+  note: text,
+});
+export type BriefAnswer = z.infer<typeof briefAnswerSchema>;
+
 export const evidenceAnswerSchema = z.object({
   ...answerBase,
   incident: agentIncidentSchema,

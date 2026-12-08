@@ -1,4 +1,6 @@
 import type {
+  Board,
+  NextAction,
   ObligationState,
   ObligationsAnswer,
   WallIncident,
@@ -16,9 +18,9 @@ import {
   entityName,
   entityNaming,
   obligationsNextAction,
-  openObligations,
   type Naming,
 } from './obligations';
+import { openObligations } from '../../domain/obligations/open';
 import { namesOf, type Presenter } from './present';
 
 // One answer stays small enough for a model to read whole (ARCHITECTURE.md §16:
@@ -94,6 +96,21 @@ function capped(incidents: readonly WallIncident[]) {
     kept,
     omitted: { incidents: withOpen - kept.length, obligations: ranked.length - listed },
   };
+}
+
+/**
+ * The next step on one incident and who takes it, from its board: set up the
+ * profile first, else the most urgent obligation's step. The agent's answers
+ * and the regulatory brief (ADR-46) both end with it.
+ */
+export function incidentNextAction(
+  p: Pick<Presenter, 'time'>,
+  board: Board,
+  regimes: readonly Regime[],
+): NextAction {
+  if (board.profile.status !== 'configured') return setUpProfile;
+  const listed = board.obligations.filter((o) => o.state !== 'not_required');
+  return obligationsNextAction(p, board.issueKey, listed, regimes, boardNaming(board));
 }
 
 function wallNaming(wall: WallView): Naming {
@@ -173,9 +190,7 @@ export function listObligations(
             : [],
         ),
       ];
-      const next = ready
-        ? obligationsNextAction(p, issue.key, listed, deps.regimes, naming)
-        : setUpProfile;
+      const next = incidentNextAction(p, board, deps.regimes);
       return {
         ...p.base(next, [...new Set(notes)], incident.drill),
         scope: 'incident',

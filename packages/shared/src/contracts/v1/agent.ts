@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { issueKeySchema } from '../../schemas';
 import { defineContract } from '../define';
 import {
+  briefAnswerSchema,
   classificationAnswerSchema,
   draftAnswerSchema,
   evidenceAnswerSchema,
@@ -224,6 +225,19 @@ export const agentProposeText = defineContract({
     })
     .refine(namesANotice, { message: NAME_A_NOTICE }),
   output: proposalAnswerSchema,
+});
+
+/**
+ * Posts the regulatory brief on an incident as an internal comment (ADR-46),
+ * for the Rovo agent and for Jira Automation rules. It changes no clock,
+ * decision or notice; a brief that says nothing new is not posted again.
+ */
+export const agentPostBrief = defineContract({
+  version: 'v1',
+  area: 'agent',
+  action: 'postBrief',
+  input: incidentOnlySchema,
+  output: briefAnswerSchema,
 });
 
 export const agentEvidencePack = defineContract({

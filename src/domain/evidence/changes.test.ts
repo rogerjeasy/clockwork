@@ -275,6 +275,7 @@ describe('EVENT_TYPE', () => {
       drill_ended: 'drill.ended',
       demo_marked: 'demo.marked',
       awareness: 'awareness.stated',
+      brief_posted: 'brief.posted',
     });
   });
 });

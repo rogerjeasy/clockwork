@@ -562,6 +562,33 @@ describe('timelineEntry', () => {
     });
   });
 
+  it('describes a posted brief by where it came from, its content hash and its comment (ADR-46)', () => {
+    const brief = {
+      id: 'b1',
+      contentHash: 'c'.repeat(64),
+      commentId: '10301',
+      source: 'automation',
+      by: 'acc-t',
+      at: AT,
+    } as const;
+    expect(describe1({ kind: 'brief_posted', brief })).toMatchObject({
+      category: 'obligation',
+      title: 'Regulatory brief posted',
+      details: [
+        { kind: 'text', label: 'Posted from', text: 'Jira Automation' },
+        { kind: 'hash', label: 'Content hash', hash: 'c'.repeat(64) },
+        { kind: 'text', label: 'Jira comment', text: '10301' },
+      ],
+    });
+    expect(
+      describe1({ kind: 'brief_posted', brief: { ...brief, source: 'agent', commentId: null } })
+        .details,
+    ).toEqual([
+      { kind: 'text', label: 'Posted from', text: 'Rovo agent' },
+      { kind: 'hash', label: 'Content hash', hash: 'c'.repeat(64) },
+    ]);
+  });
+
   it('describes a drill’s start and end as clock events marked DRILL (ADR-39)', () => {
     const drill = {
       id: 'drill-1',

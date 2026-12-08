@@ -39,6 +39,9 @@ const COPY = {
   underAMinute: 'under a minute',
 } as const;
 
+/** What every comment Clockwork posts on a drill says first, and how every one ends (ADR-46 reuses both). */
+export const { drill: DRILL_NOTICE, footer: PANEL_POINTER } = COPY;
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;

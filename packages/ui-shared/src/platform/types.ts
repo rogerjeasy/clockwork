@@ -16,6 +16,17 @@ export interface PlatformContext {
   readonly projectKey?: string;
   /** The Jira site, e.g. `https://example.atlassian.net`, for links that open in a new tab. */
   readonly siteUrl?: string;
+  /**
+   * Set when Jira Automation renders this surface as an action's config form
+   * (ADR-46): the inputs the rule saved last, empty for a new rule step.
+   */
+  readonly automation?: { readonly inputs: Readonly<Record<string, unknown>> };
+}
+
+/** What Automation's rule editor tells an action's config form (ADR-46). */
+export interface AutomationListeners {
+  /** The rule's author saved the step: submit the form's inputs now. */
+  readonly onSubmit: () => void;
 }
 
 /** Forge's named modal sizes: 400, 600, 800 and 968 px wide. */
@@ -63,6 +74,13 @@ export interface Platform {
    * Resolves with a function that stops listening.
    */
   watchRoute(onRoute: (route: string) => void): Promise<() => void>;
+  /** Saves an Automation action's inputs from its config form (ADR-46). */
+  submitConfig(inputs: Readonly<Record<string, unknown>>): Promise<void>;
+  /**
+   * Listens to Automation's rule editor while the config form is open.
+   * Resolves with a function that stops listening.
+   */
+  watchAutomation(listeners: AutomationListeners): Promise<() => void>;
   /** Epoch milliseconds. Injected so screenshots and tests can freeze time. */
   now(): number;
 }

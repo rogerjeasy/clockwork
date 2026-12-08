@@ -46,7 +46,7 @@ function setup(
   const comments: CommentPort = {
     addInternal: vi.fn((issueId: string, body: CommentBody) => {
       posted.push({ issueId, body });
-      return Promise.resolve();
+      return Promise.resolve(null);
     }),
   };
   const recentIncidents = vi.fn(() => Promise.resolve(options.incidents ?? [INCIDENT]));

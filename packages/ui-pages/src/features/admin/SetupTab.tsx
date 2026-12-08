@@ -20,7 +20,7 @@ import { SETTINGS_COPY } from '../../copy';
 import { KeepDates } from '../KeepDates';
 import { DemoCard } from './DemoCard';
 import { RecordCard } from './RecordCard';
-import { IncidentProjectItem, RovoItem } from './SiteItems';
+import { AutomationItem, IncidentProjectItem, RovoItem } from './SiteItems';
 import { Item } from './SetupItem';
 import { WorkflowGuardCard } from './WorkflowGuardCard';
 
@@ -145,6 +145,7 @@ function Setup({
       />
       {view.record && <RecordCard record={view.record} onUpdated={onUpdated} />}
       {view.site && <RovoItem />}
+      {view.site && <AutomationItem />}
       <WorkflowGuardCard />
       <Card label={C.rules.title}>
         <Stack space="space.150">

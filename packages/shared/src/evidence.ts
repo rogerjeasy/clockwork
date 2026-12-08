@@ -46,6 +46,8 @@ export const EVIDENCE_COPY = {
   format: { pdf: 'PDF', json: 'JSON' },
   /** Who wrote a proposal's words (F5.3). */
   via: { agent: 'AI agent' },
+  /** Who asked for a regulatory brief (ADR-46). */
+  briefFrom: { agent: 'Rovo agent', automation: 'Jira Automation' },
   system: 'Clockwork',
   title: {
     decision: (regime: string, outcome: string) => `${regime}: ${outcome}`,
@@ -80,6 +82,8 @@ export const EVIDENCE_COPY = {
       `Proposal by ${via}: ${obligation}, field ${field}`,
     proposalDismissed: 'Proposal dismissed',
     pack: 'Evidence pack exported',
+    /** ADR-46: the brief went into the incident as an internal comment. */
+    brief: 'Regulatory brief posted',
     drillStarted: (scenario: string) => `DRILL started: ${scenario}`,
     drillEnded: 'DRILL ended',
     demo: 'Demo data: this incident was created by the Northwind demo',
@@ -136,6 +140,8 @@ export const EVIDENCE_COPY = {
     roles: 'Roles asked for',
     unposted: 'Jira refused the comment, so nobody was asked.',
     covers: 'Covers',
+    briefFrom: 'Posted from',
+    commentId: 'Jira comment',
     drillTime: 'Clocks run at',
     stopsBy: 'Stops at the latest (real time)',
     endedAt: 'Ended (real time)',

@@ -33,7 +33,7 @@ function record(
     reach?: ConfluenceReach;
     mapping?: RoleMapping | null;
     /** How Jira answers the link comment; it records it by default. */
-    addInternal?: (issueId: string, body: CommentBody) => Promise<void>;
+    addInternal?: (issueId: string, body: CommentBody) => Promise<string | null>;
   } = {},
 ) {
   const confluence = createFakeConfluence(options.reach);
@@ -47,7 +47,7 @@ function record(
     comments: {
       addInternal: (issueId, body) => {
         comments.push({ issueId, body });
-        return options.addInternal?.(issueId, body) ?? Promise.resolve();
+        return options.addInternal?.(issueId, body) ?? Promise.resolve(null);
       },
     },
     roleMapping: () => Promise.resolve(mapping),
@@ -187,7 +187,7 @@ describe('RecordService.syncIncident (F7.3)', () => {
       ...harness.deps,
       confluence: first.confluence.port,
       state: createMemoryRecordState(),
-      comments: { addInternal: vi.fn(() => Promise.resolve()) },
+      comments: { addInternal: vi.fn(() => Promise.resolve(null)) },
       roleMapping: () => Promise.resolve(MAPPING),
       noticeRenderer: harness.deps.renderer,
       recordRenderer: {
@@ -261,7 +261,7 @@ describe('RecordService.syncIncident (F7.3)', () => {
       },
       confluence: confluence.port,
       state,
-      comments: { addInternal: () => Promise.resolve() },
+      comments: { addInternal: () => Promise.resolve(null) },
       roleMapping: () => Promise.resolve(MAPPING),
       noticeRenderer: harness.deps.renderer,
       recordRenderer: {
@@ -300,7 +300,7 @@ describe('RecordService.syncIncident (F7.3)', () => {
       incidents: { ...harness.incidents, chain: () => Promise.resolve([]) },
       confluence: confluence.port,
       state: createMemoryRecordState(),
-      comments: { addInternal: vi.fn(() => Promise.resolve()) },
+      comments: { addInternal: vi.fn(() => Promise.resolve(null)) },
       roleMapping: () => Promise.resolve(null),
       noticeRenderer: harness.deps.renderer,
       recordRenderer: {

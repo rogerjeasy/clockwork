@@ -506,6 +506,12 @@ export const SCENARIO_META = [
     readyText: SETTINGS_COPY.setup.demo.profileKept,
   },
   {
+    // The "admin-" prefix runs it at 280 px too: the rule editor's step panel is narrow.
+    id: 'admin-automation-config',
+    label: 'Jira Automation · the brief action’s config form (ADR-46)',
+    readyText: SETTINGS_COPY.setup.automationConfig.intro,
+  },
+  {
     id: 'admin-roles',
     label: 'Admin page · roles held by project administrators',
     clickTab: SETTINGS_COPY.admin.tabs.roles,

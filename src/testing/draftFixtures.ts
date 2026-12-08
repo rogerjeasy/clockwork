@@ -118,7 +118,7 @@ export async function setup(
       addInternal: (issueId: string, body: CommentBody) => {
         if (options.commentsRefused) return Promise.reject(new Error('Jira refused the comment'));
         comments.push({ issueId, body });
-        return Promise.resolve();
+        return Promise.resolve(null);
       },
     },
     regimes: BUILTIN_REGIMES,

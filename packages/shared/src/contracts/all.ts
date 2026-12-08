@@ -6,6 +6,7 @@ import {
   agentDraftNotification,
   agentEvidencePack,
   agentImpactSummary,
+  agentPostBrief,
   agentWhatChanged,
   explainAgentRegime,
   listAgentObligations,
@@ -25,6 +26,7 @@ const agentContracts = {
   [agentEvidencePack.key]: agentEvidencePack,
   [agentAwarenessCheck.key]: agentAwarenessCheck,
   [agentProposeText.key]: agentProposeText,
+  [agentPostBrief.key]: agentPostBrief,
 } as const;
 
 /** Every callable, keyed by its versioned name. The backend and the contract tests import this map. */

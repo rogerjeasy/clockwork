@@ -136,6 +136,7 @@ modules:
         - Draft the NIS2 early warning
         - What changed since the initial notification?
         - Show everything overdue across all incidents
+        - Post the regulatory brief on this incident
       followUpPrompt: Suggest one short question about the next obligation to act on, or the missing fact that would settle a pending decision.
       actions:
         - cw-list-obligations
@@ -147,6 +148,7 @@ modules:
         - cw-evidence-pack
         - cw-awareness-check
         - cw-propose-text
+        - cw-post-brief
       skills:
         - cw-skill-clocks
   # Rovo skill (Preview): the procedure for regulatory incident questions,
@@ -165,6 +167,14 @@ modules:
           - cw-draft-notification
           - cw-awareness-check
           - cw-propose-text
+          - cw-post-brief
+  # Jira Automation (ADR-46): a rule's "Post the regulatory brief" step, so a
+  # customer can brief every new incident. Its own action, with the config form
+  # Automation fills the incident key from; Forge apps may offer at most 20.
+  automation:actionProvider:
+    - key: cw-automation
+      actions:
+        - cw-post-brief-rule
   # The MCP server (F9): the read and draft actions, and proposing a notice's
   # words (F5.3), as tools for MCP clients such as Claude or an IDE, as the
   # signed-in user. The evidence pack stays in Jira.
@@ -224,6 +234,10 @@ modules:
       handler: handlers/agent.awarenessCheck
     - key: agent-propose
       handler: handlers/agent.proposeText
+    - key: agent-brief
+      handler: handlers/agent.postBrief
+    - key: agent-brief-rule
+      handler: handlers/agent.postBriefFromRule
   action:
     - key: cw-list-obligations
       name: List obligations
@@ -389,6 +403,30 @@ modules:
           type: string
           required: false
           description: What the text is based on, such as the incident description, comments and the impact on record.
+    - key: cw-post-brief
+      name: Post the regulatory brief
+      function: agent-brief
+      actionVerb: CREATE
+      description: "Posts Clockwork's current obligations for an incident as an internal comment: due times, states, owners, decisions needed and the next action. Changes no clock, decision or notice."
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
+    - key: cw-post-brief-rule
+      name: Post the regulatory brief
+      function: agent-brief-rule
+      actionVerb: CREATE
+      description: "Posts Clockwork's current obligations for the incident as an internal comment: due times, states, owners, decisions needed and the next action. Changes no clock, decision or notice."
+      config:
+        resource: ui-pages
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
 resources:
   - key: ui-panel
     path: packages/ui-panel/dist

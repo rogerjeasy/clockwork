@@ -1,3 +1,4 @@
+import type { BriefPosted } from '../domain/brief/brief';
 import type { FiredEscalations } from '../domain/escalation/escalations';
 import type { EnteredFact } from '../domain/classify/facts';
 import type {
@@ -44,6 +45,8 @@ export interface LoadedIncident {
   readonly head: ChainHead | null;
   /** True for an incident the demo seed made (F12): every file from it says it is demo data. */
   readonly demo?: boolean;
+  /** The latest regulatory brief posted (ADR-46); absent or null before the first. */
+  readonly lastBrief?: BriefPosted | null;
 }
 
 /**

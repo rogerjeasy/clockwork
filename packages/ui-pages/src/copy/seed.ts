@@ -30,6 +30,23 @@ export const SEED_COPY = {
     // The agent ships with the app; Forge offers no way to tell whether Rovo is on, so this informs.
     body: 'Ask the “Clockwork” Rovo agent what an incident owes, by when, and what is missing. It works wherever Rovo is on; everything else works without it.',
   },
+  // ADR-46: a rule is the customer's to create, and Forge cannot read rules, so this informs.
+  automation: {
+    title: 'Automation: brief every new incident',
+    body: 'Optional. Posts Clockwork’s regulatory brief as an internal comment on each new incident: what it owes, by when, and who acts next. Jira › Project settings › Automation › Create rule › When: Work item created (Incident type) › Then: “Clockwork: Post the regulatory brief”. The brief changes no clock, decision or notice.',
+  },
+  /** The Automation action's config form (ADR-46), shown in Jira's rule editor. */
+  automationConfig: {
+    title: 'Post the regulatory brief',
+    intro:
+      'Posts Clockwork’s current obligations for the incident as an internal comment: due times, states, owners, decisions needed and the next action. It changes no clock, decision or notice, and posts nothing when the last brief already says the same.',
+    incident: 'Incident',
+    incidentHelp:
+      'The incident to brief. Keep {{issue.key}} for the work item that started the rule.',
+    incidentDefault: '{{issue.key}}',
+    incidentMissing: 'Enter an incident key, or {{issue.key}}.',
+    actor: 'Clockwork reads the incident as the rule’s actor, who must be able to view it.',
+  },
   demo: {
     title: 'Northwind demo',
     intro: `Loads Northwind, a fictional payments group: three legal entities, services, customers, a live DORA incident and two past ones. Everything it creates is labelled ${CLOCKWORK_LABELS.demo}.`,

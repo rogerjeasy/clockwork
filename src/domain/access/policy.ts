@@ -1,4 +1,4 @@
-import type { Role } from '@clockwork/shared';
+import { roleSchema, type Role } from '@clockwork/shared';
 import type { DecisionKind } from '@clockwork/shared/rules';
 
 /** Every action a caller can be allowed to take. Each callable names exactly one. */
@@ -193,4 +193,14 @@ export function allowsDraft(
 ): boolean {
   if (kind !== null) return holdsAny(facts, DRAFTERS[kind]);
   return holdsAny(facts, tracksContract ? CONTRACT_DRAFTERS : MANUAL_DRAFTERS);
+}
+
+/**
+ * The roles a check admits, each held on its own: who may act, asked of this
+ * one policy, so the agent and the brief name exactly whom the server lets act.
+ */
+export function rolesAdmitted(check: (facts: AccessFacts) => boolean): Role[] {
+  return roleSchema.options.filter((role) =>
+    check({ roles: [role], jiraAdmin: false, canEditIssues: false }),
+  );
 }

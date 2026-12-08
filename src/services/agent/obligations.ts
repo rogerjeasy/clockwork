@@ -7,18 +7,16 @@ import {
   type NextAction,
   type WallObligation,
 } from '@clockwork/shared';
-import { approvalNeeds, boardOrder } from '@clockwork/shared/clock';
+import { approvalNeeds } from '@clockwork/shared/clock';
 import type { Regime } from '@clockwork/shared/rules';
 import { allows } from '../../domain/access/policy';
+import { openObligations } from '../../domain/obligations/open';
 import { counterpartName, obligationTitle } from '../../domain/obligations/view';
 import { AGENT_COPY } from './copy';
 import { namesOf, rolesAdmittedBy, roleLabels, type Presenter } from './present';
 
 /** An obligation as the board or the wall carries it; only the board knows a filing. */
 export type ListedObligation = WallObligation & Pick<Partial<BoardObligation>, 'submission'>;
-
-// Filed and finished obligations stay listed for one incident, but nothing is left to do.
-const CLOSED: ReadonlySet<string> = new Set(['submitted', 'amended', 'not_required']);
 
 export interface Naming {
   readonly person: (accountId: string | null) => string | null;
@@ -80,17 +78,13 @@ export function agentObligation(
   };
 }
 
-/** The obligations still to act on, most urgent first, as the board orders them. */
-export function openObligations<T extends ListedObligation>(obligations: readonly T[]): T[] {
-  return obligations.filter((o) => !CLOSED.has(o.state)).toSorted(boardOrder);
-}
-
 /**
  * The next step on an incident's most urgent open obligation, and who takes
  * it: confirm the decision, draft, have it approved, or file it (DESIGN.md S13).
  */
 export function obligationsNextAction(
-  p: Presenter,
+  // Only times are written: the brief passes its own zone's (F8 brief).
+  p: Pick<Presenter, 'time'>,
   issueKey: string,
   obligations: readonly ListedObligation[],
   regimes: readonly Regime[],
