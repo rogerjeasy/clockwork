@@ -187,8 +187,8 @@ const handlers = {
     scope: (ctx) => ({ projectKey: ctx.pageProject() }),
     run: ({ scope }) => wall.get(scope.projectKey),
   }),
-  'v1.profile.get': defineHandler({
-    contract: contracts['v1.profile.get'],
+  'v2.profile.get': defineHandler({
+    contract: contracts['v2.profile.get'],
     capability: 'settings.view',
     scope: site,
     run: ({ caller }) => profile.get(caller.accountId),
@@ -199,8 +199,8 @@ const handlers = {
     scope: site,
     run: ({ input }) => profile.review(input),
   }),
-  'v1.profile.save': defineHandler({
-    contract: contracts['v1.profile.save'],
+  'v2.profile.save': defineHandler({
+    contract: contracts['v2.profile.save'],
     capability: 'profile.edit',
     scope: site,
     run: ({ input, caller }) => profile.save(caller.accountId, input),

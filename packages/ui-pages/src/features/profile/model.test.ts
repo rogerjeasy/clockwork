@@ -8,6 +8,7 @@ import {
   problemsOf,
   regimeNames,
   slotsFor,
+  withCountry,
   withEntity,
   withoutEntity,
 } from './model';
@@ -29,6 +30,17 @@ describe('profile page model (F1.1 P6)', () => {
       zone: 'Europe/Paris',
       calendar: '',
     });
+  });
+
+  it("follows the country's calendar until someone picks another (ADR-46)", () => {
+    const blank = draftOf(null, 'Europe/Berlin');
+    const german = withCountry(blank, 'DE');
+    expect(german).toMatchObject({ country: 'DE', calendar: 'de-national' });
+    expect(withCountry(german, 'AT').calendar).toBe('at-public');
+    expect(withCountry(german, 'SG').calendar).toBe('weekends');
+    // A calendar chosen by hand stays when the country changes.
+    expect(withCountry({ ...german, calendar: 'weekends' }, 'FR').calendar).toBe('weekends');
+    expect(withCountry(draftOf(payments, 'UTC'), 'GB').calendar).toBe('uk-ew');
   });
 
   it('says what a draft lacks before it can be reviewed', () => {

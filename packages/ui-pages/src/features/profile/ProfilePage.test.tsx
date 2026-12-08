@@ -14,10 +14,10 @@ import { SETTINGS_COPY } from '../../copy';
 const C = SETTINGS_COPY.profile;
 const ok = <T,>(data: T) => ({ ok: true as const, data });
 
-function open(view: OutputOf<'v1.profile.get'>, handlers: FakeHandlers = {}) {
+function open(view: OutputOf<'v2.profile.get'>, handlers: FakeHandlers = {}) {
   const platform = createFakePlatform({
     route: 'profile',
-    handlers: { 'v1.profile.get': () => ok(view), ...handlers },
+    handlers: { 'v2.profile.get': () => ok(view), ...handlers },
   });
   renderWithPlatform(<App />, platform, { moduleType: 'jira:globalPage', timezone: 'UTC' });
 }
@@ -67,7 +67,7 @@ describe('the Entity profile page (F1.1)', () => {
   it('sets up a first profile: the entity, then a review, then the save', async () => {
     const review = vi.fn(() => ok(SETTINGS.review.first));
     const save = vi.fn(() => ok(SETTINGS.profile.saved));
-    open(SETTINGS.profile.none, { 'v2.profile.review': review, 'v1.profile.save': save });
+    open(SETTINGS.profile.none, { 'v2.profile.review': review, 'v2.profile.save': save });
     await userEvent.click(await screen.findByRole('button', { name: C.add }));
     await userEvent.click(await screen.findByRole('button', { name: C.form.review }));
     // Nothing is reviewed until the required fields are filled.
@@ -130,7 +130,7 @@ describe('the Entity profile page (F1.1)', () => {
     const save = vi.fn(() => ((calls += 1) === 1 ? refused : ok(SETTINGS.profile.saved)));
     open(SETTINGS.profile.demo, {
       'v2.profile.review': () => ok(SETTINGS.review.first),
-      'v1.profile.save': save,
+      'v2.profile.save': save,
     });
     await userEvent.click(await screen.findByRole('button', { name: C.rename }));
     const name = await screen.findByLabelText(C.groupName);
@@ -148,7 +148,7 @@ describe('the Entity profile page (F1.1)', () => {
     const save = vi.fn(() => ok(SETTINGS.profile.saved));
     open(SETTINGS.profile.demo, {
       'v2.profile.review': () => ok(SETTINGS.review.removesRecorded),
-      'v1.profile.save': save,
+      'v2.profile.save': save,
     });
     await userEvent.click(
       await screen.findByRole('button', { name: C.editLabel('Northwind Payments Ltd') }),

@@ -187,7 +187,8 @@ export const SETTINGS_COPY = {
       country: 'Country of incorporation',
       zone: 'Time zone of record',
       calendar: 'Business-day calendar',
-      calendarHelp: 'Used for deadlines that count business days.',
+      calendarHelp:
+        'Weekends and nationwide public holidays, for business-day deadlines and closed-day relief. It follows the country unless you pick another.',
       sector: 'Sector',
       sectorHelp: 'What the entity is under each law. This decides which regimes apply.',
       jurisdictions: 'Jurisdictions it operates in',

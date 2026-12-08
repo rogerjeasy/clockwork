@@ -7,7 +7,7 @@ import type { EntityReadiness } from '../../domain/profile/readiness';
 /** An entity's readiness (F1.1 P10). */
 export function readinessView(
   readiness: EntityReadiness,
-): OutputOf<'v1.profile.get'>['readiness'][number] {
+): OutputOf<'v2.profile.get'>['readiness'][number] {
   return {
     entityId: readiness.entityId,
     applies: [...readiness.applies],

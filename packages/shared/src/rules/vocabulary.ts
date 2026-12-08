@@ -140,7 +140,52 @@ export const CALENDAR_LABELS = {
   weekends: 'Weekends only',
   'us-federal': 'US federal holidays',
   'ie-public': 'Irish public holidays',
+  'uk-ew': 'England and Wales bank holidays',
+  'at-public': 'Austrian public holidays',
+  'be-public': 'Belgian public holidays',
+  'de-national': 'German nationwide holidays',
+  'dk-public': 'Danish public holidays',
+  'es-national': 'Spanish national holidays',
+  'fi-public': 'Finnish public holidays',
+  'fr-public': 'French public holidays',
+  'it-public': 'Italian public holidays',
+  'lu-public': 'Luxembourg public holidays',
+  'nl-public': 'Dutch public holidays',
+  'pl-public': 'Polish public holidays',
+  'pt-public': 'Portuguese public holidays',
+  'se-public': 'Swedish public holidays',
 } as const satisfies Record<CalendarId, string>;
+
+/**
+ * The calendar an entity in each country starts with (ADR-46), keyed by ISO
+ * 3166 code. Great Britain takes England and Wales: Scotland and Northern
+ * Ireland differ, and an entity there picks its calendar in the profile.
+ */
+export const COUNTRY_CALENDARS = {
+  AT: 'at-public',
+  BE: 'be-public',
+  DE: 'de-national',
+  DK: 'dk-public',
+  ES: 'es-national',
+  FI: 'fi-public',
+  FR: 'fr-public',
+  GB: 'uk-ew',
+  IE: 'ie-public',
+  IT: 'it-public',
+  LU: 'lu-public',
+  NL: 'nl-public',
+  PL: 'pl-public',
+  PT: 'pt-public',
+  SE: 'se-public',
+  US: 'us-federal',
+} as const satisfies Readonly<Record<string, CalendarId>>;
+
+/** The calendar an entity in `country` starts with: its country's, else weekends only. */
+export function calendarForCountry(country: string): CalendarId {
+  return Object.hasOwn(COUNTRY_CALENDARS, country)
+    ? COUNTRY_CALENDARS[country as keyof typeof COUNTRY_CALENDARS]
+    : 'weekends';
+}
 
 /** ISO 3166-1 alpha-2 codes; the editor names them in the viewer's language. */
 export const COUNTRY_CODES: readonly string[] = (

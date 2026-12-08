@@ -20,8 +20,8 @@ import {
   changeCatalogue,
   getCatalogue,
 } from './v1/catalogue';
-import { getProfile, saveProfile, searchPrincipals } from './v1/settings';
-import { profileHistory, reviewProfile } from './v2/profile';
+import { searchPrincipals } from './v1/settings';
+import { getProfile, profileHistory, reviewProfile, saveProfile } from './v2/profile';
 import { getRoles, getSetup, saveRoles } from './v2/settings';
 import { grantRecordAccess } from './v1/record';
 import { listRegimes } from './v1/regimes';
@@ -105,9 +105,9 @@ export type ContractKey = keyof Contracts;
 /** The callables the full-page surfaces' resolver serves: the wall, the Entity Profile, the catalogue, the regimes and the portfolio. */
 export type PageContractKey =
   | 'v1.wall.get'
-  | 'v1.profile.get'
+  | 'v2.profile.get'
   | 'v2.profile.review'
-  | 'v1.profile.save'
+  | 'v2.profile.save'
   | 'v2.profile.history'
   | 'v1.catalogue.get'
   | 'v1.catalogue.change'

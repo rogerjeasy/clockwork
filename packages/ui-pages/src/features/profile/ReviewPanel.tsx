@@ -111,7 +111,7 @@ function Reviewed(props: {
 }) {
   const { review, view } = props;
   const { timezone } = usePlatformContext();
-  const save = useMutation('v1.profile.save');
+  const save = useMutation('v2.profile.save');
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
   // The save reviews again; if an incident changed since, it can ask for a reason this review did not.

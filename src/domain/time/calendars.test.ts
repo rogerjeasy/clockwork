@@ -65,6 +65,110 @@ describe('ie-public holidays', () => {
   });
 });
 
+// The official list: https://www.gov.uk/bank-holidays (also as JSON at
+// https://www.gov.uk/bank-holidays.json), England and Wales.
+describe('uk-ew bank holidays', () => {
+  it.each([
+    [
+      2026,
+      [
+        '2026-01-01',
+        '2026-04-03',
+        '2026-04-06',
+        '2026-05-04',
+        '2026-05-25',
+        '2026-08-31',
+        '2026-12-25',
+        '2026-12-28',
+      ],
+    ],
+    [
+      2027,
+      [
+        '2027-01-01',
+        '2027-03-26',
+        '2027-03-29',
+        '2027-05-03',
+        '2027-05-31',
+        '2027-08-30',
+        '2027-12-27',
+        '2027-12-28',
+      ],
+    ],
+    [
+      2028,
+      [
+        '2028-01-03',
+        '2028-04-14',
+        '2028-04-17',
+        '2028-05-01',
+        '2028-05-29',
+        '2028-08-28',
+        '2028-12-25',
+        '2028-12-26',
+      ],
+    ],
+  ])('lists the official dates of %i, substitute days included', (year, expected) => {
+    expect(dates('uk-ew', year)).toEqual(expected);
+  });
+
+  it('moves a weekend Christmas and Boxing Day to the next weekdays no other holiday takes', () => {
+    // 2027: Christmas on a Saturday, Boxing Day on a Sunday.
+    expect(holidaysOf('uk-ew', 2027).slice(-2)).toEqual([
+      { name: 'Christmas Day (substitute day)', date: '2027-12-27' },
+      { name: 'Boxing Day (substitute day)', date: '2027-12-28' },
+    ]);
+    // 2022: Christmas on a Sunday, so its substitute follows Boxing Day on the Monday.
+    expect(holidaysOf('uk-ew', 2022).slice(-2)).toEqual([
+      { name: 'Boxing Day', date: '2022-12-26' },
+      { name: 'Christmas Day (substitute day)', date: '2022-12-27' },
+    ]);
+  });
+});
+
+describe('national calendars', () => {
+  it('names the holiday a closed day falls on', () => {
+    expect(closedDayReason('de-national', '2027-05-17', [])).toEqual({
+      kind: 'holiday',
+      name: 'Whit Monday',
+    });
+    expect(closedDayReason('se-public', '2027-06-25', [])).toEqual({
+      kind: 'holiday',
+      name: 'Midsummer Eve',
+    });
+  });
+
+  it("keeps King's Day on Saturday 26 April when 27 April is a Sunday", () => {
+    expect(dates('nl-public', 2025)).toContain('2025-04-26');
+  });
+
+  it('keeps a holiday only in the years its law does', () => {
+    // Store Bededag, abolished from 2024 (Bekendtgørelse nr. 270 af 7. marts 2023).
+    expect(closedDayReason('dk-public', '2023-05-05', [])).toEqual({
+      kind: 'holiday',
+      name: 'Great Prayer Day',
+    });
+    expect(closedDayReason('dk-public', '2027-04-23', [])).toBeNull();
+    // Christmas Eve in Poland from 2025 (Dz.U. 2024 poz. 1965).
+    expect(closedDayReason('pl-public', '2024-12-24', [])).toBeNull();
+    // St Francis of Assisi in Italy from 2026 (Legge 8 ottobre 2025, n. 151).
+    expect(closedDayReason('it-public', '2025-10-03', [])).toBeNull();
+    expect(dates('it-public', 2025)).not.toContain('2025-10-04');
+    // Europe Day in Luxembourg from 2019.
+    expect(dates('lu-public', 2018)).not.toContain('2018-05-09');
+  });
+
+  it('leaves out days that are not nationwide days off', () => {
+    // Good Friday and Liberation Day in the Netherlands, Epiphany in Spain
+    // (a region may replace it), Good Friday in Portugal (a town may keep it
+    // on another day).
+    expect(closedDayReason('nl-public', '2027-03-26', [])).toBeNull();
+    expect(closedDayReason('nl-public', '2027-05-05', [])).toBeNull();
+    expect(closedDayReason('es-national', '2027-01-06', [])).toBeNull();
+    expect(closedDayReason('pt-public', '2027-03-26', [])).toBeNull();
+  });
+});
+
 describe('closedDayReason', () => {
   it('reports weekends on every calendar', () => {
     expect(closedDayReason('weekends', '2026-11-21', [])).toEqual({ kind: 'weekend' });
