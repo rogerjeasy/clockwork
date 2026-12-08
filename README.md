@@ -2,7 +2,16 @@
 
 Clockwork is a Forge app for Jira Service Management that works out which regulatory notifications an incident owes (DORA, NIS2, GDPR, SEC Form 8-K and ten more regimes), for each of your legal entities, and counts each deadline down from its legally correct start. It fills each notice in the regulator's own form, requires a second person to approve it, and keeps a hash-chained evidence trail that a supervisor can verify offline. Deadlines are law, so they are code. The model never sets a clock, never classifies, never files. Rovo explains, finds and proposes words; a person confirms. Clockwork runs entirely on Atlassian: no egress, no web trigger.
 
-Codegeist 2026 entry, category _Apps for Specialized Industries_. Bonus prize entered: Best Agents.
+Codegeist 2026 entry, category _Apps for Specialized Industries_. Bonus prizes entered: Best Agents; Best app with Atlassian MCP.
+
+What only Clockwork does, all in the demo:
+
+- **One incident, every legal entity.** The same outage is evaluated for each entity in the group against 14 regimes, so DORA, NIS2, GDPR and the SEC question sit side by side, each with its own regulator and clock.
+- **Awareness forensics.** Clockwork reads the earlier signs of an incident as the user and shows which deadlines would move if awareness were earlier. A person records it.
+- **Legal actions bound to hashes.** A decision is bound to the facts the person saw; an approval to the notice's exact text, and never by its author.
+- **Evidence checked without trusting us.** `verify.html` recomputes every hash offline and names the first event that was changed.
+
+It also works where the team already works: a Jira Automation action posts the regulatory brief on every new incident, and Clockwork's state is in JQL (`clockworkState = overdue`, `clockworkNextDue < 4h`).
 
 ## Try it in 90 seconds
 
@@ -17,7 +26,7 @@ You need a Jira site with Jira Service Management. Confluence is optional: with 
    - the **Clockwork** button under the issue title, which opens the same board as a panel.
 6. The board asks "Is this notifiable? 4 decisions start the clocks". Choose **Classify now**, choose the regime DORA and the outcome "Major ICT-related incident" for Northwind Payments Ltd, write a one-line rationale and choose **Record decision**. Clockwork answers "Decision recorded. … clocks started. First: …, due …" and the 4-hour DORA initial notification clock is running.
 
-The full walkthrough, with the result to expect at each step, is in [docs/TESTING.md](docs/TESTING.md).
+The 5-minute judge path and the full walkthrough, with the result to expect at each step, are in [docs/TESTING.md](docs/TESTING.md).
 
 ## What is real and what is simulated
 

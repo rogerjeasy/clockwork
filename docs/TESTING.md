@@ -6,6 +6,17 @@ Everything in the demo is fictional: Northwind, its legal entities, LEIs, regula
 
 Allow about 30 minutes for the whole walkthrough, or 5 minutes for sections A to C.
 
+## The 5-minute path
+
+If you have five minutes, do these. Each links to its full step below.
+
+1. **Install and load the demo** (A, B): open the install link, then in Jira choose **Apps › Clockwork › Setup** and **Load the demo**. Wait for "Demo loaded."
+2. **See every entity's clocks** (C, steps 7–8): open **[Demo] Card authorisation failures, EU**. **Regulatory clocks** in the details area groups the obligations under three legal entities and asks "Is this notifiable?".
+3. **Awareness forensics** (steps 9–11): the board says "Earlier sign 14 min before awareness". **Review awareness** shows which deadlines would move; record it, and the backstops move 14 minutes earlier.
+4. **Decide, and the clock starts** (steps 15–16): **Classify now** › DORA › "Major ICT-related incident" › **Record decision**. The 4-hour DORA initial notification is running.
+5. **Four-eyes** (steps 18–21): **Drafts** › the DORA notice in the regulator's field numbering. You wrote part of it, so you cannot approve it.
+6. **Tamper check** (steps 32–35): **Evidence** › **Export evidence pack**, open `verify.html`, change one letter in `evidence-log.json`, and see "Chain broken at event K".
+
 ## What you need
 
 - A Jira Cloud site with **Jira Service Management** (Free is enough) and an account that is a Jira admin.
@@ -183,17 +194,17 @@ Allow about 30 minutes for the whole walkthrough, or 5 minutes for sections A to
 58. Ask the client "What does INC-n owe next, and who approves it?"
     **Expect:** the same answer the panel and Rovo give, from `cw-list-obligations`, as you: it sees only incidents you can browse. Eight tools are listed; the evidence pack and posting the brief are not among them. If a tool answers `CONSENT_REQUIRED`, disconnect and reconnect the server and approve the consent screen. [mcp/skill.md](../mcp/skill.md) has the details.
 
-## O. Optional: Clockwork in JQL
+## P. Optional: Clockwork in JQL
 
 Clockwork writes each incident's state onto the incident as the issue property `clockwork.state`, which Jira indexes, so filters, boards and dashboards can use it. Jira indexes a property only when it is written: an incident becomes searchable at its next Clockwork change (a decision, a fact, a submission) or within five minutes, when the tick reaches it. Drill incidents are never written, so no query finds them. The property is a convenience index derived from the evidence log, never the record: anyone who may edit an issue can overwrite its properties, and Clockwork rewrites a value that no longer matches the board at the next tick, within five minutes.
 
-56. After recording the DORA decision in section C, open **Filters › Advanced search** (switch to JQL) and run `clockworkState in (needs_decision, overdue) ORDER BY clockworkNextDue ASC`.
+59. After recording the DORA decision in section C, open **Filters › Advanced search** (switch to JQL) and run `clockworkState in (needs_decision, overdue) ORDER BY clockworkNextDue ASC`.
     **Expect:** the live demo incident: its other regimes still wait for decisions, and its state is the most urgent of its open obligations (overdue, then needs decision, then due soon, then running). The states are `overdue`, `needs_decision`, `due_soon`, `running`, `target_passed`, `target`, `paused` and `not_started`; `all_filed` once every obligation is filed or found not required, and `none` when the incident starts none.
-57. Run `clockworkNextDue < 4h`.
+60. Run `clockworkNextDue < 4h`.
     **Expect:** the incidents with a clock due within four hours, overdue ones included. The live incident is among them while its DORA initial notification is due (4 hours from the decision). Paused and not-started obligations have no due time here.
-58. Run `clockworkRegime = DORA`, then `clockworkRegime = "SEC 8-K"` (quote a name with a space).
+61. Run `clockworkRegime = DORA`, then `clockworkRegime = "SEC 8-K"` (quote a name with a space).
     **Expect:** the incidents with obligations under that regime, filed ones included.
-59. Run `clockworkOpen > 0`.
+62. Run `clockworkOpen > 0`.
     **Expect:** every incident that still owes a decision or a notice. Save it as a filter and add a _Filter results_ gadget to a dashboard to watch it. Without the aliases, `issue.property["clockwork.state"].state = overdue` is the same search.
 
 ## Troubleshooting
