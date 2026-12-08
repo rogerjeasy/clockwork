@@ -54,6 +54,62 @@
         "initial_report": { "state": "not_required" },
         "rca_report": { "state": "not_required" }
       }
+    },
+    {
+      "name": "Discovered at 23:30 on New Year's Eve in Singapore: the 1 h notice ends after midnight, the 14 days on 14 January (FSM-N05 paras. 7 and 8)",
+      "awarenessAt": "2026-12-31T15:30:00.000Z",
+      "decisions": [{ "outcome": "relevant", "decidedAt": "2026-12-31T15:45:00.000Z" }],
+      "now": "2026-12-31T15:50:00.000Z",
+      "expect": {
+        "notification": { "state": "due_soon", "dueAt": "2026-12-31T16:30:00.000Z" },
+        "initial_report": { "state": "running", "dueAt": "2027-01-01T15:30:00.000Z" },
+        "rca_report": { "state": "running", "dueAt": "2027-01-14T15:30:00.000Z" }
+      }
+    },
+    {
+      "name": "Discovered on 20 February 2028: the 14 days count 29 February and end on 5 March (FSM-N05 para. 8)",
+      "awarenessAt": "2028-02-20T02:00:00.000Z",
+      "decisions": [{ "outcome": "relevant", "decidedAt": "2028-02-20T02:30:00.000Z" }],
+      "submissions": [{ "kind": "notification", "submittedAt": "2028-02-20T02:45:00.000Z" }],
+      "now": "2028-02-20T03:00:00.000Z",
+      "expect": {
+        "notification": { "state": "submitted" },
+        "rca_report": { "state": "running", "dueAt": "2028-03-05T02:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Discovery corrected to two hours before the decision: the 1 h notice is already overdue, the reports still run from discovery (FSM-N05 paras. 7 and 8; Circular para. 8)",
+      "awarenessAt": "2026-11-16T01:00:00.000Z",
+      "decisions": [{ "outcome": "relevant", "decidedAt": "2026-11-16T03:00:00.000Z" }],
+      "now": "2026-11-16T03:00:00.000Z",
+      "expect": {
+        "notification": { "state": "overdue", "dueAt": "2026-11-16T02:00:00.000Z" },
+        "initial_report": { "state": "running", "dueAt": "2026-11-17T01:00:00.000Z" },
+        "rca_report": { "state": "running", "dueAt": "2026-11-30T01:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Discovered on 9 May 2024, before FSM-N05 took effect on 10 May 2024: not in force (FSM-N05 para. 10)",
+      "awarenessAt": "2024-05-09T04:00:00.000Z",
+      "decisions": [{ "outcome": "relevant", "decidedAt": "2024-05-09T05:00:00.000Z" }],
+      "now": "2024-05-09T06:00:00.000Z",
+      "expect": {
+        "notification": { "state": "absent" },
+        "initial_report": { "state": "absent" },
+        "rca_report": { "state": "absent" }
+      }
+    },
+    {
+      "name": "An institution outside the Technology Risk Management Notices owes MAS nothing (FSM-N05 para. 2)",
+      "sectorTags": [],
+      "awarenessAt": "2026-11-16T01:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T01:10:00.000Z",
+      "expect": {
+        "notification": { "state": "absent" },
+        "initial_report": { "state": "absent" },
+        "rca_report": { "state": "absent" }
+      }
     }
   ]
 }

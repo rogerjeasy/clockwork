@@ -133,7 +133,7 @@
     {
       "id": "incident_notification",
       "label": "Incident notification",
-      "obligation_kinds": ["notification"],
+      "obligation_kinds": ["notification", "notification_trust_service"],
       "fields": [
         {
           "field": "suspected_unlawful_or_malicious",
@@ -159,7 +159,7 @@
     {
       "id": "final",
       "label": "Final",
-      "obligation_kinds": ["final"],
+      "obligation_kinds": ["final", "final_trust_service"],
       "fields": [
         {
           "field": "detailed_description",

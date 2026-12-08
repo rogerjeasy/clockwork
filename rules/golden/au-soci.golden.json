@@ -51,6 +51,51 @@
         "critical_report": { "state": "not_required" },
         "other_report": { "state": "not_required" }
       }
+    },
+    {
+      "name": "Critical, aware at 07:00 AEDT on 29 February 2028: the 12 h report is due at 19:00 the same day (s.30BC(1)(d))",
+      "awarenessAt": "2028-02-28T20:00:00.000Z",
+      "decisions": [{ "outcome": "critical", "decidedAt": "2028-02-28T21:00:00.000Z" }],
+      "now": "2028-02-28T22:00:00.000Z",
+      "expect": {
+        "critical_report": { "state": "running", "dueAt": "2028-02-29T08:00:00.000Z" },
+        "other_report": { "state": "not_required" }
+      }
+    },
+    {
+      "name": "Awareness corrected to 13 hours before the critical decision: the 12 h report is already overdue (s.30BC(1)(d))",
+      "awarenessAt": "2026-11-16T00:00:00.000Z",
+      "decisions": [{ "outcome": "critical", "decidedAt": "2026-11-16T13:00:00.000Z" }],
+      "now": "2026-11-16T13:00:00.000Z",
+      "expect": {
+        "critical_report": { "state": "overdue", "dueAt": "2026-11-16T12:00:00.000Z" },
+        "other_report": { "state": "not_required" }
+      }
+    },
+    {
+      "name": "Other relevant impact, aware at 09:00 on 31 December: the 72 h end at 09:00 on Sunday 3 January (s.30BD(1)(d))",
+      "awarenessAt": "2026-12-30T22:00:00.000Z",
+      "decisions": [{ "outcome": "other", "decidedAt": "2026-12-30T23:00:00.000Z" }],
+      "now": "2026-12-31T00:00:00.000Z",
+      "expect": {
+        "critical_report": { "state": "not_required" },
+        "other_report": { "state": "running", "dueAt": "2027-01-02T22:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Aware on 7 July 2022, before Part 2B applied to the asset on 8 July 2022: not in force (Application Rules s.5)",
+      "awarenessAt": "2022-07-07T10:00:00.000Z",
+      "decisions": [{ "outcome": "critical", "decidedAt": "2022-07-07T11:00:00.000Z" }],
+      "now": "2022-07-07T12:00:00.000Z",
+      "expect": { "critical_report": { "state": "absent" }, "other_report": { "state": "absent" } }
+    },
+    {
+      "name": "An entity that is not responsible for a critical infrastructure asset owes no SOCI report (s.30BC(1)(a))",
+      "sectorTags": [],
+      "awarenessAt": "2026-11-16T00:00:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T01:00:00.000Z",
+      "expect": { "critical_report": { "state": "absent" }, "other_report": { "state": "absent" } }
     }
   ]
 }

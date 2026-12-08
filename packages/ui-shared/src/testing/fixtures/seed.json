@@ -545,7 +545,7 @@
           "id": "eu-nis2",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2",
-          "version": "2026.10",
+          "version": "2026.12",
           "jurisdiction": "EU",
           "effectiveFrom": "2024-10-18",
           "effectiveTo": null
@@ -738,7 +738,7 @@
           "id": "eu-nis2",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2",
-          "version": "2026.10",
+          "version": "2026.12",
           "jurisdiction": "EU",
           "effectiveFrom": "2024-10-18",
           "effectiveTo": null
@@ -938,7 +938,7 @@
           "id": "eu-nis2",
           "name": "NIS2 significant incident reporting",
           "shortName": "NIS2",
-          "version": "2026.10",
+          "version": "2026.12",
           "jurisdiction": "EU",
           "effectiveFrom": "2024-10-18",
           "effectiveTo": null

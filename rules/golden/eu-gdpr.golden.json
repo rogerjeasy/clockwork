@@ -50,6 +50,85 @@
         "supervisory_authority": { "state": "not_required" },
         "data_subjects": { "state": "not_required" }
       }
+    },
+    {
+      "name": "72 h across the end of Irish summer time is elapsed time: 11:00 IST Friday to 10:00 GMT Monday (Art. 33(1))",
+      "awarenessAt": "2026-10-23T10:00:00.000Z",
+      "decisions": [{ "outcome": "risk", "decidedAt": "2026-10-23T12:00:00.000Z" }],
+      "now": "2026-10-23T13:00:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "running", "dueAt": "2026-10-26T10:00:00.000Z" },
+        "data_subjects": { "state": "not_required" }
+      }
+    },
+    {
+      "name": "German controller across the start of summer time: 09:00 CET Friday to 10:00 CEST Monday, 72 elapsed hours (Art. 33(1))",
+      "zone": "Europe/Berlin",
+      "regulators": {
+        "gdpr": {
+          "name": "Berliner Beauftragte für Datenschutz und Informationsfreiheit",
+          "shortName": "BlnBDI",
+          "zone": "Europe/Berlin"
+        }
+      },
+      "awarenessAt": "2027-03-26T08:00:00.000Z",
+      "decisions": [{ "outcome": "risk", "decidedAt": "2027-03-26T09:00:00.000Z" }],
+      "now": "2027-03-26T10:00:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "running", "dueAt": "2027-03-29T08:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Awareness corrected to four days earlier: the 72 h already passed, so the notification is overdue and owes reasons for the delay (Art. 33(1))",
+      "awarenessAt": "2026-11-12T09:00:00.000Z",
+      "decisions": [{ "outcome": "risk", "decidedAt": "2026-11-16T08:00:00.000Z" }],
+      "now": "2026-11-16T08:05:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "overdue", "dueAt": "2026-11-15T09:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Aware on 28 February 2028: the 72 h count 29 February and end on 2 March (Art. 33(1))",
+      "awarenessAt": "2028-02-28T12:00:00.000Z",
+      "decisions": [{ "outcome": "risk", "decidedAt": "2028-02-28T13:00:00.000Z" }],
+      "now": "2028-02-28T14:00:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "running", "dueAt": "2028-03-02T12:00:00.000Z" }
+      }
+    },
+    {
+      "name": "Aware on 30 December: the 72 h run across the new year while the DPO assesses (Art. 33(1))",
+      "awarenessAt": "2026-12-30T18:00:00.000Z",
+      "decisions": [],
+      "now": "2026-12-30T19:00:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "needs_decision", "dueAt": "2027-01-02T18:00:00.000Z" },
+        "data_subjects": { "state": "needs_decision", "dueAt": null }
+      }
+    },
+    {
+      "name": "Authority notified within 72 h; the data subjects' target still runs 48 h from the high-risk decision (Art. 33(1) and 34(1))",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [{ "outcome": "high_risk", "decidedAt": "2026-11-16T20:00:00.000Z" }],
+      "submissions": [
+        { "kind": "supervisory_authority", "submittedAt": "2026-11-17T10:00:00.000Z" }
+      ],
+      "now": "2026-11-17T11:00:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "submitted" },
+        "data_subjects": { "state": "target", "dueAt": "2026-11-18T20:00:00.000Z" }
+      }
+    },
+    {
+      "name": "An entity that is not a controller owes no GDPR notice (Art. 33(1) binds the controller)",
+      "sectorTags": ["payment_institution"],
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T02:00:00.000Z",
+      "expect": {
+        "supervisory_authority": { "state": "absent" },
+        "data_subjects": { "state": "absent" }
+      }
     }
   ]
 }
