@@ -27,6 +27,7 @@ import {
   problemsOf,
   regimeNames,
   slotsFor,
+  withCountry,
   withEntity,
   withoutEntity,
   type EntityDraft,
@@ -156,7 +157,7 @@ export function EntityForm(props: {
           options={countries}
           value={draft.country}
           onChange={(country) => {
-            set({ country });
+            props.onChange(withCountry(draft, country));
           }}
           error={show('country') && C.required}
         />

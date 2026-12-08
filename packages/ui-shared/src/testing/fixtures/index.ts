@@ -187,17 +187,17 @@ export const SETTINGS = {
   principals: output('v1.roles.searchPrincipals', rawSettings.principals),
   profile: {
     /** No profile yet, seen by a Jira admin. */
-    none: output('v1.profile.get', rawSettings.profile.none),
+    none: output('v2.profile.get', rawSettings.profile.none),
     /** No profile yet, seen by someone who cannot set it up. */
-    noneReadOnly: output('v1.profile.get', rawSettings.profile.noneReadOnly),
+    noneReadOnly: output('v2.profile.get', rawSettings.profile.noneReadOnly),
     /** The Northwind demo profile, from before the change history, seen by a Jira admin. */
-    demo: output('v1.profile.get', rawSettings.profile.demo),
+    demo: output('v2.profile.get', rawSettings.profile.demo),
     /** The same, seen by a responder. */
-    readOnly: output('v1.profile.get', rawSettings.profile.readOnly),
+    readOnly: output('v2.profile.get', rawSettings.profile.readOnly),
     /** Renamed by Ana: version 1. */
-    saved: output('v1.profile.get', rawSettings.profile.saved),
+    saved: output('v2.profile.get', rawSettings.profile.saved),
     /** A new entity whose NIS2 regulator is not named yet. */
-    incomplete: output('v1.profile.get', rawSettings.profile.incomplete),
+    incomplete: output('v2.profile.get', rawSettings.profile.incomplete),
   },
   review: {
     /** A first profile: every entity added, nothing runs yet. */

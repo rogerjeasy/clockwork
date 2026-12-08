@@ -16,7 +16,7 @@ import { saveSetting } from '../settings/saveSetting';
 import { profileEffects } from './profileEffects';
 import { changeView, readinessView } from './views';
 
-type View = OutputOf<'v1.profile.get'>;
+type View = OutputOf<'v2.profile.get'>;
 /** An edit as the handler hands it over, parsed: the profile with its defaults filled. */
 interface ProfileEdit {
   readonly profile: EntityProfile;

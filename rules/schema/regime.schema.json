@@ -413,7 +413,21 @@
                       "enum": [
                         "weekends",
                         "us-federal",
-                        "ie-public"
+                        "ie-public",
+                        "uk-ew",
+                        "at-public",
+                        "be-public",
+                        "de-national",
+                        "dk-public",
+                        "es-national",
+                        "fi-public",
+                        "fr-public",
+                        "it-public",
+                        "lu-public",
+                        "nl-public",
+                        "pl-public",
+                        "pt-public",
+                        "se-public"
                       ]
                     }
                   },

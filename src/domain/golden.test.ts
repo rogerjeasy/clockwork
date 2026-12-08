@@ -23,6 +23,8 @@ const goldenSchema = z.strictObject({
     .array(
       z.strictObject({
         name: z.string(),
+        /** The profile entity this case reports for, when not the file's. */
+        entity: z.string().optional(),
         /** Replaces the entity's sector tags, to test exclusions such as CDR 2025/301 Art. 5(5). */
         sectorTags: z.array(z.string()).optional(),
         /** Replaces the entity's zone, to test an entity and a regulator in different zones. */
@@ -80,7 +82,8 @@ const goldens = files.map((file) =>
 
 describe('golden files', () => {
   it('cover every built-in regime that defines obligations', () => {
-    const covered = goldens.map((golden) => golden.regime).toSorted();
+    // A regime may have several files, such as DORA on each national calendar.
+    const covered = [...new Set(goldens.map((golden) => golden.regime))].toSorted();
     const required = BUILTIN_REGIMES.filter((regime) => regime.obligations.length > 0)
       .map((regime) => regime.id)
       .toSorted();
@@ -93,6 +96,7 @@ for (const golden of goldens) {
   describe(`golden: ${golden.regime}`, () => {
     it.each(golden.cases)('$name', (scenario) => {
       if (!regime) throw new Error(`Unknown regime ${golden.regime}`);
+      const entityId = scenario.entity ?? golden.entity;
       const base =
         golden.profile === undefined
           ? DEMO_PROFILE
@@ -100,7 +104,7 @@ for (const golden of goldens) {
       const profile = {
         ...base,
         entities: base.entities.map((entity) =>
-          entity.id === golden.entity
+          entity.id === entityId
             ? {
                 ...entity,
                 sectorTags: scenario.sectorTags ?? entity.sectorTags,
@@ -116,11 +120,11 @@ for (const golden of goldens) {
         now: scenario.now,
         incident: {
           awarenessAt: scenario.awarenessAt,
-          entityIds: [golden.entity],
+          entityIds: [entityId],
           decisions: scenario.decisions.map((decision, index) => ({
             id: `d${String(index)}`,
             regimeId: regime.id,
-            entityIds: [golden.entity],
+            entityIds: [entityId],
             kind: regime.trigger.decision_kind,
             outcome: decision.outcome,
             decidedAt: decision.decidedAt,
@@ -129,7 +133,7 @@ for (const golden of goldens) {
           })),
           submissions: scenario.submissions.map((submission, index) => ({
             id: `s${String(index)}`,
-            obligationKey: obligationKey(golden.entity, regime.id, submission.kind),
+            obligationKey: obligationKey(entityId, regime.id, submission.kind),
             submittedAt: submission.submittedAt,
             recordedAt: submission.submittedAt,
             recordedBy: 'golden',
@@ -138,7 +142,7 @@ for (const golden of goldens) {
           })),
           pauses: scenario.pauses.map((pause, index) => ({
             id: `p${String(index)}`,
-            obligationKey: obligationKey(golden.entity, regime.id, pause.kind),
+            obligationKey: obligationKey(entityId, regime.id, pause.kind),
             pausedAt: pause.pausedAt,
             resumedAt: pause.resumedAt,
             reason: 'golden',

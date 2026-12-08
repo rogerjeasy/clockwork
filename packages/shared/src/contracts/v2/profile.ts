@@ -1,13 +1,22 @@
 import { z } from 'zod';
+import { entityProfileSchema } from '../../rules/profile';
 import { utcInstantSchema } from '../../schemas';
 import { defineContract } from '../define';
-import { entityReadinessSchema, peopleSchema, profileEdit } from '../v1/settings';
+import { idempotencyKeySchema, reasonSchema } from '../v1/mutations';
+import {
+  changedSchema,
+  entityReadinessSchema,
+  peopleSchema,
+  regimeSummarySchema,
+} from '../v1/settings';
 
-// The Entity profile's review and history (F1.1 P7). Version 2 since an entity
-// gained its LEI, reporting currency and contacts: the fields a change names
-// is a closed output enum, and a new value breaks an older reader
-// (docs/standards/api.md). The profile page was v1's only caller and moved
-// with it, so v1 is gone.
+// The Entity profile page (F1.1 P6, P7). Version 2 because closed enums in
+// the outputs grew, and a new value breaks an older reader
+// (docs/standards/api.md): the review and history name the entity fields a
+// change touches, which grew with the LEI, reporting currency and contacts
+// (ADR-43); the view and the save return the stored profile, whose calendar
+// grew with the national calendars (ADR-47). The profile page was v1's only
+// caller and moved with each, so v1 is gone.
 
 const id = z.string().min(1).max(200);
 const text = z.string().min(1).max(500);
@@ -26,6 +35,48 @@ const entityFieldSchema = z.enum([
   'reportingCurrency',
   'contacts',
 ]);
+
+export const profileViewSchema = z.object({
+  /**
+   * The stored document itself, validated as stored, so the editor saves back
+   * exactly what it read and never drops a field it does not show.
+   */
+  profile: entityProfileSchema.nullable(),
+  changed: changedSchema,
+  readiness: z.array(entityReadinessSchema).max(50),
+  regimes: z.array(regimeSummarySchema).max(100),
+  /** Jira admins, and Compliance Owners granted through a group (P2). */
+  canEdit: z.boolean(),
+  people: peopleSchema,
+});
+export type ProfileView = z.infer<typeof profileViewSchema>;
+
+export const getProfile = defineContract({
+  version: 'v2',
+  area: 'profile',
+  action: 'get',
+  input: z.strictObject({}),
+  output: profileViewSchema,
+});
+
+/** What a profile edit sends: the next profile and the version the editor read. */
+export const profileEdit = {
+  profile: entityProfileSchema,
+  /** The version the editor read: 0 for a profile not yet saved through Clockwork. */
+  expectedVersion: z.int().nonnegative(),
+};
+
+export const saveProfile = defineContract({
+  version: 'v2',
+  area: 'profile',
+  action: 'save',
+  input: z.strictObject({
+    ...profileEdit,
+    reason: reasonSchema.nullable(),
+    idempotencyKey: idempotencyKeySchema,
+  }),
+  output: profileViewSchema,
+});
 
 /** One change between two versions of the profile (P7). */
 export const profileChangeSchema = z.discriminatedUnion('kind', [

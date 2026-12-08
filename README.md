@@ -85,7 +85,7 @@ No `llm` module, no custom fields, no external egress.
 From `npm run verify` on 6 Dec 2026 (exit 0):
 
 - 260 test files, 2,586 unit tests passed; `src/domain` at 100% branch coverage.
-- 143 golden deadline cases (recounted 8 Dec 2026) across the 14 clock-starting regimes, including DST, month-end, leap-day and holiday cases (`npx vitest run --project backend src/domain/golden.test.ts`).
+- 159 golden deadline cases (recounted 8 Dec 2026) across the 14 clock-starting regimes, including DST, month-end, leap-day and holiday cases on the national calendars of 13 EU Member States (`npx vitest run --project backend src/domain/golden.test.ts`).
 - Every regime cross-checked against its primary text on 8 Dec 2026, with one rule error found and fixed: [docs/RULES-REVIEW.md](docs/RULES-REVIEW.md). This is an engineering check, not a lawyer's review.
 - 1,344 Playwright checks passed: every screen at 280 to 1440 px, light and dark, with axe and overflow checks.
 - `forge lint`: no issues.

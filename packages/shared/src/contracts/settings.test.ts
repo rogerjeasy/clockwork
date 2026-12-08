@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { saveProfile } from './v1/settings';
+import { saveProfile } from './v2/profile';
 import { getRoles, saveRoles } from './v2/settings';
 
 const KEY = '5b6f0b1e-2a3c-4d5e-8f90-123456789abc';

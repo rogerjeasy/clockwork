@@ -1,5 +1,10 @@
 import type { EntityReadinessView, ProfileView } from '@clockwork/shared';
-import type { CalendarId, Entity, EntityProfile } from '@clockwork/shared/rules';
+import {
+  calendarForCountry,
+  type CalendarId,
+  type Entity,
+  type EntityProfile,
+} from '@clockwork/shared/rules';
 import {
   reportingDraftOf,
   reportingFrom,
@@ -51,6 +56,17 @@ export function draftOf(entity: Entity | null, zone: string): EntityDraft {
     regulators: entity?.regulators ?? {},
     ...reportingDraftOf(entity),
   };
+}
+
+/**
+ * The draft in another country. Its calendar follows the country while it is
+ * unset or still the old country's; one picked by hand stays (ADR-47).
+ */
+export function withCountry(draft: EntityDraft, country: string): EntityDraft {
+  const follows = draft.calendar === '' || draft.calendar === calendarForCountry(draft.country);
+  return follows
+    ? { ...draft, country, calendar: calendarForCountry(country) }
+    : { ...draft, country };
 }
 
 /** What stops the draft from being reviewed, by field. Empty when it can be. */

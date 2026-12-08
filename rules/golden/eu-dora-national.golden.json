@@ -1,0 +1,460 @@
+{
+  "regime": "eu-dora",
+  "profile": "eu-national",
+  "entity": "de-payments",
+  "cases": [
+    {
+      "name": "Germany: intermediate 72 h lands on Whit Monday 2027 (Pfingstmontag): relief to noon Tuesday",
+      "entity": "de-payments",
+      "awarenessAt": "2027-05-14T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-05-14T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-05-14T08:00:00.000Z"
+        }
+      ],
+      "now": "2027-05-14T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2027-05-17T08:00:00.000Z",
+          "reliefUntil": "2027-05-18T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Germany: sent on Good Friday, the intermediate 72 h crosses the start of summer time and lands on Easter Monday: relief to noon Tuesday CEST",
+      "entity": "de-payments",
+      "awarenessAt": "2027-03-26T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-03-26T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-03-26T08:00:00.000Z"
+        }
+      ],
+      "now": "2027-03-26T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2027-03-29T08:00:00.000Z",
+          "reliefUntil": "2027-03-30T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "France: intermediate due on Victory in Europe Day, a Friday: relief over the weekend to noon Monday",
+      "entity": "fr-payments",
+      "awarenessAt": "2026-05-05T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-05-05T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2026-05-05T08:00:00.000Z"
+        }
+      ],
+      "now": "2026-05-05T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2026-05-08T08:00:00.000Z",
+          "reliefUntil": "2026-05-11T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Netherlands: intermediate due on King's Day: relief to noon Wednesday",
+      "entity": "nl-payments",
+      "awarenessAt": "2027-04-24T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-04-24T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-04-24T08:00:00.000Z"
+        }
+      ],
+      "now": "2027-04-24T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2027-04-27T08:00:00.000Z",
+          "reliefUntil": "2027-04-28T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Luxembourg: intermediate due on National Day: relief to noon Wednesday",
+      "entity": "lu-payments",
+      "awarenessAt": "2026-06-20T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-06-20T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2026-06-20T08:00:00.000Z"
+        }
+      ],
+      "now": "2026-06-20T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2026-06-23T08:00:00.000Z",
+          "reliefUntil": "2026-06-24T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Belgium: intermediate due on National Day: relief to noon Wednesday",
+      "entity": "be-payments",
+      "awarenessAt": "2026-07-18T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-07-18T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2026-07-18T08:00:00.000Z"
+        }
+      ],
+      "now": "2026-07-18T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2026-07-21T08:00:00.000Z",
+          "reliefUntil": "2026-07-22T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Austria: final report one month after an intermediate on 31 March clamps to Sunday 30 April; 1 May is a holiday, so relief runs to noon Tuesday",
+      "entity": "at-payments",
+      "awarenessAt": "2028-03-28T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2028-03-28T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2028-03-28T08:00:00.000Z"
+        },
+        {
+          "kind": "intermediate",
+          "submittedAt": "2028-03-31T08:00:00.000Z"
+        }
+      ],
+      "now": "2028-03-31T09:00:00.000Z",
+      "expect": {
+        "intermediate": {
+          "state": "submitted"
+        },
+        "final": {
+          "state": "running",
+          "dueAt": "2028-04-30T08:00:00.000Z",
+          "reliefUntil": "2028-05-02T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Spain: intermediate due on the National Day of Spain: relief to noon Wednesday",
+      "entity": "es-payments",
+      "awarenessAt": "2027-10-09T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-10-09T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-10-09T08:00:00.000Z"
+        }
+      ],
+      "now": "2027-10-09T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2027-10-12T08:00:00.000Z",
+          "reliefUntil": "2027-10-13T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Italy: intermediate due on St Francis of Assisi, a national holiday again from 2026: relief to noon Tuesday",
+      "entity": "it-payments",
+      "awarenessAt": "2027-10-01T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-10-01T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-10-01T08:00:00.000Z"
+        }
+      ],
+      "now": "2027-10-01T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2027-10-04T08:00:00.000Z",
+          "reliefUntil": "2027-10-05T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Portugal: intermediate due on Portugal Day: relief to noon Friday in Lisbon (WEST)",
+      "entity": "pt-payments",
+      "awarenessAt": "2027-06-07T07:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-06-07T08:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-06-07T09:00:00.000Z"
+        }
+      ],
+      "now": "2027-06-07T10:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2027-06-10T09:00:00.000Z",
+          "reliefUntil": "2027-06-11T11:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Finland: intermediate due on Midsummer Eve: relief over the weekend to noon Monday in Helsinki (EEST)",
+      "entity": "fi-payments",
+      "awarenessAt": "2027-06-22T07:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-06-22T08:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-06-22T09:00:00.000Z"
+        }
+      ],
+      "now": "2027-06-22T10:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2027-06-25T09:00:00.000Z",
+          "reliefUntil": "2027-06-28T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Sweden: intermediate due on Midsummer Eve: relief over the weekend to noon Monday",
+      "entity": "se-payments",
+      "awarenessAt": "2026-06-16T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2026-06-16T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2026-06-16T08:00:00.000Z"
+        }
+      ],
+      "now": "2026-06-16T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2026-06-19T08:00:00.000Z",
+          "reliefUntil": "2026-06-22T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Denmark: intermediate due on Maundy Thursday: Good Friday, the weekend and Easter Monday are closed too, so relief runs to noon Tuesday",
+      "entity": "dk-payments",
+      "awarenessAt": "2028-04-10T06:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2028-04-10T07:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2028-04-10T08:00:00.000Z"
+        }
+      ],
+      "now": "2028-04-10T09:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2028-04-13T08:00:00.000Z",
+          "reliefUntil": "2028-04-18T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Poland: final report one month after the intermediate lands on Christmas Eve, a holiday from 2025: relief over Christmas to noon Monday 27 December",
+      "entity": "pl-payments",
+      "awarenessAt": "2027-11-21T07:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-11-21T08:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-11-21T09:00:00.000Z"
+        },
+        {
+          "kind": "intermediate",
+          "submittedAt": "2027-11-24T09:00:00.000Z"
+        }
+      ],
+      "now": "2027-11-24T10:00:00.000Z",
+      "expect": {
+        "intermediate": {
+          "state": "submitted"
+        },
+        "final": {
+          "state": "running",
+          "dueAt": "2027-12-24T09:00:00.000Z",
+          "reliefUntil": "2027-12-27T11:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Netherlands: Good Friday is not a general day off, so an intermediate due then gets no relief",
+      "entity": "nl-payments",
+      "awarenessAt": "2027-03-23T07:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-03-23T08:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-03-23T09:00:00.000Z"
+        }
+      ],
+      "now": "2027-03-23T10:00:00.000Z",
+      "expect": {
+        "initial": {
+          "state": "submitted"
+        },
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2027-03-26T09:00:00.000Z",
+          "reliefUntil": null
+        }
+      }
+    },
+    {
+      "name": "Spain: Epiphany is a holiday a community may replace, so an intermediate due then gets no relief",
+      "entity": "es-payments",
+      "awarenessAt": "2027-01-03T07:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2027-01-03T08:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2027-01-03T09:00:00.000Z"
+        }
+      ],
+      "now": "2027-01-03T10:00:00.000Z",
+      "expect": {
+        "intermediate": {
+          "state": "running",
+          "dueAt": "2027-01-06T09:00:00.000Z",
+          "reliefUntil": null
+        }
+      }
+    }
+  ]
+}

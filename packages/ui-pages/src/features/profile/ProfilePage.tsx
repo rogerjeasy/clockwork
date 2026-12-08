@@ -51,7 +51,7 @@ type Mode =
 
 /** Apps › Clockwork › Entity profile (F1.1, DESIGN.md S10): read by all, edited by a few. */
 export function ProfilePage() {
-  const live = useLiveView('v1.profile.get', {}, 0);
+  const live = useLiveView('v2.profile.get', {}, 0);
   return (
     <PageShell title={C.title} density="comfortable">
       <QueryBoundary query={live.query} loading={<LoadingSkeleton lines={4} />}>

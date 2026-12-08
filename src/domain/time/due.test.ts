@@ -87,6 +87,56 @@ describe('computeDue: business days (SEC Form 8-K, General Instruction B.1)', ()
   });
 });
 
+// England and Wales working days (ADR-47), for UK business-day clocks such as
+// the FCA and PRA final report once its rule ships.
+describe('computeDue: business days on uk-ew', () => {
+  const LONDON = 'Europe/London';
+  const working = (
+    anchorAt: string,
+    amount: number,
+    closures: Parameters<typeof computeDue>[0]['closures'] = [],
+  ) =>
+    computeDue({
+      anchorAt,
+      duration: { amount, unit: 'business_days', calendar: 'uk-ew' },
+      zone: LONDON,
+      closures,
+    });
+
+  it('steps over the Christmas and Boxing Day substitute days of 2027', () => {
+    // Thursday 23 Dec 2027, 10:00 GMT: Friday counts, then the weekend and the
+    // substitute Monday and Tuesday are closed.
+    const result = working('2027-12-23T10:00:00.000Z', 4);
+    expect(result.dueAt).toBe('2027-12-31T23:59:59.000Z');
+    expect(result.steps.slice(1, 5)).toEqual([
+      { kind: 'skip_closed_day', date: '2027-12-25', reason: { kind: 'weekend' } },
+      { kind: 'skip_closed_day', date: '2027-12-26', reason: { kind: 'weekend' } },
+      {
+        kind: 'skip_closed_day',
+        date: '2027-12-27',
+        reason: { kind: 'holiday', name: 'Christmas Day (substitute day)' },
+      },
+      {
+        kind: 'skip_closed_day',
+        date: '2027-12-28',
+        reason: { kind: 'holiday', name: 'Boxing Day (substitute day)' },
+      },
+    ]);
+  });
+
+  it('ends at 23:59:59 GMT after the clocks go back', () => {
+    // Friday 29 Oct 2027, 09:00 BST; British Summer Time ends on Sunday 31 Oct.
+    expect(working('2027-10-29T08:00:00.000Z', 2).dueAt).toBe('2027-11-02T23:59:59.000Z');
+  });
+
+  it('honours a one-off bank holiday added as a closure', () => {
+    const jubilee = [
+      { calendar: 'uk-ew', date: '2027-06-07', name: 'One-off bank holiday' },
+    ] as const;
+    expect(working('2027-06-04T10:00:00.000Z', 1, jubilee).dueAt).toBe('2027-06-08T22:59:59.000Z');
+  });
+});
+
 describe('computeDue: calendar days', () => {
   it('keeps the wall-clock time across a DST change', () => {
     expect(

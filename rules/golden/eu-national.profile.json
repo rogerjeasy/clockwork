@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "name": "EU national-calendar golden-test group",
+  "entities": [
+    {
+      "id": "de-payments",
+      "name": "Golden Payments Germany",
+      "country": "DE",
+      "zone": "Europe/Berlin",
+      "calendar": "de-national",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Bundesanstalt für Finanzdienstleistungsaufsicht",
+          "shortName": "BaFin",
+          "zone": "Europe/Berlin"
+        }
+      }
+    },
+    {
+      "id": "fr-payments",
+      "name": "Golden Payments France",
+      "country": "FR",
+      "zone": "Europe/Paris",
+      "calendar": "fr-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Autorité de contrôle prudentiel et de résolution",
+          "shortName": "ACPR",
+          "zone": "Europe/Paris"
+        }
+      }
+    },
+    {
+      "id": "nl-payments",
+      "name": "Golden Payments Netherlands",
+      "country": "NL",
+      "zone": "Europe/Amsterdam",
+      "calendar": "nl-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "De Nederlandsche Bank",
+          "shortName": "DNB",
+          "zone": "Europe/Amsterdam"
+        }
+      }
+    },
+    {
+      "id": "lu-payments",
+      "name": "Golden Payments Luxembourg",
+      "country": "LU",
+      "zone": "Europe/Luxembourg",
+      "calendar": "lu-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Commission de Surveillance du Secteur Financier",
+          "shortName": "CSSF",
+          "zone": "Europe/Luxembourg"
+        }
+      }
+    },
+    {
+      "id": "be-payments",
+      "name": "Golden Payments Belgium",
+      "country": "BE",
+      "zone": "Europe/Brussels",
+      "calendar": "be-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "National Bank of Belgium",
+          "shortName": "NBB",
+          "zone": "Europe/Brussels"
+        }
+      }
+    },
+    {
+      "id": "at-payments",
+      "name": "Golden Payments Austria",
+      "country": "AT",
+      "zone": "Europe/Vienna",
+      "calendar": "at-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Finanzmarktaufsicht",
+          "shortName": "FMA",
+          "zone": "Europe/Vienna"
+        }
+      }
+    },
+    {
+      "id": "es-payments",
+      "name": "Golden Payments Spain",
+      "country": "ES",
+      "zone": "Europe/Madrid",
+      "calendar": "es-national",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Banco de España",
+          "shortName": "BdE",
+          "zone": "Europe/Madrid"
+        }
+      }
+    },
+    {
+      "id": "it-payments",
+      "name": "Golden Payments Italy",
+      "country": "IT",
+      "zone": "Europe/Rome",
+      "calendar": "it-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Banca d'Italia",
+          "shortName": "BdI",
+          "zone": "Europe/Rome"
+        }
+      }
+    },
+    {
+      "id": "pt-payments",
+      "name": "Golden Payments Portugal",
+      "country": "PT",
+      "zone": "Europe/Lisbon",
+      "calendar": "pt-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Banco de Portugal",
+          "shortName": "BdP",
+          "zone": "Europe/Lisbon"
+        }
+      }
+    },
+    {
+      "id": "fi-payments",
+      "name": "Golden Payments Finland",
+      "country": "FI",
+      "zone": "Europe/Helsinki",
+      "calendar": "fi-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Finanssivalvonta",
+          "shortName": "FIN-FSA",
+          "zone": "Europe/Helsinki"
+        }
+      }
+    },
+    {
+      "id": "se-payments",
+      "name": "Golden Payments Sweden",
+      "country": "SE",
+      "zone": "Europe/Stockholm",
+      "calendar": "se-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Finansinspektionen",
+          "shortName": "FI",
+          "zone": "Europe/Stockholm"
+        }
+      }
+    },
+    {
+      "id": "dk-payments",
+      "name": "Golden Payments Denmark",
+      "country": "DK",
+      "zone": "Europe/Copenhagen",
+      "calendar": "dk-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Finanstilsynet",
+          "shortName": "DFSA",
+          "zone": "Europe/Copenhagen"
+        }
+      }
+    },
+    {
+      "id": "pl-payments",
+      "name": "Golden Payments Poland",
+      "country": "PL",
+      "zone": "Europe/Warsaw",
+      "calendar": "pl-public",
+      "sectorTags": ["payment_institution"],
+      "jurisdictions": ["EU"],
+      "regulators": {
+        "dora": {
+          "name": "Komisja Nadzoru Finansowego",
+          "shortName": "KNF",
+          "zone": "Europe/Warsaw"
+        }
+      }
+    }
+  ]
+}
