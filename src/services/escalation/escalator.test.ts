@@ -27,7 +27,7 @@ function setup() {
     comments: {
       addInternal: vi.fn((_issueId: string, body: CommentBody) => {
         posted.push(body);
-        return Promise.resolve();
+        return Promise.resolve(null);
       }),
     },
     regimes: BUILTIN_REGIMES,

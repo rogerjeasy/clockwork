@@ -62,6 +62,10 @@ describe('the site and the Northwind demo on the Setup tab (F12)', () => {
     const rovo = screen.getByRole('article', { name: C.rovo.title });
     expect(within(rovo).getByText(C.rovo.body)).toBeVisible();
     expect(within(rovo).queryByRole('img')).toBeNull();
+    // Nor can a rule be read (ADR-46): the Automation recipe informs the same way.
+    const automation = screen.getByRole('article', { name: C.automation.title });
+    expect(within(automation).getByText(C.automation.body)).toBeVisible();
+    expect(within(automation).queryByRole('img')).toBeNull();
     await userEvent.click(await screen.findByRole('button', { name: C.demo.start }));
     expect(start).toHaveBeenCalledWith(expect.objectContaining({ projectKey: 'INC' }));
     expect(await screen.findByText(C.demo.status.queued)).toBeVisible();

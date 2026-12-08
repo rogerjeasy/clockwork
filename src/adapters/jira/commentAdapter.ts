@@ -1,4 +1,5 @@
 import { route } from '@forge/api';
+import { z } from 'zod';
 import type { CommentBody, CommentPort, CommentSegment } from '../../ports/comments';
 import { ensureOk, requestWithRetry, type RetryOptions } from '../http';
 import { jsonPost, type JiraRequest } from './request';
@@ -8,6 +9,8 @@ export interface CommentAdapterDeps {
   readonly requestJira: JiraRequest;
   readonly http: RetryOptions;
 }
+
+const createdSchema = z.object({ id: z.string().min(1).max(100) });
 
 function node(segment: CommentSegment) {
   switch (segment.kind) {
@@ -48,6 +51,9 @@ export function createCommentAdapter(deps: CommentAdapterDeps): CommentPort {
         { ...deps.http, idempotent: false },
       );
       ensureOk(response);
+      // The comment is posted whatever the body says, so an unreadable one is no id, not an error.
+      const created = createdSchema.safeParse(await response.json().catch(() => null));
+      return created.success ? created.data.id : null;
     },
   };
 }

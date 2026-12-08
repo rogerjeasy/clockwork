@@ -1,4 +1,4 @@
-import type { SignalKind, SignalSource } from '@clockwork/shared';
+import { SIGNAL_KIND_LABELS, type SignalSource } from '@clockwork/shared';
 
 // F13 Awareness forensics. Clockwork shows where the earliest sign is and what
 // it would do; a person says when the organisation became aware.
@@ -104,14 +104,5 @@ export const AWARENESS_COPY = {
     pull_request: 'Pull requests',
     deployment: 'Deployments',
   } satisfies Record<SignalSource, string>,
-  kind: {
-    'incident.created': 'Ticket raised',
-    'issue.linked_created': 'Linked issue raised',
-    'stated.time': 'Time written by a person',
-    'alert.created': 'Alert opened',
-    'alert.acknowledged': 'Alert acknowledged',
-    'page.created': 'Page created',
-    'pr.opened': 'Pull request opened',
-    'deployment.started': 'Deployment',
-  } satisfies Record<SignalKind, string>,
+  kind: SIGNAL_KIND_LABELS,
 } as const;

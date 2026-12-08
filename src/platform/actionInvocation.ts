@@ -1,4 +1,4 @@
-import { issueKeySchema, type Contract } from '@clockwork/shared';
+import { issueKeySchema, type Contract, type Envelope } from '@clockwork/shared';
 import type { z } from 'zod';
 import { underConsentWatch } from './consent';
 import type { Handler, HandlerDefinition, HandlerRequest } from './defineHandler';
@@ -54,6 +54,22 @@ export type ActionFunction<C extends Contract<string, z.ZodType, z.ZodType>> = (
   payload: unknown,
   context: unknown,
 ) => ReturnType<Handler<C>>;
+
+/**
+ * An action as Jira Automation calls it (ADR-46). Automation stops a rule and
+ * emails its owner the messages of an `errors` array in the answer; any other
+ * answer lets the rule go on (developer.atlassian.com: automation action,
+ * "Handling errors", Sep 2026). A failed envelope carries its user-safe message
+ * there too; a success passes through unchanged.
+ */
+export function forAutomation<T>(
+  action: (payload: unknown, context: unknown) => Promise<Envelope<T>>,
+) {
+  return async (payload: unknown, context: unknown) => {
+    const envelope = await action(payload, context);
+    return envelope.ok ? envelope : { ...envelope, errors: [{ message: envelope.error.message }] };
+  };
+}
 
 /**
  * Returns `defineAction`, the sibling of `defineHandler` for Rovo actions and

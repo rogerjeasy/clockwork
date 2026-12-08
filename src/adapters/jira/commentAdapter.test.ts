@@ -69,6 +69,20 @@ describe('CommentAdapter.addInternal', () => {
     });
   });
 
+  it('answers with the id Jira gave the comment, or null when its answer has none', async () => {
+    const { comments } = adapterReturning(
+      jsonResponse(201, { id: '10301', self: 'https://x' }),
+      jsonResponse(201, { self: 'https://x' }),
+    );
+    await expect(comments.addInternal('10042', [[{ kind: 'text', text: 'x' }]])).resolves.toBe(
+      '10301',
+    );
+    // Posted all the same: an answer without the id must not make a caller post again.
+    await expect(comments.addInternal('10042', [[{ kind: 'text', text: 'x' }]])).resolves.toBe(
+      null,
+    );
+  });
+
   it('retries a rate limit, which Jira refuses without posting', async () => {
     const { comments, requestJira } = adapterReturning(
       jsonResponse(429, {}),

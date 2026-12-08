@@ -48,6 +48,33 @@ describe('v1.agent inputs', () => {
   });
 });
 
+describe('v1.agent.postBrief (ADR-46)', () => {
+  const { input, output } = contracts['v1.agent.postBrief'];
+  const brief = {
+    issueKey: 'INC-412',
+    headline:
+      'INC-412 owes 2 regulatory notifications; first due 2026-11-15 01:12 GMT (01:12 UTC).',
+    nextAction: {
+      action: 'Draft and save the DORA · Initial notification',
+      owner: 'Compliance Owner',
+      where: null,
+    },
+    note: 'A person takes every legal action.',
+  };
+
+  it('takes the incident, or none for the one in view, and nothing else', () => {
+    expect(input.parse({ incidentKey: 'inc-412' })).toEqual({ incidentKey: 'INC-412' });
+    expect(input.parse({})).toEqual({});
+    expect(input.safeParse({ incidentKey: 'INC-412', source: 'automation' }).success).toBe(false);
+  });
+
+  it('says whether it posted, the comment, or why it did not', () => {
+    expect(output.safeParse({ ...brief, posted: true, commentId: '10301' }).success).toBe(true);
+    expect(output.safeParse({ ...brief, posted: false, reason: 'unchanged' }).success).toBe(true);
+    expect(output.safeParse({ ...brief, posted: false, reason: 'later' }).success).toBe(false);
+  });
+});
+
 describe('the UI contract map', () => {
   it('holds every callable but the Rovo and MCP ones, which no surface invokes', () => {
     const all = Object.keys(contracts);

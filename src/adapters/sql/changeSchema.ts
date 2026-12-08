@@ -243,6 +243,17 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
     pack: z.object({ id: text, coversSeq: z.int().nonnegative(), by: text, at: text }),
   }),
   z.object({
+    kind: z.literal('brief_posted'),
+    brief: z.object({
+      id: text,
+      contentHash: text,
+      commentId: text.nullable(),
+      source: z.enum(['agent', 'automation']),
+      by: text,
+      at: text,
+    }),
+  }),
+  z.object({
     kind: z.literal('drill_started'),
     drill: z.object({
       id: text,

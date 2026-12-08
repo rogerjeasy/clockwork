@@ -173,6 +173,8 @@ function build(renderers: Renderers, logger: Logger) {
   return {
     logger,
     jira,
+    events,
+    sha256,
     awareness,
     access,
     incidents,

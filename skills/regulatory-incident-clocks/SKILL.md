@@ -1,12 +1,12 @@
 ---
 name: regulatory-incident-clocks
-description: Answers questions about the regulatory notifications an incident in Jira Service Management triggers (DORA, NIS2, GDPR, SEC Form 8-K and others) using Clockwork - what is owed and when, who owns and approves each notice, where classification stands, what the incident touches, what a notice would say and what changed since filing. Use it for "what do we owe", "should we report", "draft the notice" or "what is overdue" questions about incidents.
-allowed-tools: cw-list-obligations cw-explain-regime cw-classification-status cw-impact-summary cw-what-changed cw-draft-notification cw-awareness-check cw-propose-text
+description: Answers questions about the regulatory notifications an incident in Jira Service Management triggers (DORA, NIS2, GDPR, SEC Form 8-K and others) using Clockwork - what is owed and when, who owns and approves each notice, where classification stands, what the incident touches, what a notice would say and what changed since filing - and posts Clockwork's regulatory brief into the incident. Use it for "what do we owe", "should we report", "draft the notice", "what is overdue" or "brief the incident" requests.
+allowed-tools: cw-list-obligations cw-explain-regime cw-classification-status cw-impact-summary cw-what-changed cw-draft-notification cw-awareness-check cw-propose-text cw-post-brief
 ---
 
 # Regulatory incident clocks
 
-Clockwork computes regulatory notification deadlines for incidents from versioned rules, and records who decided, drafted, approved and filed what. This skill answers people's questions from Clockwork's tools. It never computes a deadline, never decides whether an incident is reportable and never changes anything.
+Clockwork computes regulatory notification deadlines for incidents from versioned rules, and records who decided, drafted, approved and filed what. This skill answers people's questions from Clockwork's tools. It never computes a deadline and never decides whether an incident is reportable. The only things it writes are a proposal a person accepts or dismisses, and the regulatory brief, an internal comment that repeats what Clockwork's board shows.
 
 ## Ground rules
 
@@ -66,6 +66,13 @@ Clockwork computes regulatory notification deadlines for incidents from versione
 2. Say the awareness the clocks run from (`awarenessAt`) and its `basis`: the ticket's creation, or corrected or kept by a named person with their reason.
 3. If `verdict` is `earlier_sign`, give the earliest sign (`earliest`: when, what, who, and the quote when there is one), how much earlier it is (`gapMinutes`), and each deadline in `effects` that would move. Never say the organisation was aware then: only a person decides that, in the panel's awareness review.
 4. Name any `sources` that could not be read: the answer may be missing signs from them.
+
+### "Brief the incident" / "Post the regulatory brief" / "Update the incident"
+
+1. Call `cw-post-brief` with the incident key, or with none for the incident the user is viewing. Rovo asks the person to confirm first, because it posts a comment.
+2. If `posted` is true, say the brief is on the incident as an internal comment and repeat its `headline`. If `reason` is `unchanged`, say nothing new was posted because the last brief already says the same.
+3. Say that the brief changes no clock, decision or notice, and that a person still takes every legal action (`note`). End with its `nextAction`.
+4. To answer questions about what the brief lists, call `cw-list-obligations`; never restate the brief from memory.
 
 ### "Explain <regime>"
 

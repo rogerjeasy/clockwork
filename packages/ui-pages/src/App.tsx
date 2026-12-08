@@ -36,6 +36,12 @@ const PortfolioPage = lazy(() =>
 const AdminPage = lazy(() =>
   import('./features/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
 );
+// Loaded only in Jira Automation's rule editor (ADR-46).
+const AutomationConfig = lazy(() =>
+  import('./features/automation/AutomationConfig').then((module) => ({
+    default: module.AutomationConfig,
+  })),
+);
 // Loaded only inside the Forge modal the Setup page opens.
 const SetupDialog = lazy(() => import('./features/admin/SetupDialog'));
 
@@ -62,10 +68,18 @@ function GlobalPage() {
 /**
  * Clockwork's full pages. Forge loads this one resource for the project page,
  * the global page and the admin page; the module type says which (F4.4 D7).
- * It loads it into a modal too, for the Setup page's dialog (F12).
+ * It loads it into a modal too, for the Setup page's dialog (F12), and into
+ * Automation's rule editor as the brief action's config form (ADR-46).
  */
 export function App() {
-  const { moduleType, modal } = usePlatformContext();
+  const { moduleType, modal, automation } = usePlatformContext();
+  if (automation !== undefined) {
+    return (
+      <Suspense fallback={loading}>
+        <AutomationConfig inputs={automation.inputs} />
+      </Suspense>
+    );
+  }
   if (modal !== undefined) {
     return (
       <ErrorBoundary>

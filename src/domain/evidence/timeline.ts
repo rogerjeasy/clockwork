@@ -359,6 +359,18 @@ function describe(change: RecordChange, context: TimelineContext): Described {
         title: C.title.pack,
         details: [text(C.detail.covers, C.covers(change.pack.coversSeq))],
       };
+    case 'brief_posted': {
+      const { brief } = change;
+      return {
+        category: 'obligation',
+        title: C.title.brief,
+        details: [
+          text(C.detail.briefFrom, C.briefFrom[brief.source]),
+          hash(C.detail.contentHash, brief.contentHash),
+          optional(brief.commentId, (v) => text(C.detail.commentId, v)),
+        ],
+      };
+    }
     // A drill changes how the incident's clocks run (ADR-39), so it reads as a clock event.
     case 'drill_started': {
       const { drill } = change;

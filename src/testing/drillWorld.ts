@@ -61,7 +61,7 @@ export function drillWorld(initial: ProjectAccess = COMPLIANCE, options: DrillWo
   const comments = {
     addInternal: vi.fn((_id: string, body: CommentBody) => {
       posted.push(body);
-      return Promise.resolve();
+      return Promise.resolve(null);
     }),
   };
   const renderer = {

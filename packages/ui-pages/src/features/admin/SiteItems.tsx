@@ -9,6 +9,7 @@ import { Item } from './SetupItem';
 
 const P = SETTINGS_COPY.setup.site;
 const R = SETTINGS_COPY.setup.rovo;
+const A = SETTINGS_COPY.setup.automation;
 
 type Site = NonNullable<SetupView['site']>;
 
@@ -98,4 +99,9 @@ function CreateProject(props: { readonly onUpdated: (view: SetupView) => void })
 /** Rovo cannot be detected from inside Jira, so the item informs: no ready or missing mark. */
 export function RovoItem() {
   return <Item title={R.title} body={R.body} />;
+}
+
+/** A rule is the customer's to create and Forge cannot read rules, so the item informs (ADR-46). */
+export function AutomationItem() {
+  return <Item title={A.title} body={A.body} />;
 }

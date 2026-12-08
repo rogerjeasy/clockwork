@@ -1,6 +1,6 @@
 import { contracts } from '@clockwork/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { actionRequest, createActionFactory } from './actionInvocation';
+import { actionRequest, createActionFactory, forAutomation } from './actionInvocation';
 import { watchConsent } from './consent';
 import { createHandlerFactory } from './defineHandler';
 import { parseRequestContext } from './requestContext';
@@ -124,6 +124,24 @@ describe('defineAction', () => {
         code: 'CONSENT_REQUIRED',
         message: expect.stringContaining('Connected apps') as unknown,
       }),
+    });
+  });
+
+  describe('forAutomation (ADR-46)', () => {
+    it('adds Automation’s errors to a failure, so the rule stops and its audit log says why', async () => {
+      const { action } = setup();
+      const result = await forAutomation(action)({ incidentKey: 'INC-7' }, {});
+      expect(result).toEqual({
+        ok: false,
+        error: expect.objectContaining({ code: 'UNAUTHENTICATED' }),
+        errors: [{ message: expect.any(String) as unknown }],
+      });
+    });
+
+    it('passes a success through unchanged', async () => {
+      const done = { ok: true, data: { fine: true } } as const;
+      const action = vi.fn(() => Promise.resolve(done));
+      await expect(forAutomation(action)({}, PRINCIPAL)).resolves.toBe(done);
     });
   });
 });

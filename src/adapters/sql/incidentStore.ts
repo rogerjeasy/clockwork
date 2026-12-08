@@ -10,6 +10,7 @@ import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidenc
 import { IntegrityError, ValidationError } from '../../platform/errors';
 import type { IncidentStorePort, LoadedIncident, StoredEvent } from '../../ports/incidentStore';
 import { demoMarkOf } from '../../domain/evidence/demo';
+import { lastBriefOf } from '../../domain/brief/brief';
 import type { IncidentFactPath } from '@clockwork/shared/rules';
 import { isIncidentFactPath } from '@clockwork/shared/rules';
 import { recordChangeSchema } from './changeSchema';
@@ -177,6 +178,7 @@ function loadedFrom(events: readonly EventRow[]): LoadedIncident {
     ...proposalsOf(changes),
     head: last ? { seq: last.seq, hash: last.hash } : null,
     demo: demoMarkOf(changes.map((change) => ({ change }))) !== null,
+    lastBrief: lastBriefOf(changes),
   };
 }
 

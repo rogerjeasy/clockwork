@@ -1,4 +1,4 @@
-import { DISCLAIMER } from '@clockwork/shared';
+import { DISCLAIMER, OBLIGATION_STATE_LABELS } from '@clockwork/shared';
 
 /** Strings every surface shares (DESIGN.md §7). Surface-specific copy lives in each package's copy.ts. */
 export const COPY = {
@@ -80,20 +80,7 @@ export const COPY = {
     missed: (at: string) =>
       `The deadline ${at} had passed unmet before the obligation was downgraded`,
   },
-  state: {
-    needs_decision: 'Needs decision',
-    not_started: 'Not started',
-    running: 'Running',
-    due_soon: 'Due soon',
-    overdue: 'Overdue',
-    paused: 'Paused',
-    target: 'Target',
-    target_passed: 'Target passed',
-    submitted: 'Submitted',
-    amended: 'Amended',
-    not_required: 'Not required',
-    upcoming: 'Upcoming',
-  },
+  state: { ...OBLIGATION_STATE_LABELS, upcoming: 'Upcoming' },
   drill: {
     banner: (scenario: string) => `DRILL · ${scenario}`,
     running: (compression: number) =>

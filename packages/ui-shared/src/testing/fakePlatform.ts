@@ -1,5 +1,10 @@
 import type { ContractKey, Envelope, OutputOf } from '@clockwork/shared';
-import type { ModalRequest, Platform, PlatformContext } from '../platform/types';
+import type {
+  AutomationListeners,
+  ModalRequest,
+  Platform,
+  PlatformContext,
+} from '../platform/types';
 
 export type FakeHandlers = {
   [K in ContractKey]?: (payload: unknown) => Envelope<OutputOf<K>> | Promise<Envelope<OutputOf<K>>>;
@@ -25,6 +30,10 @@ export interface FakePlatformOptions {
   readonly onOpenPage?: (moduleKey: string, route?: string) => void;
   /** The subpage route shown, such as `profile`; the page itself when absent. */
   readonly route?: string;
+  /** Called when an Automation config form saves its inputs. */
+  readonly onSubmitConfig?: (inputs: Readonly<Record<string, unknown>>) => void;
+  /** Hands the test the config form's listeners, to play Automation's rule editor. */
+  readonly onWatchAutomation?: (listeners: AutomationListeners) => void;
 }
 
 /** In-memory Realtime: what a test publishes reaches every subscriber of that channel. */
@@ -99,6 +108,14 @@ export function createFakePlatform(options: FakePlatformOptions = {}): Platform 
     },
     watchRoute(onRoute) {
       onRoute(options.route ?? '');
+      return Promise.resolve(() => undefined);
+    },
+    submitConfig(inputs) {
+      options.onSubmitConfig?.(inputs);
+      return Promise.resolve();
+    },
+    watchAutomation(listeners) {
+      options.onWatchAutomation?.(listeners);
       return Promise.resolve(() => undefined);
     },
     now: () => options.now ?? Date.UTC(2026, 10, 14, 6, 44),

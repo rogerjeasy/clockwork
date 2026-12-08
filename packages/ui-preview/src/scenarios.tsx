@@ -125,6 +125,14 @@ const removeDemo = (job: OutputOf<'v1.seed.get'>): ScenarioSetup => ({
   },
 });
 
+/** The pages resource as Jira Automation renders it: the brief action's config form (ADR-46). */
+const automationConfig: ScenarioSetup = {
+  render: () => <PagesApp />,
+  platform: {
+    context: { moduleType: 'action', accountId: 'acc-ana', automation: { inputs: {} } },
+  },
+};
+
 /** The Regime Library, answering each regime by its id. */
 const regimeLibrary = (list = SETTINGS.regimes.list): ScenarioSetup =>
   settings('regimes', {
@@ -502,6 +510,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'admin-demo-attention': demo(SEED.attention),
   'admin-demo-failed': demo(SEED.failed),
   'admin-demo-removed': demo(SEED.removed),
+  'admin-automation-config': automationConfig,
   'admin-roles': settings('jira:adminPage', {
     'v2.setup.get': ok(SETTINGS.setup.demo),
     'v2.roles.get': ok(SETTINGS.roles.bootstrap),

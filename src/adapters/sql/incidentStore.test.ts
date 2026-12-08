@@ -465,6 +465,29 @@ describe('SqlIncidentStore.load', () => {
     expect(loaded.requests).toEqual([{ ...requested.request, notified: false }]);
   });
 
+  it('keeps the latest regulatory brief posted (ADR-46)', async () => {
+    const posted = (id: string) => ({
+      kind: 'brief_posted',
+      brief: {
+        id,
+        contentHash: 'c'.repeat(64),
+        commentId: null,
+        source: 'automation',
+        by: 'acc-tomasz',
+        at: '2026-11-14T02:20:00.000Z',
+      },
+    });
+    const { client } = scripted(
+      [posted('b1'), posted('b2')].map((change, i) => ({
+        seq: String(i + 1),
+        type: 'brief.posted',
+        payload_json: canonicalJson(change),
+        hash: 'a'.repeat(64),
+      })),
+    );
+    expect((await store(client).load('10042')).lastBrief?.id).toBe('b2');
+  });
+
   it('says whether the demo seed made the incident, from its chain (F12)', async () => {
     const mark = {
       kind: 'demo_marked',
