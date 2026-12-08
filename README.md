@@ -84,7 +84,7 @@ No `llm` module, no custom fields, no external egress.
 From `npm run verify` on 6 Dec 2026 (exit 0):
 
 - 260 test files, 2,586 unit tests passed; `src/domain` at 100% branch coverage.
-- 98 golden deadline cases across the 14 clock-starting regimes, including DST, month-end and holiday cases (`npx vitest run --project backend src/domain/golden.test.ts`).
+- 114 golden deadline cases across the 14 clock-starting regimes, including DST, month-end and holiday cases on the national calendars of 13 EU Member States (`npx vitest run --project backend src/domain/golden.test.ts`).
 - 1,344 Playwright checks passed: every screen at 280 to 1440 px, light and dark, with axe and overflow checks.
 - `forge lint`: no issues.
 - Panel initial bundle 237 KiB gzip against a 240 KiB budget.

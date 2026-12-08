@@ -38,7 +38,7 @@ Clockwork is a Forge app for Jira Service Management. On every incident it shows
 ## How we built it
 
 - **Forge, Custom UI and Atlaskit.** An issue panel and an issue context ("Regulatory clocks") on incidents, a project page, a global page with six sections, and an admin page with Setup and Roles. React 18, Atlaskit components, Compiled and ADS tokens only. Every screen is tested at 280 to 1440 px, light and dark, with axe.
-- **A pure, deterministic rule engine.** `src/domain` has no I/O and 100% branch coverage. Each regime is a JSON rule document with citations, validated by a JSON Schema, with golden deadline tests (98 cases, including DST, month-end and holidays).
+- **A pure, deterministic rule engine.** `src/domain` has no I/O and 100% branch coverage. Each regime is a JSON rule document with citations, validated by a JSON Schema, with golden deadline tests (114 cases, including DST, month-end and holidays).
 - **The evidence log is the record.** Forge SQL has no transactions, so a legal action and its evidence could not be written atomically to two tables. Every legal action is instead one append to a hash-chained event table, and the board is evaluated from those events. The record cannot drift from its evidence, and the supervisor replay falls out of the design.
 - **One handler wrapper for every surface.** Resolvers, Rovo actions and MCP tools all go through a wrapper that validates a strict zod contract in and out, takes scope from the Forge context, and checks the caller's role on the server.
 - **Forge platform features:** Forge SQL with numbered migrations, three queues (Confluence record sync, drill beats, demo load), a scheduled trigger for escalation comments, Forge Realtime so open boards refresh, a Jira workflow validator, JSM organisations and Operations alerts, Confluence, the Teamwork Graph, and Rovo (agent, actions, skill, MCP). No egress and no web trigger.
@@ -59,7 +59,7 @@ Clockwork is a Forge app for Jira Service Management. On every incident it shows
 - One outage evaluated for three legal entities and four regulators at once, with DORA and NIS2 kept apart and SEC beside them.
 - Refusals that hold on the server: a decision whose facts changed, an approval by the notice's author, an awareness record whose signs changed, a filing time in the future, an incident closed while it still owes a notice.
 - An evidence pack that a supervisor can verify in a browser with no network, and that names the event where a change was made.
-- 98 golden deadline cases written from the primary texts, and 1,344 responsive and accessibility checks.
+- 114 golden deadline cases written from the primary texts, and 1,344 responsive and accessibility checks.
 - `<MEASURED DRILL NUMBER>` (for example: participants, and median time from awareness to the first approved DORA notice in a drill).
 
 ## What we learned
