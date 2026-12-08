@@ -97,7 +97,7 @@ describe('ServiceDesk: addToIssue', () => {
       jsonResponse(200, named),
       noContent,
     );
-    await adapter.addToIssue('INC-1', ['4', '7']);
+    await expect(adapter.addToIssue('INC-1', ['4', '7'])).resolves.toBe('set');
     expect(calls().at(-1)).toEqual([
       'PUT',
       '/rest/api/3/issue/INC-1',
@@ -105,9 +105,9 @@ describe('ServiceDesk: addToIssue', () => {
     ]);
   });
 
-  it('does nothing on a site without the Organizations field', async () => {
+  it('does nothing on a site without the Organizations field, and says so', async () => {
     const { adapter, calls } = adapterReturning(jsonResponse(200, [fields[0]]));
-    await adapter.addToIssue('INC-1', ['4']);
+    await expect(adapter.addToIssue('INC-1', ['4'])).resolves.toBe('no_field');
     expect(calls()).toHaveLength(1);
   });
 });

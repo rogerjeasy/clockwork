@@ -2,7 +2,8 @@ import { isIncidentFactPath } from '@clockwork/shared/rules';
 import { describe, expect, it } from 'vitest';
 import story from '../../../rules/demo/northwind-incidents.json';
 import { DEMO_CATALOGUE, DEMO_PROFILE } from '../rules/builtin';
-import { loadStory, storyIncident } from './story';
+import { statedTimes } from '../awareness/statedTime';
+import { loadStory, storyDescription, storyIncident } from './story';
 
 describe('the Northwind demo story (F12)', () => {
   const incidents = loadStory(story);
@@ -22,6 +23,18 @@ describe('the Northwind demo story (F12)', () => {
     expect(storyIncident(incidents, 'history_major').plan).toEqual({
       outcomes: { 'eu-dora': 'major' },
     });
+  });
+
+  // The judge's first look at awareness forensics (F13): the live incident's
+  // note states the page 14 minutes before the ticket, in a zoned time.
+  it('writes the live incident’s page 14 minutes before the ticket, where awareness forensics reads it', () => {
+    const raisedAt = '2026-12-08T09:30:00.000Z';
+    const text = storyDescription(storyIncident(incidents, 'live'), raisedAt);
+    expect(text).toContain('was paged by the auth-gateway error-rate alert at 09:16 UTC');
+    expect(statedTimes(text, raisedAt).map((stated) => stated.at)).toEqual([
+      '2026-12-08T09:16:00.000Z',
+      raisedAt,
+    ]);
   });
 
   it('names only services, customers, entities and facts the demo has', () => {

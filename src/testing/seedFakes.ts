@@ -190,6 +190,7 @@ export interface SeedWorldOptions extends DemoJiraOptions {
   readonly noDesk?: boolean;
   readonly forbidden?: 'desk' | 'create' | 'addToDesk' | 'delete';
   readonly confluence?: 'connected' | 'not_connected';
+  readonly issueField?: 'refused' | 'missing' | 'unavailable';
 }
 
 /** Everything the seed consumer works with, in memory. */
@@ -204,6 +205,7 @@ export function createSeedWorld(options: SeedWorldOptions = {}) {
   const desk = createFakeServiceDesk({
     ...(options.noDesk && { noDesk: true }),
     ...(options.forbidden && { forbidden: options.forbidden }),
+    ...(options.issueField && { issueField: options.issueField }),
   });
   const recordState = createMemoryRecordState();
   const removedPages: string[] = [];
