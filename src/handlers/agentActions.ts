@@ -143,7 +143,7 @@ export const AGENT_ACTIONS = [
     name: 'Propose incident facts',
     verb: 'CREATE',
     description:
-      'Proposes values for Classify facts (cw-classification-status facts.proposable), each with the words of the incident description or a comment that state it, copied exactly. Clockwork checks each quote and records proposals a person accepts or dismisses in the Classify tab; no fact, decision or clock changes.',
+      "Proposes Classify fact values, each with the incident's words that state it, copied exactly. Clockwork checks each quote; a person accepts or dismisses each proposal in the Classify tab. No fact, decision or clock changes.",
     mcp: true,
   },
   {

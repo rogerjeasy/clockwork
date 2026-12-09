@@ -277,7 +277,7 @@ export const agentProposeFacts = defineContract({
       .meta({
         title: 'Proposals',
         description:
-          'A JSON array of 1 to 12 objects, one per fact: {"factPath": a path from cw-classification-status facts.proposable, "entityId": its entityId or null, "value": true/false, a number, a choice id, or an array of choice ids, "quote": the words of the incident that state it, copied exactly (at most 500 characters), "source": "description" or "comment", "commentId": the Jira comment id when the source is a comment}. Never infer a number; times only as written, with their zone.',
+          'JSON array of 1 to 12 {"factPath", "entityId", "value", "quote", "source", "commentId"}: facts from cw-classification-status facts.proposable; quote copied exactly from the "description" or a "comment". Never infer a number.',
       })
       .transform(parseJson)
       .pipe(proposalList),

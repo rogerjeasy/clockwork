@@ -442,7 +442,7 @@ modules:
       name: Propose incident facts
       function: agent-propose-facts
       actionVerb: CREATE
-      description: Proposes values for Classify facts (cw-classification-status facts.proposable), each with the words of the incident description or a comment that state it, copied exactly. Clockwork checks each quote and records proposals a person accepts or dismisses in the Classify tab; no fact, decision or clock changes.
+      description: Proposes Classify fact values, each with the incident's words that state it, copied exactly. Clockwork checks each quote; a person accepts or dismisses each proposal in the Classify tab. No fact, decision or clock changes.
       inputs:
         incidentKey:
           title: Incident key
@@ -453,7 +453,7 @@ modules:
           title: Proposals
           type: string
           required: true
-          description: 'A JSON array of 1 to 12 objects, one per fact: {"factPath": a path from cw-classification-status facts.proposable, "entityId": its entityId or null, "value": true/false, a number, a choice id, or an array of choice ids, "quote": the words of the incident that state it, copied exactly (at most 500 characters), "source": "description" or "comment", "commentId": the Jira comment id when the source is a comment}. Never infer a number; times only as written, with their zone.'
+          description: 'JSON array of 1 to 12 {"factPath", "entityId", "value", "quote", "source", "commentId"}: facts from cw-classification-status facts.proposable; quote copied exactly from the "description" or a "comment". Never infer a number.'
     - key: cw-post-brief
       name: Post the regulatory brief
       function: agent-brief

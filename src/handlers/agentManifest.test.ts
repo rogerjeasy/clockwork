@@ -86,6 +86,17 @@ describe('manifest.yml agent and automation modules (F8, F9, ADR-46)', () => {
     expect(generated).toEqual(actionModules());
   });
 
+  it('keeps every action and input description within Forge’s 255 characters', () => {
+    // A longer one fails forge lint and drops the whole action from the manifest's schema.
+    const long = actionModules().flatMap((action) => [
+      ...(action.description.length > 255 ? [action.key] : []),
+      ...Object.entries(action.inputs).flatMap(([name, input]) =>
+        input.description.length > 255 ? [`${action.key}.${name}`] : [],
+      ),
+    ]);
+    expect(long).toEqual([]);
+  });
+
   it('runs each action in its own function, whose handler exists', async () => {
     const agent: Record<string, unknown> = await import('./agent');
     const declared = manifest.modules.function.filter((fn) => isAgentFunction(fn.key));
