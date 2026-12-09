@@ -54,6 +54,7 @@ const REFUSED = {
   // ADR-49: the quote must state what is proposed, so a value is never invented around a stray word.
   unsupported: (path: keyof typeof INCIDENT_FACTS) =>
     `The quote does not state this value for "${label(path)}": quote the phrase that says it, number included as written.`,
+  superseded: 'A later proposal in this call is for the same fact; only the last one is kept.',
   quoteNotFound: (where: string) =>
     `The quote is not in the ${where} word for word. Copy the incident's words exactly; never reword, translate or compute a value.`,
 } as const;
@@ -152,14 +153,34 @@ export function checkProposals(
   context: { readonly profile: EntityProfile; readonly facts: readonly ResolvedFact[] },
   texts: QuotedTexts,
 ): CheckedProposals {
-  const accepted: CheckedProposal[] = [];
+  const passed: CheckedProposal[] = [];
   const refused: { factPath: string; reason: string }[] = [];
   for (const proposal of proposals) {
     const result = check(proposal, context, texts);
     if (typeof result === 'string') refused.push({ factPath: proposal.factPath, reason: result });
-    else accepted.push(result);
+    else passed.push(result);
+  }
+  // One proposal per fact and entity: of those that pass, a later one replaces an earlier.
+  const keyOf = (p: CheckedProposal) => `${p.entityId ?? ''}|${p.path}`;
+  const last = new Map(passed.map((p, index) => [keyOf(p), index]));
+  const accepted = passed.filter((p, index) => last.get(keyOf(p)) === index);
+  for (const p of passed) {
+    if (!accepted.includes(p)) refused.push({ factPath: p.path, reason: REFUSED.superseded });
   }
   return { accepted, refused };
+}
+
+/** Whether a checked proposal says exactly what a waiting one says, quote and source included. */
+export function alreadyWaiting(p: CheckedProposal, waiting: readonly FactProposal[]): boolean {
+  return waiting.some(
+    (w) =>
+      w.path === p.path &&
+      w.entityId === p.entityId &&
+      canonicalJson(w.value) === canonicalJson(p.value) &&
+      w.quote === p.quote &&
+      w.source === p.source &&
+      w.commentId === p.commentId,
+  );
 }
 
 /** The fact proposals still waiting on this incident. */

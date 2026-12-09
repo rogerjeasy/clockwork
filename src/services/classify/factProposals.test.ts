@@ -324,6 +324,47 @@ describe('ClassifyService.proposeFacts: who and how often', () => {
     expect(kinds()).toEqual(['impact_services', 'fact_proposed']);
   });
 
+  it('records a proposal again after a person dismissed it, and says it waits', async () => {
+    const { service, kinds } = setup();
+    await service.proposeFacts('INC-412', 'acc-maya', [share()]);
+    await service.dismissProposal('INC-412', 'acc-tomasz', {
+      proposalId: 'fp-1',
+      idempotencyKey: key(),
+    });
+    await expect(service.proposeFacts('INC-412', 'acc-maya', [share()])).resolves.toEqual({
+      recorded: 1,
+      refused: [],
+    });
+    expect(kinds()).toEqual([
+      'impact_services',
+      'fact_proposed',
+      'fact_proposal_dismissed',
+      'fact_proposed',
+    ]);
+    const view = await service.get('INC-412', 'acc-tomasz');
+    expect(view.proposals?.map((p) => p.path)).toEqual(['incident.clientsAffectedPercent']);
+  });
+
+  it('keeps only the last of two proposals for the same fact in one call', async () => {
+    const { service } = setup();
+    await expect(
+      service.proposeFacts('INC-412', 'acc-maya', [
+        downtime(),
+        downtime({ value: 4, quote: 'the schemes now expect 4 hours', commentId: '10044' }),
+      ]),
+    ).resolves.toEqual({
+      recorded: 1,
+      refused: [
+        {
+          factPath: 'incident.downtimeHours',
+          reason: expect.stringMatching(/^A later proposal in this call is for the same fact/),
+        },
+      ],
+    });
+    const view = await service.get('INC-412', 'acc-tomasz');
+    expect(view.proposals?.map((p) => p.value)).toEqual([4]);
+  });
+
   it('lets a newer proposal for the same fact replace the waiting one', async () => {
     const { service } = setup();
     await service.proposeFacts('INC-412', 'acc-maya', [downtime()]);

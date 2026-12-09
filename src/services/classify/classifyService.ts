@@ -18,10 +18,12 @@ import { createIncidentReader, type IncidentSnapshot } from '../incident/inciden
 import { toClassifyView } from './classifyView';
 import { validateFact } from './factRules';
 import {
+  alreadyWaiting,
   checkAcceptance,
   checkProposals,
   factDismissalChange,
   readQuoted,
+  waitingFactProposals,
   type CheckedProposals,
 } from './factProposals';
 import { effectiveAwareness } from '../../domain/awareness/effective';
@@ -180,8 +182,12 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
         const { facts } = classificationOf(snapshot);
         return checkProposals(proposals, { profile: snapshot.profile, facts }, texts);
       };
-      // An agent's retry sends the same proposals: the same request answers once.
-      const key = deps.sha256(canonicalJson({ issueKey, accountId, proposals })).slice(0, 32);
+      // Scoped to the head the call starts from: a delivery repeated at once
+      // answers once, while asking again after a dismissal records again.
+      const head = (await load(issueKey, accountId)).head;
+      const key = deps
+        .sha256(canonicalJson({ issueKey, accountId, proposals, head: head?.hash ?? null }))
+        .slice(0, 32);
       return appendOnce(deps, {
         load: () => load(issueKey, accountId),
         idempotencyKey: `fact-proposal-${key}`,
@@ -189,10 +195,13 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
         actor: accountId,
         change: (snapshot) => {
           checked = checkAll(snapshot);
-          if (checked.accepted.length === 0) return null;
+          // A retry finds its proposals waiting already: they count, and are not recorded twice.
+          const waiting = waitingFactProposals(snapshot);
+          const fresh = checked.accepted.filter((p) => !alreadyWaiting(p, waiting));
+          if (fresh.length === 0) return null;
           return {
             kind: 'fact_proposed',
-            proposals: checked.accepted.map((p) => ({
+            proposals: fresh.map((p) => ({
               ...p,
               id: deps.newId(),
               via: 'agent' as const,
