@@ -88,6 +88,13 @@ describe('the Setup tab (F1.1 P10, DESIGN.md S11)', () => {
     expect(onOpenPage).toHaveBeenLastCalledWith('cw-global-page', 'regimes');
   });
 
+  it('reads a catalogue a demo removal emptied as not described', async () => {
+    const demo = SETTINGS.setup.demo;
+    open({ setup: { ...demo, catalogue: { services: 0, customers: 0 } } });
+    expect(await screen.findByText(C.setup.catalogue.missing)).toBeVisible();
+    expect(screen.queryByText(C.setup.catalogue.ready(0, 0))).toBeNull();
+  });
+
   it('reads the demo as ready, with the regimes it starts and the rule library', async () => {
     open({ setup: SETTINGS.setup.demo });
     expect(

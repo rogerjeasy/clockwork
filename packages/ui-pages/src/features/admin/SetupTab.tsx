@@ -74,6 +74,8 @@ function Setup({
   const client = useClient();
   const shortName = (id: string) => view.regimes.find((r) => r.id === id)?.shortName ?? id;
   const { profile, catalogue } = view;
+  // A demo removal saves an empty catalogue: it describes nothing, so it is not set up.
+  const described = catalogue !== null && catalogue.services + catalogue.customers > 0;
   const missing = profile.readiness.reduce((sum, r) => sum + r.missing.length, 0);
   const applying = [...new Set(profile.readiness.flatMap((r) => r.applies))].map(shortName);
   const bootstrap = view.roles.filter((r) => r.holding === 'project_admins');
@@ -127,11 +129,11 @@ function Setup({
       />
       <Item
         title={C.catalogue.title}
-        ok={catalogue !== null}
+        ok={described}
         body={
-          catalogue === null
-            ? C.catalogue.missing
-            : C.catalogue.ready(catalogue.services, catalogue.customers)
+          described
+            ? C.catalogue.ready(catalogue.services, catalogue.customers)
+            : C.catalogue.missing
         }
         action={
           <Button
