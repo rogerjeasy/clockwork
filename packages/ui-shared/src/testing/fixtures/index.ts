@@ -104,6 +104,12 @@ export const CLASSIFY = {
   decided: parseClassify(rawClassify.decided),
   /** The major view for someone who cannot edit the incident or decide. */
   readOnly: parseClassify(rawClassify.readOnly),
+  /**
+   * The major view with an agent's proposals waiting (ADR-49): the share of
+   * clients from the description, and 4 h of downtime from a comment, which
+   * differs from the 3 h Tomasz entered.
+   */
+  proposed: parseClassify(rawClassify.proposed),
   /** A site with no entity profile. */
   noProfile: parseClassify(rawClassify.noProfile),
   /** The international profile (ADR-42): a ransomware payment report counts from the time stated. */

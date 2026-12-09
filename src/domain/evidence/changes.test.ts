@@ -263,6 +263,8 @@ describe('EVENT_TYPE', () => {
       submission: 'obligation.submitted',
       impact_services: 'impact.services_set',
       fact: 'fact.recorded',
+      fact_proposed: 'fact.proposed',
+      fact_proposal_dismissed: 'fact.proposal_dismissed',
       draft: 'draft.saved',
       draft_proposed: 'draft.proposed',
       draft_proposal_dismissed: 'draft.proposal_dismissed',

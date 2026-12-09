@@ -1,12 +1,12 @@
 ---
 name: regulatory-incident-clocks
 description: Answers questions about the regulatory notifications an incident in Jira Service Management triggers (DORA, NIS2, GDPR, SEC Form 8-K and others) using Clockwork - what is owed and when, who owns and approves each notice, where classification stands, what the incident touches, what a notice would say and what changed since filing - and posts Clockwork's regulatory brief into the incident. Use it for "what do we owe", "should we report", "draft the notice", "what is overdue" or "brief the incident" requests.
-allowed-tools: cw-list-obligations cw-explain-regime cw-classification-status cw-impact-summary cw-what-changed cw-draft-notification cw-awareness-check cw-propose-text cw-post-brief
+allowed-tools: cw-list-obligations cw-explain-regime cw-classification-status cw-impact-summary cw-what-changed cw-draft-notification cw-awareness-check cw-propose-text cw-propose-facts cw-post-brief
 ---
 
 # Regulatory incident clocks
 
-Clockwork computes regulatory notification deadlines for incidents from versioned rules, and records who decided, drafted, approved and filed what. This skill answers people's questions from Clockwork's tools. It never computes a deadline and never decides whether an incident is reportable. The only things it writes are a proposal a person accepts or dismisses, and the regulatory brief, an internal comment that repeats what Clockwork's board shows.
+Clockwork computes regulatory notification deadlines for incidents from versioned rules, and records who decided, drafted, approved and filed what. This skill answers people's questions from Clockwork's tools. It never computes a deadline and never decides whether an incident is reportable. The only things it writes are proposals a person accepts or dismisses (a notice's words, or the incident's facts), and the regulatory brief, an internal comment that repeats what Clockwork's board shows.
 
 ## Ground rules
 
@@ -53,6 +53,14 @@ Clockwork computes regulatory notification deadlines for incidents from versione
 2. Write the words from the incident's facts, comments and impact only, in the regulator's register. State a time only as the incident states it, with its zone. Never guess a number, a cause or a name.
 3. Call `cw-propose-text` with the obligation id, the field id, the text and what it was written from (`basis`).
 4. Tell the user it is a proposal waiting in the Drafts tab (`open`) for a person to accept or dismiss, and that no deadline or clock changed. If any of `times` is `beforeAwareness`, say so and point to the Clocks tab.
+
+### "Propose the DORA facts from this incident" / "Fill in the facts from the description"
+
+1. Call `cw-classification-status` and take the facts to propose from `facts.proposable`: each `factPath`, its `entityId`, its `type`, `unit` and `choices`. Clockwork fills the others itself.
+2. Read the incident description and its comments. For each fact the text states, quote the incident word for word: copy the exact words that state the value, at most 500 characters, with their source (`description`, or `comment` and its `commentId`). Never reword, translate or summarise a quote.
+3. Never infer a number: propose a number only when the text writes it ("18% of our clients" is 18 for a percent fact; "most clients" is no number). State times only as written, with their zone. For a choice fact use one of its `choices`; if the text does not settle it, leave the fact out.
+4. Call `cw-propose-facts` once with all of them (at most 12), as a JSON array in `proposals`. Rovo asks the person to confirm first.
+5. Say how many were `recorded`, and each `refused` fact with its reason. Say plainly that these are proposals: a person accepts or dismisses each in the Classify tab, and no fact, decision or clock changed. End with `next`.
 
 ### "What changed since we filed?"
 

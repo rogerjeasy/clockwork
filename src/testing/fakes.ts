@@ -6,6 +6,7 @@ import { firedEscalations } from '../domain/escalation/escalations';
 import { enteredFactsOf } from '../domain/classify/entered';
 import { approvalsOf, requestsOf, withdrawalsOf } from '../domain/drafts/approvals';
 import { proposalsOf } from '../domain/drafts/proposals';
+import { factProposalsOf } from '../domain/classify/factProposals';
 import { draftsOf } from '../domain/drafts/stored';
 import { affectedServicesOf } from '../domain/impact/affected';
 import { foldChanges, type RecordChange } from '../domain/evidence/changes';
@@ -19,6 +20,7 @@ import type {
   LoadedIncident,
   StoredEvent,
 } from '../ports/incidentStore';
+import type { IncidentTextPort } from '../ports/incidentText';
 import type { JiraIssue, JiraPort, JiraUser } from '../ports/jira';
 import type { ProfileStorePort } from '../ports/profileStore';
 import type { SettingStore, SettingVersion, SettingWrite } from '../ports/settings';
@@ -51,6 +53,7 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
       withdrawals: withdrawalsOf(changes),
       requests: requestsOf(changes),
       ...proposalsOf(changes),
+      ...factProposalsOf(changes),
       head:
         changes.length === 0 ? null : { seq: changes.length, hash: `h${String(changes.length)}` },
       demo: changes.some((change) => change.kind === 'demo_marked'),
@@ -242,6 +245,29 @@ export function createRecordingEvents(): BoardEventsPort & { readonly sent: stri
     boardChanged(by) {
       sent.push(by);
       return Promise.resolve();
+    },
+  };
+}
+
+/** An incident's description and comments, by id, as the incident text port reads them. */
+export function fakeIncidentText(
+  description: string,
+  comments: Readonly<Record<string, string>> = {},
+  restricted: readonly string[] = [],
+): IncidentTextPort & { readonly reads: string[] } {
+  const reads: string[] = [];
+  return {
+    reads,
+    description: (issueKey) => {
+      reads.push(`${issueKey}:description`);
+      return Promise.resolve(description);
+    },
+    comment: (issueKey, commentId) => {
+      reads.push(`${issueKey}:comment:${commentId}`);
+      const text = comments[commentId];
+      return Promise.resolve(
+        text === undefined ? null : { text, restricted: restricted.includes(commentId) },
+      );
     },
   };
 }

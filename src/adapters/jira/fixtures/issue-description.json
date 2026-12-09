@@ -1,0 +1,31 @@
+{
+  "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+  "id": "10042",
+  "self": "https://example.atlassian.net/rest/api/3/issue/10042",
+  "key": "INC-412",
+  "fields": {
+    "description": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Card authorisations are failing for merchants across the EU."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "Responder update: " },
+            { "type": "text", "text": "18% of our clients", "marks": [{ "type": "strong" }] },
+            { "type": "text", "text": " cannot take card payments." }
+          ]
+        }
+      ]
+    }
+  }
+}

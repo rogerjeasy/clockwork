@@ -1425,6 +1425,7 @@
         ]
       }
     ],
+    "proposals": [],
     "people": [],
     "access": {
       "canEnterFacts": true,
@@ -2807,6 +2808,7 @@
         ]
       }
     ],
+    "proposals": [],
     "people": [
       {
         "accountId": "acc-tomasz",
@@ -4201,6 +4203,7 @@
         ]
       }
     ],
+    "proposals": [],
     "people": [
       {
         "accountId": "acc-tomasz",
@@ -5588,6 +5591,7 @@
         ]
       }
     ],
+    "proposals": [],
     "people": [
       {
         "accountId": "acc-tomasz",
@@ -5599,6 +5603,1425 @@
       "decisionKinds": []
     }
   },
+  "proposed": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T01:44:00.000Z",
+    "awarenessAt": "2026-11-14T01:12:00.000Z",
+    "factsHash": "99886fa8fc6182ab432cbd28003669f45c2539d5dab4f2121527c97592cfcc4c",
+    "entities": [
+      {
+        "id": "northwind-payments",
+        "name": "Northwind Payments Ltd"
+      },
+      {
+        "id": "northwind-digital",
+        "name": "Northwind Digital Services Ltd"
+      },
+      {
+        "id": "northwind-holdings",
+        "name": "Northwind Holdings Inc."
+      }
+    ],
+    "facts": [
+      {
+        "path": "incident.criticalServicesAffected",
+        "entityId": "northwind-payments",
+        "value": true,
+        "bound": "exact",
+        "source": {
+          "kind": "derived",
+          "from": "impact"
+        }
+      },
+      {
+        "path": "incident.supervisedServicesAffected",
+        "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.unauthorisedAccess",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.maliciousIntent",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.clientsAffectedPercent",
+        "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.clientsAffected",
+        "entityId": "northwind-payments",
+        "value": 11,
+        "bound": "at_least",
+        "source": {
+          "kind": "derived",
+          "from": "impact"
+        }
+      },
+      {
+        "path": "incident.counterpartiesAffectedPercent",
+        "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.transactionsAffectedPercent",
+        "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.transactionValueAffectedPercent",
+        "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.relevantClientsAffected",
+        "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.reputationalImpact",
+        "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.durationHours",
+        "entityId": null,
+        "value": 0.5333333333333333,
+        "bound": "at_least",
+        "source": {
+          "kind": "derived",
+          "from": "incident"
+        }
+      },
+      {
+        "path": "incident.downtimeHours",
+        "entityId": "northwind-payments",
+        "value": 3,
+        "bound": "exact",
+        "source": {
+          "kind": "entered",
+          "by": "acc-tomasz",
+          "at": "2026-11-14T01:44:00.000Z",
+          "note": "Card authorisations failing since 01:10",
+          "overrides": false
+        }
+      },
+      {
+        "path": "incident.memberStatesAffected",
+        "entityId": "northwind-payments",
+        "value": 5,
+        "bound": "at_least",
+        "source": {
+          "kind": "derived",
+          "from": "impact"
+        }
+      },
+      {
+        "path": "incident.dataImpact",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.dataImpactAdverse",
+        "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.economicImpactEur",
+        "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.directFinancialLossEur",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.directFinancialLossPercentOfTurnover",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.tradeSecretsExfiltrated",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.deathCaused",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.healthDamage",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.severeDisruptionCapable",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.serviceUnavailableMinutes",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.usersLimitedPercent",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.usersLimited",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.limitedAvailabilityHours",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.maliciousDataCompromise",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.dataCompromisedUsersPercent",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.dataCompromisedUsers",
+        "entityId": "northwind-digital",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.personalDataAffected",
+        "entityId": null,
+        "value": true,
+        "bound": "exact",
+        "source": {
+          "kind": "derived",
+          "from": "impact"
+        }
+      },
+      {
+        "path": "incident.specialCategoryData",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.dataEncrypted",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.individualsAffected",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.vulnerableIndividuals",
+        "entityId": null,
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.investorImpactUsd",
+        "entityId": "northwind-holdings",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.reputationHarm",
+        "entityId": "northwind-holdings",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.customerVendorHarm",
+        "entityId": "northwind-holdings",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.competitivenessHarm",
+        "entityId": "northwind-holdings",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.litigationOrInvestigationLikely",
+        "entityId": "northwind-holdings",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      }
+    ],
+    "regimes": [
+      {
+        "regimeId": "eu-dora",
+        "version": "2026.10",
+        "name": "DORA major ICT-related incident reporting",
+        "shortName": "DORA",
+        "decisionKind": "classification",
+        "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
+        "notes": [
+          {
+            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
+            "citation": {
+              "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+            }
+          },
+          {
+            "text": "DORA Art. 18(1)(c) speaks of more than two Member States; the operative threshold in CDR 2024/1772 Art. 9(4) is two or more, which Clockwork applies.",
+            "citation": {
+              "ref": "Regulation (EU) 2022/2554 Art. 18(1)(c)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "critical_services",
+            "label": "Critical services affected: critical or important functions, authorised or supervised services, or successful malicious access",
+            "citation": {
+              "ref": "CDR (EU) 2024/1772 Art. 6 (critical services affected)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+            }
+          },
+          {
+            "id": "malicious_access",
+            "label": "Successful, malicious and unauthorised access that may result in data losses",
+            "citation": {
+              "ref": "CDR (EU) 2024/1772 Art. 9(5) (data losses)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+            }
+          },
+          {
+            "id": "clients",
+            "label": "Clients, counterparts or transactions: more than 10 % of clients of the service, more than 100 000 clients, more than 30 % of counterparts, more than 10 % of daily transactions or their value, or relevant clients affected",
+            "citation": {
+              "ref": "CDR (EU) 2024/1772 Art. 9(1) (clients, counterparts and transactions)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+            }
+          },
+          {
+            "id": "reputation",
+            "label": "Reputational impact: media, repeated complaints, regulatory requirements at risk, or likely loss of clients",
+            "citation": {
+              "ref": "CDR (EU) 2024/1772 Art. 9(2) (reputational impact)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+            }
+          },
+          {
+            "id": "duration",
+            "label": "Duration longer than 24 hours, or downtime longer than 2 hours for services supporting critical or important functions",
+            "citation": {
+              "ref": "CDR (EU) 2024/1772 Art. 9(3) (duration and service downtime)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+            }
+          },
+          {
+            "id": "geography",
+            "label": "Impact in two or more Member States",
+            "citation": {
+              "ref": "CDR (EU) 2024/1772 Art. 9(4) (geographical spread)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+            }
+          },
+          {
+            "id": "data_losses",
+            "label": "Data losses with an adverse impact on business objectives or regulatory requirements",
+            "citation": {
+              "ref": "CDR (EU) 2024/1772 Art. 9(5) (data losses)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+            }
+          },
+          {
+            "id": "economic",
+            "label": "Costs and losses above EUR 100 000",
+            "citation": {
+              "ref": "CDR (EU) 2024/1772 Art. 9(6) (economic impact)",
+              "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "northwind-payments",
+            "verdict": "met",
+            "suggestedOutcome": "major",
+            "pointsTowards": [],
+            "missingFacts": [],
+            "tests": [
+              {
+                "id": "critical_services",
+                "status": "met",
+                "facts": [
+                  "incident.criticalServicesAffected",
+                  "incident.supervisedServicesAffected",
+                  "incident.unauthorisedAccess",
+                  "incident.maliciousIntent"
+                ]
+              },
+              {
+                "id": "malicious_access",
+                "status": "unknown",
+                "facts": [
+                  "incident.unauthorisedAccess",
+                  "incident.maliciousIntent"
+                ]
+              },
+              {
+                "id": "clients",
+                "status": "unknown",
+                "facts": [
+                  "incident.clientsAffectedPercent",
+                  "incident.clientsAffected",
+                  "incident.counterpartiesAffectedPercent",
+                  "incident.transactionsAffectedPercent",
+                  "incident.transactionValueAffectedPercent",
+                  "incident.relevantClientsAffected"
+                ]
+              },
+              {
+                "id": "reputation",
+                "status": "unknown",
+                "facts": [
+                  "incident.reputationalImpact"
+                ]
+              },
+              {
+                "id": "duration",
+                "status": "met",
+                "facts": [
+                  "incident.durationHours",
+                  "incident.downtimeHours"
+                ]
+              },
+              {
+                "id": "geography",
+                "status": "met",
+                "facts": [
+                  "incident.memberStatesAffected"
+                ]
+              },
+              {
+                "id": "data_losses",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataImpact",
+                  "incident.dataImpactAdverse"
+                ]
+              },
+              {
+                "id": "economic",
+                "status": "unknown",
+                "facts": [
+                  "incident.economicImpactEur"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "major",
+            "label": "Major ICT-related incident",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:eu-dora:initial",
+                "entityId": "northwind-payments",
+                "label": "Initial notification",
+                "counterpart": "Central Bank of Ireland",
+                "dueAt": "2026-11-14T05:44:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "not_major",
+            "label": "Not a major ICT-related incident",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-nis2",
+        "version": "2026.12",
+        "name": "NIS2 significant incident reporting",
+        "shortName": "NIS2",
+        "decisionKind": "classification",
+        "reading": "Managed service and managed security service providers are assessed against Implementing Regulation 2024/2690 (Art. 3 and Art. 10). The Regulation's articles for other digital entity types (cloud, DNS, data centres and others) are not encoded yet, so those entities, like every entity outside the Regulation, are assessed against the Directive's own wording in Art. 23(3), answered by a person.",
+        "notes": [
+          {
+            "text": "Scheduled interruptions and planned consequences of scheduled maintenance are not significant incidents.",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 3(2)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "text": "Recurring incidents that occur at least twice in 6 months with the same apparent root cause are one significant incident if together they meet the financial-loss criterion. Clockwork does not aggregate across incidents yet.",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 4 (recurring incidents)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "ir_loss",
+            "label": "Direct financial loss above EUR 500 000 or 5 % of last year's turnover, whichever is lower",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 3(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "id": "ir_trade_secrets",
+            "label": "Exfiltration of trade secrets",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 3(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "id": "ir_death",
+            "label": "Death of a natural person",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 3(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "id": "ir_health",
+            "label": "Considerable damage to a natural person's health",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 3(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "id": "ir_access",
+            "label": "Successful, suspectedly malicious and unauthorised access capable of causing severe operational disruption",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 3(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "id": "msp_unavailable",
+            "label": "Service completely unavailable for more than 30 minutes",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 10 (managed and managed security service providers)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "id": "msp_limited",
+            "label": "Limited availability for more than 5 % of EU users or more than 1 million, whichever is smaller, for more than one hour",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 10 (managed and managed security service providers)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "id": "msp_malicious_compromise",
+            "label": "Integrity, confidentiality or authenticity of data compromised by a suspectedly malicious action",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 10 (managed and managed security service providers)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "id": "msp_users_compromise",
+            "label": "Integrity, confidentiality or authenticity of data compromised for more than 5 % of EU users or more than 1 million, whichever is smaller",
+            "citation": {
+              "ref": "Implementing Regulation (EU) 2024/2690 Art. 10 (managed and managed security service providers)",
+              "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj"
+            }
+          },
+          {
+            "id": "severe_disruption",
+            "label": "Severe operational disruption of the services, or financial loss, for the entity",
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(3)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            }
+          },
+          {
+            "id": "damage_to_others",
+            "label": "Considerable material or non-material damage to other natural or legal persons",
+            "citation": {
+              "ref": "Directive (EU) 2022/2555 Art. 23(3)",
+              "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "northwind-digital",
+            "verdict": "unknown",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.tradeSecretsExfiltrated",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.deathCaused",
+                "entityId": null
+              },
+              {
+                "path": "incident.healthDamage",
+                "entityId": null
+              },
+              {
+                "path": "incident.serviceUnavailableMinutes",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.maliciousDataCompromise",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.directFinancialLossEur",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.directFinancialLossPercentOfTurnover",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.unauthorisedAccess",
+                "entityId": null
+              },
+              {
+                "path": "incident.maliciousIntent",
+                "entityId": null
+              },
+              {
+                "path": "incident.severeDisruptionCapable",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.usersLimitedPercent",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.usersLimited",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.limitedAvailabilityHours",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.dataImpact",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataCompromisedUsersPercent",
+                "entityId": "northwind-digital"
+              },
+              {
+                "path": "incident.dataCompromisedUsers",
+                "entityId": "northwind-digital"
+              }
+            ],
+            "tests": [
+              {
+                "id": "ir_loss",
+                "status": "unknown",
+                "facts": [
+                  "incident.directFinancialLossEur",
+                  "incident.directFinancialLossPercentOfTurnover"
+                ]
+              },
+              {
+                "id": "ir_trade_secrets",
+                "status": "unknown",
+                "facts": [
+                  "incident.tradeSecretsExfiltrated"
+                ]
+              },
+              {
+                "id": "ir_death",
+                "status": "unknown",
+                "facts": [
+                  "incident.deathCaused"
+                ]
+              },
+              {
+                "id": "ir_health",
+                "status": "unknown",
+                "facts": [
+                  "incident.healthDamage"
+                ]
+              },
+              {
+                "id": "ir_access",
+                "status": "unknown",
+                "facts": [
+                  "incident.unauthorisedAccess",
+                  "incident.maliciousIntent",
+                  "incident.severeDisruptionCapable"
+                ]
+              },
+              {
+                "id": "msp_unavailable",
+                "status": "unknown",
+                "facts": [
+                  "incident.serviceUnavailableMinutes"
+                ]
+              },
+              {
+                "id": "msp_limited",
+                "status": "unknown",
+                "facts": [
+                  "incident.usersLimitedPercent",
+                  "incident.usersLimited",
+                  "incident.limitedAvailabilityHours"
+                ]
+              },
+              {
+                "id": "msp_malicious_compromise",
+                "status": "unknown",
+                "facts": [
+                  "incident.maliciousDataCompromise"
+                ]
+              },
+              {
+                "id": "msp_users_compromise",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataImpact",
+                  "incident.dataCompromisedUsersPercent",
+                  "incident.dataCompromisedUsers"
+                ]
+              },
+              {
+                "id": "severe_disruption",
+                "status": "not_applicable",
+                "facts": [
+                  "incident.severeOperationalDisruption"
+                ]
+              },
+              {
+                "id": "damage_to_others",
+                "status": "not_applicable",
+                "facts": [
+                  "incident.considerableDamageToOthers"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "significant",
+            "label": "Significant incident",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-digital:eu-nis2:early_warning",
+                "entityId": "northwind-digital",
+                "label": "Early warning",
+                "counterpart": "National Cyber Security Centre",
+                "dueAt": "2026-11-15T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-digital:eu-nis2:notification",
+                "entityId": "northwind-digital",
+                "label": "Incident notification",
+                "counterpart": "National Cyber Security Centre",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "not_significant",
+            "label": "Not a significant incident",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      },
+      {
+        "regimeId": "eu-gdpr",
+        "version": "2026.10",
+        "name": "GDPR personal data breach notification",
+        "shortName": "GDPR",
+        "decisionKind": "data_risk",
+        "reading": null,
+        "notes": [
+          {
+            "text": "The EDPB sets no numeric thresholds: weigh the type of breach, the nature, sensitivity and volume of data, ease of identification, severity of consequences and the individuals and controller concerned. If in doubt, notify.",
+            "citation": {
+              "ref": "EDPB Guidelines 9/2022 on personal data breach notification, v2.0, paras 102–119",
+              "url": "https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf"
+            }
+          },
+          {
+            "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 34(3)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "personal_data",
+            "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 33(1)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            }
+          },
+          {
+            "id": "special_category",
+            "label": "Special category or health data: damage should be considered likely",
+            "citation": {
+              "ref": "EDPB Guidelines 9/2022 on personal data breach notification, v2.0, paras 102–119",
+              "url": "https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf"
+            }
+          },
+          {
+            "id": "confidentiality",
+            "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
+            "citation": {
+              "ref": "EDPB Guidelines 9/2022 on personal data breach notification, v2.0, paras 102–119",
+              "url": "https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf"
+            }
+          },
+          {
+            "id": "readable",
+            "label": "Data readable by others: not encrypted or otherwise unintelligible",
+            "citation": {
+              "ref": "Regulation (EU) 2016/679 Art. 34(3)",
+              "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+            }
+          },
+          {
+            "id": "individuals",
+            "label": "Individuals affected: even one can be severely impacted",
+            "citation": {
+              "ref": "EDPB Guidelines 9/2022 on personal data breach notification, v2.0, paras 102–119",
+              "url": "https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf"
+            }
+          },
+          {
+            "id": "vulnerable",
+            "label": "Children or other vulnerable individuals affected",
+            "citation": {
+              "ref": "EDPB Guidelines 9/2022 on personal data breach notification, v2.0, paras 102–119",
+              "url": "https://www.edpb.europa.eu/system/files/2023-04/edpb_guidelines_202209_personal_data_breach_notification_v2.0_en.pdf"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "northwind-payments",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [
+              {
+                "testId": "personal_data",
+                "outcome": "risk"
+              }
+            ],
+            "missingFacts": [
+              {
+                "path": "incident.specialCategoryData",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataImpact",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataEncrypted",
+                "entityId": null
+              },
+              {
+                "path": "incident.individualsAffected",
+                "entityId": null
+              },
+              {
+                "path": "incident.vulnerableIndividuals",
+                "entityId": null
+              }
+            ],
+            "tests": [
+              {
+                "id": "personal_data",
+                "status": "met",
+                "facts": [
+                  "incident.personalDataAffected"
+                ]
+              },
+              {
+                "id": "special_category",
+                "status": "unknown",
+                "facts": [
+                  "incident.specialCategoryData"
+                ]
+              },
+              {
+                "id": "confidentiality",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataImpact"
+                ]
+              },
+              {
+                "id": "readable",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataEncrypted"
+                ]
+              },
+              {
+                "id": "individuals",
+                "status": "unknown",
+                "facts": [
+                  "incident.individualsAffected"
+                ]
+              },
+              {
+                "id": "vulnerable",
+                "status": "unknown",
+                "facts": [
+                  "incident.vulnerableIndividuals"
+                ]
+              }
+            ]
+          },
+          {
+            "entityId": "northwind-digital",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [
+              {
+                "testId": "personal_data",
+                "outcome": "risk"
+              }
+            ],
+            "missingFacts": [
+              {
+                "path": "incident.specialCategoryData",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataImpact",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataEncrypted",
+                "entityId": null
+              },
+              {
+                "path": "incident.individualsAffected",
+                "entityId": null
+              },
+              {
+                "path": "incident.vulnerableIndividuals",
+                "entityId": null
+              }
+            ],
+            "tests": [
+              {
+                "id": "personal_data",
+                "status": "met",
+                "facts": [
+                  "incident.personalDataAffected"
+                ]
+              },
+              {
+                "id": "special_category",
+                "status": "unknown",
+                "facts": [
+                  "incident.specialCategoryData"
+                ]
+              },
+              {
+                "id": "confidentiality",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataImpact"
+                ]
+              },
+              {
+                "id": "readable",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataEncrypted"
+                ]
+              },
+              {
+                "id": "individuals",
+                "status": "unknown",
+                "facts": [
+                  "incident.individualsAffected"
+                ]
+              },
+              {
+                "id": "vulnerable",
+                "status": "unknown",
+                "facts": [
+                  "incident.vulnerableIndividuals"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false,
+            "starts": []
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:eu-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Supervisory authority notification",
+                "counterpart": "Data Protection Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-digital:eu-gdpr:supervisory_authority",
+                "entityId": "northwind-digital",
+                "label": "Supervisory authority notification",
+                "counterpart": "Data Protection Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:eu-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Supervisory authority notification",
+                "counterpart": "Data Protection Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-payments:eu-gdpr:data_subjects",
+                "entityId": "northwind-payments",
+                "label": "Communication to data subjects",
+                "counterpart": "Affected data subjects",
+                "dueAt": "2026-11-16T01:44:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-digital:eu-gdpr:supervisory_authority",
+                "entityId": "northwind-digital",
+                "label": "Supervisory authority notification",
+                "counterpart": "Data Protection Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-digital:eu-gdpr:data_subjects",
+                "entityId": "northwind-digital",
+                "label": "Communication to data subjects",
+                "counterpart": "Affected data subjects",
+                "dueAt": "2026-11-16T01:44:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "regimeId": "us-sec-8k",
+        "version": "2026.10",
+        "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
+        "shortName": "SEC",
+        "decisionKind": "materiality",
+        "reading": null,
+        "notes": [
+          {
+            "text": "Material if there is a substantial likelihood that a reasonable shareholder would consider it important; weigh quantitative and qualitative factors, the immediate fallout and longer-term effects. Materiality is not a mechanical exercise.",
+            "citation": {
+              "ref": "SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121",
+              "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
+            }
+          },
+          {
+            "text": "The materiality determination must be made without unreasonable delay after discovery; deferring the committee meeting beyond its normal convening time is unreasonable delay.",
+            "citation": {
+              "ref": "Form 8-K Item 1.05, Instruction 1",
+              "url": "https://www.sec.gov/files/form8-k.pdf"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "quantitative",
+            "label": "Quantified financial impact",
+            "citation": {
+              "ref": "SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121",
+              "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
+            }
+          },
+          {
+            "id": "reputation",
+            "label": "Harm to reputation",
+            "citation": {
+              "ref": "SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121",
+              "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
+            }
+          },
+          {
+            "id": "relationships",
+            "label": "Harm to customer or vendor relationships",
+            "citation": {
+              "ref": "SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121",
+              "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
+            }
+          },
+          {
+            "id": "competitiveness",
+            "label": "Harm to competitiveness",
+            "citation": {
+              "ref": "SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121",
+              "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
+            }
+          },
+          {
+            "id": "litigation",
+            "label": "Litigation or regulatory investigations or actions reasonably likely",
+            "citation": {
+              "ref": "SEC Release 33-11216 (2023), materiality: pp. 29–30, 80 and n. 121",
+              "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "northwind-holdings",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [],
+            "missingFacts": [
+              {
+                "path": "incident.investorImpactUsd",
+                "entityId": "northwind-holdings"
+              },
+              {
+                "path": "incident.reputationHarm",
+                "entityId": "northwind-holdings"
+              },
+              {
+                "path": "incident.customerVendorHarm",
+                "entityId": "northwind-holdings"
+              },
+              {
+                "path": "incident.competitivenessHarm",
+                "entityId": "northwind-holdings"
+              },
+              {
+                "path": "incident.litigationOrInvestigationLikely",
+                "entityId": "northwind-holdings"
+              }
+            ],
+            "tests": [
+              {
+                "id": "quantitative",
+                "status": "unknown",
+                "facts": [
+                  "incident.investorImpactUsd"
+                ]
+              },
+              {
+                "id": "reputation",
+                "status": "unknown",
+                "facts": [
+                  "incident.reputationHarm"
+                ]
+              },
+              {
+                "id": "relationships",
+                "status": "unknown",
+                "facts": [
+                  "incident.customerVendorHarm"
+                ]
+              },
+              {
+                "id": "competitiveness",
+                "status": "unknown",
+                "facts": [
+                  "incident.competitivenessHarm"
+                ]
+              },
+              {
+                "id": "litigation",
+                "status": "unknown",
+                "facts": [
+                  "incident.litigationOrInvestigationLikely"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "material",
+            "label": "Material cybersecurity incident",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-holdings:us-sec-8k:item_1_05",
+                "entityId": "northwind-holdings",
+                "label": "Form 8-K Item 1.05",
+                "counterpart": "U.S. Securities and Exchange Commission",
+                "dueAt": "2026-11-19T22:30:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "not_material",
+            "label": "Not material",
+            "notifiable": false,
+            "starts": []
+          }
+        ]
+      }
+    ],
+    "proposals": [
+      {
+        "id": "fact-proposal-1",
+        "path": "incident.clientsAffectedPercent",
+        "entityId": "northwind-payments",
+        "value": 18,
+        "quote": "18% of our clients cannot take card payments",
+        "source": "description",
+        "commentId": null,
+        "via": "agent",
+        "by": "acc-maya",
+        "at": "2026-11-14T01:44:00.000Z",
+        "differs": false
+      },
+      {
+        "id": "fact-proposal-2",
+        "path": "incident.downtimeHours",
+        "entityId": "northwind-payments",
+        "value": 4,
+        "quote": "estimate 4 hours before authorisations recover",
+        "source": "comment",
+        "commentId": "10021",
+        "via": "agent",
+        "by": "acc-maya",
+        "at": "2026-11-14T01:44:00.000Z",
+        "differs": true
+      }
+    ],
+    "people": [
+      {
+        "accountId": "acc-tomasz",
+        "displayName": "Tomasz Nowak"
+      },
+      {
+        "accountId": "acc-maya",
+        "displayName": "Maya Lind"
+      }
+    ],
+    "access": {
+      "canEnterFacts": true,
+      "decisionKinds": [
+        "classification",
+        "materiality",
+        "data_risk"
+      ]
+    }
+  },
   "noProfile": {
     "issueKey": "INC-412",
     "generatedAt": "2026-11-14T01:44:00.000Z",
@@ -5607,6 +7030,7 @@
     "entities": [],
     "facts": [],
     "regimes": [],
+    "proposals": [],
     "people": [],
     "access": {
       "canEnterFacts": true,
@@ -6867,6 +8291,7 @@
         ]
       }
     ],
+    "proposals": [],
     "people": [],
     "access": {
       "canEnterFacts": true,

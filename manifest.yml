@@ -166,6 +166,7 @@ modules:
         - What changed since the initial notification?
         - Show everything overdue across all incidents
         - Post the regulatory brief on this incident
+        - Propose the DORA facts from this incident
       followUpPrompt: Suggest one short question about the next obligation to act on, or the missing fact that would settle a pending decision.
       actions:
         - cw-list-obligations
@@ -177,6 +178,7 @@ modules:
         - cw-evidence-pack
         - cw-awareness-check
         - cw-propose-text
+        - cw-propose-facts
         - cw-post-brief
       skills:
         - cw-skill-clocks
@@ -196,6 +198,7 @@ modules:
           - cw-draft-notification
           - cw-awareness-check
           - cw-propose-text
+          - cw-propose-facts
           - cw-post-brief
   # Jira Automation (ADR-46): a rule's "Post the regulatory brief" step, so a
   # customer can brief every new incident. Its own action, with the config form
@@ -205,7 +208,7 @@ modules:
       actions:
         - cw-post-brief-rule
   # The MCP server (F9): the read and draft actions, and proposing a notice's
-  # words (F5.3), as tools for MCP clients such as Claude or an IDE, as the
+  # words (F5.3) or the incident's facts (ADR-49), as tools for MCP clients such as Claude or an IDE, as the
   # signed-in user. The evidence pack stays in Jira.
   rovo:mcp:
     - key: cw-mcp
@@ -219,6 +222,7 @@ modules:
         - cw-draft-notification
         - cw-awareness-check
         - cw-propose-text
+        - cw-propose-facts
   function:
     - key: resolver-panel
       handler: handlers/panel.handler
@@ -263,6 +267,8 @@ modules:
       handler: handlers/agent.awarenessCheck
     - key: agent-propose
       handler: handlers/agent.proposeText
+    - key: agent-propose-facts
+      handler: handlers/agent.proposeFacts
     - key: agent-brief
       handler: handlers/agent.postBrief
     - key: agent-brief-rule
@@ -432,6 +438,22 @@ modules:
           type: string
           required: false
           description: What the text is based on, such as the incident description, comments and the impact on record.
+    - key: cw-propose-facts
+      name: Propose incident facts
+      function: agent-propose-facts
+      actionVerb: CREATE
+      description: Proposes Classify fact values, each with the incident's words that state it, copied exactly. Clockwork checks each quote; a person accepts or dismisses each proposal in the Classify tab. No fact, decision or clock changes.
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: Jira key of the incident, such as INC-412. Leave empty to use the incident the user is viewing.
+        proposals:
+          title: Proposals
+          type: string
+          required: true
+          description: 'JSON array of 1 to 12 {"factPath", "entityId", "value", "quote", "source", "commentId"}: facts from cw-classification-status facts.proposable; quote copied exactly from the "description" or a "comment". Never infer a number.'
     - key: cw-post-brief
       name: Post the regulatory brief
       function: agent-brief

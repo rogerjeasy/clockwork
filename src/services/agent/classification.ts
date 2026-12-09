@@ -6,6 +6,7 @@ import {
 } from '@clockwork/shared';
 import { INCIDENT_FACTS, isIncidentFactPath } from '@clockwork/shared/rules';
 import { allows } from '../../domain/access/policy';
+import { fillsItself } from '../../domain/classify/factProposals';
 import { AGENT_COPY } from './copy';
 import { entityName } from './obligations';
 import { namesOf, rolesAdmittedBy, type Presenter } from './present';
@@ -123,12 +124,36 @@ export function classificationNextAction(view: ClassifyView): NextAction {
   };
 }
 
-/** How many facts are known, and which are not yet. */
+/**
+ * The facts an agent may propose a value for (ADR-49): each the checklists
+ * read that Clockwork does not fill itself, with what its value must be.
+ */
+function proposable(view: ClassifyView) {
+  return view.facts.flatMap((fact) => {
+    const { path } = fact;
+    if (!isIncidentFactPath(path) || fillsItself({ path, source: fact.source })) return [];
+    const definition = INCIDENT_FACTS[path];
+    return [
+      {
+        factPath: path,
+        entityId: fact.entityId,
+        label: definition.label,
+        type: definition.type,
+        unit: 'unit' in definition ? definition.unit : null,
+        choices: 'options' in definition ? definition.options.map((option) => option.id) : null,
+        recorded: fact.source.kind === 'entered',
+      },
+    ];
+  });
+}
+
+/** How many facts are known, which are not yet, and which an agent may propose. */
 export function factsSummary(view: ClassifyView) {
   return {
     known: view.facts.filter((fact) => fact.value !== null).length,
     unknown: [
       ...new Set(view.facts.filter((fact) => fact.value === null).map((f) => factLabel(f.path))),
     ],
+    proposable: proposable(view).slice(0, 100),
   };
 }

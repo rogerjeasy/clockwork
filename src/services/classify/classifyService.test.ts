@@ -8,6 +8,7 @@ import {
   createMemoryIncidentStore,
   createMemoryProfileStore,
   createRecordingEvents,
+  fakeIncidentText,
   fakeJira,
   fixedAccess,
 } from '../../testing/fakes';
@@ -73,6 +74,8 @@ function setup(options: { access?: ProjectAccess; profile?: boolean; resolvedAt?
     now: () => NOW,
     sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
     events,
+    incidentText: fakeIncidentText(''),
+    newId: () => 'p-1',
   });
   return { service, incidents, events };
 }

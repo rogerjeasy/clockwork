@@ -2,6 +2,7 @@ import { contracts, type ContractKey, type OutputOf } from '@clockwork/shared';
 import { describe, expect, it } from 'vitest';
 import { NotFoundError, PermissionError, ValidationError } from '../../platform/errors';
 import { agentSetup, EVIDENCE, SITE, TRACKED, UNRECORDED } from '../../testing/agentFixtures';
+import { fakeIncidentText } from '../../testing/fakes';
 import { DORA, DPO, ISSUE, completing, save } from '../../testing/draftFixtures';
 
 const TOMASZ = 'acc-tomasz';
@@ -208,6 +209,27 @@ describe('AgentService.classificationStatus', () => {
     expect(answer.nextAction?.action).toMatch(/^Enter the missing facts: .*, and \d+ more$/);
   });
 
+  it('lists the facts an agent may propose, never one Clockwork fills itself (ADR-49)', async () => {
+    const { agent } = await agentSetup();
+    const { proposable = [] } = (await agent.classificationStatus(TOMASZ, ISSUE)).facts;
+    expect(proposable).toContainEqual({
+      factPath: 'incident.clientsAffectedPercent',
+      entityId: 'northwind-payments',
+      label: 'Share of clients of the service affected',
+      type: 'number',
+      unit: 'percent',
+      choices: null,
+      recorded: false,
+    });
+    expect(proposable).toContainEqual(
+      expect.objectContaining({
+        factPath: 'incident.maliciousIntent',
+        choices: ['none', 'suspected', 'confirmed'],
+      }),
+    );
+    expect(proposable.map((f) => f.factPath)).not.toContain('incident.durationHours');
+  });
+
   it('names the outcome a met test suggests', async () => {
     const { agent, record } = await agentSetup();
     await record({
@@ -294,6 +316,39 @@ describe('AgentService.proposeText (F5.3)', () => {
       },
     );
     expect(answer.notes).toHaveLength(1);
+  });
+});
+
+describe('AgentService.proposeFacts (ADR-49)', () => {
+  const incidentText = fakeIncidentText('Update: 18% of our clients cannot take card payments.');
+  const share = {
+    factPath: 'incident.clientsAffectedPercent',
+    entityId: 'northwind-payments',
+    value: 18,
+    quote: '18% of our clients cannot take card payments',
+    source: 'description' as const,
+  };
+
+  it('records proposals only and says where a person accepts them', async () => {
+    const { agent, incidents } = await agentSetup(undefined, { incidentText });
+    const before = incidents.applied.length;
+    const answer = valid(
+      'v1.agent.proposeFacts',
+      await agent.proposeFacts(TOMASZ, ISSUE, [share, { ...share, quote: '20% of our clients' }]),
+    );
+    expect(incidents.applied).toHaveLength(before + 1);
+    expect(answer.recorded).toBe(1);
+    expect(answer.refused).toHaveLength(1);
+    expect(answer.next).toBe(
+      `1 fact proposal now waits in Jira › ${ISSUE.key} › Clockwork panel › Classify tab: a person who may enter facts accepts or dismisses each. No fact, decision or clock changed.`,
+    );
+  });
+
+  it('says nothing was recorded when every proposal is refused', async () => {
+    const { agent } = await agentSetup(undefined, { incidentText });
+    const answer = await agent.proposeFacts(TOMASZ, ISSUE, [{ ...share, value: 180 }]);
+    expect(answer.recorded).toBe(0);
+    expect(answer.next).toMatch(/^Nothing was recorded: 1 proposal was refused/);
   });
 });
 

@@ -5,6 +5,7 @@ import type { EntityProfile } from '@clockwork/shared/rules';
 import { vi } from 'vitest';
 import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_LINKS, DEMO_PROFILE } from '../domain/rules/builtin';
 import type { ProjectAccess } from '../ports/access';
+import type { IncidentTextPort } from '../ports/incidentText';
 import type { TrackedIncident } from '../ports/jira';
 import type { ViewerPlace } from '../ports/viewer';
 import { createAgentService } from '../services/agent/agentService';
@@ -14,6 +15,7 @@ import { createImpactService } from '../services/impact/impactService';
 import { createRegimeLibrary } from '../services/regimes/regimeLibrary';
 import { createWallService } from '../services/wall/wallService';
 import { COMPLIANCE, ISSUE, NOW, PEOPLE, setup } from './draftFixtures';
+import { fakeIncidentText } from './fakes';
 import { createFakeServiceDesk } from './impactFakes';
 
 export const SITE = 'https://northwind.atlassian.net';
@@ -62,6 +64,8 @@ export async function agentSetup(
     readonly found?: readonly TrackedIncident[];
     /** `forbidden` when the caller lacks Browse users. */
     readonly users?: 'forbidden';
+    /** The incident's description and comments a fact proposal quotes (ADR-49). */
+    readonly incidentText?: IncidentTextPort;
   } = {},
 ) {
   const ready = await setup(access, {
@@ -85,7 +89,12 @@ export async function agentSetup(
     grounds: () => Promise.resolve({ factsHash: '0'.repeat(64), record: null }),
     newId: deps.newId,
   });
-  const classification = createClassifyService({ ...shared, organizations: deps.organizations });
+  const classification = createClassifyService({
+    ...shared,
+    organizations: deps.organizations,
+    incidentText: options.incidentText ?? fakeIncidentText(''),
+    newId: deps.newId,
+  });
   const impact = createImpactService({
     ...shared,
     organizations: deps.organizations,

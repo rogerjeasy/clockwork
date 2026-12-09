@@ -4,6 +4,8 @@ import {
   type ClassificationAnswer,
   type DraftAnswer,
   type EvidenceAnswer,
+  type AgentFactProposal,
+  type FactProposalsAnswer,
   type ProposalAnswer,
   type ImpactAnswer,
   type RegimeAnswer,
@@ -47,7 +49,7 @@ import { findRegime, regimeFacts } from './regime';
 export interface AgentServiceDeps {
   readonly clocks: Pick<ClockService, 'getBoard'>;
   readonly wall: WallService;
-  readonly classification: Pick<ClassifyService, 'get'>;
+  readonly classification: Pick<ClassifyService, 'get' | 'proposeFacts'>;
   readonly impact: Pick<ImpactService, 'get'>;
   readonly drafts: Pick<DraftService, 'get' | 'changes' | 'propose'>;
   readonly evidence: Pick<EvidenceService, 'get' | 'verify'>;
@@ -98,6 +100,12 @@ export interface AgentService extends ObligationLists {
     target: NoticeTarget,
     input: ProposalInput,
   ): Promise<ProposalAnswer>;
+  /** Records fact values read in the incident as proposals (ADR-49); changes no fact. */
+  proposeFacts(
+    accountId: string,
+    issue: AgentIssue,
+    proposals: readonly AgentFactProposal[],
+  ): Promise<FactProposalsAnswer>;
 }
 
 const DISCLAIMER_TEXT = `${DISCLAIMER} ${AGENT_COPY.disclaimerSuffix}`;
@@ -281,6 +289,19 @@ export function createAgentService(deps: AgentServiceDeps): AgentService {
         })),
         open: where,
       };
+    },
+
+    async proposeFacts(accountId, issue, proposals) {
+      const { recorded, refused } = await deps.classification.proposeFacts(
+        issue.key,
+        accountId,
+        proposals,
+      );
+      const next =
+        recorded > 0
+          ? AGENT_COPY.next.reviewFactProposals(recorded, AGENT_COPY.where.classify(issue.key))
+          : AGENT_COPY.next.noFactProposals(refused.length);
+      return { recorded, refused: [...refused], next };
     },
 
     async evidencePack(accountId, issue) {

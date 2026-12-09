@@ -20,7 +20,7 @@ export interface AgentAction {
    * The read actions save, approve and file nothing, so each is GET and an
    * agent run by an automation may call it too (ADR-37). Proposing words and
    * posting the brief are CREATE, so Rovo asks the person first (ADR-45,
-   * ADR-46).
+   * ADR-46), and so is proposing facts (ADR-49).
    */
   readonly verb: 'GET' | 'CREATE';
   /** What the model reads to decide when to call it. */
@@ -133,6 +133,17 @@ export const AGENT_ACTIONS = [
     verb: 'CREATE',
     description:
       'Proposes words for one free-text notice field (proposable: true in cw-draft-notification). Records a proposal a person accepts or dismisses in the Drafts tab; changes no value, deadline or clock.',
+    mcp: true,
+  },
+  {
+    key: 'cw-propose-facts',
+    contract: 'v1.agent.proposeFacts',
+    handler: 'proposeFacts',
+    fn: 'agent-propose-facts',
+    name: 'Propose incident facts',
+    verb: 'CREATE',
+    description:
+      "Proposes Classify fact values, each with the incident's words that state it, copied exactly. Clockwork checks each quote; a person accepts or dismisses each proposal in the Classify tab. No fact, decision or clock changes.",
     mcp: true,
   },
   {

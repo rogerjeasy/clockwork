@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { ClassifyView, InputOf } from '@clockwork/shared';
+import type { AgentFactProposal, ClassifyView, InputOf } from '@clockwork/shared';
 import type { ImpactCatalogue } from '@clockwork/shared/impact';
 import { describe, expect, it } from 'vitest';
 import type { EntityProfile } from '@clockwork/shared/rules';
@@ -18,6 +18,7 @@ import {
   createMemoryIncidentStore,
   createMemoryProfileStore,
   createRecordingEvents,
+  fakeIncidentText,
   fakeJira,
 } from '../../testing/fakes';
 import { createMemoryCatalogueStore, fakeOrganizations } from '../../testing/impactFakes';
@@ -61,8 +62,34 @@ const downtime: InputOf<'v1.facts.record'> = {
   idempotencyKey: '00000000-0000-4000-8000-000000000001',
 };
 
+// What an agent read in the Northwind incident (ADR-49): the description and one comment.
+const DESCRIPTION =
+  'Responder update: 18% of our clients cannot take card payments, and authorisations are failing for every card scheme.';
+const COMMENTS = {
+  '10021': 'The card schemes estimate 4 hours before authorisations recover.',
+};
+const proposals: readonly AgentFactProposal[] = [
+  {
+    factPath: 'incident.clientsAffectedPercent',
+    entityId: 'northwind-payments',
+    value: 18,
+    quote: '18% of our clients cannot take card payments',
+    source: 'description',
+  },
+  {
+    factPath: 'incident.downtimeHours',
+    entityId: 'northwind-payments',
+    value: 4,
+    quote: 'estimate 4 hours before authorisations recover',
+    source: 'comment',
+    commentId: '10021',
+  },
+];
+
 async function view(options: {
   readonly facts?: readonly InputOf<'v1.facts.record'>[];
+  /** Proposed by an agent Maya ran, after the facts were entered. */
+  readonly proposals?: readonly AgentFactProposal[];
   readonly decision?: boolean;
   readonly access?: ProjectAccess;
   readonly profile?: boolean | EntityProfile;
@@ -70,6 +97,7 @@ async function view(options: {
   readonly services?: boolean;
 }): Promise<ClassifyView> {
   let access = COMPLIANCE;
+  let ids = 0;
   const incidents = createMemoryIncidentStore();
   const change = (c: RecordChange, at: string, key: string) => {
     incidents.applied.push({
@@ -89,6 +117,7 @@ async function view(options: {
   const service = createClassifyService({
     jira: fakeJira({ id: '10412', key: 'INC-412', projectKey: 'INC', createdAt: AWARENESS }, [
       { accountId: 'acc-tomasz', displayName: 'Tomasz Nowak' },
+      { accountId: 'acc-maya', displayName: 'Maya Lind' },
     ]),
     incidents,
     profiles: createMemoryProfileStore(
@@ -110,8 +139,11 @@ async function view(options: {
     now: () => NOW,
     sha256: (input) => createHash('sha256').update(input).digest('hex'),
     events: createRecordingEvents(),
+    incidentText: fakeIncidentText(DESCRIPTION, COMMENTS),
+    newId: () => `fact-proposal-${String((ids += 1))}`,
   });
   for (const fact of options.facts ?? []) await service.recordFact('INC-412', 'acc-tomasz', fact);
+  if (options.proposals) await service.proposeFacts('INC-412', 'acc-maya', options.proposals);
   if (options.decision) {
     change(
       {
@@ -141,6 +173,8 @@ async function generate(): Promise<Record<string, ClassifyView>> {
     major: await view({ facts: [downtime] }),
     decided: await view({ facts: [downtime], decision: true }),
     readOnly: await view({ facts: [downtime], access: VIEWER }),
+    // ADR-49: an agent's proposals wait beside their facts; one differs from Tomasz's value.
+    proposed: await view({ facts: [downtime], proposals }),
     noProfile: await view({ profile: false }),
     // International regimes (ADR-42), on the golden-test profile.
     international: await view({ profile: loadProfile(international), services: false }),

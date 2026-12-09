@@ -7,6 +7,7 @@ import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
 import { createCommentAdapter } from '../adapters/jira/commentAdapter';
+import { createIncidentTextAdapter } from '../adapters/jira/incidentTextAdapter';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapter';
 import type { JiraRequest } from '../adapters/jira/request';
@@ -127,7 +128,13 @@ function build(renderers: Renderers, logger: Logger) {
     sha256,
     events,
   };
-  const classification = createClassifyService({ ...common, organizations });
+  const classification = createClassifyService({
+    ...common,
+    organizations,
+    // ADR-49: a fact proposal's quote is checked against what the caller can read.
+    incidentText: createIncidentTextAdapter({ requestJira: asUser, http }),
+    newId: randomUUID,
+  });
   const clocks = createClockService({
     ...common,
     grounds: (issueKey, accountId, regimeId, entityIds) =>

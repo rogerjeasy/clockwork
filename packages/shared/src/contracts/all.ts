@@ -1,6 +1,7 @@
 import { uiContracts } from './registry';
 import {
   agentAwarenessCheck,
+  agentProposeFacts,
   agentProposeText,
   agentClassificationStatus,
   agentDraftNotification,
@@ -26,6 +27,7 @@ const agentContracts = {
   [agentEvidencePack.key]: agentEvidencePack,
   [agentAwarenessCheck.key]: agentAwarenessCheck,
   [agentProposeText.key]: agentProposeText,
+  [agentProposeFacts.key]: agentProposeFacts,
   [agentPostBrief.key]: agentPostBrief,
 } as const;
 

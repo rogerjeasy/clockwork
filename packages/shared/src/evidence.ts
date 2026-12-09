@@ -46,6 +46,11 @@ export const EVIDENCE_COPY = {
   format: { pdf: 'PDF', json: 'JSON' },
   /** Who wrote a proposal's words (F5.3). */
   via: { agent: 'AI agent' },
+  /** Where in the incident a fact proposal's quote is (ADR-49). */
+  quoteSource: {
+    description: 'from the description',
+    comment: (id: string) => `from comment ${id}`,
+  },
   /** Who asked for a regulatory brief (ADR-46). */
   briefFrom: { agent: 'Rovo agent', automation: 'Jira Automation' },
   system: 'Clockwork',
@@ -83,6 +88,9 @@ export const EVIDENCE_COPY = {
     proposed: (obligation: string, field: string, via: string) =>
       `Proposal by ${via}: ${obligation}, field ${field}`,
     proposalDismissed: 'Proposal dismissed',
+    /** ADR-49: fact values an agent read in the incident; proposals, never facts. */
+    factsProposed: (n: number, via: string) => `Proposal by ${via}: ${plural(n, 'fact', 'facts')}`,
+    factProposalDismissed: 'Fact proposal dismissed',
     pack: 'Evidence pack exported',
     /** ADR-46: the brief went into the incident as an internal comment. */
     brief: 'Regulatory brief posted',
@@ -120,6 +128,13 @@ export const EVIDENCE_COPY = {
     basis: 'Written from',
     proposal: 'Proposal',
     accepted: 'Proposals taken in',
+    acceptedProposal: 'Accepted proposal',
+    /** A proposed fact, and the legal entity it is about. */
+    proposedFact: (label: string, entity: string | null) =>
+      entity ? `${label} · ${entity}` : label,
+    /** A proposed value with the incident's words it was read from. */
+    proposedValue: (value: string, source: string, quote: string) =>
+      `${value} · ${source}: "${quote}"`,
     due: 'Due',
     counterpart: 'Recipient',
     owner: 'Owner',

@@ -149,7 +149,29 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       note: text.nullable(),
       by: text,
       at: text,
+      proposalId: text.optional(),
     }),
+  }),
+  z.object({
+    kind: z.literal('fact_proposed'),
+    proposals: z.array(
+      z.object({
+        id: text,
+        path: text,
+        entityId: text.nullable(),
+        value: factValueSchema,
+        quote: text,
+        source: z.enum(['description', 'comment']),
+        commentId: text.nullable(),
+        via: z.enum(['agent']),
+        by: text,
+        at: text,
+      }),
+    ),
+  }),
+  z.object({
+    kind: z.literal('fact_proposal_dismissed'),
+    dismissal: z.object({ proposalId: text, by: text, at: text }),
   }),
   z.object({
     kind: z.literal('draft'),

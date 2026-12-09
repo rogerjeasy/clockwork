@@ -31,6 +31,11 @@ export const AGENT_COPY = {
     decide: (regime: string, entities: string) =>
       `Confirm or reject the ${regime} classification${entities ? ` for ${entities}` : ''}`,
     draft: (title: string) => `Draft and save the ${title}`,
+    /** ADR-49: what an agent says after proposing fact values. */
+    reviewFactProposals: (n: number, where: string) =>
+      `${plural(n, 'fact proposal now waits', 'fact proposals now wait')} in ${where}: a person who may enter facts accepts or dismisses each. No fact, decision or clock changed.`,
+    noFactProposals: (refused: number) =>
+      `Nothing was recorded: ${plural(refused, 'proposal was', 'proposals were')} refused, each with its reason. Quote the incident word for word and try again, or leave the fact to a person.`,
     reviewProposal: (field: string, title: string) =>
       `Read the proposed words for "${field}" in the ${title}, then accept or dismiss them`,
     approve: (title: string, roles: readonly string[]) =>
