@@ -4,6 +4,7 @@ import { NotFoundError, UpstreamUnavailable } from '../../platform/errors';
 import { instantRetries, jsonResponse } from '../../testing/http';
 import type { ResponseLike } from '../http';
 import comment from './fixtures/comment.json';
+import restricted from './fixtures/comment-restricted.json';
 import described from './fixtures/issue-description.json';
 import { createIncidentTextAdapter } from './incidentTextAdapter';
 
@@ -38,14 +39,24 @@ describe('IncidentTextAdapter (ADR-49)', () => {
       jsonResponse(404, { errorMessages: ['Can not find a comment for the id: 99.'] }),
       jsonResponse(400, { errorMessages: ['Invalid comment id'] }),
     );
-    await expect(adapter.comment('INC-412', '10021')).resolves.toBe(
-      'The card schemes estimate 3 hours before authorisations recover.\n',
-    );
+    await expect(adapter.comment('INC-412', '10021')).resolves.toEqual({
+      text: 'The card schemes estimate 3 hours before authorisations recover.\n',
+      // A JSM internal note (jsdPublic false) is for agents, who are the panel's viewers.
+      restricted: false,
+    });
     expect(requestJira.mock.calls[0]?.[0].value).toBe(
       route`/rest/api/3/issue/${'INC-412'}/comment/${'10021'}`.value,
     );
     await expect(adapter.comment('INC-412', '99')).resolves.toBeNull();
     await expect(adapter.comment('INC-412', '10022')).resolves.toBeNull();
+  });
+
+  it('marks a comment Jira shows only to a role or group as restricted', async () => {
+    const { adapter } = adapterReturning(jsonResponse(200, restricted));
+    await expect(adapter.comment('INC-412', '10030')).resolves.toEqual({
+      text: 'Legal only: 40% of clients affected, do not share yet.\n',
+      restricted: true,
+    });
   });
 
   it('never asks Jira for a comment id that is not one', async () => {

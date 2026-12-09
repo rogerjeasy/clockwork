@@ -253,6 +253,7 @@ export function createRecordingEvents(): BoardEventsPort & { readonly sent: stri
 export function fakeIncidentText(
   description: string,
   comments: Readonly<Record<string, string>> = {},
+  restricted: readonly string[] = [],
 ): IncidentTextPort & { readonly reads: string[] } {
   const reads: string[] = [];
   return {
@@ -263,7 +264,10 @@ export function fakeIncidentText(
     },
     comment: (issueKey, commentId) => {
       reads.push(`${issueKey}:comment:${commentId}`);
-      return Promise.resolve(comments[commentId] ?? null);
+      const text = comments[commentId];
+      return Promise.resolve(
+        text === undefined ? null : { text, restricted: restricted.includes(commentId) },
+      );
     },
   };
 }

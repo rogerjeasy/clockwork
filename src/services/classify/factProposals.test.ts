@@ -39,7 +39,12 @@ const DESCRIPTION = [
   'Responder update: 18% of our clients',
   'cannot take card payments.',
 ].join('\n');
-const COMMENTS = { '10021': 'The card schemes estimate 3 hours before authorisations recover.' };
+const COMMENTS = {
+  '10021': 'The card schemes estimate 3 hours before authorisations recover.',
+  '10030': 'Legal only: 40% of clients affected, do not share yet.',
+};
+// Comment 10030 is visible only to a role or group (Jira comment visibility).
+const RESTRICTED = ['10030'];
 
 let keys = 0;
 const key = () => `00000000-0000-4000-8000-${String((keys += 1)).padStart(12, '0')}`;
@@ -67,7 +72,7 @@ function setup(options: { access?: ProjectAccess; profile?: boolean } = {}) {
     at: '2026-11-14T01:20:00.000Z',
   });
   let ids = 0;
-  const text = fakeIncidentText(DESCRIPTION, COMMENTS);
+  const text = fakeIncidentText(DESCRIPTION, COMMENTS, RESTRICTED);
   const service = createClassifyService({
     jira: fakeJira({ ...ISSUE, resolvedAt: null }, [
       { accountId: 'acc-maya', displayName: 'Maya Lind' },
@@ -191,6 +196,33 @@ describe('ClassifyService.proposeFacts: the quote (ADR-49)', () => {
       refused: [
         { factPath: 'incident.downtimeHours', reason: expect.stringMatching(/commentId/) },
         { factPath: 'incident.downtimeHours', reason: expect.stringMatching(/^Comment 99 is not/) },
+      ],
+    });
+    expect(kinds()).toEqual(['impact_services']);
+  });
+});
+
+describe('ClassifyService.proposeFacts: a comment only some people may read', () => {
+  it('refuses its words, which would reach everyone who sees the incident, and records nothing', async () => {
+    const { service, kinds } = setup();
+    const answer = await service.proposeFacts('INC-412', 'acc-maya', [
+      {
+        factPath: 'incident.clientsAffectedPercent',
+        entityId: NP,
+        value: 40,
+        quote: '40% of clients affected',
+        source: 'comment',
+        commentId: '10030',
+      },
+    ]);
+    expect(answer).toEqual({
+      recorded: 0,
+      refused: [
+        {
+          factPath: 'incident.clientsAffectedPercent',
+          reason:
+            'Comment 10030 is visible only to some people, so its words cannot go on the record. Quote the description or an unrestricted comment.',
+        },
       ],
     });
     expect(kinds()).toEqual(['impact_services']);

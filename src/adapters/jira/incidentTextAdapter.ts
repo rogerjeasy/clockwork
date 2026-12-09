@@ -30,7 +30,11 @@ const adfSchema: z.ZodType<Adf> = z.lazy(() =>
 const descriptionSchema = z.object({
   fields: z.object({ description: adfSchema.nullable().optional() }),
 });
-const commentSchema = z.object({ body: adfSchema.optional() });
+// Jira limits a comment to a project role or a group with `visibility`.
+const commentSchema = z.object({
+  body: adfSchema.optional(),
+  visibility: z.looseObject({ type: z.string().optional() }).nullable().optional(),
+});
 // Jira's comment ids are numbers; anything else is never sent on.
 const COMMENT_ID = /^\d{1,18}$/;
 
@@ -65,7 +69,8 @@ export function createIncidentTextAdapter(deps: IncidentTextAdapterDeps): Incide
       );
       // Jira answers 404 for a comment that is not there or hidden from the user, 400 for a malformed id.
       if (response.status === 404 || response.status === 400) return null;
-      return adfText((await parsed(response, commentSchema)).body);
+      const { body, visibility } = await parsed(response, commentSchema);
+      return { text: adfText(body), restricted: visibility !== undefined && visibility !== null };
     },
   };
 }

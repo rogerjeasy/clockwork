@@ -10,7 +10,7 @@ import type { ResolvedFact } from '../../domain/classify/facts';
 import { canonicalJson } from '../../domain/evidence/chain';
 import type { RecordChange } from '../../domain/evidence/changes';
 import { NotFoundError, ValidationError } from '../../platform/errors';
-import type { IncidentTextPort } from '../../ports/incidentText';
+import type { IncidentComment, IncidentTextPort } from '../../ports/incidentText';
 import type { IncidentSnapshot } from '../incident/incidentReader';
 import { scopeProblem, valueFits } from './factRules';
 
@@ -47,6 +47,9 @@ const REFUSED = {
     `Clockwork fills "${label(path)}" itself, from awareness, the Impact tab or the entity profile; a person can override it in the Classify tab.`,
   noComment: 'Say which comment the quote is from: give its commentId.',
   commentNotFound: (id: string) => `Comment ${id} is not on this incident, or you cannot see it.`,
+  // Everyone who sees the incident reads its record; a role- or group-only comment's words would leak.
+  commentRestricted: (id: string) =>
+    `Comment ${id} is visible only to some people, so its words cannot go on the record. Quote the description or an unrestricted comment.`,
   quoteNotFound: (where: string) =>
     `The quote is not in the ${where} word for word. Copy the incident's words exactly; never reword, translate or compute a value.`,
 } as const;
@@ -60,8 +63,8 @@ const NOT_AS_PROPOSED =
 export interface QuotedTexts {
   /** Null when no proposal quotes the description. */
   readonly description: string | null;
-  /** Each quoted comment's text; null for one the user cannot see. */
-  readonly comments: ReadonlyMap<string, string | null>;
+  /** Each quoted comment; null for one the user cannot see. */
+  readonly comments: ReadonlyMap<string, IncidentComment | null>;
 }
 
 /** Reads, as the user, the description and each comment the proposals quote. */
@@ -103,7 +106,8 @@ function quoteRefusal(p: AgentFactProposal, texts: QuotedTexts): string | null {
   if (p.commentId === undefined) return REFUSED.noComment;
   const comment = texts.comments.get(p.commentId) ?? null;
   if (comment === null) return REFUSED.commentNotFound(p.commentId);
-  return quoteFound(comment, p.quote) ? null : REFUSED.quoteNotFound(`comment ${p.commentId}`);
+  if (comment.restricted) return REFUSED.commentRestricted(p.commentId);
+  return quoteFound(comment.text, p.quote) ? null : REFUSED.quoteNotFound(`comment ${p.commentId}`);
 }
 
 function check(
