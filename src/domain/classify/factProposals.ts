@@ -67,6 +67,26 @@ export function quoteFound(text: string, quote: string): boolean {
   return wanted !== '' && normalised(text).includes(wanted);
 }
 
+// A number as written: 1,200,000 with thousands separators, else 2.5 or 2,5.
+const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?/g;
+
+function numbersIn(quote: string): number[] {
+  return [...quote.matchAll(NUMBER)].map(([token]) =>
+    Number(/^\d{1,3}(?:,\d{3})+/.test(token) ? token.replaceAll(',', '') : token.replace(',', '.')),
+  );
+}
+
+/**
+ * Whether a quote can carry the value: a phrase of two words or more, and for
+ * a number, one that states that number as written. A value is never read
+ * from a lone token or computed from the words; a choice or a yes or no is
+ * left to the person who accepts the proposal.
+ */
+export function quoteSupports(quote: string, value: FactValue): boolean {
+  if (normalised(quote).split(' ').length < 2) return false;
+  return typeof value !== 'number' || numbersIn(quote).includes(value);
+}
+
 const keyOf = (p: { readonly path: string; readonly entityId: string | null }) =>
   `${p.entityId ?? ''}|${p.path}`;
 

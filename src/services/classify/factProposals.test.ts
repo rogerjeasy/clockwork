@@ -42,6 +42,7 @@ const DESCRIPTION = [
 const COMMENTS = {
   '10021': 'The card schemes estimate 3 hours before authorisations recover.',
   '10030': 'Legal only: 40% of clients affected, do not share yet.',
+  '10044': 'Revised: the schemes now expect 4 hours in total.',
 };
 // Comment 10030 is visible only to a role or group (Jira comment visibility).
 const RESTRICTED = ['10030'];
@@ -326,12 +327,39 @@ describe('ClassifyService.proposeFacts: who and how often', () => {
   it('lets a newer proposal for the same fact replace the waiting one', async () => {
     const { service } = setup();
     await service.proposeFacts('INC-412', 'acc-maya', [downtime()]);
-    await service.proposeFacts('INC-412', 'acc-maya', [share(), downtime({ value: 4 })]);
+    await service.proposeFacts('INC-412', 'acc-maya', [
+      share(),
+      downtime({ value: 4, quote: 'the schemes now expect 4 hours', commentId: '10044' }),
+    ]);
     const view = await service.get('INC-412', 'acc-tomasz');
     expect(view.proposals?.map((p) => [p.id, p.path, p.value])).toEqual([
       ['fp-3', 'incident.downtimeHours', 4],
       ['fp-2', 'incident.clientsAffectedPercent', 18],
     ]);
+  });
+});
+
+describe('A quote that does not state the value (ADR-49)', () => {
+  it('refuses a number the quote does not say, or a quote of one word, and records nothing', async () => {
+    const { service, kinds } = setup();
+    const answer = await service.proposeFacts('INC-412', 'acc-maya', [
+      share({ value: 40 }),
+      share({ quote: '18%' }),
+    ]);
+    expect(answer).toEqual({
+      recorded: 0,
+      refused: [
+        {
+          factPath: 'incident.clientsAffectedPercent',
+          reason: expect.stringMatching(/^The quote does not state this value/),
+        },
+        {
+          factPath: 'incident.clientsAffectedPercent',
+          reason: expect.stringMatching(/^The quote does not state this value/),
+        },
+      ],
+    });
+    expect(kinds()).not.toContain('fact_proposed');
   });
 });
 

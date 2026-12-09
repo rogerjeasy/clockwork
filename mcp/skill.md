@@ -35,7 +35,7 @@ Clockwork's MCP server lets an MCP client (Claude, an IDE assistant or another a
 - A drill incident (`drill: true`) is a rehearsal: its clocks are not real obligations.
 - Drafts shown by `cw-draft-notification` are not saved. Edit, save, approve and record submissions in the Clockwork panel in Jira.
 - `cw-propose-text` and `cw-propose-facts` are the only tools that record anything, and they record proposals only, as evidence: proposed words for a free-text field, accepted or dismissed in the Drafts tab, and proposed values for the incident's facts, accepted or dismissed in the Classify tab. No fact, value, deadline or clock changes until a person accepts one.
-- With `cw-propose-facts`, quote the incident word for word: Clockwork reads the description or the named comment as you and refuses any quote it cannot find there (whitespace and line breaks aside). Never infer a number; give times only as written, with their zone.
+- With `cw-propose-facts`, quote the incident word for word: Clockwork reads the description or the named comment as you and refuses any quote it cannot find there (whitespace and line breaks aside). Never infer a number: quote the phrase that states it, the number included as written (a one-word quote is refused). Give times only as written, with their zone.
 
 ## Tools
 

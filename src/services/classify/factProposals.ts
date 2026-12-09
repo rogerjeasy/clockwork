@@ -4,6 +4,7 @@ import {
   fillsItself,
   openFactProposals,
   quoteFound,
+  quoteSupports,
   type FactProposal,
 } from '../../domain/classify/factProposals';
 import type { ResolvedFact } from '../../domain/classify/facts';
@@ -50,6 +51,9 @@ const REFUSED = {
   // Everyone who sees the incident reads its record; a role- or group-only comment's words would leak.
   commentRestricted: (id: string) =>
     `Comment ${id} is visible only to some people, so its words cannot go on the record. Quote the description or an unrestricted comment.`,
+  // ADR-49: the quote must state what is proposed, so a value is never invented around a stray word.
+  unsupported: (path: keyof typeof INCIDENT_FACTS) =>
+    `The quote does not state this value for "${label(path)}": quote the phrase that says it, number included as written.`,
   quoteNotFound: (where: string) =>
     `The quote is not in the ${where} word for word. Copy the incident's words exactly; never reword, translate or compute a value.`,
 } as const;
@@ -123,6 +127,7 @@ function check(
   const resolved = context.facts.find((f) => f.path === path && f.entityId === p.entityId);
   if (!resolved) return REFUSED.notAsked(path);
   if (fillsItself(resolved)) return REFUSED.fillsItself(path);
+  if (!quoteSupports(p.quote, p.value)) return REFUSED.unsupported(path);
   const quote = quoteRefusal(p, texts);
   if (quote !== null) return quote;
   const fromComment = p.source === 'comment' ? (p.commentId ?? null) : null;

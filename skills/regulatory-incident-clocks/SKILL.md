@@ -57,7 +57,7 @@ Clockwork computes regulatory notification deadlines for incidents from versione
 ### "Propose the DORA facts from this incident" / "Fill in the facts from the description"
 
 1. Call `cw-classification-status` and take the facts to propose from `facts.proposable`: each `factPath`, its `entityId`, its `type`, `unit` and `choices`. Clockwork fills the others itself.
-2. Read the incident description and its comments. For each fact the text states, quote the incident word for word: copy the exact words that state the value, at most 500 characters, with their source (`description`, or `comment` and its `commentId`). Never reword, translate or summarise a quote.
+2. Read the incident description and its comments. For each fact the text states, quote the incident word for word: copy the exact words that state the value (a phrase of two words or more; a number's quote contains that number as written), at most 500 characters, with their source (`description`, or `comment` and its `commentId`). Never reword, translate or summarise a quote.
 3. Never infer a number: propose a number only when the text writes it ("18% of our clients" is 18 for a percent fact; "most clients" is no number). State times only as written, with their zone. For a choice fact use one of its `choices`; if the text does not settle it, leave the fact out.
 4. Call `cw-propose-facts` once with all of them (at most 12), as a JSON array in `proposals`. Rovo asks the person to confirm first.
 5. Say how many were `recorded`, and each `refused` fact with its reason. Say plainly that these are proposals: a person accepts or dismisses each in the Classify tab, and no fact, decision or clock changed. End with `next`.

@@ -7,6 +7,7 @@ import {
   fillsItself,
   openFactProposals,
   quoteFound,
+  quoteSupports,
   type FactProposal,
 } from './factProposals';
 import type { EnteredFact } from './facts';
@@ -56,6 +57,32 @@ describe('quoteFound (ADR-49)', () => {
 
   it('refuses a quote that is only whitespace', () => {
     expect(quoteFound(text, ' \n ')).toBe(false);
+  });
+});
+
+describe('quoteSupports (ADR-49)', () => {
+  it('accepts a phrase that states a number value as written', () => {
+    expect(quoteSupports('18% of our clients cannot take card payments', 18)).toBe(true);
+    expect(quoteSupports('estimate 3 hours before recovery', 3)).toBe(true);
+    expect(quoteSupports('roughly 2.5 hours', 2.5)).toBe(true);
+    expect(quoteSupports('about 2,5 hours', 2.5)).toBe(true);
+    expect(quoteSupports('1,200,000 cards declined', 1_200_000)).toBe(true);
+  });
+
+  it('refuses a number value the quote does not state', () => {
+    expect(quoteSupports('18% of our clients cannot pay', 40)).toBe(false);
+    expect(quoteSupports('most of our clients cannot pay', 18)).toBe(false);
+    expect(quoteSupports('118 clients cannot pay', 18)).toBe(false);
+  });
+
+  it('refuses a quote of fewer than two words, whatever the value', () => {
+    expect(quoteSupports('18%', 18)).toBe(false);
+    expect(quoteSupports('  yes ', true)).toBe(false);
+  });
+
+  it('leaves other values to the person who accepts them', () => {
+    expect(quoteSupports('customer data was exposed', true)).toBe(true);
+    expect(quoteSupports('payments in Ireland and Spain', ['IE', 'ES'])).toBe(true);
   });
 });
 
