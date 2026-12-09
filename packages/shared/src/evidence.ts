@@ -77,6 +77,8 @@ export const EVIDENCE_COPY = {
     requested: (obligation: string, version: number) =>
       `Approval requested: ${obligation}, version ${String(version)}`,
     unposted: 'Approval request not posted',
+    reminderUnposted: (count: number) =>
+      count === 1 ? 'Reminder not posted' : `${String(count)} reminders not posted`,
     /** F5.3: words an agent proposed; a proposal, never a value. */
     proposed: (obligation: string, field: string, via: string) =>
       `Proposal by ${via}: ${obligation}, field ${field}`,
@@ -139,6 +141,8 @@ export const EVIDENCE_COPY = {
     comment: 'Comment',
     roles: 'Roles asked for',
     unposted: 'Jira refused the comment, so nobody was asked.',
+    reminderUnposted: 'Jira refused the comment, so nobody was chased.',
+    reminderFor: 'Reminder for',
     covers: 'Covers',
     briefFrom: 'Posted from',
     commentId: 'Jira comment',

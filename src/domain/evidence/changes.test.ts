@@ -259,6 +259,7 @@ describe('EVENT_TYPE', () => {
       extension: 'clock.extended',
       manual: 'obligation.added',
       escalation: 'clock.escalated',
+      escalation_unposted: 'clock.escalation_unposted',
       submission: 'obligation.submitted',
       impact_services: 'impact.services_set',
       fact: 'fact.recorded',

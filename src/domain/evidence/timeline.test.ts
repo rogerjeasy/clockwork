@@ -552,6 +552,31 @@ describe('timelineEntry', () => {
     });
   });
 
+  it('says a reminder whose comment Jira refused reached nobody, naming each obligation', () => {
+    expect(
+      describe1({
+        kind: 'escalation_unposted',
+        escalations: [{ obligationKey: DORA, threshold: 0.75 }],
+      }),
+    ).toMatchObject({
+      category: 'clock',
+      title: 'Reminder not posted',
+      details: [
+        { kind: 'text', label: 'Reason', text: 'Jira refused the comment, so nobody was chased.' },
+        { kind: 'text', label: 'Reminder for', text: 'DORA · Initial notification' },
+      ],
+    });
+    expect(
+      describe1({
+        kind: 'escalation_unposted',
+        escalations: [
+          { obligationKey: DORA, threshold: 0.5 },
+          { obligationKey: DORA, threshold: 1 },
+        ],
+      }).title,
+    ).toBe('2 reminders not posted');
+  });
+
   it('describes an evidence pack export by the events it covers', () => {
     expect(
       describe1({ kind: 'pack_exported', pack: { id: 'k', coversSeq: 12, by: 'acc-t', at: AT } }),

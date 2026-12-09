@@ -110,6 +110,10 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
     mentioned: z.array(text),
   }),
   z.object({
+    kind: z.literal('escalation_unposted'),
+    escalations: z.array(z.object({ obligationKey: text, threshold: z.number() })),
+  }),
+  z.object({
     kind: z.literal('manual'),
     manual: z.object({
       id: text,

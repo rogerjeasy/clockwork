@@ -240,6 +240,15 @@ function describe(change: RecordChange, context: TimelineContext): Described {
           people(C.detail.mentioned, change.mentioned),
         ],
       };
+    case 'escalation_unposted':
+      return {
+        category: 'clock',
+        title: C.title.reminderUnposted(change.escalations.length),
+        details: [
+          text(C.detail.reason, C.detail.reminderUnposted),
+          ...change.escalations.map((e) => text(C.detail.reminderFor, title(e.obligationKey))),
+        ],
+      };
     case 'submission':
       return submissionEntry(change, context);
     case 'impact_services':

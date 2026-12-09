@@ -55,6 +55,18 @@ export type RecordChange =
     }
   | {
       /**
+       * Jira refused the comment that carried these escalations, so nobody was
+       * chased (ADR-50). The escalations stay recorded, so a later tick never
+       * chases them twice; this says they did not reach anyone.
+       */
+      readonly kind: 'escalation_unposted';
+      readonly escalations: readonly {
+        readonly obligationKey: string;
+        readonly threshold: number;
+      }[];
+    }
+  | {
+      /**
        * The full set of services the incident affects, as a person recorded it
        * (ADR-25): a fact captured, with each name as it was then. It feeds the
        * Impact tab, not the engine.
@@ -186,6 +198,7 @@ export const EVENT_TYPE = {
   extension: 'clock.extended',
   manual: 'obligation.added',
   escalation: 'clock.escalated',
+  escalation_unposted: 'clock.escalation_unposted',
   submission: 'obligation.submitted',
   impact_services: 'impact.services_set',
   fact: 'fact.recorded',
@@ -242,6 +255,7 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
         submissions.push(change.submission);
         break;
       case 'escalation':
+      case 'escalation_unposted':
       case 'impact_services':
       case 'fact':
       case 'draft':

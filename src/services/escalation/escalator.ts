@@ -5,7 +5,7 @@ import { escalationsDue } from '../../domain/escalation/escalations';
 import { evaluate } from '../../domain/evaluate';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import type { RecordChange } from '../../domain/evidence/changes';
-import type { CommentPort } from '../../ports/comments';
+import type { CommentBody, CommentPort } from '../../ports/comments';
 import type { IncidentStorePort } from '../../ports/incidentStore';
 import type { TrackedIncident } from '../../ports/jira';
 import { escalationComment, mentionFor, type Chase } from './escalationComment';
@@ -47,6 +47,43 @@ const SYSTEM_ACTOR = 'system';
  * drill's virtual time.
  */
 export function createEscalator(deps: EscalatorDeps): Escalator {
+  // The escalations stay recorded, so nobody is chased twice; this says the
+  // comment never reached them (ADR-50), so the evidence never claims a chase.
+  async function recordUnposted(incident: TrackedIncident, chased: readonly Chase[], at: string) {
+    const change: RecordChange = {
+      kind: 'escalation_unposted',
+      escalations: chased.map(({ escalation }) => ({
+        obligationKey: escalation.obligation.key,
+        threshold: escalation.threshold,
+      })),
+    };
+    const requestHash = deps.sha256(canonicalJson(change));
+    await deps.incidents.append({
+      issueId: incident.id,
+      issueKey: incident.key,
+      expectedHead: (await deps.incidents.load(incident.id)).head,
+      idempotencyKey: deps.sha256(`${incident.id}|unposted|${requestHash}`),
+      requestHash,
+      change,
+      actor: SYSTEM_ACTOR,
+      at,
+    });
+  }
+
+  async function post(
+    incident: TrackedIncident,
+    body: CommentBody,
+    chased: readonly Chase[],
+    at: string,
+  ) {
+    try {
+      await deps.comments.addInternal(incident.id, body);
+    } catch (error) {
+      await recordUnposted(incident, chased, at);
+      throw error;
+    }
+  }
+
   return {
     async escalate(incident, profile, since, realNow, timeline) {
       const chased: Chase[] = [];
@@ -80,7 +117,8 @@ export function createEscalator(deps: EscalatorDeps): Escalator {
             mentioned: mention === null ? [] : [mention],
           };
           // Recorded before the comment is posted: a duplicated run then finds the
-          // key taken and stays quiet, so nobody is ever chased twice.
+          // key taken and stays quiet, so nobody is ever chased twice. If Jira then
+          // refuses the comment, escalation_unposted says so (ADR-50).
           const outcome = await deps.incidents.append({
             issueId: incident.id,
             issueKey: incident.key,
@@ -109,7 +147,7 @@ export function createEscalator(deps: EscalatorDeps): Escalator {
         // when a later step failed; that failure still reaches the caller.
         if (chased.length > 0) {
           const body = escalationComment(chased, now, profile, { drill: timeline === 'drill' });
-          await deps.comments.addInternal(incident.id, body);
+          await post(incident, body, chased, now);
         }
       }
       return chased.length;

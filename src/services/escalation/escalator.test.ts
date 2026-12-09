@@ -19,13 +19,14 @@ const INCIDENT: TrackedIncident = {
 };
 const SINCE = '2026-11-01T00:00:00.000Z';
 
-function setup() {
+function setup(refuse = false) {
   const store = createMemoryIncidentStore();
   const posted: CommentBody[] = [];
   const escalator = createEscalator({
     incidents: store,
     comments: {
       addInternal: vi.fn((_issueId: string, body: CommentBody) => {
+        if (refuse) return Promise.reject(new Error('Jira refused the comment'));
         posted.push(body);
         return Promise.resolve(null);
       }),
@@ -95,5 +96,27 @@ describe('escalator on a drill’s timeline (ADR-39)', () => {
     ).resolves.toBe(0);
     expect(real.posted).toEqual([]);
     expect(drill.posted).toEqual([]);
+  });
+});
+
+describe('escalator when Jira refuses the comment', () => {
+  it('records that the reminder was not posted, so the evidence never claims a chase', async () => {
+    const { escalator, append, store } = setup(true);
+    await append(drillStart, INCIDENT.createdAt);
+    await expect(
+      escalator.escalate(INCIDENT, DEMO_PROFILE, SINCE, '2026-11-14T01:13:00.000Z', 'drill'),
+    ).rejects.toThrow('Jira refused the comment');
+    const recorded = store.applied.filter((request) => request.change.kind === 'escalation');
+    const unposted = store.applied.find((request) => request.change.kind === 'escalation_unposted');
+    expect(recorded.length).toBeGreaterThan(0);
+    expect(unposted?.change).toEqual({
+      kind: 'escalation_unposted',
+      escalations: recorded.map((request) =>
+        request.change.kind === 'escalation'
+          ? { obligationKey: request.change.obligationKey, threshold: request.change.threshold }
+          : null,
+      ),
+    });
+    expect(unposted?.at).toBe(recorded.at(-1)?.at);
   });
 });
