@@ -76,7 +76,13 @@ export function sourceText(fact: Fact, view: ClassifyView, zone: string): string
     case 'derived':
       return C.source[fact.source.from];
     case 'entered':
-      return C.source.entered(name(fact.source.by), formatDual(fact.source.at, zone));
+      return fact.source.proposal
+        ? C.source.fromProposal(
+            name(fact.source.by),
+            formatDual(fact.source.at, zone),
+            name(fact.source.proposal.by),
+          )
+        : C.source.entered(name(fact.source.by), formatDual(fact.source.at, zone));
     case 'unknown':
       return fact.source.forced
         ? C.source.forcedUnknown(

@@ -119,6 +119,11 @@ export const SCENARIO_META = [
     readyText: CLASSIFY_COPY.verdict.met('Major ICT-related incident'),
   },
   {
+    id: 'classify-proposed',
+    label: 'Classify · an AI agent’s fact proposals waiting (ADR-49)',
+    readyText: CLASSIFY_COPY.proposal.differs,
+  },
+  {
     id: 'impact-demo',
     label: 'Impact · INC-412, two critical services',
     readyText: '12 customer organisations in 6 countries, 5 of them EU member states',

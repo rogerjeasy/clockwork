@@ -4,19 +4,21 @@ import {
   panelModalResultSchema,
   type Board,
   type ClassifyView,
+  type FactProposalView,
   type PanelDialog,
 } from '@clockwork/shared';
 import {
   EmptyState,
   LoadingSkeleton,
   QueryBoundary,
+  useClient,
   useLiveView,
   usePlatform,
 } from '@clockwork/ui-shared';
 import { CLASSIFY_COPY } from '../../copy';
 import { Notice } from '../board/Notice';
-import { FactsSection } from './FactsSection';
-import type { KnownFactKey } from './format';
+import { FactsSection, type ProposalActions } from './FactsSection';
+import { definitionOf, type KnownFact, type KnownFactKey } from './format';
 import { RegimeCard } from './RegimeCard';
 
 const C = CLASSIFY_COPY;
@@ -33,6 +35,7 @@ export interface ClassifyTabProps {
 export default function ClassifyTab(props: ClassifyTabProps) {
   const live = useLiveView('v1.classify.get', {}, props.liveVersion);
   const platform = usePlatform();
+  const client = useClient();
 
   const open = (dialog: PanelDialog, view: ClassifyView, onResult: (payload: unknown) => void) => {
     void platform.openModal({
@@ -66,6 +69,35 @@ export default function ClassifyTab(props: ClassifyTabProps) {
     );
   };
 
+  /** Accept records the proposed value in the caller's name; Dismiss turns it down (ADR-49). */
+  const proposalActions = (view: ClassifyView): ProposalActions => ({
+    onAccept: async (fact: KnownFact, proposal: FactProposalView) => {
+      const envelope = await client.invoke('v1.facts.record', {
+        path: fact.path,
+        entityId: fact.entityId,
+        entry: { kind: 'value', value: proposal.value },
+        note: null,
+        proposalId: proposal.id,
+        idempotencyKey: crypto.randomUUID(),
+      });
+      if (envelope.ok) {
+        live.replace(envelope.data, C.proposal.accepted(definitionOf(fact.path).label));
+      } else {
+        live.replace(view, envelope.error.message);
+      }
+    },
+    onDismiss: async (proposal: FactProposalView) => {
+      const envelope = await client.invoke('v1.facts.dismissProposal', {
+        proposalId: proposal.id,
+        idempotencyKey: crypto.randomUUID(),
+      });
+      live.replace(
+        envelope.ok ? envelope.data : view,
+        envelope.ok ? C.proposal.dismissed : envelope.error.message,
+      );
+    },
+  });
+
   return (
     <QueryBoundary query={live.query} loading={<LoadingSkeleton lines={4} />}>
       {(initial) => {
@@ -98,6 +130,7 @@ export default function ClassifyTab(props: ClassifyTabProps) {
                 onEdit={(fact) => {
                   editFact(view, fact);
                 }}
+                proposals={proposalActions(view)}
               />
             )}
           </Stack>

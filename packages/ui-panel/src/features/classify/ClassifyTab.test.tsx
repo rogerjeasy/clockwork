@@ -33,6 +33,82 @@ describe('issue panel: tab order (DESIGN.md §3)', () => {
   });
 });
 
+describe('issue panel: fact proposals in the Classify tab (ADR-49)', () => {
+  const P = C.proposal;
+  const proposalFor = (fact: string) => screen.findByRole('group', { name: P.label(fact) });
+
+  it('shows each proposal beside its fact, with the quote, its source and who ran the agent', async () => {
+    await openClassify(CLASSIFY.proposed);
+    // The share of clients is unknown, so it would fold away; its proposal keeps it shown.
+    const share = await proposalFor('Share of clients of the service affected');
+    expect(within(share).getByText(P.value('18 %'))).toBeInTheDocument();
+    expect(
+      within(share).getByText('18% of our clients cannot take card payments'),
+    ).toBeInTheDocument();
+    expect(within(share).getByText(P.from.description)).toBeInTheDocument();
+    expect(within(share).getByText(/^From an AI agent run by Maya Lind, /)).toBeInTheDocument();
+    expect(within(share).queryByText(P.differs)).not.toBeInTheDocument();
+    const downtime = await proposalFor('Service downtime');
+    expect(within(downtime).getByText(P.differs)).toBeInTheDocument();
+    expect(within(downtime).getByText(P.from.comment)).toBeInTheDocument();
+  });
+
+  it('accepts a proposal by recording its value with it', async () => {
+    const record = vi.fn((payload: unknown) => {
+      expect(payload).toMatchObject({
+        path: 'incident.clientsAffectedPercent',
+        entityId: 'northwind-payments',
+        entry: { kind: 'value', value: 18 },
+        note: null,
+        proposalId: 'fact-proposal-1',
+      } satisfies Partial<InputOf<'v1.facts.record'>>);
+      return { ok: true as const, data: CLASSIFY.major };
+    });
+    await openClassify(CLASSIFY.proposed, { 'v1.facts.record': record });
+    const share = await proposalFor('Share of clients of the service affected');
+    await userEvent.click(
+      within(share).getByRole('button', {
+        name: P.accept('Share of clients of the service affected'),
+      }),
+    );
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(
+      await screen.findByText(P.accepted('Share of clients of the service affected')),
+    ).toBeInTheDocument();
+  });
+
+  it('dismisses a proposal, and says why when the server refuses', async () => {
+    const dismiss = vi.fn((payload: unknown) => {
+      expect(payload).toMatchObject({ proposalId: 'fact-proposal-2' });
+      return {
+        ok: false as const,
+        error: {
+          code: 'NOT_FOUND' as const,
+          message: 'This proposal is no longer waiting.',
+          retryable: false,
+          requestId: 'r1',
+        },
+      };
+    });
+    await openClassify(CLASSIFY.proposed, { 'v1.facts.dismissProposal': dismiss });
+    const downtime = await proposalFor('Service downtime');
+    await userEvent.click(
+      within(downtime).getByRole('button', { name: P.dismiss('Service downtime') }),
+    );
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('This proposal is no longer waiting.')).toBeInTheDocument();
+  });
+
+  it('shows proposals without Accept or Dismiss to someone who may not enter facts', async () => {
+    await openClassify({
+      ...CLASSIFY.proposed,
+      access: { ...CLASSIFY.proposed.access, canEnterFacts: false },
+    });
+    const share = await proposalFor('Share of clients of the service affected');
+    expect(within(share).queryByRole('button', { name: /^Accept/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('issue panel: the Classify tab (DESIGN.md S3)', () => {
   it('says which facts DORA still needs, as an assessment, never a decision', async () => {
     await openClassify(CLASSIFY.demo);

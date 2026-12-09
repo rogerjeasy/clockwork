@@ -357,6 +357,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'classify-major': classify(CLASSIFY.major),
   'classify-decided': classify(CLASSIFY.decided),
   'classify-read-only': classify(CLASSIFY.readOnly),
+  'classify-proposed': classify(CLASSIFY.proposed),
   'dialog-fact': dialog(
     BOARDS.fresh,
     { kind: 'fact', path: 'incident.reputationalImpact', entityId: 'northwind-payments' },
