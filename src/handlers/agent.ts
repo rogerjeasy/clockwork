@@ -109,7 +109,9 @@ const defineAction = createActionFactory(
       'submission.record': deny,
       'profile.useDemo': deny,
       'impact.edit': deny,
-      'facts.enter': deny,
+      // ADR-49: cw-propose-facts records proposals only; a person accepts each
+      // in the Classify tab. It needs the role that may enter the facts.
+      'facts.enter': byRole('facts.enter'),
       'draft.approve': deny,
       'evidence.export': deny,
       'settings.manage': deny,
@@ -226,6 +228,15 @@ export const proposeText = defineAction({
       text: input.text,
       basis: input.basis ?? null,
     }),
+});
+
+// ADR-49: fact values read in the incident, each quote checked as the user.
+export const proposeFacts = defineAction({
+  contract: contracts['v1.agent.proposeFacts'],
+  capability: 'facts.enter',
+  scope: incidentScope,
+  run: ({ scope, caller, input }) =>
+    agent.proposeFacts(caller.accountId, scope.issue, input.proposals),
 });
 
 /**
