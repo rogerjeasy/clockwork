@@ -56,6 +56,35 @@ describe('useQuery', () => {
     });
   });
 
+  it('loads again whenever its refresh key changes', async () => {
+    const handler = vi.fn().mockReturnValue({ ok: true, data: SUMMARY });
+    const platform = createFakePlatform({ handlers: { 'v1.clocks.getBoard': handler } });
+    // One context object, so a rerender keeps the same client.
+    const context = { timezone: 'UTC', locale: 'en-GB' };
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <PlatformProvider platform={platform} context={context}>
+        {children}
+      </PlatformProvider>
+    );
+    const { result, rerender } = renderHook(
+      ({ refresh }: { refresh: string }) => useQuery('v1.clocks.getBoard', {}, { refresh }),
+      { wrapper, initialProps: { refresh: '1' } },
+    );
+    await waitFor(() => {
+      expect(result.current.status).toBe('success');
+    });
+    const calls = handler.mock.calls.length;
+    rerender({ refresh: '1' });
+    expect(result.current.status).toBe('success');
+    expect(handler).toHaveBeenCalledTimes(calls);
+    rerender({ refresh: '2' });
+    expect(result.current.status).toBe('loading');
+    await waitFor(() => {
+      expect(result.current.status).toBe('success');
+    });
+    expect(handler).toHaveBeenCalledTimes(calls + 1);
+  });
+
   const PREPARING = {
     ok: false,
     error: {

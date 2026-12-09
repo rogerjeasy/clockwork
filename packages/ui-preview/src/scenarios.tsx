@@ -345,6 +345,17 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'panel-international': panel(BOARDS.international),
   'panel-ransom-paid': panel(BOARDS.ransomPaid),
   'panel-setup': panel(BOARDS.missingProfile),
+  'panel-timeline-single': panel({
+    ...BOARDS.decided,
+    entities: BOARDS.decided.entities.filter((entity) => entity.id === 'northwind-payments'),
+    obligations: BOARDS.decided.obligations.filter(
+      (obligation) => obligation.entityId === 'northwind-payments',
+    ),
+  }),
+  'panel-timeline-ghosts': panel(BOARDS.decided, {
+    handlers: { 'v1.awareness.get': ok(awarenessFor(BOARDS.decided)) },
+  }),
+  'panel-timeline-far': panel(BOARDS.us, { context: { timezone: 'America/New_York' } }),
   'panel-loading': panel(BOARDS.fresh, { delayMs: Infinity }),
   'impact-demo': impact(IMPACTS.demo),
   'impact-gaps': impact(IMPACTS.gaps),

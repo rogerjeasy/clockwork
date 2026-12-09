@@ -113,6 +113,13 @@ for (const scenario of SCENARIOS) {
         // so the pointer leaves before the settled screen is measured.
         await page.mouse.move(0, 0);
       }
+      if ('check' in scenario) {
+        // A toggle some widths do not show (the timeline's, from `md` up): ticked where it is.
+        const box = page.getByRole('checkbox', { name: scenario.check }).filter({ visible: true });
+        await page.getByText(scenario.readyText).filter({ visible: true }).first().waitFor();
+        if ((await box.count()) > 0) await box.first().check();
+        await page.mouse.move(0, 0);
+      }
       // Tables also render as cards below 480 px, one of the two hidden: wait for a visible copy.
       await expect(
         page.getByText(scenario.readyText).filter({ visible: true }).first(),

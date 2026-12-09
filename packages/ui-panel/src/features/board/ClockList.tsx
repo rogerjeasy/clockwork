@@ -1,14 +1,21 @@
 import Button from '@atlaskit/button/new';
-import { Box, Stack, Text } from '@atlaskit/primitives/compiled';
-import type { Board, ObligationState, PanelDialog } from '@clockwork/shared';
-import { Card, COPY, EmptyState, StateLozenge } from '@clockwork/ui-shared';
+import { Box, Show, Stack, Text } from '@atlaskit/primitives/compiled';
+import type { AwarenessView, Board, ObligationState, PanelDialog } from '@clockwork/shared';
+import { Card, COPY, EmptyState, focusIfAllowed, StateLozenge } from '@clockwork/ui-shared';
 import Heading from '@atlaskit/heading';
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { PANEL_COPY } from '../../copy';
 import { DeadlineRunway, LIST_ID } from './DeadlineRunway';
+import { rowId } from './format';
 import { byEntity, nextDeadline, type Row } from './model';
 import { countdownText } from '@clockwork/ui-shared';
 import { ObligationRow } from './ObligationRow';
+
+// The timeline and its toggle load after the board (the panel's initial
+// bundle budget); the list below carries the same deadlines meanwhile.
+const ObligationTimeline = lazy(() =>
+  import('./ObligationTimeline').then((module) => ({ default: module.ObligationTimeline })),
+);
 
 // Rows that need someone now stay open; waiting and finished ones fold away,
 // so the board leads with what matters (DESIGN.md §1, "calm certainty").
@@ -36,22 +43,46 @@ function entitySummary(rows: readonly Row[], now: number): string {
   return PANEL_COPY.entity.summary(open, nextText);
 }
 
-/** The Clocks tab: the deadline runway and every obligation (DESIGN.md S2). */
+/**
+ * The Clocks tab (DESIGN.md S2): the timeline from the `md` width up, the
+ * deadline runway below it, then every obligation.
+ */
 export function ClockList({
   board,
   rows,
   now,
   zone,
+  awareness,
   setDialog,
 }: {
   readonly board: Board;
   readonly rows: readonly Row[];
   readonly now: number;
   readonly zone: string;
+  readonly awareness: AwarenessView | null;
   readonly setDialog: (dialog: PanelDialog) => void;
 }) {
   const [explained, setExplained] = useState<ReadonlySet<string>>(new Set());
   const [showLater, setShowLater] = useState(false);
+  // A folded row is shown first, then focused once it is rendered; the click
+  // that asked for it is a moment old, so the focus is still the user's.
+  const focusNext = useRef<string | null>(null);
+  useEffect(() => {
+    const key = focusNext.current;
+    if (key === null) return;
+    focusNext.current = null;
+    focusIfAllowed(document.getElementById(rowId(key)));
+  });
+  const select = (key: string) => {
+    const row = rows.find((candidate) => candidate.obligation.key === key);
+    if (row && LATER.has(row.state) && !showLater) {
+      focusNext.current = key;
+      setShowLater(true);
+      return;
+    }
+    // A click handler: its gesture is in this document, so focus moves directly.
+    document.getElementById(rowId(key))?.focus();
+  };
   const current = rows.filter((row) => !LATER.has(row.state));
   const later = rows.filter((row) => LATER.has(row.state));
   const folded = later.length + board.upcoming.length;
@@ -70,7 +101,21 @@ export function ClockList({
 
   return (
     <Stack space="space.200">
-      <DeadlineRunway rows={rows} now={now} zone={zone} />
+      <Show below="md">
+        <DeadlineRunway rows={rows} now={now} zone={zone} />
+      </Show>
+      <Show above="md">
+        <Suspense fallback={null}>
+          <ObligationTimeline
+            board={board}
+            rows={rows}
+            now={now}
+            zone={zone}
+            awareness={awareness}
+            onSelect={select}
+          />
+        </Suspense>
+      </Show>
       {rows.length === 0 && board.upcoming.length === 0 ? (
         <EmptyState title={PANEL_COPY.empty.title} description={PANEL_COPY.empty.description} />
       ) : (

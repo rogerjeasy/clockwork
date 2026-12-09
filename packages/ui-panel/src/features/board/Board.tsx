@@ -13,6 +13,7 @@ import {
   useNow,
   usePlatform,
   usePlatformContext,
+  useQuery,
 } from '@clockwork/ui-shared';
 import { lazy, Suspense, useMemo } from 'react';
 import { PANEL_COPY } from '../../copy';
@@ -42,7 +43,14 @@ export interface BoardProps {
 }
 
 /** The incident panel: summary strip, then the Clocks and Impact tabs (DESIGN.md S1–S4). */
-export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }: BoardProps) {
+export function Board(props: BoardProps) {
+  if (props.board.profile.status === 'missing') {
+    return <SetupState board={props.board} onUpdated={props.onUpdated} />;
+  }
+  return <ClockBoard {...props} />;
+}
+
+function ClockBoard({ board, onUpdated, notice, onDismissNotice, liveVersion }: BoardProps) {
   const { timezone: zone } = usePlatformContext();
   // One shared timer drives every countdown on the surface. Every second, not
   // every minute: a minute-precision countdown that lags would overstate the
@@ -57,8 +65,13 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
     return !board.drill && Math.abs(offset) > 60_000 ? offset : 0;
   }, [board.generatedAt, board.drill, platform]);
   const now = clientNow + skew;
-
-  if (board.profile.status === 'missing') return <SetupState board={board} onUpdated={onUpdated} />;
+  // Read again whenever the incident changes. The awareness line and the
+  // timeline's ghosts both show this one review.
+  const awareness = useQuery(
+    'v1.awareness.get',
+    {},
+    { refresh: `${String(liveVersion)}|${board.awareness.at}` },
+  );
 
   const rows = liveRows(board, now);
   // Dialogs open in a Forge modal over the whole Jira page, not inside this
@@ -107,9 +120,8 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
           setDialog({ kind: 'manual' });
         }}
         awareness={
-          // Keyed so it reads the signs again whenever the incident changes.
           <AwarenessLine
-            key={`${String(liveVersion)}|${board.awareness.at}`}
+            query={awareness}
             fallbackAt={board.awareness.at}
             zone={zone}
             onReview={(view) => {
@@ -119,7 +131,16 @@ export function Board({ board, onUpdated, notice, onDismissNotice, liveVersion }
         }
       />
       <PanelTabs
-        clocks={<ClockList board={board} rows={rows} now={now} zone={zone} setDialog={setDialog} />}
+        clocks={
+          <ClockList
+            board={board}
+            rows={rows}
+            now={now}
+            zone={zone}
+            awareness={awareness.status === 'success' ? awareness.data : null}
+            setDialog={setDialog}
+          />
+        }
         classify={
           <Suspense fallback={<LoadingSkeleton lines={4} />}>
             <ClassifyTab board={board} liveVersion={liveVersion} onBoardUpdated={onUpdated} />

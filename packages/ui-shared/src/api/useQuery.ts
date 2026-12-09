@@ -56,6 +56,11 @@ export interface QueryOptions {
    * Given, the last answer is shown at once while a fresh one loads.
    */
   readonly cacheScope?: string | undefined;
+  /**
+   * Loads again whenever this changes, such as a count of live updates, so
+   * the answer keeps up without remounting the component that reads it.
+   */
+  readonly refresh?: string | undefined;
 }
 
 /**
@@ -78,7 +83,7 @@ export function useQuery<K extends UiContractKey>(
   const [waiting, setWaiting] = useState<ErrorBody | null>(null);
   const tries = useRef(0);
   const inputJson = JSON.stringify(input);
-  const request = `${key}|${inputJson}|${attempt}`;
+  const request = `${key}|${inputJson}|${attempt}|${options.refresh ?? ''}`;
   const cacheKey =
     options.cacheScope === undefined ? undefined : `${key}|${options.cacheScope}|${inputJson}`;
   const [cached] = useState(() => (cacheKey === undefined ? undefined : readCache(key, cacheKey)));

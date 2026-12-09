@@ -41,6 +41,7 @@ export {
   type Tone,
 } from './clock/statePresentation';
 export { StateLozenge } from './clock/StateLozenge';
+export { StateFill } from './clock/StateFill';
 export {
   ClockProgress,
   countdownText,

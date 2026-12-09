@@ -6,6 +6,7 @@ export { CLASSIFY_COPY } from './copy/classify';
 export { DRAFTS_COPY } from './copy/drafts';
 export { EVIDENCE_TAB_COPY } from './copy/evidence';
 export { IMPACT_COPY } from './copy/impact';
+export { TIMELINE_COPY } from './copy/timeline';
 
 /** Issue panel copy (DESIGN.md §5 S1–S2, §7). Shared strings live in @clockwork/ui-shared. */
 export const PANEL_COPY = {
