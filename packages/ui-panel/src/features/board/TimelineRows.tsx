@@ -144,12 +144,15 @@ const styles = cssMap({
   mark: { gridRowStart: '1', gridRowEnd: '-1', minWidth: '0' },
   label: {
     gridRowStart: '1',
+    display: 'flex',
     minWidth: '0',
     overflowWrap: 'anywhere',
     paddingInline: token('space.050'),
     paddingBlock: token('space.025'),
   },
-  labelEnd: { textAlign: 'end' },
+  labelEnd: { justifyContent: 'flex-end', textAlign: 'end' },
+  // Text sits on the surface, so the other markers' lines pass behind it, not through it.
+  text: { minWidth: '0', backgroundColor: token('elevation.surface') },
   across: { gridColumnStart: '1', gridColumnEnd: '-1' },
   bar: {
     gridRowStart: '1',
@@ -268,9 +271,11 @@ export function AxisLabel({ marker, zone }: { readonly marker: Marker; readonly 
   const { start, end, before } = placed(marker.column, marker.kind);
   return (
     <Box xcss={cx(styles.label, START[start], END[end], before && styles.labelEnd)}>
-      <Text as="p" size="small" color="color.text.subtle">
-        {T.markerAt(T.marker[marker.kind], formatDual(marker.at, zone))}
-      </Text>
+      <Box xcss={styles.text}>
+        <Text as="p" size="small" color="color.text.subtle">
+          {T.markerAt(T.marker[marker.kind], formatDual(marker.at, zone))}
+        </Text>
+      </Box>
     </Box>
   );
 }
@@ -285,9 +290,11 @@ export function TrackText({
 }) {
   return (
     <Box xcss={cx(styles.label, styles.across, end === true && styles.labelEnd)}>
-      <Text as="p" size="small" color="color.text.subtle">
-        {children}
-      </Text>
+      <Box xcss={styles.text}>
+        <Text as="p" size="small" color="color.text.subtle">
+          {children}
+        </Text>
+      </Box>
     </Box>
   );
 }
