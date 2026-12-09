@@ -1,6 +1,6 @@
 # Clockwork
 
-Clockwork is a Forge app for Jira Service Management that works out which regulatory notifications an incident owes (DORA, NIS2, GDPR, SEC Form 8-K and ten more regimes), for each of your legal entities, and counts each deadline down from its legally correct start. It fills each notice in the regulator's own form, requires a second person to approve it, and keeps a hash-chained evidence trail that a supervisor can verify offline. Deadlines are law, so they are code. The model never sets a clock, never classifies, never files. Rovo explains, finds and proposes words; a person confirms. Clockwork runs entirely on Atlassian: no egress, no web trigger.
+Clockwork is a Forge app for Jira Service Management that works out which regulatory notifications an incident owes (DORA, NIS2, GDPR, SEC Form 8-K and ten more regimes), for each of your legal entities, and counts each deadline down from its legally correct start. It fills each notice in the regulator's own form, requires a second person to approve it, and keeps a hash-chained evidence trail that a supervisor can verify offline. Deadlines are law, so they are code. The model never sets a clock, never classifies, never files. Rovo explains, finds and proposes words and fact values, each fact quoted from the incident and checked by the server; a person confirms. Clockwork runs entirely on Atlassian: no egress, no web trigger.
 
 Codegeist 2026 entry, category _Apps for Specialized Industries_. Bonus prizes entered: Best Agents; Best app with Atlassian MCP.
 
@@ -9,7 +9,8 @@ What only Clockwork does, all in the demo:
 - **One incident, every legal entity.** The same outage is evaluated for each entity in the group against 14 regimes, so DORA, NIS2, GDPR and the SEC question sit side by side, each with its own regulator and clock.
 - **Awareness forensics.** Clockwork reads the earlier signs of an incident as the user and shows which deadlines would move if awareness were earlier. A person records it.
 - **Legal actions bound to hashes.** A decision is bound to the facts the person saw; an approval to the notice's exact text, and never by its author.
-- **Evidence checked without trusting us.** `verify.html` recomputes every hash offline and names the first event that was changed.
+- **Evidence checked without trusting us.** `verify.html` recomputes every hash offline and names the first event that was changed. The chain is tamper-evident within Clockwork's store; the Confluence record and exported packs are the copies outside it to compare against.
+- **The incident on one timeline.** Each entity's obligations drawn from what starts them to their deadline, with the deadlines an earlier awareness would bring forward shown beside them.
 
 It also works where the team already works: a Jira Automation action posts the regulatory brief on every new incident, and Clockwork's state is in JQL (`clockworkState = overdue`, `clockworkNextDue < 4h`).
 
@@ -83,10 +84,10 @@ Forge modules (`manifest.yml`):
 | `sql`                                   | Forge SQL: evidence log, entity profile, catalogue, settings, drills, demo job                                                                       |
 | `consumer` (3 queues)                   | Confluence Regulatory Record sync, drill beats, demo load and removal                                                                                |
 | `scheduledTrigger`                      | Escalation comments and the JQL state every 5 minutes; migrations hourly                                                                             |
-| `rovo:agent`, 10 `action`s              | The "Clockwork" agent: eight read actions, `cw-propose-text` (proposed words for a person) and `cw-post-brief`                                       |
+| `rovo:agent`, 11 `action`s              | The "Clockwork" agent: eight read actions, `cw-propose-text` and `cw-propose-facts` (proposals a person accepts) and `cw-post-brief`                 |
 | `automation:actionProvider`, 1 `action` | "Post the regulatory brief" (`cw-post-brief-rule`) as a Jira Automation action, with its config form in `ui-pages`: a rule briefs every new incident |
 | `rovo:skill`                            | `cw-regulatory-incident-clocks`, usable by other Rovo agents                                                                                         |
-| `rovo:mcp`                              | `cw-mcp`: eight tools for Claude, IDEs and other MCP clients ([mcp/skill.md](mcp/skill.md))                                                          |
+| `rovo:mcp`                              | `cw-mcp`: nine tools for Claude, IDEs and other MCP clients ([mcp/skill.md](mcp/skill.md))                                                           |
 
 No `llm` module, no custom fields, no external egress.
 
