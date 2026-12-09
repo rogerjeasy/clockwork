@@ -114,7 +114,7 @@ for (const scenario of SCENARIOS) {
         await page.mouse.move(0, 0);
       }
       if ('check' in scenario) {
-        // A toggle some widths do not show (the timeline's, from `md` up): ticked where it is.
+        // A toggle some widths do not show (the timeline's, from `xs` up): ticked where it is.
         const box = page.getByRole('checkbox', { name: scenario.check }).filter({ visible: true });
         await page.getByText(scenario.readyText).filter({ visible: true }).first().waitFor();
         if ((await box.count()) > 0) await box.first().check();

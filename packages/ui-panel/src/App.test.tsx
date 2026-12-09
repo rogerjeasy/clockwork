@@ -194,15 +194,6 @@ describe('issue panel: the Clock Board', () => {
     expect(await screen.findByText(PANEL_COPY.strip.allMet)).toBeInTheDocument();
   });
 
-  it('moves focus from a runway marker to its row', async () => {
-    show(BOARDS.decided);
-    const marker = await screen.findByRole('button', {
-      name: /^DORA · Initial notification, due /,
-    });
-    await userEvent.click(marker);
-    expect(screen.getByRole('article', { name: 'DORA · Initial notification' })).toHaveFocus();
-  });
-
   it('sends a Jira admin to Apps › Clockwork › Setup for their own setup', async () => {
     const { pages } = show(BOARDS.missingProfile);
     expect(await screen.findByText(PANEL_COPY.setup.descriptionAdmin)).toBeInTheDocument();

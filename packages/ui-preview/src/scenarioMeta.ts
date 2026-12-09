@@ -154,7 +154,7 @@ export const SCENARIO_META = [
     label: 'Impact · empty catalogue, responder',
     readyText: IMPACT_COPY.empty.catalogueOther,
   },
-  // The obligation timeline (spec D6), shown from the `md` width; narrower, the list alone.
+  // The obligation timeline (spec D6), shown from the `xs` width; narrower, the next deadlines.
   {
     id: 'panel-timeline-single',
     label: 'Panel · timeline of one entity: one lane, no lane label',

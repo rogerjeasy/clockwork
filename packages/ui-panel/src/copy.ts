@@ -73,10 +73,8 @@ export const PANEL_COPY = {
   },
   roles: ROLE_LABELS,
   runway: {
-    label: 'Deadline runway',
+    label: 'Next deadlines',
     skip: 'Skip to the clock list',
-    now: 'Now',
-    marker: (what: string, at: string) => `${what}, due ${at}. Go to this clock.`,
   },
   // F11 soft guard: the incident moved to a Done status with obligations still owed.
   closedWithOpen: {

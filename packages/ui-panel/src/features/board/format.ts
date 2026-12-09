@@ -19,5 +19,5 @@ export function ownerOf(board: Board, obligation: BoardObligation): string | nul
     : PANEL_COPY.row.owner(PANEL_COPY.roles[obligation.ownerRole]);
 }
 
-/** A DOM id for an obligation's row, so the runway can move focus to it. */
+/** A DOM id for an obligation’s row, so the timeline can move focus to it. */
 export const rowId = (key: string) => `cw-row-${key.replaceAll(/[^a-zA-Z0-9_-]/g, '-')}`;

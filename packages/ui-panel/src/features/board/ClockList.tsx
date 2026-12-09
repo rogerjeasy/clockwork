@@ -44,8 +44,9 @@ function entitySummary(rows: readonly Row[], now: number): string {
 }
 
 /**
- * The Clocks tab (DESIGN.md S2): the timeline from the `md` width up, the
- * deadline runway below it, then every obligation.
+ * The Clocks tab (DESIGN.md S2): the timeline from the `xs` width up, where
+ * Jira's issue panel is on a laptop or wider; the next three deadlines below
+ * it, where 48 columns would not read; then every obligation.
  */
 export function ClockList({
   board,
@@ -101,10 +102,10 @@ export function ClockList({
 
   return (
     <Stack space="space.200">
-      <Show below="md">
-        <DeadlineRunway rows={rows} now={now} zone={zone} />
+      <Show below="xs">
+        <DeadlineRunway rows={rows} now={now} />
       </Show>
-      <Show above="md">
+      <Show above="xs">
         <Suspense fallback={null}>
           <ObligationTimeline
             board={board}
