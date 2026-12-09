@@ -1,5 +1,6 @@
 import type { AwarenessStatement } from '../awareness/statement';
 import type { BriefPosted } from '../brief/brief';
+import type { FactProposal, FactProposalDismissal } from '../classify/factProposals';
 import type { EnteredFact } from '../classify/facts';
 import type { ApprovalRequest, ApprovalWithdrawal, DraftApproval } from '../drafts/approvals';
 import type { DraftExport, DraftVersion } from '../drafts/draft';
@@ -73,6 +74,19 @@ export type RecordChange =
        */
       readonly kind: 'fact';
       readonly fact: EnteredFact;
+    }
+  | {
+      /**
+       * Fact values an agent proposed from the incident's own words (ADR-49):
+       * evidence, never a fact, until a person records one naming it.
+       */
+      readonly kind: 'fact_proposed';
+      readonly proposals: readonly FactProposal[];
+    }
+  | {
+      /** A fact proposal a person turned down (ADR-49). */
+      readonly kind: 'fact_proposal_dismissed';
+      readonly dismissal: FactProposalDismissal;
     }
   | {
       /** A saved version of a notice (F5 D4). It feeds the Drafts tab, not the engine. */
@@ -189,6 +203,8 @@ export const EVENT_TYPE = {
   submission: 'obligation.submitted',
   impact_services: 'impact.services_set',
   fact: 'fact.recorded',
+  fact_proposed: 'fact.proposed',
+  fact_proposal_dismissed: 'fact.proposal_dismissed',
   draft: 'draft.saved',
   draft_proposed: 'draft.proposed',
   draft_proposal_dismissed: 'draft.proposal_dismissed',
@@ -244,6 +260,8 @@ export function foldChanges(changes: readonly RecordChange[]): IncidentRecords {
       case 'escalation':
       case 'impact_services':
       case 'fact':
+      case 'fact_proposed':
+      case 'fact_proposal_dismissed':
       case 'draft':
       case 'draft_proposed':
       case 'draft_proposal_dismissed':

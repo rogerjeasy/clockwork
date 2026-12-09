@@ -6,6 +6,7 @@ import {
   classificationAnswerSchema,
   draftAnswerSchema,
   evidenceAnswerSchema,
+  factProposalsAnswerSchema,
   proposalAnswerSchema,
   impactAnswerSchema,
   obligationsAnswerSchema,
@@ -13,6 +14,7 @@ import {
   whatChangedAnswerSchema,
 } from './agentAnswers';
 import { awarenessViewSchema } from './awareness';
+import { factValueSchema, MAX_FACT_QUOTE, quoteSourceSchema } from './classify';
 import { obligationKeySchema } from './mutations';
 
 // The Rovo agent's actions and the MCP server's tools (F8, F9; ARCHITECTURE.md
@@ -225,6 +227,62 @@ export const agentProposeText = defineContract({
     })
     .refine(namesANotice, { message: NAME_A_NOTICE }),
   output: proposalAnswerSchema,
+});
+
+/** The most fact proposals one call carries. */
+export const MAX_FACT_PROPOSALS = 12;
+
+/**
+ * One fact value an agent read in the incident, with the words it read it
+ * from. The fact path is checked by the service, not here, so an unknown one
+ * is refused alone while the others are recorded.
+ */
+export const agentFactProposalSchema = z.strictObject({
+  factPath: z.string().trim().min(1).max(200),
+  entityId: z.string().trim().min(1).max(64).nullable().default(null),
+  value: factValueSchema,
+  quote: z.string().min(1).max(MAX_FACT_QUOTE),
+  source: quoteSourceSchema,
+  commentId: z.string().trim().min(1).max(64).optional(),
+});
+export type AgentFactProposal = z.output<typeof agentFactProposalSchema>;
+
+const proposalList = z.array(agentFactProposalSchema).min(1).max(MAX_FACT_PROPOSALS);
+
+/** JSON text as a value; a string that is not JSON reads as null, which the list refuses. */
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Values for Classify facts, each with the incident's own words (ADR-49). It
+ * records proposals only: a person accepts or dismisses each in the Classify
+ * tab, and no fact, decision or clock changes before that. Forge action
+ * inputs are flat, so the list travels as JSON text.
+ */
+export const agentProposeFacts = defineContract({
+  version: 'v1',
+  area: 'agent',
+  action: 'proposeFacts',
+  input: z.strictObject({
+    incidentKey: optionalIncidentKey,
+    proposals: z
+      .string()
+      .min(2)
+      .max(20_000)
+      .meta({
+        title: 'Proposals',
+        description:
+          'A JSON array of 1 to 12 objects, one per fact: {"factPath": a path from cw-classification-status facts.proposable, "entityId": its entityId or null, "value": true/false, a number, a choice id, or an array of choice ids, "quote": the words of the incident that state it, copied exactly (at most 500 characters), "source": "description" or "comment", "commentId": the Jira comment id when the source is a comment}. Never infer a number; times only as written, with their zone.',
+      })
+      .transform(parseJson)
+      .pipe(proposalList),
+  }),
+  output: factProposalsAnswerSchema,
 });
 
 /**

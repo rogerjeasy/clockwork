@@ -156,6 +156,35 @@ function submissionEntry(
   };
 }
 
+/** Each proposed value with the words it was read from: the quote stays in the evidence (ADR-49). */
+function factsProposedEntry(
+  change: Extract<RecordChange, { kind: 'fact_proposed' }>,
+  context: TimelineContext,
+): Described {
+  const { proposals } = change;
+  const via = [...new Set(proposals.map((p) => C.via[p.via]))].join(', ');
+  return {
+    category: 'fact',
+    title: C.title.factsProposed(proposals.length, via),
+    details: [
+      ...proposals.map((p) =>
+        text(
+          C.detail.proposedFact(
+            factLabel(p.path),
+            p.entityId === null ? null : context.entityName(p.entityId),
+          ),
+          C.detail.proposedValue(
+            factValueText(p.path, p.value),
+            p.commentId === null ? C.quoteSource.description : C.quoteSource.comment(p.commentId),
+            p.quote,
+          ),
+        ),
+      ),
+      text(C.detail.proposal, proposals.map((p) => p.id).join(', ')),
+    ],
+  };
+}
+
 // One case per kind of change; each is a few lines of wording, so the switch
 // reads as the catalogue of what the record can say.
 function describe(change: RecordChange, context: TimelineContext): Described {
@@ -256,7 +285,16 @@ function describe(change: RecordChange, context: TimelineContext): Described {
           text(C.detail.value, entryText(change.fact.path, change.fact.entry)),
           optional(change.fact.entityId, (v) => text(C.detail.entity, context.entityName(v))),
           optional(change.fact.note, (v) => text(C.detail.note, v)),
+          optional(change.fact.proposalId, (v) => text(C.detail.acceptedProposal, v)),
         ],
+      };
+    case 'fact_proposed':
+      return factsProposedEntry(change, context);
+    case 'fact_proposal_dismissed':
+      return {
+        category: 'fact',
+        title: C.title.factProposalDismissed,
+        details: [text(C.detail.proposal, change.dismissal.proposalId)],
       };
     case 'draft': {
       const { draft } = change;

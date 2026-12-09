@@ -42,6 +42,8 @@ export const factSourceSchema = z.discriminatedUnion('kind', [
     at: utcInstantSchema,
     note: text.nullable(),
     overrides: z.boolean(),
+    /** Accepted from an agent's proposal (ADR-49): who ran the agent, and when it proposed. */
+    proposal: z.object({ by: id, at: utcInstantSchema }).optional(),
   }),
   z.object({
     kind: z.literal('unknown'),
@@ -81,6 +83,32 @@ const clockStartSchema = z.object({
    */
   stated: z.object({ hours: z.int().positive().nullable() }).optional(),
 });
+
+/** The most a fact proposal may quote from the incident (ADR-49). */
+export const MAX_FACT_QUOTE = 500;
+
+/** Where in the incident a fact proposal's quote is from. */
+export const quoteSourceSchema = z.enum(['description', 'comment']);
+
+/**
+ * A value an agent proposed for a fact, with the words of the incident it
+ * read it from (ADR-49): a proposal, never a value, until a person accepts it.
+ */
+export const factProposalViewSchema = factKeySchema.extend({
+  id,
+  value: factValueSchema,
+  quote: z.string().min(1).max(MAX_FACT_QUOTE),
+  source: quoteSourceSchema,
+  /** The Jira comment quoted; null for the description. */
+  commentId: id.nullable(),
+  via: z.enum(['agent']),
+  /** Who ran the agent. */
+  by: id,
+  at: utcInstantSchema,
+  /** A person already recorded another value for this fact. */
+  differs: z.boolean(),
+});
+export type FactProposalView = z.infer<typeof factProposalViewSchema>;
 
 /** The Classify tab: the facts, their hash, and each regime's assessment. */
 export const classifyViewSchema = z.object({
@@ -127,6 +155,8 @@ export const classifyViewSchema = z.object({
       ),
     }),
   ),
+  /** The fact proposals waiting for a person, the latest per fact (ADR-49). */
+  proposals: z.array(factProposalViewSchema).optional(),
   people: z.array(z.object({ accountId: z.string().min(1), displayName: z.string() })),
   access: z.object({
     /** May enter facts: Jira's Edit issues permission (F2 D9). */
@@ -156,7 +186,18 @@ export const recordFact = defineContract({
     entityId: z.string().min(1).max(64).nullable(),
     entry: factEntrySchema,
     note: z.string().trim().min(1).max(500).nullable(),
+    /** The waiting proposal this records, accepted by the caller (ADR-49). */
+    proposalId: id.optional(),
     idempotencyKey: idempotencyKeySchema,
   }),
+  output: classifyViewSchema,
+});
+
+/** Turns a fact proposal down (ADR-49), as evidence; no fact changes. */
+export const dismissFactProposal = defineContract({
+  version: 'v1',
+  area: 'facts',
+  action: 'dismissProposal',
+  input: z.strictObject({ proposalId: id, idempotencyKey: idempotencyKeySchema }),
   output: classifyViewSchema,
 });

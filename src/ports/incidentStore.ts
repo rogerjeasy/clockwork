@@ -1,5 +1,6 @@
 import type { BriefPosted } from '../domain/brief/brief';
 import type { FiredEscalations } from '../domain/escalation/escalations';
+import type { FactProposal, FactProposalDismissal } from '../domain/classify/factProposals';
 import type { EnteredFact } from '../domain/classify/facts';
 import type {
   ApprovalRequestRecord,
@@ -41,6 +42,10 @@ export interface LoadedIncident {
   readonly proposals: readonly TextProposal[];
   /** Proposals people turned down (F5.3). */
   readonly dismissals: readonly ProposalDismissal[];
+  /** Fact values agents proposed, oldest first (ADR-49). */
+  readonly factProposals: readonly FactProposal[];
+  /** Fact proposals people turned down (ADR-49). */
+  readonly factDismissals: readonly FactProposalDismissal[];
   /** Null for an incident with no events yet. */
   readonly head: ChainHead | null;
   /** True for an incident the demo seed made (F12): every file from it says it is demo data. */

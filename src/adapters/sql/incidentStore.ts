@@ -4,6 +4,7 @@ import { firedEscalations } from '../../domain/escalation/escalations';
 import { enteredFactsOf } from '../../domain/classify/entered';
 import { approvalsOf, requestsOf, withdrawalsOf } from '../../domain/drafts/approvals';
 import { proposalsOf } from '../../domain/drafts/proposals';
+import { factProposalsOf } from '../../domain/classify/factProposals';
 import { draftsOf } from '../../domain/drafts/stored';
 import { affectedServicesOf } from '../../domain/impact/affected';
 import { EVENT_TYPE, foldChanges, type RecordChange } from '../../domain/evidence/changes';
@@ -63,11 +64,28 @@ function parseChange(type: string, json: string): RecordChange | null {
   }
   const change = recordChangeSchema.safeParse(payload);
   if (!change.success) throw new IntegrityError({ cause: change.error });
-  const data = change.data;
+  return interpreted(change.data);
+}
+
+type ParsedChange = z.infer<typeof recordChangeSchema>;
+
+/**
+ * A stored change as this version reads it: a fact or a fact proposal this
+ * version does not know (renamed or retired later) is kept, not interpreted.
+ */
+function interpreted(data: ParsedChange): RecordChange | null {
   if (data.kind === 'fact') {
     const { path } = data.fact;
-    // A fact this version does not know (renamed or retired later) is kept, not interpreted.
     return isIncidentFactPath(path) ? { kind: 'fact', fact: { ...data.fact, path } } : null;
+  }
+  if (data.kind === 'fact_proposed') {
+    return {
+      kind: 'fact_proposed',
+      proposals: data.proposals.flatMap((p) => {
+        const { path } = p;
+        return isIncidentFactPath(path) ? [{ ...p, path }] : [];
+      }),
+    };
   }
   return data;
 }
@@ -118,11 +136,22 @@ function storedFrom(row: z.infer<typeof chainRowSchema>): StoredEvent {
     prevHash: row.prev_hash,
     hash: row.hash,
     // A retired fact path is still described, by its recorded name; the timeline never folds it.
-    change:
-      data?.kind === 'fact'
-        ? { kind: 'fact', fact: { ...data.fact, path: data.fact.path as IncidentFactPath } }
-        : data,
+    change: data === null ? null : described(data),
   };
+}
+
+/** A stored change for the timeline: every fact path kept as recorded, known or not. */
+function described(data: ParsedChange): RecordChange {
+  if (data.kind === 'fact') {
+    return { kind: 'fact', fact: { ...data.fact, path: data.fact.path as IncidentFactPath } };
+  }
+  if (data.kind === 'fact_proposed') {
+    return {
+      kind: 'fact_proposed',
+      proposals: data.proposals.map((p) => ({ ...p, path: p.path as IncidentFactPath })),
+    };
+  }
+  return data;
 }
 
 const activeRowSchema = z.object({ issue_id: z.string() });
@@ -176,6 +205,7 @@ function loadedFrom(events: readonly EventRow[]): LoadedIncident {
     withdrawals: withdrawalsOf(changes),
     requests: requestsOf(changes),
     ...proposalsOf(changes),
+    ...factProposalsOf(changes),
     head: last ? { seq: last.seq, hash: last.hash } : null,
     demo: demoMarkOf(changes.map((change) => ({ change }))) !== null,
     lastBrief: lastBriefOf(changes),

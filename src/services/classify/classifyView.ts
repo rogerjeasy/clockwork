@@ -7,6 +7,7 @@ import type { EvaluateInput } from '../../domain/evaluate';
 import type { JiraUser } from '../../ports/jira';
 import type { IncidentSnapshot } from '../incident/incidentReader';
 import { effectiveAwareness } from '../../domain/awareness/effective';
+import { factProposalViews, withProposalSources } from './factProposals';
 
 const KINDS: readonly DecisionKind[] = ['classification', 'materiality', 'data_risk'];
 
@@ -55,7 +56,10 @@ export function toClassifyView(args: {
     entities: (snapshot.profile?.entities ?? [])
       .filter((entity) => entityIds.has(entity.id))
       .map(({ id, name }) => ({ id, name })),
-    facts: classification.facts.map((fact) => ({ ...fact, value: wireValue(fact.value) })),
+    facts: withProposalSources(
+      snapshot,
+      classification.facts.map((fact) => ({ ...fact, value: wireValue(fact.value) })),
+    ),
     regimes: classification.regimes.map(({ regime, checklist, entities }) => {
       const applies = entities.map(({ entity }) => entity.id);
       return {
@@ -103,6 +107,7 @@ export function toClassifyView(args: {
         })),
       };
     }),
+    proposals: factProposalViews(snapshot, classification.facts),
     people: [...args.people],
     access: {
       canEnterFacts: allows('facts.enter', snapshot.access),

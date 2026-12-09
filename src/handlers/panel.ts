@@ -154,6 +154,14 @@ const handlers = {
     run: ({ scope, caller, input }) =>
       classification.recordFact(scope.issueKey, caller.accountId, input),
   }),
+  // ADR-49: the person who may enter a fact may also turn an agent's proposal for it down.
+  'v1.facts.dismissProposal': defineHandler({
+    contract: contracts['v1.facts.dismissProposal'],
+    capability: 'facts.enter',
+    scope: issueScope,
+    run: ({ scope, caller, input }) =>
+      classification.dismissProposal(scope.issueKey, caller.accountId, input),
+  }),
   // Drafts: the role check here admits anyone who may draft some notice; the
   // service checks each obligation's own regime (F5 D6).
   'v1.drafts.get': defineHandler({

@@ -75,6 +75,38 @@ describe('v1.agent.postBrief (ADR-46)', () => {
   });
 });
 
+describe('v1.agent.proposeFacts input (ADR-49)', () => {
+  const input = contracts['v1.agent.proposeFacts'].input;
+  const share = {
+    factPath: 'incident.clientsAffectedPercent',
+    entityId: 'northwind-payments',
+    value: 18,
+    quote: '18% of our clients cannot take card payments',
+    source: 'description',
+  };
+
+  it('reads the proposals from JSON text, an omitted entity as none', () => {
+    const incidentFact = {
+      factPath: share.factPath,
+      value: share.value,
+      quote: share.quote,
+      source: share.source,
+    };
+    expect(input.parse({ proposals: JSON.stringify([share, incidentFact]) })).toEqual({
+      proposals: [share, { ...incidentFact, entityId: null }],
+    });
+  });
+
+  it('refuses text that is not JSON, an empty list, more than 12, and undeclared keys', () => {
+    const refused = (proposals: string) => !input.safeParse({ proposals }).success;
+    expect(refused('[{"factPath":')).toBe(true);
+    expect(refused('[]')).toBe(true);
+    expect(refused(JSON.stringify(Array<typeof share>(13).fill(share)))).toBe(true);
+    expect(refused(JSON.stringify([{ ...share, by: 'acc-evil' }]))).toBe(true);
+    expect(refused(JSON.stringify([{ ...share, quote: 'x'.repeat(501) }]))).toBe(true);
+  });
+});
+
 describe('the UI contract map', () => {
   it('holds every callable but the Rovo and MCP ones, which no surface invokes', () => {
     const all = Object.keys(contracts);

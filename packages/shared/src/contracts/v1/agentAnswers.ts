@@ -154,7 +154,30 @@ export const classificationAnswerSchema = z.object({
   ...answerBase,
   incident: agentIncidentSchema,
   regimes: z.array(regimeStandingSchema).max(50),
-  facts: z.object({ known: z.int().nonnegative(), unknown: z.array(text).max(100) }),
+  facts: z.object({
+    known: z.int().nonnegative(),
+    unknown: z.array(text).max(100),
+    /**
+     * The facts an agent may propose a value for with cw-propose-facts
+     * (ADR-49): every fact the checklists read that Clockwork does not fill.
+     */
+    proposable: z
+      .array(
+        z.object({
+          factPath: z.string().max(200),
+          entityId: z.string().max(64).nullable(),
+          label: text,
+          type: z.enum(['boolean', 'number', 'text', 'text_set']),
+          unit: z.string().max(20).nullable(),
+          /** The choice ids a text or text_set fact takes. */
+          choices: z.array(z.string().max(64)).max(20).nullable(),
+          /** A person already recorded a value. */
+          recorded: z.boolean(),
+        }),
+      )
+      .max(100)
+      .optional(),
+  }),
   disclaimer: text,
 });
 export type ClassificationAnswer = z.infer<typeof classificationAnswerSchema>;
@@ -311,6 +334,15 @@ export const proposalAnswerSchema = z.object({
   open: text,
 });
 export type ProposalAnswer = z.infer<typeof proposalAnswerSchema>;
+
+/** What proposing fact values did (ADR-49): how many wait for a person, and each refusal. */
+export const factProposalsAnswerSchema = z.object({
+  recorded: z.int().nonnegative(),
+  refused: z.array(z.object({ factPath: z.string().max(200), reason: text })).max(12),
+  /** What happens next, and where a person accepts or dismisses them. */
+  next: text,
+});
+export type FactProposalsAnswer = z.infer<typeof factProposalsAnswerSchema>;
 
 /** What posting the regulatory brief did (ADR-46): posted, or why not, and what it said first. */
 export const briefAnswerSchema = z.object({

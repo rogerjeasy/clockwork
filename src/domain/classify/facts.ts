@@ -29,6 +29,8 @@ export interface EnteredFact {
   readonly note: string | null;
   readonly by: string;
   readonly at: string;
+  /** The agent's proposal the person accepted with this entry (ADR-49). */
+  readonly proposalId?: string | undefined;
 }
 
 export interface FactKey {

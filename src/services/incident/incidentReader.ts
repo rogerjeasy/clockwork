@@ -1,6 +1,7 @@
 import { EMPTY_CATALOGUE, type IncidentImpact } from '@clockwork/shared/impact';
 import type { EntityProfile, Regime } from '@clockwork/shared/rules';
 import { classify, type Classification } from '../../domain/classify/classification';
+import type { FactProposal, FactProposalDismissal } from '../../domain/classify/factProposals';
 import type { EnteredFact } from '../../domain/classify/facts';
 import type {
   ApprovalRequestRecord,
@@ -51,6 +52,8 @@ export interface IncidentSnapshot {
   readonly requests: readonly ApprovalRequestRecord[];
   readonly proposals: readonly TextProposal[];
   readonly dismissals: readonly ProposalDismissal[];
+  readonly factProposals: readonly FactProposal[];
+  readonly factDismissals: readonly FactProposalDismissal[];
   readonly access: ProjectAccess;
   readonly stored: StoredCatalogue | null;
   readonly organizations: OrganizationsOnIncident;
@@ -99,6 +102,8 @@ export function createIncidentReader(deps: IncidentReaderDeps): IncidentReader {
         requests: loaded.requests,
         proposals: loaded.proposals,
         dismissals: loaded.dismissals,
+        factProposals: loaded.factProposals,
+        factDismissals: loaded.factDismissals,
         access,
         stored,
         organizations,

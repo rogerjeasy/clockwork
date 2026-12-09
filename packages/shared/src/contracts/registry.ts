@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import { extendClock, getBoard, pauseClock, resumeClock } from './v1/clocks';
-import { getClassification, recordFact } from './v1/classify';
+import { dismissFactProposal, getClassification, recordFact } from './v1/classify';
 import { recordDecision } from './v1/decisions';
 import { getImpact, loadDemoImpact, setAffectedServices } from './v1/impact';
 import { addManualObligation, recordSubmission } from './v1/obligations';
@@ -56,6 +56,7 @@ export const uiContracts = {
   [getImpact.key]: getImpact,
   [getClassification.key]: getClassification,
   [recordFact.key]: recordFact,
+  [dismissFactProposal.key]: dismissFactProposal,
   [setAffectedServices.key]: setAffectedServices,
   [loadDemoImpact.key]: loadDemoImpact,
   [getWall.key]: getWall,

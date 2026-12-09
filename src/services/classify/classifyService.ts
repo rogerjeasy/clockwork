@@ -1,4 +1,4 @@
-import type { ClassifyView, InputOf } from '@clockwork/shared';
+import type { AgentFactProposal, ClassifyView, InputOf } from '@clockwork/shared';
 import { canonicalJson, type Hasher } from '../../domain/evidence/chain';
 import type { Regime } from '@clockwork/shared/rules';
 import { allows } from '../../domain/access/policy';
@@ -8,6 +8,7 @@ import { PermissionError, ValidationError } from '../../platform/errors';
 import type { AccessPort } from '../../ports/access';
 import type { BoardEventsPort } from '../../ports/boardEvents';
 import type { ImpactCataloguePort } from '../../ports/impactCatalogue';
+import type { IncidentTextPort } from '../../ports/incidentText';
 import type { IncidentStorePort } from '../../ports/incidentStore';
 import type { JiraPort, JiraUser } from '../../ports/jira';
 import type { OrganizationsPort } from '../../ports/organizations';
@@ -16,6 +17,13 @@ import { appendOnce, withoutKey } from '../incident/appendOnce';
 import { createIncidentReader, type IncidentSnapshot } from '../incident/incidentReader';
 import { toClassifyView } from './classifyView';
 import { validateFact } from './factRules';
+import {
+  checkAcceptance,
+  checkProposals,
+  factDismissalChange,
+  readQuoted,
+  type CheckedProposals,
+} from './factProposals';
 import { effectiveAwareness } from '../../domain/awareness/effective';
 
 export interface ClassifyServiceDeps {
@@ -29,6 +37,15 @@ export interface ClassifyServiceDeps {
   readonly now: () => string;
   readonly sha256: Hasher;
   readonly events: BoardEventsPort;
+  /** The incident's description and comments, read as the user (ADR-49). */
+  readonly incidentText: IncidentTextPort;
+  readonly newId: () => string;
+}
+
+/** What proposing fact values did: how many now wait for a person, and each refusal. */
+export interface ProposedFacts {
+  readonly recorded: number;
+  readonly refused: CheckedProposals['refused'];
 }
 
 /** What a decision binds to: the current facts hash and, for a regime with a checklist, its basis. */
@@ -44,6 +61,21 @@ export interface ClassifyService {
     issueKey: string,
     accountId: string,
     input: InputOf<'v1.facts.record'>,
+  ): Promise<ClassifyView>;
+  /**
+   * Records fact values an agent read in the incident, each quote checked
+   * against its words (ADR-49); a proposal, never a fact, until a person accepts it.
+   */
+  proposeFacts(
+    issueKey: string,
+    accountId: string,
+    proposals: readonly AgentFactProposal[],
+  ): Promise<ProposedFacts>;
+  /** Turns a waiting fact proposal down, as evidence (ADR-49). */
+  dismissProposal(
+    issueKey: string,
+    accountId: string,
+    input: InputOf<'v1.facts.dismissProposal'>,
   ): Promise<ClassifyView>;
   /** The grounds of a decision being recorded now (F2 D10). */
   basis(
@@ -67,6 +99,7 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
       ...new Set([
         ...snapshot.facts.map((fact) => fact.by),
         ...snapshot.records.decisions.map((decision) => decision.decidedBy),
+        ...snapshot.factProposals.map((proposal) => proposal.by),
       ]),
     ];
     // Names are a courtesy: a caller without "Browse users" still gets the checklist.
@@ -96,11 +129,14 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
     if (!allows('facts.enter', snapshot.access)) throw new PermissionError();
     if (!snapshot.profile) throw new ValidationError(NO_PROFILE);
     const entry = validateFact(input, snapshot.profile);
+    const { proposalId } = input;
+    if (proposalId !== undefined) checkAcceptance(snapshot, input);
     const current = snapshot.facts
       .filter((fact) => fact.path === input.path && fact.entityId === input.entityId)
       .at(-1);
-    // The same value with the same note is already the record.
+    // The same value with the same note is already the record, unless it takes in a proposal.
     if (
+      proposalId === undefined &&
       current &&
       canonicalJson([current.entry, current.note]) === canonicalJson([entry, input.note])
     )
@@ -114,6 +150,7 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
         note: input.note,
         by: accountId,
         at: snapshot.now,
+        ...(proposalId !== undefined && { proposalId }),
       },
     };
   }
@@ -130,6 +167,57 @@ export function createClassifyService(deps: ClassifyServiceDeps): ClassifyServic
         request: withoutKey('fact', input),
         actor: accountId,
         change: (snapshot) => factChange(snapshot, accountId, input),
+        answer: view,
+      });
+    },
+
+    async proposeFacts(issueKey, accountId, proposals) {
+      const texts = await readQuoted(deps.incidentText, issueKey, proposals);
+      let checked: CheckedProposals | null = null;
+      const checkAll = (snapshot: IncidentSnapshot): CheckedProposals => {
+        if (!allows('facts.enter', snapshot.access)) throw new PermissionError();
+        if (!snapshot.profile) throw new ValidationError(NO_PROFILE);
+        const { facts } = classificationOf(snapshot);
+        return checkProposals(proposals, { profile: snapshot.profile, facts }, texts);
+      };
+      // An agent's retry sends the same proposals: the same request answers once.
+      const key = deps.sha256(canonicalJson({ issueKey, accountId, proposals })).slice(0, 32);
+      return appendOnce(deps, {
+        load: () => load(issueKey, accountId),
+        idempotencyKey: `fact-proposal-${key}`,
+        request: { issueKey, kind: 'fact_proposed', proposals },
+        actor: accountId,
+        change: (snapshot) => {
+          checked = checkAll(snapshot);
+          if (checked.accepted.length === 0) return null;
+          return {
+            kind: 'fact_proposed',
+            proposals: checked.accepted.map((p) => ({
+              ...p,
+              id: deps.newId(),
+              via: 'agent' as const,
+              by: accountId,
+              at: snapshot.now,
+            })),
+          };
+        },
+        answer: (snapshot) => {
+          const { accepted, refused } = checked ?? checkAll(snapshot);
+          return Promise.resolve({ recorded: accepted.length, refused });
+        },
+      });
+    },
+
+    dismissProposal(issueKey, accountId, input) {
+      return appendOnce(deps, {
+        load: () => load(issueKey, accountId),
+        idempotencyKey: input.idempotencyKey,
+        request: { issueKey, ...withoutKey('fact_proposal_dismissed', input) },
+        actor: accountId,
+        change: (snapshot) => {
+          if (!allows('facts.enter', snapshot.access)) throw new PermissionError();
+          return factDismissalChange(snapshot, input.proposalId, accountId);
+        },
         answer: view,
       });
     },
