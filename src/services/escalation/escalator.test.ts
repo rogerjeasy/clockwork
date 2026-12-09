@@ -120,3 +120,38 @@ describe('escalator when Jira refuses the comment', () => {
     expect(unposted?.at).toBe(recorded.at(-1)?.at);
   });
 });
+
+describe('escalator recording an unposted reminder', () => {
+  it('records it on a fresh head when another change landed first', async () => {
+    const { escalator, append, store } = setup(true);
+    await append(drillStart, INCIDENT.createdAt);
+    const real = store.append.bind(store);
+    let raced = false;
+    vi.spyOn(store, 'append').mockImplementation(async (request) => {
+      if (request.change.kind === 'escalation_unposted' && !raced) {
+        raced = true;
+        return 'conflict';
+      }
+      return real(request);
+    });
+    await expect(
+      escalator.escalate(INCIDENT, DEMO_PROFILE, SINCE, '2026-11-14T01:13:00.000Z', 'drill'),
+    ).rejects.toThrow('Jira refused the comment');
+    expect(raced).toBe(true);
+    expect(store.applied.some((r) => r.change.kind === 'escalation_unposted')).toBe(true);
+  });
+
+  it('still reports Jira’s refusal when recording it fails too', async () => {
+    const { escalator, append, store } = setup(true);
+    await append(drillStart, INCIDENT.createdAt);
+    const real = store.append.bind(store);
+    vi.spyOn(store, 'append').mockImplementation((request) =>
+      request.change.kind === 'escalation_unposted'
+        ? Promise.reject(new Error('database unavailable'))
+        : real(request),
+    );
+    await expect(
+      escalator.escalate(INCIDENT, DEMO_PROFILE, SINCE, '2026-11-14T01:13:00.000Z', 'drill'),
+    ).rejects.toThrow('Jira refused the comment');
+  });
+});

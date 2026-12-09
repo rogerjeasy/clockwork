@@ -40,6 +40,7 @@ export interface Escalator {
 // incident needing more catches up on the next run.
 const MAX_STEPS = 50;
 const SYSTEM_ACTOR = 'system';
+const UNPOSTED_ATTEMPTS = 3;
 
 /**
  * One incident's escalation (ARCHITECTURE.md §12), evaluated with the same pure
@@ -58,16 +59,21 @@ export function createEscalator(deps: EscalatorDeps): Escalator {
       })),
     };
     const requestHash = deps.sha256(canonicalJson(change));
-    await deps.incidents.append({
-      issueId: incident.id,
-      issueKey: incident.key,
-      expectedHead: (await deps.incidents.load(incident.id)).head,
-      idempotencyKey: deps.sha256(`${incident.id}|unposted|${requestHash}`),
-      requestHash,
-      change,
-      actor: SYSTEM_ACTOR,
-      at,
-    });
+    const idempotencyKey = deps.sha256(`${incident.id}|unposted|${requestHash}`);
+    // Another change may land between the read and the write: read the head again.
+    for (let attempt = 0; attempt < UNPOSTED_ATTEMPTS; attempt += 1) {
+      const outcome = await deps.incidents.append({
+        issueId: incident.id,
+        issueKey: incident.key,
+        expectedHead: (await deps.incidents.load(incident.id)).head,
+        idempotencyKey,
+        requestHash,
+        change,
+        actor: SYSTEM_ACTOR,
+        at,
+      });
+      if (outcome !== 'conflict') return;
+    }
   }
 
   async function post(
@@ -79,7 +85,9 @@ export function createEscalator(deps: EscalatorDeps): Escalator {
     try {
       await deps.comments.addInternal(incident.id, body);
     } catch (error) {
-      await recordUnposted(incident, chased, at);
+      // Jira's refusal is what the caller must see; a failure to record it
+      // must not replace it.
+      await recordUnposted(incident, chased, at).catch(() => undefined);
       throw error;
     }
   }
