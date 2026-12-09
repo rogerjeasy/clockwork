@@ -4,13 +4,13 @@ import { Anchor, Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled'
 import type { AwarenessView, Board } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { Fragment, useState } from 'react';
-import { PANEL_COPY } from '../../copy';
+import { PANEL_COPY, TIMELINE_COPY } from '../../copy';
 import { LIST_ID } from './DeadlineRunway';
 import { byEntity, type Row } from './model';
 import { firstDecision, ghostsFrom, timelineModel, type Bar } from './timeline';
 import { AxisLabel, TimelineBar, TimelineRow, TrackText } from './TimelineRows';
 
-const T = PANEL_COPY.timeline;
+const T = TIMELINE_COPY;
 
 const styles = cssMap({
   root: { minWidth: '0' },

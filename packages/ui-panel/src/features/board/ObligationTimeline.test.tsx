@@ -4,11 +4,11 @@ import type { AwarenessView, Board } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { awarenessFor, boardClock, BOARDS, renderWithPlatform } from '@clockwork/ui-shared/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { PANEL_COPY } from '../../copy';
+import { PANEL_COPY, TIMELINE_COPY } from '../../copy';
 import { liveRows } from './model';
 import { ObligationTimeline } from './ObligationTimeline';
 
-const T = PANEL_COPY.timeline;
+const T = TIMELINE_COPY;
 const ZONE = 'Europe/Paris';
 
 function show(board: Board, awareness: AwarenessView | null = null, now = boardClock(board)) {

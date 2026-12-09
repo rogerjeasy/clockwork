@@ -1,7 +1,7 @@
 import type { AwarenessView, Board, ObligationState } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
 import { STATE_PRESENTATION } from '@clockwork/ui-shared';
-import { PANEL_COPY } from '../../copy';
+import { PANEL_COPY, TIMELINE_COPY } from '../../copy';
 import { titleOf } from './format';
 import type { Row } from './model';
 
@@ -133,7 +133,7 @@ function barOf(
       ghostDue === undefined
         ? null
         : { ...span(Date.parse(ghostFrom), Date.parse(ghostDue), column), dueAt: ghostDue },
-    accessibleName: PANEL_COPY.timeline.bar({
+    accessibleName: TIMELINE_COPY.bar({
       title: titleOf(obligation),
       entity: entityName ?? PANEL_COPY.entity.unassigned,
       due: formatDual(obligation.dueAt, input.zone),

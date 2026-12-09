@@ -6,6 +6,7 @@ export { CLASSIFY_COPY } from './copy/classify';
 export { DRAFTS_COPY } from './copy/drafts';
 export { EVIDENCE_TAB_COPY } from './copy/evidence';
 export { IMPACT_COPY } from './copy/impact';
+export { TIMELINE_COPY } from './copy/timeline';
 
 /** Issue panel copy (DESIGN.md §5 S1–S2, §7). Shared strings live in @clockwork/ui-shared. */
 export const PANEL_COPY = {
@@ -76,30 +77,6 @@ export const PANEL_COPY = {
     skip: 'Skip to the clock list',
     now: 'Now',
     marker: (what: string, at: string) => `${what}, due ${at}. Go to this clock.`,
-  },
-  timeline: {
-    label: 'Timeline',
-    marker: {
-      awareness: 'Awareness',
-      decision: 'First decision',
-      now: 'Now',
-      sign: 'Earliest sign',
-    },
-    markerAt: (what: string, at: string) => `${what} · ${at}`,
-    end: (at: string) => `Range ends ${at}`,
-    bar: (p: {
-      title: string;
-      entity: string;
-      due: string;
-      state: string;
-      ifNotifiable: boolean;
-      later: boolean;
-    }) =>
-      `${p.title}, ${p.entity}, due ${p.due}${p.ifNotifiable ? ' if notifiable' : ''}, ${p.state}${p.later ? ', later than shown' : ''}`,
-    later: 'later',
-    noDeadline: 'No deadline running yet',
-    ghostToggle: 'Show if awareness was at the earliest sign',
-    ghostDue: (at: string) => `If aware at the earliest sign: due ${at}`,
   },
   // F11 soft guard: the incident moved to a Done status with obligations still owed.
   closedWithOpen: {

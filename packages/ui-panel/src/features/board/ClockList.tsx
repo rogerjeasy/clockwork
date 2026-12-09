@@ -3,14 +3,19 @@ import { Box, Show, Stack, Text } from '@atlaskit/primitives/compiled';
 import type { AwarenessView, Board, ObligationState, PanelDialog } from '@clockwork/shared';
 import { Card, COPY, EmptyState, focusIfAllowed, StateLozenge } from '@clockwork/ui-shared';
 import Heading from '@atlaskit/heading';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { PANEL_COPY } from '../../copy';
 import { DeadlineRunway, LIST_ID } from './DeadlineRunway';
 import { rowId } from './format';
 import { byEntity, nextDeadline, type Row } from './model';
 import { countdownText } from '@clockwork/ui-shared';
 import { ObligationRow } from './ObligationRow';
-import { ObligationTimeline } from './ObligationTimeline';
+
+// The timeline and its toggle load after the board (the panel's initial
+// bundle budget); the list below carries the same deadlines meanwhile.
+const ObligationTimeline = lazy(() =>
+  import('./ObligationTimeline').then((module) => ({ default: module.ObligationTimeline })),
+);
 
 // Rows that need someone now stay open; waiting and finished ones fold away,
 // so the board leads with what matters (DESIGN.md §1, "calm certainty").
@@ -100,14 +105,16 @@ export function ClockList({
         <DeadlineRunway rows={rows} now={now} zone={zone} />
       </Show>
       <Show above="md">
-        <ObligationTimeline
-          board={board}
-          rows={rows}
-          now={now}
-          zone={zone}
-          awareness={awareness}
-          onSelect={select}
-        />
+        <Suspense fallback={null}>
+          <ObligationTimeline
+            board={board}
+            rows={rows}
+            now={now}
+            zone={zone}
+            awareness={awareness}
+            onSelect={select}
+          />
+        </Suspense>
       </Show>
       {rows.length === 0 && board.upcoming.length === 0 ? (
         <EmptyState title={PANEL_COPY.empty.title} description={PANEL_COPY.empty.description} />

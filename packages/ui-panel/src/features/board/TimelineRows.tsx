@@ -4,11 +4,11 @@ import { token } from '@atlaskit/tokens';
 import { formatDual } from '@clockwork/shared/time';
 import { StateFill } from '@clockwork/ui-shared';
 import type { ReactNode } from 'react';
-import { PANEL_COPY } from '../../copy';
+import { TIMELINE_COPY } from '../../copy';
 import type { Bar, Marker, MarkerKind } from './timeline';
 import { COLUMNS } from './timeline';
 
-const T = PANEL_COPY.timeline;
+const T = TIMELINE_COPY;
 
 // The 48-column grid (spec D6): a bar starts on line `from` and ends on line
 // `to`, both 0 to 48. Compiled extracts styles at build time and only from
