@@ -27,7 +27,7 @@ export type SourceRead =
       readonly source: SignalSource;
       readonly status: 'unavailable';
       readonly reason: string;
-      /** Not on this site (normal on a fresh one), or failed. */
+      /** Not available here (normal on a fresh site, or not allowed yet), or failed. */
       readonly cause: SignalSourceCause;
     };
 

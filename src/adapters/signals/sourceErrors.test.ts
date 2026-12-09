@@ -10,7 +10,7 @@ import {
 import { SOURCE_REASONS, unavailable } from './sourceErrors';
 
 describe('unavailable', () => {
-  // Not on this site: no access granted, product not connected, feature off. Failed: try again.
+  // Not available here: no access or consent granted, product not connected, feature off. Failed: try again.
   it.each([
     ['a permission error', new PermissionError(), SOURCE_REASONS.permission, 'not_on_site'],
     [

@@ -34,7 +34,9 @@ export const AWARENESS_COPY = {
     // Sources this site does not offer (no access, not connected, feature off) are
     // normal on a fresh site, so they are listed calmly, apart from failures.
     checked: (names: string) => `Checked: ${names}.`,
-    notOnSite: (names: string) => `Not on this site: ${names}.`,
+    // Not on this site, not allowed to the user yet, or not granted: each
+    // source's reason is in the review dialog.
+    notOnSite: (names: string) => `Not available here: ${names}.`,
     /** Each source in the line's words; the incident itself is the baseline, not a check. */
     sourceName: {
       incident: null,
@@ -65,7 +67,7 @@ export const AWARENESS_COPY = {
       'Most notification clocks run from awareness. Clockwork found these signs; you decide what they mean. Every clock follows what you record, and the evidence keeps your reason.',
     signals: 'Signs, earliest first',
     noSignals: 'No sign before the ticket was raised.',
-    notOnSite: 'Not on this site',
+    notOnSite: 'Not available here',
     failed: 'Could not read',
     sources: 'Sources',
     strength: {

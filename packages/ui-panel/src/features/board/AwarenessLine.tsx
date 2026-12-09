@@ -34,7 +34,7 @@ function basisText(view: AwarenessView): string {
   return A.basis.created;
 }
 
-/** "Checked: …. Not on this site: …." — calm, because a fresh site lacks most sources. */
+/** "Checked: …. Not available here: …." — calm, because a fresh site lacks most sources. */
 function coverageText(names: ReturnType<typeof lineNames>): string {
   return [
     names.checked && A.checked(names.checked),
