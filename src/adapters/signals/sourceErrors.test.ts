@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AppError,
+  ConsentRequired,
   NotFoundError,
   PermissionError,
   RateLimited,
@@ -12,6 +13,12 @@ describe('unavailable', () => {
   // Not on this site: no access granted, product not connected, feature off. Failed: try again.
   it.each([
     ['a permission error', new PermissionError(), SOURCE_REASONS.permission, 'not_on_site'],
+    [
+      'a scope the person has not allowed yet',
+      new ConsentRequired(),
+      SOURCE_REASONS.consent,
+      'not_on_site',
+    ],
     ['a not-found error', new NotFoundError(), SOURCE_REASONS.notConnected, 'not_on_site'],
     [
       'another error with the NOT_FOUND code',

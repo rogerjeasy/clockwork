@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { underConsentWatch, watchConsent } from './consent';
+import { consentRefusal, underConsentWatch, watchConsent } from './consent';
 import { ConsentRequired } from './errors';
 
 class NeedsAuth extends Error {}
@@ -83,5 +83,26 @@ describe('watchConsent outside an action', () => {
     );
     await expect(request('/myself')).resolves.toEqual({ status: 403 });
     await expect(request('/myself')).rejects.toBeInstanceOf(NeedsAuth);
+  });
+});
+
+describe('consentRefusal outside an action', () => {
+  it('turns Forge’s authentication error into ConsentRequired, so it is not retried', async () => {
+    const send = vi.fn<(path: string) => Promise<{ status: number }>>(() =>
+      Promise.reject(new NeedsAuth()),
+    );
+    const request = consentRefusal(send, (error) => error instanceof NeedsAuth);
+    await expect(request('/alerts')).rejects.toBeInstanceOf(ConsentRequired);
+  });
+
+  it('passes answers and other errors through unchanged', async () => {
+    const boom = new Error('socket hang up');
+    const send = vi
+      .fn<(path: string) => Promise<{ status: number }>>()
+      .mockResolvedValueOnce({ status: 403 })
+      .mockRejectedValueOnce(boom);
+    const request = consentRefusal(send, (error) => error instanceof NeedsAuth);
+    await expect(request('/a')).resolves.toEqual({ status: 403 });
+    await expect(request('/b')).rejects.toBe(boom);
   });
 });

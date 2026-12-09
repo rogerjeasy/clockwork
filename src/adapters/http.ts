@@ -1,4 +1,4 @@
-import type { Logger } from '../platform/logger';
+import { errorFields, type LogFields, type Logger } from '../platform/logger';
 import {
   AppError,
   NotFoundError,
@@ -71,6 +71,7 @@ export async function requestWithRetry(
   };
   for (let attempt = 1; ; attempt++) {
     let response: ResponseLike | undefined;
+    let failure: LogFields | undefined;
     try {
       response = await send();
       if (!isRetryable(response.status, opts.idempotent) || attempt === opts.maxAttempts) {
@@ -82,8 +83,13 @@ export async function requestWithRetry(
       if (!opts.idempotent || attempt === opts.maxAttempts) {
         throw new UpstreamUnavailable(undefined, { cause: error });
       }
+      failure = errorFields(error);
     }
-    opts.logger.warn('upstream.retry', { attempt, ...(response && { status: response.status }) });
+    opts.logger.warn('upstream.retry', {
+      attempt,
+      ...(response && { status: response.status }),
+      ...failure,
+    });
     await opts.sleep(delayFor(attempt, response, opts));
   }
 }

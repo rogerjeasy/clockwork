@@ -44,7 +44,9 @@ const issueSchema = z.object({
           z.object({
             id: z.string(),
             created: z.string(),
-            author: z.object({ displayName: z.string() }).optional(),
+            author: z
+              .object({ displayName: z.string(), accountType: z.string().optional() })
+              .optional(),
             body: adfSchema.optional(),
           }),
         ),
@@ -178,7 +180,10 @@ export function createJiraSignals(deps: JiraSignalsDeps): SignalReader {
       }),
       ...(fields.comment?.comments ?? []).flatMap((comment) => {
         const writtenAt = toUtcInstant(comment.created);
-        if (writtenAt === null) return [];
+        // A time is a sign because a person wrote it. An app's comment is not a
+        // person's statement, and Clockwork's own reminders quote the deadlines
+        // themselves, which would read as signs of awareness.
+        if (writtenAt === null || comment.author?.accountType === 'app') return [];
         const who = comment.author?.displayName ?? null;
         return statedSignals(query, adfText(comment.body), writtenAt, {
           id: `comment:${comment.id}`,

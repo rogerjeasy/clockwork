@@ -255,6 +255,36 @@ describe('createJiraSignals', () => {
     expect(linked).toMatchObject({ status: 'ok', signals: [{ link: null }] });
   });
 
+  it('reads no time from a comment an app posted, Clockwork’s own reminders among them', async () => {
+    const { signals } = reader(
+      jsonResponse(
+        200,
+        issue({
+          description: null,
+          comment: {
+            comments: [
+              {
+                id: '11',
+                created: '2026-12-05T10:30:00.000Z',
+                author: { displayName: 'clockwork', accountType: 'app' },
+                body: paragraph('If notifiable, it is due 2026-12-06 09:00 GMT (09:00 UTC).'),
+              },
+              {
+                id: '12',
+                created: '2026-12-05T10:35:00.000Z',
+                author: { displayName: 'Ada Responder', accountType: 'atlassian' },
+                body: paragraph('Paged at 09:20 UTC.'),
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    const [comment] = await signals.read(QUERY);
+    expect(comment).toMatchObject({ status: 'ok', signals: [{ who: 'Ada Responder' }] });
+    expect(comment?.status === 'ok' && comment.signals).toHaveLength(1);
+  });
+
   it('does not search when nothing is linked', async () => {
     const { signals, requestJira } = reader(jsonResponse(200, issue({})));
     await expect(signals.read(QUERY)).resolves.toEqual([

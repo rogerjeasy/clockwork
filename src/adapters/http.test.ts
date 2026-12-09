@@ -67,6 +67,16 @@ describe('requestWithRetry', () => {
     expect(send).toHaveBeenCalledTimes(3);
   });
 
+  it('logs which network failure it retries, by name only, never its message', async () => {
+    const opts = options();
+    const send = vi.fn(() => Promise.reject(new TypeError('fetch failed for /secret')));
+    await expect(requestWithRetry(send, opts)).rejects.toBeInstanceOf(UpstreamUnavailable);
+    expect(opts.logger.warn).toHaveBeenCalledWith(
+      'upstream.retry',
+      expect.objectContaining({ attempt: 1, errorName: 'TypeError' }),
+    );
+  });
+
   it('passes an error the app raised on purpose straight through', async () => {
     const opts = options();
     const send = vi.fn(() => Promise.reject(new ConsentRequired()));

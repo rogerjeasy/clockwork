@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import api, { NeedsAuthenticationError } from '@forge/api';
 import { Queue } from '@forge/events';
 import { publish } from '@forge/realtime';
+import type { ConfluenceRequest } from '../adapters/confluence/confluenceAdapter';
 import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
@@ -22,7 +23,7 @@ import {
   DEMO_LINKS,
   DEMO_PROFILE,
 } from '../domain/rules/builtin';
-import { watchConsent } from '../platform/consent';
+import { consentRefusal, watchConsent } from '../platform/consent';
 import { createLogger, type Logger } from '../platform/logger';
 import type { ArchivePort, EvidenceRendererPort } from '../ports/evidencePack';
 import type { NoticeRendererPort } from '../ports/noticeRenderer';
@@ -64,6 +65,17 @@ export const asUser: JiraRequest = watchConsent(
 );
 // Inside Custom UI's 25 s invoke limit with room for the incident read; a slower source is listed as unavailable.
 const AWARENESS_BUDGET_MS = 4_000;
+const isNeedsAuthentication = (error: unknown) => error instanceof NeedsAuthenticationError;
+// The awareness sources, as the user: a scope the person has not allowed yet is
+// "not allowed", never an outage, and is not retried (ADR-44).
+const signalsAsUser: JiraRequest = consentRefusal(
+  (path, init) => api.asUser().requestJira(path, init),
+  isNeedsAuthentication,
+);
+const confluenceSignalsAsUser: ConfluenceRequest = consentRefusal(
+  (path, init) => api.asUser().requestConfluence(path, init),
+  isNeedsAuthentication,
+);
 // A ticket raised minutes after its alert is normal practice, not late awareness.
 const AWARENESS_THRESHOLD_MINUTES = 5;
 const nowIso = () => new Date().toISOString();
@@ -158,12 +170,9 @@ function build(renderers: Renderers, logger: Logger) {
     ...common,
     organizations,
     readers: [
-      createJiraSignals({ requestJira: asUser, http }),
-      createAlertSignals({ requestJira: asUser, http }),
-      createConfluenceSignals({
-        requestConfluence: (path, init) => api.asUser().requestConfluence(path, init),
-        http,
-      }),
+      createJiraSignals({ requestJira: signalsAsUser, http }),
+      createAlertSignals({ requestJira: signalsAsUser, http }),
+      createConfluenceSignals({ requestConfluence: confluenceSignalsAsUser, http }),
       createGraphSignals({
         requestGraph: (query, variables) => api.asUser().requestTeamworkGraph(query, variables),
       }),

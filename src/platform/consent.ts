@@ -44,3 +44,23 @@ export function watchConsent<A extends unknown[], R extends { readonly status: n
     return response;
   };
 }
+
+/**
+ * Wraps a request made as the user outside an action (the awareness review's
+ * sources, ADR-44): Forge's authentication error, raised when the person has
+ * not allowed a scope the app added since they last did, becomes
+ * ConsentRequired. Retrying cannot grant it, and it is not an outage.
+ */
+export function consentRefusal<A extends unknown[], R>(
+  request: (...args: A) => Promise<R>,
+  isConsentError: (error: unknown) => boolean,
+): (...args: A) => Promise<R> {
+  return async (...args) => {
+    try {
+      return await request(...args);
+    } catch (error) {
+      if (isConsentError(error)) throw new ConsentRequired({ cause: error });
+      throw error;
+    }
+  };
+}

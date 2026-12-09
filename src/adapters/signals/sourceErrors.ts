@@ -1,11 +1,17 @@
 import type { SignalSource, SignalSourceCause } from '@clockwork/shared';
-import { AppError, PermissionError, UpstreamUnavailable } from '../../platform/errors';
+import {
+  AppError,
+  ConsentRequired,
+  PermissionError,
+  UpstreamUnavailable,
+} from '../../platform/errors';
 import type { SourceRead } from '../../ports/awarenessSignals';
 
 // What the review dialog says about a source it could not read. These are
 // safe to show: they name the gap, never an upstream body.
 export const SOURCE_REASONS = {
   permission: 'You cannot read this source, or Clockwork was not granted access to it.',
+  consent: 'You have not yet allowed Clockwork to read this source as you.',
   unreachable: 'The source did not answer. Try again in a minute.',
   notConnected: 'Not connected on this site.',
   noSite: 'The site could not be identified for this source.',
@@ -22,6 +28,9 @@ export const SOURCE_REASONS = {
 function causeOf(error: unknown): { reason: string; cause: SignalSourceCause } {
   if (error instanceof PermissionError) {
     return { reason: SOURCE_REASONS.permission, cause: 'not_on_site' };
+  }
+  if (error instanceof ConsentRequired) {
+    return { reason: SOURCE_REASONS.consent, cause: 'not_on_site' };
   }
   const refused =
     (error instanceof AppError && error.code === 'NOT_FOUND') ||
