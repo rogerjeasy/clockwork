@@ -4,7 +4,7 @@ import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
 import type { AwarenessView } from '@clockwork/shared';
 import { formatDual } from '@clockwork/shared/time';
-import { StatusIcon, useQuery } from '@clockwork/ui-shared';
+import { StatusIcon, type Query } from '@clockwork/ui-shared';
 import { AWARENESS_COPY, gapText } from '../../copy';
 import { lineNames, sourcesByCause } from './awarenessSources';
 
@@ -52,15 +52,17 @@ function verdictText(view: AwarenessView): string {
 
 /**
  * The anchor most clocks run from, and whether anything says the organisation
- * knew earlier (F13). The signs are read live, as the viewer, after the board.
+ * knew earlier (F13). The signs are read live, as the viewer, after the board;
+ * the board reads them, so the timeline can draw the same review's ghosts.
  */
 export function AwarenessLine(props: {
+  /** The awareness review, read once for the line and the timeline. */
+  readonly query: Query<AwarenessView>;
   readonly fallbackAt: string;
   readonly zone: string;
   readonly onReview: (view: AwarenessView) => void;
 }) {
-  const query = useQuery('v1.awareness.get', {});
-  const { zone } = props;
+  const { query, zone } = props;
   if (query.status === 'loading') {
     return (
       <Text as="p" size="small" color="color.text.subtle">
