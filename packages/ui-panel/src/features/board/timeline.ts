@@ -11,6 +11,9 @@ export const COLUMNS = 48;
 // Beyond a month the near deadlines, the ones that need someone now, would
 // shrink to slivers; later ones are pinned at the end instead (spec D6).
 const CAP_MS = 30 * 24 * HOUR;
+// Past the cap, the range keeps now three quarters of the way along, so what is
+// overdue and what falls due next both stay in view; older ones pin at the start.
+const BEFORE_NOW_MS = CAP_MS * 0.75;
 // A range that has just begun still needs a width to draw against.
 const MIN_RANGE_MS = HOUR;
 // Two columns keep the narrowest bar a 24 px target at the `md` width (WCAG 2.2 AA).
@@ -27,6 +30,7 @@ export interface GhostBar {
   readonly from: number;
   readonly to: number;
   readonly later: boolean;
+  readonly earlier: boolean;
   readonly dueAt: string;
 }
 
@@ -41,6 +45,8 @@ export interface Bar {
   readonly to: number;
   /** Due after the range's end, so pinned there. */
   readonly later: boolean;
+  /** Due before the range's start, so pinned there. */
+  readonly earlier: boolean;
   readonly ghost: GhostBar | null;
   readonly accessibleName: string;
 }
@@ -63,6 +69,9 @@ export interface Marker {
 export interface TimelineModel {
   readonly start: number;
   readonly end: number;
+  readonly startAt: string;
+  /** The range starts after the earliest anchor, so it says where it starts. */
+  readonly startClipped: boolean;
   readonly endAt: string;
   readonly columns: typeof COLUMNS;
   readonly lanes: readonly Lane[];
@@ -90,14 +99,21 @@ const soonest = (bars: readonly Bar[]) =>
 /** Grid lines for an interval, at least two columns wide, pinned at the end when it runs past it. */
 function span(fromMs: number, dueMs: number, column: (ms: number) => number) {
   const later = column(dueMs) > COLUMNS;
+  const earlier = column(dueMs) < 0;
   const to = later ? COLUMNS : clamp(Math.ceil(column(dueMs)));
   const from = Math.min(clamp(Math.floor(column(fromMs))), to - MIN_SPAN);
-  return { from: Math.max(0, from), to: Math.max(to, MIN_SPAN), later };
+  return { from: Math.max(0, from), to: Math.max(to, MIN_SPAN), later, earlier };
 }
 
-/** The instants the range covers: from the earliest anchor to the latest deadline, capped. */
-function rangeOf(input: TimelineInput, dated: readonly Dated[]): { start: number; end: number } {
-  const start = Math.min(
+/**
+ * The instants the range covers: from the earliest anchor to the latest
+ * deadline, capped at 30 days, and always with now in view.
+ */
+function rangeOf(
+  input: TimelineInput,
+  dated: readonly Dated[],
+): { start: number; end: number; clipped: boolean } {
+  const first = Math.min(
     Date.parse(input.awarenessAt),
     ...(input.ghosts ? [Date.parse(input.ghosts.at)] : []),
     ...dated.map((row) => Date.parse(anchorOf(row, input.awarenessAt))),
@@ -107,7 +123,12 @@ function rangeOf(input: TimelineInput, dated: readonly Dated[]): { start: number
     ...(input.decidedAt === null ? [] : [Date.parse(input.decidedAt)]),
     ...dated.map((row) => Date.parse(row.obligation.dueAt)),
   );
-  return { start, end: start + Math.min(CAP_MS, Math.max(MIN_RANGE_MS, latest - start)) };
+  const start = Math.max(first, input.now - BEFORE_NOW_MS);
+  return {
+    start,
+    end: start + Math.min(CAP_MS, Math.max(MIN_RANGE_MS, latest - start)),
+    clipped: start > first,
+  };
 }
 
 function barOf(
@@ -140,6 +161,7 @@ function barOf(
       state: STATE_PRESENTATION[state].label,
       ifNotifiable: obligation.awaitingDecision,
       later: bar.later,
+      earlier: bar.earlier,
     }),
   };
 }
@@ -152,7 +174,7 @@ function barOf(
  */
 export function timelineModel(input: TimelineInput): TimelineModel {
   const dated = input.groups.flatMap((group) => group.rows.filter(isDated));
-  const { start, end } = rangeOf(input, dated);
+  const { start, end, clipped } = rangeOf(input, dated);
   const column = (ms: number) => ((ms - start) / (end - start)) * COLUMNS;
   const marker = (kind: MarkerKind, at: string): Marker => ({
     kind,
@@ -163,6 +185,8 @@ export function timelineModel(input: TimelineInput): TimelineModel {
   return {
     start,
     end,
+    startAt: new Date(start).toISOString(),
+    startClipped: clipped,
     endAt: new Date(end).toISOString(),
     columns: COLUMNS,
     lanes: input.groups

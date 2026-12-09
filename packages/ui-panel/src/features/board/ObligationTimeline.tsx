@@ -25,6 +25,7 @@ function BarLabel(props: { readonly bar: Bar; readonly ghost: boolean; readonly 
       <Text as="p" size="small">
         {bar.label}
         {bar.later && ` · ${T.later}`}
+        {bar.earlier && ` · ${T.earlier}`}
       </Text>
       {props.ghost && bar.ghost && (
         <Text as="p" size="small" color="color.text.subtle">
@@ -129,6 +130,9 @@ export function ObligationTimeline(props: ObligationTimelineProps) {
             </Fragment>
           ))}
           <TimelineRow markers={markers}>
+            {model.startClipped && (
+              <TrackText>{T.start(formatDual(model.startAt, zone))}</TrackText>
+            )}
             <TrackText end>{T.end(formatDual(model.endAt, zone))}</TrackText>
           </TimelineRow>
         </Box>

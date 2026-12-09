@@ -77,13 +77,16 @@ export function useQuery<K extends UiContractKey>(
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<{
     request: string;
+    /** The callable and input it answered, whatever the attempt or refresh. */
+    asked: string;
     state: QueryState<OutputOf<K>>;
   } | null>(null);
   // The error being waited out, shown while the next try is under way too.
   const [waiting, setWaiting] = useState<ErrorBody | null>(null);
   const tries = useRef(0);
   const inputJson = JSON.stringify(input);
-  const request = `${key}|${inputJson}|${attempt}|${options.refresh ?? ''}`;
+  const asked = `${key}|${inputJson}`;
+  const request = `${asked}|${attempt}|${options.refresh ?? ''}`;
   const cacheKey =
     options.cacheScope === undefined ? undefined : `${key}|${options.cacheScope}|${inputJson}`;
   const [cached] = useState(() => (cacheKey === undefined ? undefined : readCache(key, cacheKey)));
@@ -97,7 +100,7 @@ export function useQuery<K extends UiContractKey>(
       if (!envelope.ok && wait !== undefined && waitsOut(envelope.error)) {
         tries.current += 1;
         setWaiting(envelope.error);
-        setSettled({ request, state: { status: 'loading', waiting: envelope.error } });
+        setSettled({ request, asked, state: { status: 'loading', waiting: envelope.error } });
         timer = setTimeout(() => {
           setAttempt((n) => n + 1);
         }, wait);
@@ -108,6 +111,7 @@ export function useQuery<K extends UiContractKey>(
       if (envelope.ok && cacheKey !== undefined) writeCache(cacheKey, envelope.data);
       setSettled({
         request,
+        asked,
         state: envelope.ok
           ? { status: 'success', data: envelope.data }
           : { status: 'error', error: envelope.error },
@@ -117,7 +121,7 @@ export function useQuery<K extends UiContractKey>(
       active = false;
       clearTimeout(timer);
     };
-  }, [client, key, inputJson, request, cacheKey]);
+  }, [client, key, inputJson, request, asked, cacheKey]);
 
   const retry = useCallback(() => {
     tries.current = 0;
@@ -127,10 +131,13 @@ export function useQuery<K extends UiContractKey>(
   const state: QueryState<OutputOf<K>> =
     settled?.request === request
       ? settled.state
-      : cached !== undefined && settled === null
-        ? { status: 'success', data: cached, stale: true }
-        : waiting === null
-          ? { status: 'loading' }
-          : { status: 'loading', waiting };
+      : // A refresh keeps the last answer on screen while the next one loads.
+        settled?.asked === asked && settled.state.status === 'success'
+        ? { status: 'success', data: settled.state.data, stale: true }
+        : cached !== undefined && settled === null
+          ? { status: 'success', data: cached, stale: true }
+          : waiting === null
+            ? { status: 'loading' }
+            : { status: 'loading', waiting };
   return { ...state, retry };
 }

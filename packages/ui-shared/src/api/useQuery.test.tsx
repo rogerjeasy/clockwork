@@ -78,9 +78,10 @@ describe('useQuery', () => {
     expect(result.current.status).toBe('success');
     expect(handler).toHaveBeenCalledTimes(calls);
     rerender({ refresh: '2' });
-    expect(result.current.status).toBe('loading');
+    // The last answer stays on screen, marked stale, while the fresh one loads.
+    expect(result.current).toMatchObject({ status: 'success', data: SUMMARY, stale: true });
     await waitFor(() => {
-      expect(result.current.status).toBe('success');
+      expect(result.current).not.toHaveProperty('stale');
     });
     expect(handler).toHaveBeenCalledTimes(calls + 1);
   });

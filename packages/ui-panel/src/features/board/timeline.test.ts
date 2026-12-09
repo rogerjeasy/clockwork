@@ -66,6 +66,32 @@ describe('timelineModel range', () => {
     expect(barOf(model, DORA_INITIAL).later).toBe(false);
   });
 
+  it('keeps now in view on an incident older than 30 days, pinning past deadlines at the start', () => {
+    const awareness = Date.parse(BOARDS.us.awareness.at);
+    const now = awareness + 40 * DAY;
+    const model = modelOf(BOARDS.us, null, now);
+    expect(model.end - model.start).toBe(30 * DAY);
+    expect(model.start).toBeLessThan(now);
+    expect(model.end).toBeGreaterThan(now);
+    expect(model.startClipped).toBe(true);
+    expect(model.startAt).toBe(new Date(model.start).toISOString());
+    const nowMarker = model.markers.find((m) => m.kind === 'now');
+    expect(nowMarker?.column).toBeLessThan(48);
+    expect(barOf(model, DORA_INITIAL)).toMatchObject({
+      from: 0,
+      to: 2,
+      earlier: true,
+      later: false,
+    });
+    expect(barOf(model, DORA_INITIAL).accessibleName).toMatch(/, earlier than shown$/);
+  });
+
+  it('starts at the earliest anchor while now is within the first part of the range', () => {
+    const model = modelOf(BOARDS.us);
+    expect(model.startClipped).toBe(false);
+    expect(bars(model).every((bar) => !bar.earlier)).toBe(true);
+  });
+
   it('keeps every bar and marker within the 48 columns, at least two columns wide', () => {
     for (const board of [BOARDS.fresh, BOARDS.decided, BOARDS.overdue, BOARDS.sec, BOARDS.us]) {
       const model = modelOf(board);
@@ -187,6 +213,7 @@ describe('timelineModel ghosts', () => {
       from: 0,
       to: 16,
       later: false,
+      earlier: false,
       dueAt: '2026-11-15T00:58:00.000Z',
     });
     // A clock the review does not move has no ghost.
