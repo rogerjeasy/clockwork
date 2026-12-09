@@ -6,7 +6,7 @@ import { vi } from 'vitest';
 import { BUILTIN_REGIMES, DEMO_CATALOGUE, DEMO_LINKS, DEMO_PROFILE } from '../domain/rules/builtin';
 import type { ProjectAccess } from '../ports/access';
 import type { TrackedIncident } from '../ports/jira';
-import type { ViewerPort } from '../ports/viewer';
+import type { ViewerPlace } from '../ports/viewer';
 import { createAgentService } from '../services/agent/agentService';
 import { createClassifyService } from '../services/classify/classifyService';
 import { createClockService } from '../services/clocks/clockService';
@@ -58,7 +58,7 @@ export async function agentSetup(
   access: ProjectAccess = COMPLIANCE,
   options: {
     readonly profile?: EntityProfile | null;
-    readonly viewer?: ViewerPort;
+    readonly viewer?: ViewerPlace;
     readonly found?: readonly TrackedIncident[];
     /** `forbidden` when the caller lacks Browse users. */
     readonly users?: 'forbidden';

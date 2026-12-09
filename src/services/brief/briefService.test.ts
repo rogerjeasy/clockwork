@@ -30,6 +30,7 @@ async function harness(
     readonly awareness?: () => Promise<AwarenessView>;
     readonly refuse?: boolean;
     readonly profile?: null;
+    readonly mayComment?: boolean;
   } = {},
 ) {
   const ready = await agentSetup(
@@ -54,6 +55,7 @@ async function harness(
     incidents: ready.deps.incidents,
     events: ready.deps.events,
     comments,
+    mayComment: vi.fn(() => Promise.resolve(options.mayComment ?? true)),
     regimes: BUILTIN_REGIMES,
     sha256: ready.deps.sha256,
     newId: () => `brief-${String((ids += 1))}`,
@@ -68,6 +70,16 @@ async function harness(
 }
 
 describe('BriefService.post (ADR-46)', () => {
+  it('posts nothing for a caller Jira would not let comment, since the app posts it for them', async () => {
+    const h = await harness({ mayComment: false });
+    await expect(h.post()).rejects.toMatchObject({
+      code: 'PERMISSION',
+      message: 'You cannot comment on this incident, so Clockwork will not post the brief for you.',
+    });
+    expect(h.comments.addInternal).not.toHaveBeenCalled();
+    expect(h.briefs()).toEqual([]);
+  });
+
   it('posts the board as one internal comment and records that it did', async () => {
     const h = await harness();
     const answer = await h.post();

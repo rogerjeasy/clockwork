@@ -33,8 +33,11 @@ const { logger, jira, access, incidents, profiles, catalogue, events, sha256, ..
 const http = { logger };
 const nowIso = () => new Date().toISOString();
 
+const viewer = createViewerAdapter({ requestJira: asUser, http });
+
 // ADR-46: the board is read as the caller; the comment is posted as the app,
-// like escalations (ARCHITECTURE.md §15, "Post the regulatory brief").
+// like escalations (ARCHITECTURE.md §15, "Post the regulatory brief"), only
+// for a caller Jira lets comment on the issue.
 const briefs = createBriefService({
   jira,
   clocks: services.clocks,
@@ -46,6 +49,7 @@ const briefs = createBriefService({
     requestJira: (path, init) => api.asApp().requestJira(path, init),
     http,
   }),
+  mayComment: (issueKey) => viewer.canComment(issueKey),
   regimes: BUILTIN_REGIMES,
   sha256,
   newId: randomUUID,
@@ -69,7 +73,7 @@ const agent = createAgentService({
   evidence: services.evidence,
   library: createRegimeLibrary({ regimes: BUILTIN_REGIMES, profiles, now: nowIso }),
   incidents,
-  viewer: createViewerAdapter({ requestJira: asUser, http }),
+  viewer,
   regimes: BUILTIN_REGIMES,
   now: nowIso,
 });

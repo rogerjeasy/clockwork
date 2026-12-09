@@ -7,7 +7,7 @@ import {
 } from '@clockwork/shared';
 import { formatDual, isValidZone } from '@clockwork/shared/time';
 import { rolesAdmitted, type AccessFacts } from '../../domain/access/policy';
-import type { ViewerPort } from '../../ports/viewer';
+import type { ViewerPlace } from '../../ports/viewer';
 import { AGENT_COPY } from './copy';
 
 const MAX_NOTES = 20;
@@ -42,7 +42,7 @@ export interface Presenter {
  * Reads the caller's zone and the site address once per answer. Neither is
  * needed for the facts, so an unreadable one is a note, never a failure.
  */
-export async function createPresenter(viewer: ViewerPort, now: string): Promise<Presenter> {
+export async function createPresenter(viewer: ViewerPlace, now: string): Promise<Presenter> {
   const [zone, site] = await Promise.all([
     viewer.timeZone().catch(() => null),
     viewer.siteUrl().catch(() => null),

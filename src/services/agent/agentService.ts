@@ -17,7 +17,7 @@ import { obligationTitle } from '../../domain/obligations/view';
 import { NotFoundError } from '../../platform/errors';
 import type { IncidentStorePort } from '../../ports/incidentStore';
 import type { JiraIssue } from '../../ports/jira';
-import type { ViewerPort } from '../../ports/viewer';
+import type { ViewerPlace } from '../../ports/viewer';
 import type { ClassifyService } from '../classify/classifyService';
 import type { ClockService } from '../clocks/clockService';
 import type { DraftService } from '../drafts/draftService';
@@ -54,7 +54,7 @@ export interface AgentServiceDeps {
   readonly library: Pick<RegimeLibrary, 'get'>;
   /** Read to tell a drill by its evidence (ADR-39). */
   readonly incidents: Pick<IncidentStorePort, 'load'>;
-  readonly viewer: ViewerPort;
+  readonly viewer: ViewerPlace;
   readonly regimes: readonly Regime[];
   readonly now: () => string;
 }

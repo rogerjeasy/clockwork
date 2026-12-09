@@ -14,6 +14,11 @@ const myselfSchema = z.object({ timeZone: z.string().min(1).optional() });
 // `jira.default.timezone`, needs Administer Jira and a configuration scope.
 const serverInfoSchema = z.object({ baseUrl: z.url() });
 const siteZoneSchema = z.object({ serverTimeZone: z.string().min(1).optional() });
+// GET /rest/api/3/mypermissions (read:jira-work), asked of one issue: issue
+// security and the project's permission scheme both apply.
+const commentSchema = z.object({
+  permissions: z.object({ ADD_COMMENTS: z.object({ havePermission: z.boolean() }) }),
+});
 
 export interface ViewerAdapterDeps {
   /** `api.asUser().requestJira`: the caller's own profile. */
@@ -36,6 +41,13 @@ export function createViewerAdapter(deps: ViewerAdapterDeps): ViewerPort {
       const own = (await read(route`/rest/api/3/myself`, myselfSchema)).timeZone;
       if (own !== undefined) return own;
       return (await read(route`/rest/api/3/serverInfo`, siteZoneSchema)).serverTimeZone ?? null;
+    },
+    async canComment(issueKey) {
+      const body = await read(
+        route`/rest/api/3/mypermissions?issueKey=${issueKey}&permissions=ADD_COMMENTS`,
+        commentSchema,
+      );
+      return body.permissions.ADD_COMMENTS.havePermission;
     },
     async siteUrl() {
       // Links are built as `${siteUrl}/browse/KEY`, so a trailing slash is dropped.

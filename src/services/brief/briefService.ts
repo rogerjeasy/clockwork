@@ -9,6 +9,7 @@ import {
 } from '../../domain/brief/brief';
 import { incidentNow } from '../../domain/drill/drill';
 import type { Hasher } from '../../domain/evidence/chain';
+import { PermissionError } from '../../platform/errors';
 import type { BoardEventsPort } from '../../ports/boardEvents';
 import type { CommentPort } from '../../ports/comments';
 import type { IncidentStorePort } from '../../ports/incidentStore';
@@ -31,6 +32,11 @@ export interface BriefServiceDeps {
   readonly events: BoardEventsPort;
   /** Posts as the app (ARCHITECTURE.md §15), after the board was read as the caller. */
   readonly comments: CommentPort;
+  /**
+   * Whether Jira lets the caller comment on the issue, asked as them. The app
+   * posts the comment, so Jira cannot refuse it on the caller's behalf.
+   */
+  readonly mayComment: (issueKey: string) => Promise<boolean>;
   readonly regimes: readonly Regime[];
   readonly sha256: Hasher;
   readonly newId: () => string;
@@ -91,6 +97,9 @@ export function createBriefService(deps: BriefServiceDeps): BriefService {
 
   return {
     async post(request) {
+      if (!(await deps.mayComment(request.issueKey))) {
+        throw new PermissionError(BRIEF_COPY.mayNotComment);
+      }
       const brief = await build(request);
       const contentHash = deps.sha256(briefContent(brief));
       const answer = {

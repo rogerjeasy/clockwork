@@ -59,3 +59,22 @@ describe('ViewerAdapter.siteUrl', () => {
     await expect(viewer.siteUrl()).rejects.toBeInstanceOf(UpstreamUnavailable);
   });
 });
+
+describe('ViewerAdapter.canComment', () => {
+  it('asks Jira, as the caller, whether they may comment on this issue', async () => {
+    const { viewer, requestJira } = adapterReturning(
+      jsonResponse(200, { permissions: { ADD_COMMENTS: { havePermission: true } } }),
+    );
+    await expect(viewer.canComment('INC-7')).resolves.toBe(true);
+    expect(requestJira.mock.calls[0]?.[0].value).toBe(
+      route`/rest/api/3/mypermissions?issueKey=${'INC-7'}&permissions=ADD_COMMENTS`.value,
+    );
+  });
+
+  it('answers false when Jira says they may not', async () => {
+    const { viewer } = adapterReturning(
+      jsonResponse(200, { permissions: { ADD_COMMENTS: { havePermission: false } } }),
+    );
+    await expect(viewer.canComment('INC-7')).resolves.toBe(false);
+  });
+});

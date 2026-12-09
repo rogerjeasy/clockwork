@@ -25,6 +25,8 @@ export const BRIEF_COPY = {
     `Next: ${action} — ${owner}${where === null ? '' : ` (${where})`}`,
   people: 'A person takes every legal action: this brief changed no clock, decision or notice.',
   drill: 'DRILL · ',
+  mayNotComment:
+    'You cannot comment on this incident, so Clockwork will not post the brief for you.',
   /** What the agent is told when nothing new was posted. */
   unchanged: (issueKey: string) =>
     `Nothing posted: the brief on ${issueKey} would say the same as the last one.`,
