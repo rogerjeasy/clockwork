@@ -177,7 +177,8 @@ export function beginJob(previous: SeedJob | null, request: JobRequest, now: str
   // a later load creates its own rather than continue that one's story.
   const carried =
     previous?.operation === 'remove' && request.operation === 'seed'
-      ? { ...previous, created: { ...previous.created, incidents: [] } }
+      ? // Its creation intent goes too, or the load would find the kept issue by its stamp.
+        { ...previous, created: { ...previous.created, incidents: [], intents: [] } }
       : previous;
   const resume = previous !== null && resumable(previous, request, now);
   const steps = ids.map((id) => {

@@ -144,10 +144,17 @@ describe('beginJob (F12)', () => {
       { runId: 'r2', operation: 'remove', by: 'acc-admin', project: null },
       T1,
     ).job;
-    const removed = { ...finishAll(removal), created: { ...removal.created, incidents: [kept] } };
+    const intent = { role: 'live', nonce: 'n-1' } as const;
+    const removed = {
+      ...finishAll(removal),
+      created: { ...removal.created, incidents: [kept], intents: [intent] },
+    };
     const other = { ...PROJECT, key: 'OPS' };
     const reload = beginJob(removed, seed('r3', other), T1);
     expect(reload.job.created.incidents).toEqual([]);
+    // Its creation intent goes too: otherwise the load finds the kept issue by its stamp.
+    expect(reload.job.created.intents).toEqual([]);
+    expect(openIntent(reload.job, 'live')).toBeNull();
     expect(reload.job.created.organizationIds).toEqual(['7']);
     expect(reload.job.project).toEqual(other);
   });
