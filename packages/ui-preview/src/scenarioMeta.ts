@@ -16,6 +16,7 @@ import {
   EVIDENCE_TAB_COPY,
   IMPACT_COPY,
   PANEL_COPY,
+  TIMELINE_COPY,
 } from '@clockwork/ui-panel/copy';
 
 // Boards come from the real engine (BOARDS); each scenario freezes the fake
@@ -152,6 +153,24 @@ export const SCENARIO_META = [
     id: 'impact-empty-viewer',
     label: 'Impact · empty catalogue, responder',
     readyText: IMPACT_COPY.empty.catalogueOther,
+  },
+  // The obligation timeline (spec D6), shown from the `md` width; narrower, the list alone.
+  {
+    id: 'panel-timeline-single',
+    label: 'Panel · timeline of one entity: one lane, no lane label',
+    readyText: 'DORA · Initial notification',
+  },
+  {
+    id: 'panel-timeline-ghosts',
+    label: 'Panel · timeline of three entities, with the earliest sign’s deadlines',
+    // Ticked where the timeline shows; the list's narrower widths have no toggle.
+    check: TIMELINE_COPY.ghostToggle,
+    readyText: AWARENESS_COPY.line.review,
+  },
+  {
+    id: 'panel-timeline-far',
+    label: 'Panel · timeline with undated obligations and deadlines past 30 days',
+    readyText: 'HIPAA · Notice to affected individuals',
   },
   { id: 'panel-loading', label: 'Panel · loading', readyText: PANEL_COPY.title },
   { id: 'panel-error', label: 'Panel · an unexpected error', readyText: COPY.error.title },
