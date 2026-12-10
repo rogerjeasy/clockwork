@@ -423,7 +423,7 @@
     "regimes": [
       {
         "regimeId": "eu-dora",
-        "version": "2026.10",
+        "version": "2026.12",
         "name": "DORA major ICT-related incident reporting",
         "shortName": "DORA",
         "decisionKind": "classification",
@@ -1863,7 +1863,7 @@
     "regimes": [
       {
         "regimeId": "eu-dora",
-        "version": "2026.10",
+        "version": "2026.12",
         "name": "DORA major ICT-related incident reporting",
         "shortName": "DORA",
         "decisionKind": "classification",
@@ -3251,7 +3251,7 @@
     "regimes": [
       {
         "regimeId": "eu-dora",
-        "version": "2026.10",
+        "version": "2026.12",
         "name": "DORA major ICT-related incident reporting",
         "shortName": "DORA",
         "decisionKind": "classification",
@@ -4646,7 +4646,7 @@
     "regimes": [
       {
         "regimeId": "eu-dora",
-        "version": "2026.10",
+        "version": "2026.12",
         "name": "DORA major ICT-related incident reporting",
         "shortName": "DORA",
         "decisionKind": "classification",
@@ -6030,7 +6030,7 @@
     "regimes": [
       {
         "regimeId": "eu-dora",
-        "version": "2026.10",
+        "version": "2026.12",
         "name": "DORA major ICT-related incident reporting",
         "shortName": "DORA",
         "decisionKind": "classification",

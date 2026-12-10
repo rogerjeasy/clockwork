@@ -39,8 +39,11 @@ export interface ClockInput {
   readonly awarenessAt: string;
   /** The decision anchor, or null while the obligation awaits its decision. */
   readonly decision: { readonly anchorAt: string; readonly id: string } | null;
-  /** When the obligation of this kind (same entity and regime) was submitted, if it was. */
-  readonly submissionAt: (kind: string) => string | null;
+  /**
+   * When the obligation of this kind (same entity and regime) was submitted,
+   * if it was: its first or its latest submission.
+   */
+  readonly submissionAt: (kind: string, which: 'first' | 'latest') => string | null;
   /** The counterpart regulator's zone. */
   readonly zone: string;
   /** The entity's zone, for the year a year-end count starts from (164.408(c)). */
@@ -60,7 +63,11 @@ function anchorOf(clock: RegimeClock, input: ClockInput): ClockAnchor {
         decisionId: input.decision?.id ?? null,
       };
     case 'submission':
-      return { event: 'submission', of: clock.anchor.of, at: input.submissionAt(clock.anchor.of) };
+      return {
+        event: 'submission',
+        of: clock.anchor.of,
+        at: input.submissionAt(clock.anchor.of, clock.anchor.which ?? 'first'),
+      };
   }
 }
 

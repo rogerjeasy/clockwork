@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/regime.schema.json",
   "id": "eu-dora",
-  "version": "2026.10",
+  "version": "2026.12",
   "name": "DORA major ICT-related incident reporting",
   "short_name": "DORA",
   "jurisdiction": "EU",
@@ -463,10 +463,11 @@
       "clocks": [
         {
           "id": "from_intermediate",
-          "label": "1 month from the intermediate report",
+          "label": "1 month from the latest intermediate report",
           "anchor": {
             "event": "submission",
-            "of": "intermediate"
+            "of": "intermediate",
+            "which": "latest"
           },
           "duration": {
             "amount": 1,

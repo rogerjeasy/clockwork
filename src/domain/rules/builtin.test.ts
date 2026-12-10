@@ -15,7 +15,7 @@ import {
 describe('built-in regimes', () => {
   it('ships DORA, NIS2, GDPR, SEC, the upcoming UK regime, the US and the international regimes, all valid', () => {
     expect(BUILTIN_REGIMES.map((regime) => `${regime.id}@${regime.version}`)).toEqual([
-      'eu-dora@2026.10',
+      'eu-dora@2026.12',
       'eu-nis2@2026.12',
       'eu-gdpr@2026.10',
       'us-sec-8k@2026.10',

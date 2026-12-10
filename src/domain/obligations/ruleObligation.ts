@@ -106,17 +106,18 @@ function counterpartOf(counterpart: RegimeObligation['counterpart'], entity: Ent
 }
 
 /**
- * When the obligation of `kind` was submitted. With several submissions (an
- * updated DORA intermediate report) the earliest anchors the dependant, which
- * gives the earlier, conservative deadline.
+ * When the obligation of `kind` was submitted. With several submissions the
+ * rule says which anchors the dependant: the first, the earlier and
+ * conservative deadline, or the latest, as an updated DORA intermediate report
+ * moves the final report (CDR (EU) 2025/301 Art. 5(1)(c)).
  */
-function submissionAt(ctx: RuleContext, kind: string): string | null {
+function submissionAt(ctx: RuleContext, kind: string, which: 'first' | 'latest'): string | null {
   const key = obligationKey(ctx.entity.id, ctx.regime.id, kind);
   const times = ctx.input.incident.submissions
     .filter((submission) => submission.obligationKey === key)
     .map((submission) => submission.submittedAt)
     .toSorted((a, b) => toEpochMs(a) - toEpochMs(b));
-  return times[0] ?? null;
+  return (which === 'latest' ? times.at(-1) : times[0]) ?? null;
 }
 
 function dependencyOf(clocks: readonly ClockView[]): string | null {
@@ -196,7 +197,7 @@ export function ruleObligation(ctx: RuleContext): ObligationView {
     obligation,
     citations: regime.citations,
     awarenessAt: incident.awarenessAt,
-    submissionAt: (kind) => submissionAt(ctx, kind),
+    submissionAt: (kind, which) => submissionAt(ctx, kind, which),
     zone: counterpart.kind === 'regulator' ? counterpart.zone : entity.zone,
     entityZone: entity.zone,
     closures: input.profile.closures,

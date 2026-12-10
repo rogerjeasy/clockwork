@@ -118,7 +118,7 @@ describe('evaluate: before any decision', () => {
         shortName: 'CBI',
         zone: 'Europe/Dublin',
       },
-      regime: { id: 'eu-dora', version: '2026.10', shortName: 'DORA' },
+      regime: { id: 'eu-dora', version: '2026.12', shortName: 'DORA' },
       decisionKind: 'classification',
     });
   });
@@ -241,6 +241,18 @@ describe('evaluate: after decisions', () => {
       ],
     });
     expect(byKey(result, DORA_INTERMEDIATE).dueAt).toBe('2026-11-17T02:41:00.000Z');
+  });
+
+  it('anchors the DORA final report on the latest updated intermediate report (CDR 2025/301 Art. 5(1)(c))', () => {
+    const result = run({
+      decisions: [major],
+      submissions: [
+        submitted('s1', DORA_INITIAL, '2026-11-14T02:41:00.000Z'),
+        submitted('s2', DORA_INTERMEDIATE, '2026-11-16T10:00:00.000Z'),
+        submitted('s3', DORA_INTERMEDIATE, '2026-11-20T10:00:00.000Z'),
+      ],
+    });
+    expect(byKey(result, `${PAYMENTS}:eu-dora:final`).dueAt).toBe('2026-12-20T10:00:00.000Z');
   });
 
   it('gives a soft clock a target instead of a deadline', () => {

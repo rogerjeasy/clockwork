@@ -113,6 +113,20 @@ describe('parseRegime', () => {
     expect(issuesOf(regime)).toContain('Unknown obligation kind "preliminary"');
   });
 
+  it('accepts a dependency on the latest submission, as an updated report moves the next clock', () => {
+    const regime = dora();
+    const clock = regime.obligations[1]?.clocks[0];
+    if (clock) clock.anchor = { event: 'submission', of: 'initial', which: 'latest' };
+    expect(issuesOf(regime)).toEqual([]);
+  });
+
+  it('rejects a dependency that names neither the first nor the latest submission', () => {
+    const regime = dora();
+    const clock = regime.obligations[1]?.clocks[0];
+    if (clock) clock.anchor = { event: 'submission', of: 'initial', which: 'middle' } as never;
+    expect(issuesOf(regime)).not.toEqual([]);
+  });
+
   it('rejects duplicate obligation kinds', () => {
     const regime = dora();
     const [first] = regime.obligations;

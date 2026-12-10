@@ -51,3 +51,7 @@ Each template's citations were checked against the form or provision they name, 
 | `au-soci`     | 5      | 10    | Leap day; awareness corrected earlier; year end; before Part 2B applied; not a responsible entity                                                                                                      |
 
 Expected instants were computed with Python's `zoneinfo`, not by Clockwork's engine.
+
+## Follow-up of 10 Dec 2026
+
+- **DORA final report anchor corrected.** The final report now runs from the latest updated intermediate report, as CDR (EU) 2025/301 Art. 5(1)(c) says, not from the first (ADR-51). Before, an updated intermediate report left the final deadline at its earlier date, which was conservative but could show a report overdue that was not. New golden case in `rules/golden/eu-dora.golden.json`. Engineering check, not a lawyer's review.

@@ -381,6 +381,13 @@
                         "of": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9_-]*$"
+                        },
+                        "which": {
+                          "type": "string",
+                          "enum": [
+                            "first",
+                            "latest"
+                          ]
                         }
                       },
                       "required": [

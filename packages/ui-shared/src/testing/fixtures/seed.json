@@ -536,7 +536,7 @@
           "id": "eu-dora",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA",
-          "version": "2026.10",
+          "version": "2026.12",
           "jurisdiction": "EU",
           "effectiveFrom": "2025-01-17",
           "effectiveTo": null
@@ -729,7 +729,7 @@
           "id": "eu-dora",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA",
-          "version": "2026.10",
+          "version": "2026.12",
           "jurisdiction": "EU",
           "effectiveFrom": "2025-01-17",
           "effectiveTo": null
@@ -929,7 +929,7 @@
           "id": "eu-dora",
           "name": "DORA major ICT-related incident reporting",
           "shortName": "DORA",
-          "version": "2026.10",
+          "version": "2026.12",
           "jurisdiction": "EU",
           "effectiveFrom": "2025-01-17",
           "effectiveTo": null

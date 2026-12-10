@@ -94,7 +94,7 @@ describe('ClassifyService.get (F2)', () => {
     const view = await setup().service.get('INC-412', 'acc-tomasz');
     expect(view.regimes.map((regime) => regime.shortName)).toEqual(['DORA', 'NIS2', 'GDPR', 'SEC']);
     const doraView = dora(view);
-    expect(doraView?.version).toBe('2026.10');
+    expect(doraView?.version).toBe('2026.12');
     expect(doraView?.assessments.map((a) => [a.entityId, a.verdict])).toEqual([
       ['northwind-payments', 'unknown'],
     ]);
@@ -345,7 +345,7 @@ describe('ClassifyService.basis (F2 D10, D16)', () => {
     expect(basis.factsHash).toBe(view.factsHash);
     expect(basis.record).toMatchObject({
       factsHash: view.factsHash,
-      regimeVersion: '2026.10',
+      regimeVersion: '2026.12',
       assessments: [{ entityId: 'northwind-payments', verdict: 'unknown', suggestedOutcome: null }],
     });
     expect(basis.record?.facts).toContainEqual({

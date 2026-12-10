@@ -19,7 +19,18 @@ const citationSchema = z.strictObject({ id: slug, ref: z.string().min(1), url: z
 export const anchorSchema = z.discriminatedUnion('event', [
   z.strictObject({ event: z.literal('awareness') }),
   z.strictObject({ event: z.literal('decision') }),
-  z.strictObject({ event: z.literal('submission'), of: slug }),
+  z.strictObject({
+    event: z.literal('submission'),
+    of: slug,
+    /**
+     * Which of several submissions of `of` starts the clock. `first` (the
+     * default) gives the earlier, conservative deadline; `latest` follows an
+     * updated report, as DORA's final report runs "one month after the
+     * submission of the latest updated intermediate report" (CDR (EU)
+     * 2025/301 Art. 5(1)(c)).
+     */
+    which: z.enum(['first', 'latest']).optional(),
+  }),
 ]);
 export type Anchor = z.infer<typeof anchorSchema>;
 

@@ -209,6 +209,38 @@
       }
     },
     {
+      "name": "An updated intermediate report moves the final report: one month from the latest intermediate report (Art. 5(1)(c))",
+      "awarenessAt": "2028-01-25T08:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "major",
+          "decidedAt": "2028-01-25T08:30:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "initial",
+          "submittedAt": "2028-01-25T10:00:00.000Z"
+        },
+        {
+          "kind": "intermediate",
+          "submittedAt": "2028-01-27T10:00:00.000Z"
+        },
+        {
+          "kind": "intermediate",
+          "submittedAt": "2028-02-03T10:00:00.000Z"
+        }
+      ],
+      "now": "2028-02-04T09:00:00.000Z",
+      "expect": {
+        "final": {
+          "state": "running",
+          "dueAt": "2028-03-03T10:00:00.000Z",
+          "reliefUntil": null
+        }
+      }
+    },
+    {
       "name": "Not major: no DORA obligation is required",
       "awarenessAt": "2026-11-16T01:12:00.000Z",
       "decisions": [
