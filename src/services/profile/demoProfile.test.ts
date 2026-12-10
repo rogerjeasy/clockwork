@@ -5,10 +5,20 @@ import { ValidationError } from '../../platform/errors';
 import { createMemoryProfileStore } from '../../testing/fakes';
 import { ensureDemoProfile } from './demoProfile';
 
-// The demo profile as stored before the reporting details (6 Dec 2026).
-const BEFORE_DETAILS: EntityProfile = {
+// The demo profile as stored before UK GDPR named the Information Commission (10 Dec 2026).
+const BEFORE_ICO: EntityProfile = {
   ...DEMO_PROFILE,
   entities: DEMO_PROFILE.entities.map((entity) => {
+    const regulators = { ...entity.regulators };
+    delete regulators['ico'];
+    return { ...entity, regulators };
+  }),
+};
+
+// The demo profile as stored before the reporting details (6 Dec 2026).
+const BEFORE_DETAILS: EntityProfile = {
+  ...BEFORE_ICO,
+  entities: BEFORE_ICO.entities.map((entity) => {
     const copy = { ...entity };
     delete copy.lei;
     delete copy.reportingCurrency;
@@ -55,6 +65,33 @@ describe('ensureDemoProfile (design D13)', () => {
     const profiles = createMemoryProfileStore(BEFORE_DETAILS);
     await expect(ensureDemoProfile(profiles, DEMO_PROFILE, STAMP)).resolves.toBe('upgraded');
     await expect(profiles.get()).resolves.toEqual(DEMO_PROFILE);
+  });
+
+  it('upgrades a demo profile stored before the Information Commission was named', async () => {
+    const profiles = createMemoryProfileStore(BEFORE_ICO);
+    await expect(ensureDemoProfile(profiles, DEMO_PROFILE, STAMP)).resolves.toBe('upgraded');
+    await expect(profiles.get()).resolves.toEqual(DEMO_PROFILE);
+  });
+
+  it('treats a demo profile with a regulator someone renamed as the site’s own', async () => {
+    const edited: EntityProfile = {
+      ...BEFORE_ICO,
+      entities: BEFORE_ICO.entities.map((entity) =>
+        entity.regulators['gdpr']
+          ? {
+              ...entity,
+              regulators: {
+                ...entity.regulators,
+                gdpr: { ...entity.regulators['gdpr'], name: 'Our DPA' },
+              },
+            }
+          : entity,
+      ),
+    };
+    const profiles = createMemoryProfileStore(edited);
+    await expect(ensureDemoProfile(profiles, DEMO_PROFILE, STAMP)).rejects.toBeInstanceOf(
+      ValidationError,
+    );
   });
 
   it('treats a demo profile whose contacts someone changed as the site’s own', async () => {

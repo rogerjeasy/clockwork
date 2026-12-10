@@ -5,25 +5,43 @@ import type { ProfileStorePort } from '../../ports/profileStore';
 
 const OWN_PROFILE = 'This site already has its own entity profile.';
 
-// Entity fields added to the demo profile after it first shipped, oldest first:
-// the group structure (F3), then the reporting details (6 Dec 2026). A stored
-// demo profile that lacks a generation and every later one is an older copy of
-// the demo, and is brought up to date; one that has them with other values was
-// edited (F1.1), so it is the site's own.
-type EntityKey = keyof EntityProfile['entities'][number];
-const LATER_FIELDS: readonly (readonly EntityKey[])[] = [
-  ['parentId'],
-  ['lei', 'reportingCurrency', 'contacts'],
+// What was added to the demo profile after it first shipped, oldest first: the
+// group structure (F3), the reporting details (6 Dec 2026), then the
+// Information Commission for UK GDPR (ADR-53). A stored demo profile that lacks
+// a generation and every later one is an older copy of the demo, and is
+// brought up to date; one that has them with other values was edited (F1.1),
+// so it is the site's own.
+type Entity = EntityProfile['entities'][number];
+type EntityKey = keyof Entity;
+type Generation = (entity: Entity) => Entity;
+
+const withoutFields =
+  (fields: readonly EntityKey[]): Generation =>
+  (entity) =>
+    Object.fromEntries(
+      Object.entries(entity).filter(([key]) => !fields.includes(key as EntityKey)),
+    ) as Entity;
+
+const withoutRegulators =
+  (keys: readonly string[]): Generation =>
+  (entity) => ({
+    ...entity,
+    regulators: Object.fromEntries(
+      Object.entries(entity.regulators).filter(([key]) => !keys.includes(key)),
+    ),
+  });
+
+const GENERATIONS: readonly Generation[] = [
+  withoutFields(['parentId']),
+  withoutFields(['lei', 'reportingCurrency', 'contacts']),
+  withoutRegulators(['ico']),
 ];
 
-function without(profile: EntityProfile, fields: readonly EntityKey[]): string {
+function before(demo: EntityProfile, since: number): string {
+  const strip = GENERATIONS.slice(since);
   return canonicalJson({
-    ...profile,
-    entities: profile.entities.map((entity) =>
-      Object.fromEntries(
-        Object.entries(entity).filter(([key]) => !fields.includes(key as EntityKey)),
-      ),
-    ),
+    ...demo,
+    entities: demo.entities.map((entity) => strip.reduce((older, undo) => undo(older), entity)),
   });
 }
 
@@ -31,8 +49,7 @@ function without(profile: EntityProfile, fields: readonly EntityKey[]): string {
 export function isDemoProfile(profile: EntityProfile, demo: EntityProfile): boolean {
   const stored = canonicalJson(profile);
   return (
-    stored === canonicalJson(demo) ||
-    LATER_FIELDS.some((_, since) => stored === without(demo, LATER_FIELDS.slice(since).flat()))
+    stored === canonicalJson(demo) || GENERATIONS.some((_, since) => stored === before(demo, since))
   );
 }
 
