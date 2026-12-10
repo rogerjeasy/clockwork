@@ -497,7 +497,7 @@ export const SCENARIO_META = [
   {
     id: 'admin-setup-demo',
     label: 'Admin page · setup with the demo loaded',
-    readyText: SETTINGS_COPY.setup.profile.ready(3, ['DORA', 'GDPR', 'NIS2', 'SEC']),
+    readyText: SETTINGS_COPY.setup.profile.ready(3, ['DORA', 'GDPR', 'UK GDPR', 'NIS2', 'SEC']),
   },
   {
     id: 'admin-record-ready',

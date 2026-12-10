@@ -38,7 +38,9 @@ describe('the Entity profile page (F1.1)', () => {
     expect(
       within(payments).getByText('Payment institution, GDPR controller, FCA-regulated firm'),
     ).toBeVisible();
-    expect(within(payments).getByText('DORA and GDPR; FCA/PRA from 2027-03-18')).toBeVisible();
+    expect(
+      within(payments).getByText('DORA, GDPR and UK GDPR; FCA/PRA from 2027-03-18'),
+    ).toBeVisible();
     expect(within(payments).getByText('DORA: Central Bank of Ireland (CBI)')).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Northwind group (demo)' })).toBeVisible();
     expect(screen.getByText(C.neverChanged)).toBeVisible();

@@ -26,7 +26,10 @@ describe('summaryLines (DESIGN.md S4)', () => {
         '3 contracts may require a customer notice; if triggered, the first is due 2026-11-15 01:12 GMT (01:12 UTC)',
         'Clockwork catalogue',
       ],
-      ['Regulators in scope: CBI (DORA), DPC (GDPR), NCSC-IE (NIS2), SEC', 'entity profile'],
+      [
+        'Regulators in scope: CBI (DORA), DPC (GDPR), ICO (UK GDPR), NCSC-IE (NIS2), SEC',
+        'entity profile',
+      ],
       ['Upcoming: FCA/PRA from 2027-03-18', 'entity profile'],
     ]);
   });

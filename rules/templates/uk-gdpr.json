@@ -1,0 +1,294 @@
+{
+  "$schema": "../schema/template.schema.json",
+  "regime": "uk-gdpr",
+  "version": "2026.12",
+  "name": "UK GDPR personal data breach report to the Information Commission",
+  "citations": [
+    {
+      "id": "law",
+      "ref": "UK GDPR Articles 33 and 34",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+    },
+    {
+      "id": "form",
+      "ref": "ICO, Report a data breach online form: the information to have ready",
+      "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/report-a-data-breach-online-form/"
+    }
+  ],
+  "fields": [
+    {
+      "id": "occurred_at",
+      "label": "When the breach happened",
+      "description": "The date and time the breach happened, or began.",
+      "citation": "form",
+      "type": "datetime",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.awarenessAt"]
+      }
+    },
+    {
+      "id": "discovered_at",
+      "label": "When you found out about the breach",
+      "description": "The date and time you became aware of the breach.",
+      "citation": "form",
+      "type": "datetime",
+      "fill": {
+        "kind": "source",
+        "source": "incident.awarenessAt"
+      }
+    },
+    {
+      "id": "how_discovered",
+      "label": "How you found out about the breach",
+      "description": "How and by whom the breach was discovered.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.summary"],
+        "guidance": "An alert, a report from a customer or staff member, a third party."
+      }
+    },
+    {
+      "id": "nature_of_breach",
+      "label": "Nature of the personal data breach",
+      "description": "Describe the nature of the personal data breach.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["incident.summary", "impact.dataCategories"],
+        "guidance": "What happened to the personal data: confidentiality, integrity or availability, and how."
+      }
+    },
+    {
+      "id": "categories_of_data_subjects",
+      "label": "Categories of data subjects concerned",
+      "description": "The categories of data subjects concerned.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["impact.customers"],
+        "guidance": "For example customers, employees or children."
+      }
+    },
+    {
+      "id": "approximate_number_of_data_subjects",
+      "label": "Approximate number of data subjects concerned",
+      "description": "The approximate number of data subjects concerned.",
+      "citation": "law",
+      "type": "number",
+      "fill": {
+        "kind": "source",
+        "source": "fact.incident.individualsAffected"
+      }
+    },
+    {
+      "id": "categories_of_personal_data_records",
+      "label": "Categories of personal data records concerned",
+      "description": "The categories of personal data records concerned.",
+      "citation": "law",
+      "type": "text",
+      "fill": {
+        "kind": "source",
+        "source": "impact.dataCategories"
+      }
+    },
+    {
+      "id": "approximate_number_of_personal_data_records",
+      "label": "Approximate number of personal data records concerned",
+      "description": "The approximate number of personal data records concerned.",
+      "citation": "law",
+      "type": "number",
+      "fill": {
+        "kind": "person",
+        "look_at": []
+      }
+    },
+    {
+      "id": "likely_consequences",
+      "label": "Likely consequences of the breach",
+      "description": "Describe the likely consequences of the personal data breach.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": ["fact.incident.specialCategoryData", "fact.incident.vulnerableIndividuals"],
+        "guidance": "What could happen to the people affected."
+      }
+    },
+    {
+      "id": "staff_involvement",
+      "label": "Staff involved and their data protection training",
+      "description": "Whether a specific member of staff was involved, and the data protection training they have had.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Say if no individual was involved, for example a system failure or an external attack."
+      }
+    },
+    {
+      "id": "measures_in_place",
+      "label": "Measures in place before the breach",
+      "description": "The preventative measures in place before the breach.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Technical and organisational measures, such as encryption and access controls."
+      }
+    },
+    {
+      "id": "measures_taken_or_proposed",
+      "label": "Measures taken or proposed",
+      "description": "Describe the measures taken or proposed to be taken by the controller to address the personal data breach, including, where appropriate, measures to mitigate its possible adverse effects.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Measures to address the breach and to mitigate its possible adverse effects."
+      }
+    },
+    {
+      "id": "others_told",
+      "label": "Who else you have told",
+      "description": "Other organisations you have told, or need to tell, about the breach.",
+      "citation": "form",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "For example the police, the NCSC, your insurer or another regulator such as the FCA."
+      }
+    },
+    {
+      "id": "contact_point",
+      "label": "Data protection officer or other contact point",
+      "description": "Communicate the name and contact details of the data protection officer or other contact point where more information can be obtained.",
+      "citation": "law",
+      "type": "long_text",
+      "contact": true,
+      "fill": {
+        "kind": "person",
+        "prefill": "entity.contact.primary",
+        "look_at": [],
+        "guidance": "The data protection officer or another contact point, with how to reach them."
+      }
+    },
+    {
+      "id": "reasons_for_delay",
+      "label": "Reasons for the delay",
+      "description": "Where the notification to the Information Commission is not made within 72 hours, it shall be accompanied by reasons for the delay.",
+      "citation": "law",
+      "type": "long_text",
+      "fill": {
+        "kind": "person",
+        "look_at": [],
+        "guidance": "Only when notifying after 72 hours: why."
+      }
+    }
+  ],
+  "reports": [
+    {
+      "id": "supervisory_authority",
+      "label": "Information Commission",
+      "obligation_kinds": ["supervisory_authority"],
+      "fields": [
+        {
+          "field": "occurred_at",
+          "required": "mandatory"
+        },
+        {
+          "field": "discovered_at",
+          "required": "mandatory"
+        },
+        {
+          "field": "how_discovered",
+          "required": "mandatory"
+        },
+        {
+          "field": "nature_of_breach",
+          "required": "mandatory"
+        },
+        {
+          "field": "categories_of_data_subjects",
+          "required": "conditional",
+          "condition": "where possible"
+        },
+        {
+          "field": "approximate_number_of_data_subjects",
+          "required": "conditional",
+          "condition": "where possible"
+        },
+        {
+          "field": "categories_of_personal_data_records",
+          "required": "conditional",
+          "condition": "where possible"
+        },
+        {
+          "field": "approximate_number_of_personal_data_records",
+          "required": "conditional",
+          "condition": "where possible"
+        },
+        {
+          "field": "likely_consequences",
+          "required": "mandatory"
+        },
+        {
+          "field": "staff_involvement",
+          "required": "mandatory"
+        },
+        {
+          "field": "measures_in_place",
+          "required": "mandatory"
+        },
+        {
+          "field": "measures_taken_or_proposed",
+          "required": "mandatory"
+        },
+        {
+          "field": "others_told",
+          "required": "mandatory"
+        },
+        {
+          "field": "contact_point",
+          "required": "mandatory"
+        },
+        {
+          "field": "reasons_for_delay",
+          "required": "conditional",
+          "condition": "where the notification is not made within 72 hours"
+        }
+      ]
+    },
+    {
+      "id": "data_subjects",
+      "label": "Data subjects",
+      "obligation_kinds": ["data_subjects"],
+      "fields": [
+        {
+          "field": "nature_of_breach",
+          "required": "mandatory"
+        },
+        {
+          "field": "contact_point",
+          "required": "mandatory"
+        },
+        {
+          "field": "likely_consequences",
+          "required": "mandatory"
+        },
+        {
+          "field": "measures_taken_or_proposed",
+          "required": "mandatory"
+        }
+      ]
+    }
+  ]
+}

@@ -102,7 +102,13 @@ describe('resolveImpact', () => {
     });
 
     it('lists every regulator in scope', () => {
-      expect(regulatorsOf(impact)).toEqual(['DORA:CBI', 'GDPR:DPC', 'NIS2:NCSC-IE', 'SEC:SEC']);
+      expect(regulatorsOf(impact)).toEqual([
+        'DORA:CBI',
+        'GDPR:DPC',
+        'UK GDPR:ICO',
+        'NIS2:NCSC-IE',
+        'SEC:SEC',
+      ]);
     });
 
     it('lists the UK regime as upcoming, from its effective date', () => {
@@ -234,7 +240,7 @@ describe('resolveImpact', () => {
       'northwind-payments',
       'northwind-holdings',
     ]);
-    expect(regulatorsOf(impact)).toEqual(['DORA:CBI', 'GDPR:DPC', 'SEC:SEC']);
+    expect(regulatorsOf(impact)).toEqual(['DORA:CBI', 'GDPR:DPC', 'UK GDPR:ICO', 'SEC:SEC']);
   });
 
   it('merges a regulator shared by several entities into one row', () => {
@@ -389,7 +395,13 @@ describe('resolveImpact', () => {
       'cardholder',
       'authentication',
     ]);
-    expect(regulatorsOf(impact)).toEqual(['DORA:CBI', 'GDPR:DPC', 'NIS2:NCSC-IE', 'SEC:SEC']);
+    expect(regulatorsOf(impact)).toEqual([
+      'DORA:CBI',
+      'GDPR:DPC',
+      'UK GDPR:ICO',
+      'NIS2:NCSC-IE',
+      'SEC:SEC',
+    ]);
     expect(impact.upcoming.map((regime) => regime.regimeShortName)).toEqual(['FCA/PRA']);
     expect(impact.gaps).toEqual([]);
   });

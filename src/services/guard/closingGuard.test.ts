@@ -31,7 +31,7 @@ const decided = (
     regimeId,
     entityIds,
     kind:
-      regimeId === 'eu-gdpr'
+      regimeId === 'eu-gdpr' || regimeId === 'uk-gdpr'
         ? 'data_risk'
         : regimeId === 'us-sec-8k'
           ? 'materiality'
@@ -47,6 +47,7 @@ const NOTHING_OWED: RecordChange[] = [
   decided('eu-nis2', 'not_significant', [DIGITAL], '2026-11-14T02:01:00.000Z'),
   decided('eu-gdpr', 'unlikely_risk', [PAYMENTS, DIGITAL], '2026-11-14T02:02:00.000Z'),
   decided('us-sec-8k', 'not_material', ['northwind-holdings'], '2026-11-14T02:03:00.000Z'),
+  decided('uk-gdpr', 'unlikely_risk', [PAYMENTS], '2026-11-14T02:04:00.000Z'),
 ];
 
 function jira(

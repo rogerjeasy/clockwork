@@ -1,0 +1,201 @@
+{
+  "$schema": "../schema/regime.schema.json",
+  "id": "uk-gdpr",
+  "version": "2026.12",
+  "name": "UK GDPR personal data breach notification",
+  "short_name": "UK GDPR",
+  "jurisdiction": "UK",
+  "effective_from": "2021-01-01",
+  "effective_to": null,
+  "citations": [
+    {
+      "id": "ukgdpr-33-1",
+      "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+    },
+    {
+      "id": "ukgdpr-34-1",
+      "ref": "UK GDPR Art. 34(1)",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+    },
+    {
+      "id": "ukgdpr-34-3",
+      "ref": "UK GDPR Art. 34(3)",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+    },
+    {
+      "id": "ico-guide",
+      "ref": "ICO, Personal data breaches: a guide",
+      "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+    },
+    {
+      "id": "ico-report",
+      "ref": "ICO, UK GDPR data breach reporting (DPA 2018)",
+      "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/"
+    }
+  ],
+  "applicability": {
+    "all": [
+      {
+        "fact": "entity.sectorTags",
+        "op": "anyOf",
+        "value": ["gdpr_controller"]
+      },
+      {
+        "fact": "entity.jurisdictions",
+        "op": "anyOf",
+        "value": ["UK"]
+      }
+    ]
+  },
+  "trigger": {
+    "decision_kind": "data_risk",
+    "outcomes": [
+      {
+        "id": "unlikely_risk",
+        "label": "Unlikely to result in a risk to individuals",
+        "notifiable": false
+      },
+      {
+        "id": "risk",
+        "label": "Risk to individuals' rights and freedoms",
+        "notifiable": true
+      },
+      {
+        "id": "high_risk",
+        "label": "High risk to individuals",
+        "notifiable": true
+      }
+    ],
+    "checklist": {
+      "tests": [
+        {
+          "id": "personal_data",
+          "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
+          "citation": "ukgdpr-33-1",
+          "when": {
+            "fact": "incident.personalDataAffected",
+            "op": "eq",
+            "value": true
+          },
+          "suggests": "risk"
+        },
+        {
+          "id": "special_category",
+          "label": "Special category or criminal offence data: a high risk is more likely",
+          "citation": "ico-guide",
+          "when": {
+            "fact": "incident.specialCategoryData",
+            "op": "eq",
+            "value": true
+          },
+          "suggests": "high_risk"
+        },
+        {
+          "id": "confidentiality",
+          "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
+          "citation": "ico-guide",
+          "when": {
+            "fact": "incident.dataImpact",
+            "op": "anyOf",
+            "value": ["confidentiality"]
+          }
+        },
+        {
+          "id": "readable",
+          "label": "Data readable by others: not encrypted or otherwise unintelligible",
+          "citation": "ukgdpr-34-3",
+          "when": {
+            "fact": "incident.dataEncrypted",
+            "op": "eq",
+            "value": false
+          }
+        },
+        {
+          "id": "individuals",
+          "label": "Individuals affected: even one can be severely impacted",
+          "citation": "ico-guide",
+          "when": {
+            "fact": "incident.individualsAffected",
+            "op": "gt",
+            "value": 0
+          }
+        },
+        {
+          "id": "vulnerable",
+          "label": "Children or other vulnerable individuals affected",
+          "citation": "ico-guide",
+          "when": {
+            "fact": "incident.vulnerableIndividuals",
+            "op": "eq",
+            "value": true
+          }
+        }
+      ],
+      "notes": [
+        {
+          "text": "The ICO sets no numeric thresholds: assess the likelihood and severity of the risk to people's rights and freedoms. If a risk is likely, notify the Information Commission without undue delay and, where feasible, within 72 hours; give reasons for any delay.",
+          "citation": "ico-guide"
+        },
+        {
+          "text": "Since 30 September 2026 the regulator is the Information Commission, which replaced the Information Commissioner under the Data (Use and Access) Act 2025; the 72-hour duty in Art. 33(1) is unchanged. The ICO's online form asks what happened, when it happened and when you found out, the data and people affected and the likely risk, the staff involved, and what you have done and whom you have told.",
+          "citation": "ukgdpr-33-1"
+        },
+        {
+          "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
+          "citation": "ukgdpr-34-3"
+        }
+      ]
+    }
+  },
+  "obligations": [
+    {
+      "kind": "supervisory_authority",
+      "label": "Information Commission notification",
+      "counterpart": {
+        "regulator": "ico"
+      },
+      "owner_role": "dpo",
+      "approvals": ["legal"],
+      "clocks": [
+        {
+          "id": "from_awareness",
+          "label": "72 h from awareness",
+          "anchor": {
+            "event": "awareness"
+          },
+          "duration": {
+            "amount": 72,
+            "unit": "hours"
+          },
+          "citation": "ukgdpr-33-1"
+        }
+      ]
+    },
+    {
+      "kind": "data_subjects",
+      "label": "Communication to data subjects",
+      "counterpart": {
+        "party": "Affected data subjects"
+      },
+      "owner_role": "dpo",
+      "approvals": ["legal"],
+      "when": ["high_risk"],
+      "clocks": [
+        {
+          "id": "target",
+          "label": "Target: 48 h from the high-risk decision (no statutory period)",
+          "anchor": {
+            "event": "decision"
+          },
+          "duration": {
+            "amount": 48,
+            "unit": "hours"
+          },
+          "mode": "soft",
+          "citation": "ukgdpr-34-1"
+        }
+      ]
+    }
+  ]
+}

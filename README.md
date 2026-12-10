@@ -1,12 +1,12 @@
 # Clockwork
 
-Clockwork is a Forge app for Jira Service Management that works out which regulatory notifications an incident owes (DORA, NIS2, GDPR, SEC Form 8-K and ten more regimes), for each of your legal entities, and counts each deadline down from its legally correct start. It fills each notice in the regulator's own form, requires a second person to approve it, and keeps a hash-chained evidence trail that a supervisor can verify offline. Deadlines are law, so they are code. The model never sets a clock, never classifies, never files. Rovo explains, finds and proposes words and fact values, each fact quoted from the incident and checked by the server; a person confirms. Clockwork runs entirely on Atlassian: no egress, no web trigger.
+Clockwork is a Forge app for Jira Service Management that works out which regulatory notifications an incident owes (DORA, NIS2, GDPR, SEC Form 8-K and eleven more regimes), for each of your legal entities, and counts each deadline down from its legally correct start. It fills each notice in the regulator's own form, requires a second person to approve it, and keeps a hash-chained evidence trail that a supervisor can verify offline. Deadlines are law, so they are code. The model never sets a clock, never classifies, never files. Rovo explains, finds and proposes words and fact values, each fact quoted from the incident and checked by the server; a person confirms. Clockwork runs entirely on Atlassian: no egress, no web trigger.
 
 Codegeist 2026 entry, category _Apps for Specialized Industries_. Bonus prizes entered: Best Agents; Best app with Atlassian MCP.
 
 What only Clockwork does, all in the demo:
 
-- **One incident, every legal entity.** The same outage is evaluated for each entity in the group against 14 regimes, so DORA, NIS2, GDPR and the SEC question sit side by side, each with its own regulator and clock.
+- **One incident, every legal entity.** The same outage is evaluated for each entity in the group against 15 regimes, so DORA, NIS2, EU and UK GDPR and the SEC question sit side by side, each with its own regulator and clock.
 - **Awareness forensics.** Clockwork reads the earlier signs of an incident as the user and shows which deadlines would move if awareness were earlier. A person records it.
 - **Legal actions bound to hashes.** A decision is bound to the facts the person saw; an approval to the notice's exact text, and never by its author.
 - **Evidence checked without trusting us.** `verify.html` recomputes every hash offline and names the first event that was changed. The chain is tamper-evident within Clockwork's store; the Confluence record and exported packs are the copies outside it to compare against.
@@ -25,7 +25,7 @@ You need a Jira site with Jira Service Management. Confluence is optional: with 
 5. Find Clockwork on the incident, in either place:
    - **Regulatory clocks** in the issue's right-hand details (context) area, beside Status and Assignee; or
    - the **Clockwork** button under the issue title, which opens the same board as a panel.
-6. The board asks "Is this notifiable? 4 decisions start the clocks". Choose **Classify now**, choose the regime DORA and the outcome "Major ICT-related incident" for Northwind Payments Ltd, write a one-line rationale and choose **Record decision**. Clockwork answers "Decision recorded. … clocks started. First: …, due …" and the 4-hour DORA initial notification clock is running.
+6. The board asks "Is this notifiable? 5 decisions start the clocks". Choose **Classify now**, choose the regime DORA and the outcome "Major ICT-related incident" for Northwind Payments Ltd, write a one-line rationale and choose **Record decision**. Clockwork answers "Decision recorded. … clocks started. First: …, due …" and the 4-hour DORA initial notification clock is running.
 
 The 5-minute judge path and the full walkthrough, with the result to expect at each step, are in [docs/TESTING.md](docs/TESTING.md).
 
@@ -42,14 +42,14 @@ The 5-minute judge path and the full walkthrough, with the result to expect at e
 
 Hash-chained evidence, drills, Rovo agents, MCP servers and multi-regime clocks all exist in other apps, including other Codegeist 2026 entries. In the public material we reviewed on 6 Dec 2026, these were not:
 
-| Clockwork                                                                                                                    | Atlassian apps and Codegeist entries we reviewed                                              |
-| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| One incident evaluated for several legal entities at once, across 14 regimes including DORA, NIS2, GDPR and SEC 8-K together | No multi-entity evaluation found; scopes are DORA-only, EU-only, or privacy laws without DORA |
-| A decision bound to a hash of the facts the person saw; refused if the facts changed since                                   | No binding of a decision to its facts found                                                   |
-| Four-eyes approval bound to the notice's content hash; the author is refused                                                 | No approval bound to a content hash found                                                     |
-| DORA notices in ITS 2025/302 field numbering; HIPAA 164.404(c), NYDFS portal fields and others in their own forms            | Drafted or ready-to-paste texts; no field-numbered regulator forms found                      |
-| Awareness forensics: earlier signs from Jira, JSM alerts, Confluence and Teamwork Graph pull requests and deployments        | No review of signs before the ticket found                                                    |
-| An evidence pack with `verify.html`, which recomputes every digest and hash offline and names the first break                | Hash chains; no offline verifier found                                                        |
+| Clockwork                                                                                                                              | Atlassian apps and Codegeist entries we reviewed                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| One incident evaluated for several legal entities at once, across 15 regimes including DORA, NIS2, EU and UK GDPR and SEC 8-K together | No multi-entity evaluation found; scopes are DORA-only, EU-only, or privacy laws without DORA |
+| A decision bound to a hash of the facts the person saw; refused if the facts changed since                                             | No binding of a decision to its facts found                                                   |
+| Four-eyes approval bound to the notice's content hash; the author is refused                                                           | No approval bound to a content hash found                                                     |
+| DORA notices in ITS 2025/302 field numbering; HIPAA 164.404(c), NYDFS portal fields and others in their own forms                      | Drafted or ready-to-paste texts; no field-numbered regulator forms found                      |
+| Awareness forensics: earlier signs from Jira, JSM alerts, Confluence and Teamwork Graph pull requests and deployments                  | No review of signs before the ticket found                                                    |
+| An evidence pack with `verify.html`, which recomputes every digest and hash offline and names the first break                          | Hash chains; no offline verifier found                                                        |
 
 Where rivals are ahead: some draft notices with a Forge LLM (Clockwork deliberately does not), some have a Marketplace listing (Clockwork does not yet), and enterprise breach tools cover far more privacy jurisdictions. [docs/PRODUCT.md §2.2](docs/PRODUCT.md) has the full comparison.
 
@@ -96,7 +96,7 @@ No `llm` module, no custom fields, no external egress.
 From the `npm run verify` gates on 8 Dec 2026:
 
 - 2,784 unit tests passed; `src/domain` at 100% branch coverage.
-- 159 golden deadline cases (recounted 8 Dec 2026) across the 14 clock-starting regimes, including DST, month-end, leap-day and holiday cases on the national calendars of 13 EU Member States (`npx vitest run --project backend src/domain/golden.test.ts`).
+- 173 golden deadline cases (recounted 10 Dec 2026) across the 15 clock-starting regimes, including DST, month-end, leap-day and holiday cases on the national calendars of 13 EU Member States (`npx vitest run --project backend src/domain/golden.test.ts`).
 - Every regime cross-checked against its primary text on 8 Dec 2026, with one rule error found and fixed: [docs/RULES-REVIEW.md](docs/RULES-REVIEW.md). This is an engineering check, not a lawyer's review.
 - 1,384 Playwright checks passed: every screen at 280 to 1440 px, light and dark, with axe and overflow checks.
 - `forge lint`: no issues.

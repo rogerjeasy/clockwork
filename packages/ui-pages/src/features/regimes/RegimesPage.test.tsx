@@ -54,7 +54,7 @@ describe('the Regime Library (F1.3)', () => {
   it('lists every regime with what it does for the site’s entities', async () => {
     open();
     const table = await screen.findByRole('table', { name: C.title });
-    expect(within(table).getByText('Applies to Northwind Payments Ltd')).toBeVisible();
+    expect(within(table).getAllByText('Applies to Northwind Payments Ltd')).toHaveLength(2);
     expect(within(table).getByText('From 2027-03-18 for Northwind Payments Ltd')).toBeVisible();
     expect(within(table).getAllByText(readsAs(C.since('2025-01-17'))).length).toBeGreaterThan(0);
     expect(screen.getByText(C.readOnly)).toBeVisible();

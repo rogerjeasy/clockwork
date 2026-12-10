@@ -43,7 +43,7 @@ If you have five minutes, do these. Each links to its full step below.
    - If Confluence is not connected, the _Confluence record_ step says "Clockwork cannot reach Confluence, so the record waits. Connect Confluence and it follows." Everything else works.
    - The page also says "Approving a notice takes a second person: nobody may approve what they drafted."
 6. Look at the rest of the checklist.
-   **Expect:** _Entity profile_ now reads "3 legal entities; … apply" with the regimes (DORA, NIS2, GDPR, SEC 8-K among them). _Rule library_ lists every regime with its jurisdiction, rule version and dates in force; the UK FCA/PRA regime is in force only from 18 Mar 2027.
+   **Expect:** _Entity profile_ now reads "3 legal entities; … apply" with the regimes (DORA, NIS2, GDPR, UK GDPR, SEC 8-K among them). _Rule library_ lists every regime with its jurisdiction, rule version and dates in force; the UK FCA/PRA regime is in force only from 18 Mar 2027.
 
 ## C. The incident, the first screen and the clocks starting
 
@@ -52,7 +52,7 @@ If you have five minutes, do these. Each links to its full step below.
 8. Find Clockwork on the incident. It is in two places; either works:
    - **Regulatory clocks** in the issue's right-hand details (context) area, beside fields such as Status and Assignee. Expand it if it is collapsed.
    - The **Clockwork** button under the issue title, which opens the same board as a panel. If you do not see it, check the issue view's apps menu.
-     **Expect:** the board, with tabs **Clocks**, **Classify**, **Impact**, **Drafts** and **Evidence**. The Clocks tab leads with one question: "Is this notifiable? 4 decisions start the clocks", a **Classify now** button, and under it the earliest provisional deadline, "Backstop if notifiable: … · Due …". Times show in your zone and UTC.
+     **Expect:** the board, with tabs **Clocks**, **Classify**, **Impact**, **Drafts** and **Evidence**. The Clocks tab leads with one question: "Is this notifiable? 5 decisions start the clocks", a **Classify now** button, and under it the earliest provisional deadline, "Backstop if notifiable: … · Due …". Times show in your zone and UTC.
 9. Read the awareness line under the summary.
    **Expect:** "Checking for earlier signs…", then "Earlier sign 14 min before awareness", the sign itself (a time a person wrote in the description), and "N deadlines would be earlier if awareness were then." Below it, the sources: "Checked: description, comments, linked work …" and, on a site without JSM Operations alerts or Teamwork Graph access, "Not available here: JSM alerts, Teamwork Graph." That is normal, not an error; only a source that failed is named as one ("Could not read …").
 10. Choose **Review awareness**.

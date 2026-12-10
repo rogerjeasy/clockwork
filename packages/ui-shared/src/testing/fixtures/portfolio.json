@@ -62,7 +62,7 @@
           ]
         },
         "overdue": {
-          "count": 4,
+          "count": 5,
           "issueKeys": [
             "INC-301"
           ]
@@ -135,7 +135,7 @@
           "onTime": 1,
           "late": 0,
           "overdue": 0,
-          "open": 7
+          "open": 9
         },
         "regimes": [
           {
@@ -211,8 +211,8 @@
         "deadlines": {
           "onTime": 0,
           "late": 0,
-          "overdue": 4,
-          "open": 11
+          "overdue": 5,
+          "open": 13
         },
         "regimes": [],
         "approvals": {
@@ -311,7 +311,7 @@
           ]
         },
         "overdue": {
-          "count": 4,
+          "count": 5,
           "issueKeys": [
             "INC-301"
           ]
@@ -384,7 +384,7 @@
           "onTime": 1,
           "late": 0,
           "overdue": 0,
-          "open": 7
+          "open": 9
         },
         "regimes": [
           {
@@ -460,8 +460,8 @@
         "deadlines": {
           "onTime": 0,
           "late": 0,
-          "overdue": 4,
-          "open": 11
+          "overdue": 5,
+          "open": 13
         },
         "regimes": [],
         "approvals": {
@@ -560,7 +560,7 @@
           ]
         },
         "overdue": {
-          "count": 4,
+          "count": 5,
           "issueKeys": [
             "INC-301"
           ]
@@ -633,7 +633,7 @@
           "onTime": 1,
           "late": 0,
           "overdue": 0,
-          "open": 7
+          "open": 9
         },
         "regimes": [
           {
@@ -709,8 +709,8 @@
         "deadlines": {
           "onTime": 0,
           "late": 0,
-          "overdue": 4,
-          "open": 11
+          "overdue": 5,
+          "open": 13
         },
         "regimes": [],
         "approvals": {

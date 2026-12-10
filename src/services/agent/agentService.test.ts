@@ -89,7 +89,7 @@ describe('AgentService.listObligations', () => {
       ['INC-412', false],
       ['INC-499', true],
     ]);
-    expect(answer.incidents[0]?.decisionsNeeded).toEqual(['NIS2', 'GDPR', 'SEC']);
+    expect(answer.incidents[0]?.decisionsNeeded).toEqual(['NIS2', 'GDPR', 'UK GDPR', 'SEC']);
     expect(answer.truncated).toBe(false);
   });
 
@@ -203,6 +203,7 @@ describe('AgentService.classificationStatus', () => {
       ['DORA', 'Major ICT-related incident'],
       ['NIS2', null],
       ['GDPR', expect.any(String)],
+      ['UK GDPR', null],
       ['SEC', null],
     ]);
     expect(answer.facts.unknown.length).toBeGreaterThan(0);

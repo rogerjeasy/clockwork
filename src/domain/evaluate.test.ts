@@ -83,6 +83,8 @@ describe('evaluate: before any decision', () => {
       `${PAYMENTS}:eu-dora:final`,
       `${PAYMENTS}:eu-gdpr:supervisory_authority`,
       `${PAYMENTS}:eu-gdpr:data_subjects`,
+      `${PAYMENTS}:uk-gdpr:supervisory_authority`,
+      `${PAYMENTS}:uk-gdpr:data_subjects`,
       `${DIGITAL}:eu-nis2:early_warning`,
       `${DIGITAL}:eu-nis2:notification`,
       `${DIGITAL}:eu-nis2:final`,

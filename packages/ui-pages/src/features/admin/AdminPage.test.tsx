@@ -98,7 +98,7 @@ describe('the Setup tab (F1.1 P10, DESIGN.md S11)', () => {
   it('reads the demo as ready, with the regimes it starts and the rule library', async () => {
     open({ setup: SETTINGS.setup.demo });
     expect(
-      await screen.findByText(C.setup.profile.ready(3, ['DORA', 'GDPR', 'NIS2', 'SEC'])),
+      await screen.findByText(C.setup.profile.ready(3, ['DORA', 'GDPR', 'UK GDPR', 'NIS2', 'SEC'])),
     ).toBeVisible();
     const rules = screen.getByRole('table', { name: C.setup.rules.title });
     expect(within(rules).getByText('FCA/PRA')).toBeVisible();

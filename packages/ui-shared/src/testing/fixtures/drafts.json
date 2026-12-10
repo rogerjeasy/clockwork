@@ -28,6 +28,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -44,6 +56,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -144,6 +168,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -160,6 +196,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -2572,6 +2620,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -2588,6 +2648,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -5031,6 +5103,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -5047,6 +5131,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -7476,6 +7572,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -7492,6 +7600,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -7840,6 +7960,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -7856,6 +7988,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -10293,6 +10437,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -10309,6 +10465,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -12740,6 +12908,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -12756,6 +12936,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -15197,6 +15389,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -15213,6 +15417,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -17662,6 +17878,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -17678,6 +17906,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -20119,6 +20359,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -20135,6 +20387,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -22586,6 +22850,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -22602,6 +22878,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,
@@ -25033,6 +25321,18 @@
         "approval": "awaiting"
       },
       {
+        "key": "northwind-payments:uk-gdpr:supervisory_authority",
+        "title": "UK GDPR · Information Commission notification",
+        "counterpart": "ICO",
+        "entityName": "Northwind Payments Ltd",
+        "state": "needs_decision",
+        "dueAt": "2026-11-17T01:12:00.000Z",
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
         "key": "northwind-digital:eu-nis2:final",
         "title": "NIS2 · Final report",
         "counterpart": "NCSC-IE",
@@ -25049,6 +25349,18 @@
         "title": "SEC · Form 8-K Item 1.05",
         "counterpart": "SEC",
         "entityName": "Northwind Holdings Inc.",
+        "state": "needs_decision",
+        "dueAt": null,
+        "awaitingDecision": true,
+        "hasTemplate": true,
+        "latestVersion": null,
+        "approval": "awaiting"
+      },
+      {
+        "key": "northwind-payments:uk-gdpr:data_subjects",
+        "title": "UK GDPR · Communication to data subjects",
+        "counterpart": "Affected data subjects",
+        "entityName": "Northwind Payments Ltd",
         "state": "needs_decision",
         "dueAt": null,
         "awaitingDecision": true,

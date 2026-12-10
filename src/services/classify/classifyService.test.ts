@@ -92,7 +92,13 @@ const dora = (view: Awaited<ReturnType<ReturnType<typeof setup>['service']['get'
 describe('ClassifyService.get (F2)', () => {
   it('assesses each applicable regime per affected entity, with its tests cited', async () => {
     const view = await setup().service.get('INC-412', 'acc-tomasz');
-    expect(view.regimes.map((regime) => regime.shortName)).toEqual(['DORA', 'NIS2', 'GDPR', 'SEC']);
+    expect(view.regimes.map((regime) => regime.shortName)).toEqual([
+      'DORA',
+      'NIS2',
+      'GDPR',
+      'UK GDPR',
+      'SEC',
+    ]);
     const doraView = dora(view);
     expect(doraView?.version).toBe('2026.12');
     expect(doraView?.assessments.map((a) => [a.entityId, a.verdict])).toEqual([

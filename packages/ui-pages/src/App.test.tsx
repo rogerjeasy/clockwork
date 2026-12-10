@@ -60,8 +60,10 @@ describe('the Obligations wall (DESIGN.md S10, F4.4)', () => {
     );
     expect(incidentsIn(grid)).toEqual(['INC-301', 'INC-398', 'INC-420', 'INC-412']);
     expect(within(grid).getByText('Card payments failing at checkout')).toBeInTheDocument();
-    // INC-301 and INC-420 each wait on four decisions, collapsed into one row.
-    expect(within(grid).getAllByText('Decision needed · DORA, GDPR, NIS2, SEC')).toHaveLength(2);
+    // INC-301 and INC-420 each wait on five decisions, collapsed into one row.
+    expect(
+      within(grid).getAllByText('Decision needed · DORA, GDPR, NIS2, SEC, UK GDPR'),
+    ).toHaveLength(2);
     expect(within(grid).getByText('54m left')).toBeInTheDocument();
   });
 
@@ -179,7 +181,7 @@ describe('the project page (DESIGN.md S9, F4.4)', () => {
     const checkout = within(grid).getByRole('link', { name: 'INC-412' }).closest('tr');
     if (!checkout) throw new Error('INC-412 has a row');
     expect(within(checkout).getByText('DORA: Major ICT-related incident')).toBeInTheDocument();
-    expect(within(checkout).getByText('8 obligations')).toBeInTheDocument();
+    expect(within(checkout).getByText('9 obligations')).toBeInTheDocument();
     expect(within(checkout).getByText('54m left')).toBeInTheDocument();
   });
 

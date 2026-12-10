@@ -70,6 +70,15 @@
           "effectiveTo": null
         },
         {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
+          "effectiveTo": null
+        },
+        {
           "id": "us-sec-8k",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC",
@@ -212,7 +221,8 @@
             "entityId": "northwind-payments",
             "applies": [
               "eu-dora",
-              "eu-gdpr"
+              "eu-gdpr",
+              "uk-gdpr"
             ],
             "upcoming": [
               {
@@ -232,6 +242,13 @@
                 "key": "gdpr",
                 "regimeIds": [
                   "eu-gdpr"
+                ],
+                "set": true
+              },
+              {
+                "key": "ico",
+                "regimeIds": [
+                  "uk-gdpr"
                 ],
                 "set": true
               }
@@ -349,6 +366,15 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null
         },
         {
@@ -498,7 +524,8 @@
             "entityId": "northwind-payments",
             "applies": [
               "eu-dora",
-              "eu-gdpr"
+              "eu-gdpr",
+              "uk-gdpr"
             ],
             "upcoming": [
               {
@@ -518,6 +545,13 @@
                 "key": "gdpr",
                 "regimeIds": [
                   "eu-gdpr"
+                ],
+                "set": true
+              },
+              {
+                "key": "ico",
+                "regimeIds": [
+                  "uk-gdpr"
                 ],
                 "set": true
               }
@@ -654,6 +688,15 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null
         },
         {
@@ -1010,6 +1053,15 @@
           "effectiveTo": null
         },
         {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
+          "effectiveTo": null
+        },
+        {
           "id": "us-sec-8k",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC",
@@ -1161,6 +1213,15 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null
         },
         {
@@ -1321,6 +1382,11 @@
                 "name": "Financial Conduct Authority",
                 "shortName": "FCA",
                 "zone": "Europe/London"
+              },
+              "ico": {
+                "name": "Information Commission",
+                "shortName": "ICO",
+                "zone": "Europe/London"
               }
             },
             "parentId": "northwind-holdings",
@@ -1430,7 +1496,8 @@
           "entityId": "northwind-payments",
           "applies": [
             "eu-dora",
-            "eu-gdpr"
+            "eu-gdpr",
+            "uk-gdpr"
           ],
           "upcoming": [
             {
@@ -1450,6 +1517,13 @@
               "key": "gdpr",
               "regimeIds": [
                 "eu-gdpr"
+              ],
+              "set": true
+            },
+            {
+              "key": "ico",
+              "regimeIds": [
+                "uk-gdpr"
               ],
               "set": true
             }
@@ -1525,6 +1599,15 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null
         },
         {
@@ -1685,6 +1768,11 @@
                 "name": "Financial Conduct Authority",
                 "shortName": "FCA",
                 "zone": "Europe/London"
+              },
+              "ico": {
+                "name": "Information Commission",
+                "shortName": "ICO",
+                "zone": "Europe/London"
               }
             },
             "parentId": "northwind-holdings",
@@ -1758,7 +1846,8 @@
           "entityId": "northwind-payments",
           "applies": [
             "eu-dora",
-            "eu-gdpr"
+            "eu-gdpr",
+            "uk-gdpr"
           ],
           "upcoming": [
             {
@@ -1778,6 +1867,13 @@
               "key": "gdpr",
               "regimeIds": [
                 "eu-gdpr"
+              ],
+              "set": true
+            },
+            {
+              "key": "ico",
+              "regimeIds": [
+                "uk-gdpr"
               ],
               "set": true
             }
@@ -1853,6 +1949,15 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null
         },
         {
@@ -2013,6 +2118,11 @@
                 "name": "Financial Conduct Authority",
                 "shortName": "FCA",
                 "zone": "Europe/London"
+              },
+              "ico": {
+                "name": "Information Commission",
+                "shortName": "ICO",
+                "zone": "Europe/London"
               }
             },
             "parentId": "northwind-holdings",
@@ -2122,7 +2232,8 @@
           "entityId": "northwind-payments",
           "applies": [
             "eu-dora",
-            "eu-gdpr"
+            "eu-gdpr",
+            "uk-gdpr"
           ],
           "upcoming": [
             {
@@ -2142,6 +2253,13 @@
               "key": "gdpr",
               "regimeIds": [
                 "eu-gdpr"
+              ],
+              "set": true
+            },
+            {
+              "key": "ico",
+              "regimeIds": [
+                "uk-gdpr"
               ],
               "set": true
             }
@@ -2217,6 +2335,15 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null
         },
         {
@@ -2382,6 +2509,11 @@
                 "name": "Financial Conduct Authority",
                 "shortName": "FCA",
                 "zone": "Europe/London"
+              },
+              "ico": {
+                "name": "Information Commission",
+                "shortName": "ICO",
+                "zone": "Europe/London"
               }
             },
             "parentId": "northwind-holdings",
@@ -2508,7 +2640,8 @@
           "entityId": "northwind-payments",
           "applies": [
             "eu-dora",
-            "eu-gdpr"
+            "eu-gdpr",
+            "uk-gdpr"
           ],
           "upcoming": [
             {
@@ -2528,6 +2661,13 @@
               "key": "gdpr",
               "regimeIds": [
                 "eu-gdpr"
+              ],
+              "set": true
+            },
+            {
+              "key": "ico",
+              "regimeIds": [
+                "uk-gdpr"
               ],
               "set": true
             }
@@ -2622,6 +2762,15 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null
         },
         {
@@ -2775,7 +2924,8 @@
           "entityId": "northwind-payments",
           "applies": [
             "eu-dora",
-            "eu-gdpr"
+            "eu-gdpr",
+            "uk-gdpr"
           ],
           "upcoming": [
             {
@@ -2795,6 +2945,13 @@
               "key": "gdpr",
               "regimeIds": [
                 "eu-gdpr"
+              ],
+              "set": true
+            },
+            {
+              "key": "ico",
+              "regimeIds": [
+                "uk-gdpr"
               ],
               "set": true
             }
@@ -2945,6 +3102,26 @@
           "recorded": true,
           "from": null,
           "to": null
+        },
+        {
+          "issueKey": "INC-412",
+          "summary": "Card payments failing at checkout",
+          "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+          "title": "UK GDPR · Information Commission notification (Northwind Payments Ltd)",
+          "kind": "removed",
+          "recorded": false,
+          "from": null,
+          "to": null
+        },
+        {
+          "issueKey": "INC-412",
+          "summary": "Card payments failing at checkout",
+          "obligationKey": "northwind-payments:uk-gdpr:data_subjects",
+          "title": "UK GDPR · Communication to data subjects (Northwind Payments Ltd)",
+          "kind": "removed",
+          "recorded": false,
+          "from": null,
+          "to": null
         }
       ],
       "truncated": false,
@@ -2963,7 +3140,8 @@
           "entityId": "northwind-payments",
           "applies": [
             "eu-dora",
-            "eu-gdpr"
+            "eu-gdpr",
+            "uk-gdpr"
           ],
           "upcoming": [
             {
@@ -2983,6 +3161,13 @@
               "key": "gdpr",
               "regimeIds": [
                 "eu-gdpr"
+              ],
+              "set": true
+            },
+            {
+              "key": "ico",
+              "regimeIds": [
+                "uk-gdpr"
               ],
               "set": true
             }
@@ -3201,6 +3386,22 @@
             "appliesTo": [
               "northwind-payments",
               "northwind-digital"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [
+              "northwind-payments"
             ],
             "upcoming": []
           }
@@ -3436,6 +3637,20 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null,
           "obligations": 2,
           "here": {
@@ -3790,6 +4005,22 @@
             "appliesTo": [
               "northwind-payments",
               "northwind-digital"
+            ],
+            "upcoming": []
+          }
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
+          "effectiveTo": null,
+          "obligations": 2,
+          "here": {
+            "appliesTo": [
+              "northwind-payments"
             ],
             "upcoming": []
           }

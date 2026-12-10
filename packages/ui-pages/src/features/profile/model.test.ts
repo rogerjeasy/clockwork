@@ -164,7 +164,8 @@ describe('profile page model (F1.1 P6)', () => {
     ]);
     expect(
       slotsFor(payments.id, saved, [view.readiness], draftOf(payments, 'UTC')).map((s) => s.key),
-    ).toEqual(['dora', 'gdpr', 'fca']);
+    ).toEqual(['dora', 'gdpr', 'ico', 'fca']);
     expect(regimeNames(view, ['eu-dora', 'unknown'])).toBe('DORA and unknown');
+    expect(regimeNames(view, ['eu-dora', 'eu-gdpr', 'uk-gdpr'])).toBe('DORA, GDPR and UK GDPR');
   });
 });

@@ -49,6 +49,7 @@ describe('classify (F2)', () => {
       'eu-nis2:northwind-digital:unknown',
       'eu-gdpr:northwind-payments:judgement',
       'eu-gdpr:northwind-digital:judgement',
+      'uk-gdpr:northwind-payments:judgement',
       'us-sec-8k:northwind-holdings:judgement',
     ]);
   });
@@ -57,6 +58,7 @@ describe('classify (F2)', () => {
     expect(pairs(run(['reporting'])).map((pair) => pair.split(':').slice(0, 2).join(':'))).toEqual([
       'eu-dora:northwind-payments',
       'eu-gdpr:northwind-payments',
+      'uk-gdpr:northwind-payments',
       'us-sec-8k:northwind-holdings',
     ]);
   });
@@ -66,6 +68,7 @@ describe('classify (F2)', () => {
       'eu-dora',
       'eu-nis2',
       'eu-gdpr',
+      'uk-gdpr',
       'us-sec-8k',
     ]);
   });
@@ -149,7 +152,7 @@ describe('classify (F2)', () => {
       entered: [],
       sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
     });
-    expect(result.regimes).toHaveLength(4);
+    expect(result.regimes).toHaveLength(5);
   });
 
   it('hashes the facts it assessed', () => {

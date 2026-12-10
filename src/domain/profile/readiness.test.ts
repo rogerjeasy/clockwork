@@ -19,11 +19,12 @@ describe('entityReadiness (F1.1 P10)', () => {
   it('lists the regimes that apply now, those upcoming, and the regulators each needs', () => {
     expect(entityReadiness(entity('northwind-payments'), BUILTIN_REGIMES, NOW)).toEqual({
       entityId: 'northwind-payments',
-      applies: ['eu-dora', 'eu-gdpr'],
+      applies: ['eu-dora', 'eu-gdpr', 'uk-gdpr'],
       upcoming: [{ regimeId: 'uk-fca-pra', effectiveFrom: '2027-03-18' }],
       regulators: [
         { key: 'dora', regimeIds: ['eu-dora'], set: true },
         { key: 'gdpr', regimeIds: ['eu-gdpr'], set: true },
+        { key: 'ico', regimeIds: ['uk-gdpr'], set: true },
       ],
       missing: [],
     });
@@ -33,7 +34,7 @@ describe('entityReadiness (F1.1 P10)', () => {
     const payments = entity('northwind-payments');
     const bare: Entity = { ...payments, regulators: {} };
     const readiness = entityReadiness(bare, BUILTIN_REGIMES, NOW);
-    expect(readiness.missing).toEqual(['dora', 'gdpr']);
+    expect(readiness.missing).toEqual(['dora', 'gdpr', 'ico']);
     expect(readiness.regulators.every((slot) => !slot.set)).toBe(true);
   });
 

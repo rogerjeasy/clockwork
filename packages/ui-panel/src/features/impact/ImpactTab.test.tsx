@@ -45,7 +45,9 @@ describe('issue panel: the Impact tab (DESIGN.md S4)', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      within(summary).getByText('Regulators in scope: CBI (DORA), DPC (GDPR), NCSC-IE (NIS2), SEC'),
+      within(summary).getByText(
+        'Regulators in scope: CBI (DORA), DPC (GDPR), ICO (UK GDPR), NCSC-IE (NIS2), SEC',
+      ),
     ).toBeInTheDocument();
   });
 

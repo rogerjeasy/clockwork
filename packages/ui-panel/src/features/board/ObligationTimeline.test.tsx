@@ -45,8 +45,8 @@ describe('ObligationTimeline', () => {
         name: `DORA · Initial notification, Northwind Payments Ltd, due ${formatDual('2026-11-14T05:44:00.000Z', ZONE)}, Due soon`,
       }),
     ).toBeInTheDocument();
-    // Six dated obligations, the manual one included; undated ones stay in the list only.
-    expect(within(timeline).getAllByRole('button')).toHaveLength(6);
+    // Seven dated obligations, the manual one included; undated ones stay in the list only.
+    expect(within(timeline).getAllByRole('button')).toHaveLength(7);
     expect(
       within(timeline).queryByRole('button', { name: /^DORA · Intermediate report/ }),
     ).toBeNull();

@@ -85,6 +85,7 @@ describe('drill beat (F10, ADR-39)', () => {
     for (const [regimeId, outcome, kind] of [
       ['eu-dora', 'not_major', 'classification'],
       ['eu-gdpr', 'unlikely_risk', 'data_risk'],
+      ['uk-gdpr', 'unlikely_risk', 'data_risk'],
     ] as const) {
       await world.incidents.append({
         issueId: id,

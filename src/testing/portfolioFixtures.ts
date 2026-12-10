@@ -20,6 +20,7 @@ const KIND: Record<string, DecisionKind> = {
   'eu-dora': 'classification',
   'eu-nis2': 'classification',
   'eu-gdpr': 'data_risk',
+  'uk-gdpr': 'data_risk',
   'us-sec-8k': 'materiality',
 };
 
@@ -157,6 +158,7 @@ const NOT_NOTIFIABLE = (on: string, hour: string): RecordChange[] => [
   decision('eu-nis2', 'not_significant', [DIGITAL], `${on}T${hour}:40:00.000Z`),
   decision('eu-gdpr', 'unlikely_risk', [PAYMENTS, DIGITAL], `${on}T${hour}:45:00.000Z`),
   decision('us-sec-8k', 'not_material', ['northwind-holdings'], `${on}T${hour}:50:00.000Z`),
+  decision('uk-gdpr', 'unlikely_risk', [PAYMENTS], `${on}T${hour}:55:00.000Z`),
 ];
 
 /** Each incident's evidence, in the order it was recorded. */

@@ -75,10 +75,10 @@ describe('getBoard without an entity profile', () => {
 describe('getBoard for an incident in a Done status (F11 soft guard)', () => {
   it('says how many obligations are still open, since closing it stopped no clock', async () => {
     const board = await service({ done: true }).clocks.getBoard('INC-412', 'acc-tomasz');
-    // Nothing decided: the nine hard deadlines block; the two soft targets do not (ADR-40).
-    expect(board.closedWithOpen).toEqual({ open: 9 });
+    // Nothing decided: the ten hard deadlines block; the three soft targets do not (ADR-40).
+    expect(board.closedWithOpen).toEqual({ open: 10 });
     const soft = board.obligations.filter((o) => o.mode === 'soft');
-    expect(soft).toHaveLength(2);
+    expect(soft).toHaveLength(3);
   });
 
   it('says nothing while the incident is open', async () => {
@@ -99,7 +99,7 @@ describe('getBoard with the demo profile', () => {
   it('lists every obligation the engine derives, with the open decisions per regime', async () => {
     const board = await service().clocks.getBoard('INC-412', 'acc-tomasz');
     expect(board.profile).toEqual({ status: 'configured', name: 'Northwind group (demo)' });
-    expect(board.obligations).toHaveLength(11);
+    expect(board.obligations).toHaveLength(13);
     expect(board.entities.map((entity) => entity.id)).toEqual([
       'northwind-payments',
       'northwind-digital',
@@ -109,6 +109,7 @@ describe('getBoard with the demo profile', () => {
       ['eu-dora', ['northwind-payments']],
       ['eu-nis2', ['northwind-digital']],
       ['eu-gdpr', ['northwind-payments', 'northwind-digital']],
+      ['uk-gdpr', ['northwind-payments']],
       ['us-sec-8k', ['northwind-holdings']],
     ]);
     expect(board.decisionsNeeded[0]?.outcomes.map((o) => o.id)).toEqual(['major', 'not_major']);
@@ -195,6 +196,7 @@ describe('getBoard with the demo profile', () => {
       'eu-dora',
       'eu-nis2',
       'eu-gdpr',
+      'uk-gdpr',
       'us-sec-8k',
     ]);
     expect(board.decisionsNeeded.map((d) => d.regimeId)).not.toContain('eu-dora');

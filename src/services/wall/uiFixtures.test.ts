@@ -69,6 +69,7 @@ const KIND: Record<string, DecisionKind> = {
   'eu-dora': 'classification',
   'eu-nis2': 'classification',
   'eu-gdpr': 'data_risk',
+  'uk-gdpr': 'data_risk',
   'us-sec-8k': 'materiality',
 };
 
@@ -146,6 +147,7 @@ async function wall(options: {
       '2026-11-14T01:55:00.000Z',
       'acc-daniel',
     ),
+    decision('uk-gdpr', 'risk', ['northwind-payments'], '2026-11-14T01:56:00.000Z'),
     decision('us-sec-8k', 'not_material', ['northwind-holdings'], '2026-11-14T02:10:00.000Z'),
     // DORA's notice saved and awaiting Legal; NIS2's early warning approved (F6.2 R6).
     saved('northwind-payments:eu-dora:initial', 'eu-dora', 'initial', 2),
@@ -176,6 +178,7 @@ async function wall(options: {
       '2026-11-11T09:15:00.000Z',
       'acc-daniel',
     ),
+    decision('uk-gdpr', 'unlikely_risk', ['northwind-payments'], '2026-11-11T09:16:00.000Z'),
     decision('us-sec-8k', 'not_material', ['northwind-holdings'], '2026-11-11T09:20:00.000Z'),
   ]);
   await record(DRILL, [

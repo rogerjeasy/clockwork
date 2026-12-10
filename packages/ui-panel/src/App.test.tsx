@@ -44,7 +44,7 @@ describe('issue panel: the Clock Board', () => {
     show(BOARDS.decided);
     const list = await screen.findByRole('region', { name: PANEL_COPY.title });
     expect(within(list).queryByRole('article', { name: 'DORA · Intermediate report' })).toBeNull();
-    await userEvent.click(within(list).getByRole('button', { name: PANEL_COPY.list.showLater(6) }));
+    await userEvent.click(within(list).getByRole('button', { name: PANEL_COPY.list.showLater(7) }));
     const titles = within(list)
       .getAllByRole('article')
       .map((row) => row.getAttribute('aria-label'));

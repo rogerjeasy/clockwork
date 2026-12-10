@@ -24,8 +24,8 @@ describe('wallRows (F4.4 D3)', () => {
   it('collapses an incident’s undecided obligations into one decision row', () => {
     const decisions = rows.filter((row) => row.kind === 'decision');
     expect(decisions.map(describeRow)).toEqual([
-      'INC-301 decision overdue [DORA, GDPR, NIS2, SEC]',
-      'INC-420 decision needs_decision [DORA, GDPR, NIS2, SEC]',
+      'INC-301 decision overdue [DORA, GDPR, NIS2, SEC, UK GDPR]',
+      'INC-420 decision needs_decision [DORA, GDPR, NIS2, SEC, UK GDPR]',
     ]);
   });
 
@@ -40,9 +40,9 @@ describe('wallRows (F4.4 D3)', () => {
   it('orders rows as the board does: overdue, decisions needed, then by due time', () => {
     expect(rows.slice(0, 4).map(describeRow)).toEqual([
       // Both missed; the longer-missed deadline first.
-      'INC-301 decision overdue [DORA, GDPR, NIS2, SEC]',
+      'INC-301 decision overdue [DORA, GDPR, NIS2, SEC, UK GDPR]',
       'INC-398 DORA Initial notification overdue',
-      'INC-420 decision needs_decision [DORA, GDPR, NIS2, SEC]',
+      'INC-420 decision needs_decision [DORA, GDPR, NIS2, SEC, UK GDPR]',
       'INC-412 DORA Initial notification due_soon',
     ]);
   });
@@ -63,16 +63,16 @@ describe('views (F4.4 D2)', () => {
   it('needs attention: overdue, due soon and decisions needed', () => {
     expect(rows.filter((row) => inView(row, 'attention', NOW)).map(describeRow)).toEqual([
       // Both missed; the longer-missed deadline first.
-      'INC-301 decision overdue [DORA, GDPR, NIS2, SEC]',
+      'INC-301 decision overdue [DORA, GDPR, NIS2, SEC, UK GDPR]',
       'INC-398 DORA Initial notification overdue',
-      'INC-420 decision needs_decision [DORA, GDPR, NIS2, SEC]',
+      'INC-420 decision needs_decision [DORA, GDPR, NIS2, SEC, UK GDPR]',
       'INC-412 DORA Initial notification due_soon',
     ]);
   });
 
   it('due in 24 h: deadlines still to come within a day', () => {
     expect(rows.filter((row) => inView(row, 'due24h', NOW)).map(describeRow)).toEqual([
-      'INC-420 decision needs_decision [DORA, GDPR, NIS2, SEC]',
+      'INC-420 decision needs_decision [DORA, GDPR, NIS2, SEC, UK GDPR]',
       'INC-412 DORA Initial notification due_soon',
       'INC-412 NIS2 Early warning running',
     ]);
@@ -166,7 +166,7 @@ describe('incidentSummaries (S9)', () => {
       ['INC-301', 'overdue', 0, '2026-10-21T10:00:00.000Z'],
       ['INC-398', 'overdue', 3, '2026-11-11T13:10:00.000Z'],
       ['INC-420', 'needs_decision', 0, '2026-11-15T03:55:00.000Z'],
-      ['INC-412', 'due_soon', 8, '2026-11-14T05:44:00.000Z'],
+      ['INC-412', 'due_soon', 9, '2026-11-14T05:44:00.000Z'],
     ]);
     // Every decision, negative ones included, in regime order.
     expect(
@@ -178,6 +178,7 @@ describe('incidentSummaries (S9)', () => {
       ['GDPR', 'Unlikely to result in a risk to individuals'],
       ['NIS2', 'Not a significant incident'],
       ['SEC', 'Not material'],
+      ['UK GDPR', 'Unlikely to result in a risk to individuals'],
     ]);
   });
 });

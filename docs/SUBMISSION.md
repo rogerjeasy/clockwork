@@ -3,7 +3,7 @@
 Text for the Codegeist 2026 Devpost form, written only from what is built on 8 Dec 2026. Placeholders in angle brackets (`<INSTALL_LINK>`, `<VIDEO_URL>`) mark what is still to be supplied. Add a practitioner's quote or a measured drill figure only if it is real and attributed; never invent one.
 
 - **Name:** Clockwork
-- **Tagline:** One outage, three legal entities, four regulators: Clockwork starts every regulatory clock from the right moment, and proves it.
+- **Tagline:** One outage, three legal entities, five regulators: Clockwork starts every regulatory clock from the right moment, and proves it.
 - **Category:** Apps for Specialized Industries
 - **Bonus prizes:** Best Agents (Rovo/assignable agents); Best app with Atlassian MCP
 - **Install link:** `<INSTALL_LINK>`
@@ -28,7 +28,7 @@ The pain is measured. The ESAs' first annual report counts 3,383 major ICT-relat
 
 Several 2026 apps put a DORA clock in Jira. Four things set Clockwork apart, and each is in the demo:
 
-1. **One incident, every legal entity.** The same outage is evaluated for each entity in the group against 14 regimes at once (EU, UK, US, Canada, Singapore, India, Australia), so the demo's payments outage shows, side by side, the DORA clocks for Northwind Payments Ltd (Central Bank of Ireland), the NIS2 clocks for its sister Northwind Digital Services Ltd (Ireland's NCSC), GDPR for both (the Data Protection Commission), and the SEC materiality question for the US-listed parent, Northwind Holdings Inc.
+1. **One incident, every legal entity.** The same outage is evaluated for each entity in the group against 15 regimes at once (EU, UK, US, Canada, Singapore, India, Australia), so the demo's payments outage shows, side by side, the DORA clocks for Northwind Payments Ltd (Central Bank of Ireland), the NIS2 clocks for its sister Northwind Digital Services Ltd (Ireland's NCSC), GDPR for both (the Data Protection Commission), UK GDPR for the payments entity's UK customers (the Information Commission), and the SEC materiality question for the US-listed parent, Northwind Holdings Inc.
 2. **Awareness forensics.** Most clocks run from awareness, which is where regulators and companies disagree. Clockwork reads the earlier signs as the user (times written in the incident, linked work, JSM alerts, Confluence, deployments through the Teamwork Graph) and shows which deadlines would move if awareness were earlier. A person records it, bound to the signs they saw.
 3. **Legal actions bound to hashes.** A decision is bound to a hash of the facts the person saw and refused if they changed; an approval is bound to the notice's content hash and refused to its author.
 4. **Evidence a supervisor checks without trusting us.** The evidence pack carries `verify.html`, which recomputes every digest and hash offline, names the first event that was changed, and replays the clocks as they stood after each event.
@@ -37,7 +37,7 @@ Several 2026 apps put a DORA clock in Jira. Four things set Clockwork apart, and
 
 Clockwork is a Forge app for Jira Service Management. On every incident it shows which regulatory notifications are owed, for which legal entity, to which regulator, by when, and what is missing.
 
-- **Works out what is owed.** An entity profile holds several legal entities with their sectors, jurisdictions and regulators. Every incident is evaluated for all of them against 14 regimes: DORA, NIS2, GDPR, SEC Form 8-K Item 1.05, NYDFS 500.17 (incident and extortion payment), HIPAA, UK NIS (two regimes), OSFI, MAS, CERT-In and Australia's SOCI Act and ransomware payment reporting. The UK FCA/PRA regime shows as upcoming until 18 Mar 2027; US CIRCIA shows as awaiting its final rule.
+- **Works out what is owed.** An entity profile holds several legal entities with their sectors, jurisdictions and regulators. Every incident is evaluated for all of them against 15 regimes: DORA, NIS2, GDPR, UK GDPR, SEC Form 8-K Item 1.05, NYDFS 500.17 (incident and extortion payment), HIPAA, UK NIS (two regimes), OSFI, MAS, CERT-In and Australia's SOCI Act and ransomware payment reporting. The UK FCA/PRA regime shows as upcoming until 18 Mar 2027; US CIRCIA shows as awaiting its final rule.
 - **Asks the one question first.** Before anything is decided, the board asks "Is this notifiable?" with a **Classify now** button, and shows the earliest provisional deadline beneath it.
 - **Checks when you became aware.** Most clocks run from awareness. Clockwork reads earlier signs as the user, in parallel, within 4 seconds: times people wrote in the description and comments, linked issues, JSM Operations alerts, Confluence pages, and pull requests and deployments linked through the Teamwork Graph. It flags "Earlier sign 14 min before awareness" and shows which deadlines would move. A person records awareness, bound to the signs they saw.
 - **Assesses, then a person decides.** The Classify tab applies each regime's legal tests, transcribed from the primary texts with citations, to the facts. It says "Meets the criteria", "Facts needed to assess" or "Your judgement: these are the factors", and always "Assessment from the rules, not a decision." A Compliance Owner, Legal Approver or DPO records the decision. It is bound to a hash of the facts they saw, and refused if those facts changed since.
@@ -75,10 +75,10 @@ Clockwork is a Forge app for Jira Service Management. On every incident it shows
 
 ## Accomplishments that we're proud of
 
-- One outage evaluated for three legal entities and four regulators at once, with DORA and NIS2 kept apart and SEC beside them.
+- One outage evaluated for three legal entities and five regulators at once, with DORA and NIS2 kept apart and SEC beside them.
 - Refusals that hold on the server: a decision whose facts changed, an approval by the notice's author, an awareness record whose signs changed, a filing time in the future, an incident closed while it still owes a notice.
 - An evidence pack that a supervisor can verify in a browser with no network, and that names the event where a change was made.
-- 159 golden deadline cases written from the primary texts, and a primary-text review that caught a real rule error before any customer did.
+- 173 golden deadline cases written from the primary texts, and a primary-text review that caught a real rule error before any customer did.
 - Each entity's closed days follow its own country, from official sources, with a cautious rule: when in doubt a day is left out, so relief can end too early but never too late.
 
 ## What we learned

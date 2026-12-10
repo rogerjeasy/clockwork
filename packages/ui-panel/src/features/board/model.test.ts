@@ -45,7 +45,7 @@ describe('stateCounts', () => {
 describe('latestDecision', () => {
   it('is the most recently confirmed decision, with who confirmed it', () => {
     expect(latestDecision(BOARDS.decided)).toMatchObject({
-      regimeShortName: 'GDPR',
+      regimeShortName: 'UK GDPR',
       outcomeLabel: "Risk to individuals' rights and freedoms",
       decidedBy: 'Daniel Byrne',
     });

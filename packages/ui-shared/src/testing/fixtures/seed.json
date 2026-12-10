@@ -560,6 +560,15 @@
           "effectiveTo": null
         },
         {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
+          "effectiveTo": null
+        },
+        {
           "id": "us-sec-8k",
           "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
           "shortName": "SEC",
@@ -750,6 +759,15 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null
         },
         {
@@ -950,6 +968,15 @@
           "version": "2026.10",
           "jurisdiction": "EU",
           "effectiveFrom": "2018-05-25",
+          "effectiveTo": null
+        },
+        {
+          "id": "uk-gdpr",
+          "name": "UK GDPR personal data breach notification",
+          "shortName": "UK GDPR",
+          "version": "2026.12",
+          "jurisdiction": "UK",
+          "effectiveFrom": "2021-01-01",
           "effectiveTo": null
         },
         {

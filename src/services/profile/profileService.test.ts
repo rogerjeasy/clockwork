@@ -100,7 +100,7 @@ describe('ProfileService.get (F1.1)', () => {
     expect(view.changed).toEqual({ version: 0, at: '2026-11-01T09:00:00.000Z', by: null });
     expect(view.readiness[0]).toMatchObject({
       entityId: 'northwind-payments',
-      applies: ['eu-dora', 'eu-gdpr'],
+      applies: ['eu-dora', 'eu-gdpr', 'uk-gdpr'],
       missing: [],
     });
     expect(view.people).toEqual([]);

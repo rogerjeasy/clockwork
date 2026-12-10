@@ -156,6 +156,7 @@ const NORTHWIND_DECISIONS: readonly Step[] = [
     '2026-11-14T01:55:00.000Z',
     'acc-daniel',
   ),
+  decide('uk-gdpr', 'risk', ['northwind-payments'], '2026-11-14T01:56:00.000Z', 'acc-daniel'),
   {
     at: '2026-11-14T02:05:00.000Z',
     by: 'acc-tomasz',

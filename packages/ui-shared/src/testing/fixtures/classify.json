@@ -1269,6 +1269,210 @@
         ]
       },
       {
+        "regimeId": "uk-gdpr",
+        "version": "2026.12",
+        "name": "UK GDPR personal data breach notification",
+        "shortName": "UK GDPR",
+        "decisionKind": "data_risk",
+        "reading": null,
+        "notes": [
+          {
+            "text": "The ICO sets no numeric thresholds: assess the likelihood and severity of the risk to people's rights and freedoms. If a risk is likely, notify the Information Commission without undue delay and, where feasible, within 72 hours; give reasons for any delay.",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "text": "Since 30 September 2026 the regulator is the Information Commission, which replaced the Information Commissioner under the Data (Use and Access) Act 2025; the 72-hour duty in Art. 33(1) is unchanged. The ICO's online form asks what happened, when it happened and when you found out, the data and people affected and the likely risk, the staff involved, and what you have done and whom you have told.",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "personal_data",
+            "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "id": "special_category",
+            "label": "Special category or criminal offence data: a high risk is more likely",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "confidentiality",
+            "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "readable",
+            "label": "Data readable by others: not encrypted or otherwise unintelligible",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          },
+          {
+            "id": "individuals",
+            "label": "Individuals affected: even one can be severely impacted",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "vulnerable",
+            "label": "Children or other vulnerable individuals affected",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "northwind-payments",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [
+              {
+                "testId": "personal_data",
+                "outcome": "risk"
+              }
+            ],
+            "missingFacts": [
+              {
+                "path": "incident.specialCategoryData",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataImpact",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataEncrypted",
+                "entityId": null
+              },
+              {
+                "path": "incident.individualsAffected",
+                "entityId": null
+              },
+              {
+                "path": "incident.vulnerableIndividuals",
+                "entityId": null
+              }
+            ],
+            "tests": [
+              {
+                "id": "personal_data",
+                "status": "met",
+                "facts": [
+                  "incident.personalDataAffected"
+                ]
+              },
+              {
+                "id": "special_category",
+                "status": "unknown",
+                "facts": [
+                  "incident.specialCategoryData"
+                ]
+              },
+              {
+                "id": "confidentiality",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataImpact"
+                ]
+              },
+              {
+                "id": "readable",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataEncrypted"
+                ]
+              },
+              {
+                "id": "individuals",
+                "status": "unknown",
+                "facts": [
+                  "incident.individualsAffected"
+                ]
+              },
+              {
+                "id": "vulnerable",
+                "status": "unknown",
+                "facts": [
+                  "incident.vulnerableIndividuals"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false,
+            "starts": []
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:data_subjects",
+                "entityId": "northwind-payments",
+                "label": "Communication to data subjects",
+                "counterpart": "Affected data subjects",
+                "dueAt": "2026-11-16T01:44:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "regimeId": "us-sec-8k",
         "version": "2026.10",
         "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
@@ -2643,6 +2847,210 @@
               {
                 "obligationKey": "northwind-digital:eu-gdpr:data_subjects",
                 "entityId": "northwind-digital",
+                "label": "Communication to data subjects",
+                "counterpart": "Affected data subjects",
+                "dueAt": "2026-11-16T01:44:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "regimeId": "uk-gdpr",
+        "version": "2026.12",
+        "name": "UK GDPR personal data breach notification",
+        "shortName": "UK GDPR",
+        "decisionKind": "data_risk",
+        "reading": null,
+        "notes": [
+          {
+            "text": "The ICO sets no numeric thresholds: assess the likelihood and severity of the risk to people's rights and freedoms. If a risk is likely, notify the Information Commission without undue delay and, where feasible, within 72 hours; give reasons for any delay.",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "text": "Since 30 September 2026 the regulator is the Information Commission, which replaced the Information Commissioner under the Data (Use and Access) Act 2025; the 72-hour duty in Art. 33(1) is unchanged. The ICO's online form asks what happened, when it happened and when you found out, the data and people affected and the likely risk, the staff involved, and what you have done and whom you have told.",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "personal_data",
+            "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "id": "special_category",
+            "label": "Special category or criminal offence data: a high risk is more likely",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "confidentiality",
+            "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "readable",
+            "label": "Data readable by others: not encrypted or otherwise unintelligible",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          },
+          {
+            "id": "individuals",
+            "label": "Individuals affected: even one can be severely impacted",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "vulnerable",
+            "label": "Children or other vulnerable individuals affected",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "northwind-payments",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [
+              {
+                "testId": "personal_data",
+                "outcome": "risk"
+              }
+            ],
+            "missingFacts": [
+              {
+                "path": "incident.specialCategoryData",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataImpact",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataEncrypted",
+                "entityId": null
+              },
+              {
+                "path": "incident.individualsAffected",
+                "entityId": null
+              },
+              {
+                "path": "incident.vulnerableIndividuals",
+                "entityId": null
+              }
+            ],
+            "tests": [
+              {
+                "id": "personal_data",
+                "status": "met",
+                "facts": [
+                  "incident.personalDataAffected"
+                ]
+              },
+              {
+                "id": "special_category",
+                "status": "unknown",
+                "facts": [
+                  "incident.specialCategoryData"
+                ]
+              },
+              {
+                "id": "confidentiality",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataImpact"
+                ]
+              },
+              {
+                "id": "readable",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataEncrypted"
+                ]
+              },
+              {
+                "id": "individuals",
+                "status": "unknown",
+                "facts": [
+                  "incident.individualsAffected"
+                ]
+              },
+              {
+                "id": "vulnerable",
+                "status": "unknown",
+                "facts": [
+                  "incident.vulnerableIndividuals"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false,
+            "starts": []
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:data_subjects",
+                "entityId": "northwind-payments",
                 "label": "Communication to data subjects",
                 "counterpart": "Affected data subjects",
                 "dueAt": "2026-11-16T01:44:00.000Z"
@@ -4047,6 +4455,210 @@
         ]
       },
       {
+        "regimeId": "uk-gdpr",
+        "version": "2026.12",
+        "name": "UK GDPR personal data breach notification",
+        "shortName": "UK GDPR",
+        "decisionKind": "data_risk",
+        "reading": null,
+        "notes": [
+          {
+            "text": "The ICO sets no numeric thresholds: assess the likelihood and severity of the risk to people's rights and freedoms. If a risk is likely, notify the Information Commission without undue delay and, where feasible, within 72 hours; give reasons for any delay.",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "text": "Since 30 September 2026 the regulator is the Information Commission, which replaced the Information Commissioner under the Data (Use and Access) Act 2025; the 72-hour duty in Art. 33(1) is unchanged. The ICO's online form asks what happened, when it happened and when you found out, the data and people affected and the likely risk, the staff involved, and what you have done and whom you have told.",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "personal_data",
+            "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "id": "special_category",
+            "label": "Special category or criminal offence data: a high risk is more likely",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "confidentiality",
+            "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "readable",
+            "label": "Data readable by others: not encrypted or otherwise unintelligible",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          },
+          {
+            "id": "individuals",
+            "label": "Individuals affected: even one can be severely impacted",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "vulnerable",
+            "label": "Children or other vulnerable individuals affected",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "northwind-payments",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [
+              {
+                "testId": "personal_data",
+                "outcome": "risk"
+              }
+            ],
+            "missingFacts": [
+              {
+                "path": "incident.specialCategoryData",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataImpact",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataEncrypted",
+                "entityId": null
+              },
+              {
+                "path": "incident.individualsAffected",
+                "entityId": null
+              },
+              {
+                "path": "incident.vulnerableIndividuals",
+                "entityId": null
+              }
+            ],
+            "tests": [
+              {
+                "id": "personal_data",
+                "status": "met",
+                "facts": [
+                  "incident.personalDataAffected"
+                ]
+              },
+              {
+                "id": "special_category",
+                "status": "unknown",
+                "facts": [
+                  "incident.specialCategoryData"
+                ]
+              },
+              {
+                "id": "confidentiality",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataImpact"
+                ]
+              },
+              {
+                "id": "readable",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataEncrypted"
+                ]
+              },
+              {
+                "id": "individuals",
+                "status": "unknown",
+                "facts": [
+                  "incident.individualsAffected"
+                ]
+              },
+              {
+                "id": "vulnerable",
+                "status": "unknown",
+                "facts": [
+                  "incident.vulnerableIndividuals"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false,
+            "starts": []
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:data_subjects",
+                "entityId": "northwind-payments",
+                "label": "Communication to data subjects",
+                "counterpart": "Affected data subjects",
+                "dueAt": "2026-11-16T01:44:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "regimeId": "us-sec-8k",
         "version": "2026.10",
         "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
@@ -5435,6 +6047,210 @@
         ]
       },
       {
+        "regimeId": "uk-gdpr",
+        "version": "2026.12",
+        "name": "UK GDPR personal data breach notification",
+        "shortName": "UK GDPR",
+        "decisionKind": "data_risk",
+        "reading": null,
+        "notes": [
+          {
+            "text": "The ICO sets no numeric thresholds: assess the likelihood and severity of the risk to people's rights and freedoms. If a risk is likely, notify the Information Commission without undue delay and, where feasible, within 72 hours; give reasons for any delay.",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "text": "Since 30 September 2026 the regulator is the Information Commission, which replaced the Information Commissioner under the Data (Use and Access) Act 2025; the 72-hour duty in Art. 33(1) is unchanged. The ICO's online form asks what happened, when it happened and when you found out, the data and people affected and the likely risk, the staff involved, and what you have done and whom you have told.",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "personal_data",
+            "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "id": "special_category",
+            "label": "Special category or criminal offence data: a high risk is more likely",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "confidentiality",
+            "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "readable",
+            "label": "Data readable by others: not encrypted or otherwise unintelligible",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          },
+          {
+            "id": "individuals",
+            "label": "Individuals affected: even one can be severely impacted",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "vulnerable",
+            "label": "Children or other vulnerable individuals affected",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "northwind-payments",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [
+              {
+                "testId": "personal_data",
+                "outcome": "risk"
+              }
+            ],
+            "missingFacts": [
+              {
+                "path": "incident.specialCategoryData",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataImpact",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataEncrypted",
+                "entityId": null
+              },
+              {
+                "path": "incident.individualsAffected",
+                "entityId": null
+              },
+              {
+                "path": "incident.vulnerableIndividuals",
+                "entityId": null
+              }
+            ],
+            "tests": [
+              {
+                "id": "personal_data",
+                "status": "met",
+                "facts": [
+                  "incident.personalDataAffected"
+                ]
+              },
+              {
+                "id": "special_category",
+                "status": "unknown",
+                "facts": [
+                  "incident.specialCategoryData"
+                ]
+              },
+              {
+                "id": "confidentiality",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataImpact"
+                ]
+              },
+              {
+                "id": "readable",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataEncrypted"
+                ]
+              },
+              {
+                "id": "individuals",
+                "status": "unknown",
+                "facts": [
+                  "incident.individualsAffected"
+                ]
+              },
+              {
+                "id": "vulnerable",
+                "status": "unknown",
+                "facts": [
+                  "incident.vulnerableIndividuals"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false,
+            "starts": []
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:data_subjects",
+                "entityId": "northwind-payments",
+                "label": "Communication to data subjects",
+                "counterpart": "Affected data subjects",
+                "dueAt": "2026-11-16T01:44:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "regimeId": "us-sec-8k",
         "version": "2026.10",
         "name": "SEC Form 8-K Item 1.05 material cybersecurity incident",
@@ -6810,6 +7626,210 @@
               {
                 "obligationKey": "northwind-digital:eu-gdpr:data_subjects",
                 "entityId": "northwind-digital",
+                "label": "Communication to data subjects",
+                "counterpart": "Affected data subjects",
+                "dueAt": "2026-11-16T01:44:00.000Z"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "regimeId": "uk-gdpr",
+        "version": "2026.12",
+        "name": "UK GDPR personal data breach notification",
+        "shortName": "UK GDPR",
+        "decisionKind": "data_risk",
+        "reading": null,
+        "notes": [
+          {
+            "text": "The ICO sets no numeric thresholds: assess the likelihood and severity of the risk to people's rights and freedoms. If a risk is likely, notify the Information Commission without undue delay and, where feasible, within 72 hours; give reasons for any delay.",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "text": "Since 30 September 2026 the regulator is the Information Commission, which replaced the Information Commissioner under the Data (Use and Access) Act 2025; the 72-hour duty in Art. 33(1) is unchanged. The ICO's online form asks what happened, when it happened and when you found out, the data and people affected and the likely risk, the staff involved, and what you have done and whom you have told.",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "text": "Communication to data subjects is not required where the data is unintelligible to others, later measures mean the high risk is no longer likely, or it would involve disproportionate effort (then a public communication).",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          }
+        ],
+        "tests": [
+          {
+            "id": "personal_data",
+            "label": "A personal data breach: notify the supervisory authority unless it is unlikely to result in a risk",
+            "citation": {
+              "ref": "UK GDPR Art. 33(1) (as amended by the Data (Use and Access) Act 2025)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"
+            }
+          },
+          {
+            "id": "special_category",
+            "label": "Special category or criminal offence data: a high risk is more likely",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "confidentiality",
+            "label": "Confidentiality breach: data disclosed to or accessed by someone not authorised",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "readable",
+            "label": "Data readable by others: not encrypted or otherwise unintelligible",
+            "citation": {
+              "ref": "UK GDPR Art. 34(3)",
+              "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"
+            }
+          },
+          {
+            "id": "individuals",
+            "label": "Individuals affected: even one can be severely impacted",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          },
+          {
+            "id": "vulnerable",
+            "label": "Children or other vulnerable individuals affected",
+            "citation": {
+              "ref": "ICO, Personal data breaches: a guide",
+              "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
+            }
+          }
+        ],
+        "assessments": [
+          {
+            "entityId": "northwind-payments",
+            "verdict": "judgement",
+            "suggestedOutcome": null,
+            "pointsTowards": [
+              {
+                "testId": "personal_data",
+                "outcome": "risk"
+              }
+            ],
+            "missingFacts": [
+              {
+                "path": "incident.specialCategoryData",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataImpact",
+                "entityId": null
+              },
+              {
+                "path": "incident.dataEncrypted",
+                "entityId": null
+              },
+              {
+                "path": "incident.individualsAffected",
+                "entityId": null
+              },
+              {
+                "path": "incident.vulnerableIndividuals",
+                "entityId": null
+              }
+            ],
+            "tests": [
+              {
+                "id": "personal_data",
+                "status": "met",
+                "facts": [
+                  "incident.personalDataAffected"
+                ]
+              },
+              {
+                "id": "special_category",
+                "status": "unknown",
+                "facts": [
+                  "incident.specialCategoryData"
+                ]
+              },
+              {
+                "id": "confidentiality",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataImpact"
+                ]
+              },
+              {
+                "id": "readable",
+                "status": "unknown",
+                "facts": [
+                  "incident.dataEncrypted"
+                ]
+              },
+              {
+                "id": "individuals",
+                "status": "unknown",
+                "facts": [
+                  "incident.individualsAffected"
+                ]
+              },
+              {
+                "id": "vulnerable",
+                "status": "unknown",
+                "facts": [
+                  "incident.vulnerableIndividuals"
+                ]
+              }
+            ]
+          }
+        ],
+        "decision": null,
+        "outcomes": [
+          {
+            "id": "unlikely_risk",
+            "label": "Unlikely to result in a risk to individuals",
+            "notifiable": false,
+            "starts": []
+          },
+          {
+            "id": "risk",
+            "label": "Risk to individuals' rights and freedoms",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              }
+            ]
+          },
+          {
+            "id": "high_risk",
+            "label": "High risk to individuals",
+            "notifiable": true,
+            "starts": [
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:supervisory_authority",
+                "entityId": "northwind-payments",
+                "label": "Information Commission notification",
+                "counterpart": "Information Commission",
+                "dueAt": "2026-11-17T01:12:00.000Z"
+              },
+              {
+                "obligationKey": "northwind-payments:uk-gdpr:data_subjects",
+                "entityId": "northwind-payments",
                 "label": "Communication to data subjects",
                 "counterpart": "Affected data subjects",
                 "dueAt": "2026-11-16T01:44:00.000Z"

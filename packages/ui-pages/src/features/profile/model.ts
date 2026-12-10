@@ -1,4 +1,5 @@
 import type { EntityReadinessView, ProfileView } from '@clockwork/shared';
+import { list } from '../../copy/plural';
 import {
   calendarForCountry,
   type CalendarId,
@@ -169,5 +170,5 @@ export function slotsFor(
 
 /** Short names for regime ids, joined for a sentence; an id the view lacks reads as itself. */
 export function regimeNames(view: Pick<ProfileView, 'regimes'>, ids: readonly string[]): string {
-  return ids.map((id) => view.regimes.find((r) => r.id === id)?.shortName ?? id).join(' and ');
+  return list(ids.map((id) => view.regimes.find((r) => r.id === id)?.shortName ?? id));
 }

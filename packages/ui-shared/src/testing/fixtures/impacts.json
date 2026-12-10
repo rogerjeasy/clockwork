@@ -316,6 +316,15 @@
           ]
         },
         {
+          "regimeId": "uk-gdpr",
+          "regimeShortName": "UK GDPR",
+          "name": "Information Commission",
+          "shortName": "ICO",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
           "regimeId": "eu-nis2",
           "regimeShortName": "NIS2",
           "name": "National Cyber Security Centre",
@@ -470,6 +479,15 @@
           "entityIds": [
             "northwind-payments",
             "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "uk-gdpr",
+          "regimeShortName": "UK GDPR",
+          "name": "Information Commission",
+          "shortName": "ICO",
+          "entityIds": [
+            "northwind-payments"
           ]
         },
         {
@@ -629,6 +647,15 @@
           ]
         },
         {
+          "regimeId": "uk-gdpr",
+          "regimeShortName": "UK GDPR",
+          "name": "Information Commission",
+          "shortName": "ICO",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
           "regimeId": "eu-nis2",
           "regimeShortName": "NIS2",
           "name": "National Cyber Security Centre",
@@ -747,6 +774,15 @@
           "entityIds": [
             "northwind-payments",
             "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "uk-gdpr",
+          "regimeShortName": "UK GDPR",
+          "name": "Information Commission",
+          "shortName": "ICO",
+          "entityIds": [
+            "northwind-payments"
           ]
         },
         {
@@ -1136,6 +1172,15 @@
           "entityIds": [
             "northwind-payments",
             "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "uk-gdpr",
+          "regimeShortName": "UK GDPR",
+          "name": "Information Commission",
+          "shortName": "ICO",
+          "entityIds": [
+            "northwind-payments"
           ]
         },
         {
@@ -1567,6 +1612,15 @@
           ]
         },
         {
+          "regimeId": "uk-gdpr",
+          "regimeShortName": "UK GDPR",
+          "name": "Information Commission",
+          "shortName": "ICO",
+          "entityIds": [
+            "northwind-payments"
+          ]
+        },
+        {
           "regimeId": "eu-nis2",
           "regimeShortName": "NIS2",
           "name": "National Cyber Security Centre",
@@ -1983,6 +2037,15 @@
           "entityIds": [
             "northwind-payments",
             "northwind-digital"
+          ]
+        },
+        {
+          "regimeId": "uk-gdpr",
+          "regimeShortName": "UK GDPR",
+          "name": "Information Commission",
+          "shortName": "ICO",
+          "entityIds": [
+            "northwind-payments"
           ]
         },
         {

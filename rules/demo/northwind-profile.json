@@ -25,6 +25,11 @@
           "name": "Financial Conduct Authority",
           "shortName": "FCA",
           "zone": "Europe/London"
+        },
+        "ico": {
+          "name": "Information Commission",
+          "shortName": "ICO",
+          "zone": "Europe/London"
         }
       },
       "parentId": "northwind-holdings",

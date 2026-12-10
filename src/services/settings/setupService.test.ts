@@ -76,7 +76,7 @@ describe('SetupService.get (F1.1 P10)', () => {
       },
     }).get();
     expect(view.profile.status).toBe('incomplete');
-    expect(view.profile.readiness[0]?.missing).toEqual(['dora', 'gdpr']);
+    expect(view.profile.readiness[0]?.missing).toEqual(['dora', 'gdpr', 'ico']);
   });
 });
 

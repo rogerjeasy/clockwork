@@ -39,7 +39,7 @@ describe('DraftService.get (F5)', () => {
     const { service } = await setup(DPO);
     const view = await service.get('INC-412', 'acc-dpo', null);
     expect(view.obligations.length).toBeGreaterThan(0);
-    expect(view.obligations.every((o) => o.key.includes(':eu-gdpr:'))).toBe(true);
+    expect(view.obligations.every((o) => /:(eu|uk)-gdpr:/.test(o.key))).toBe(true);
   });
 
   it('fills the form from what Clockwork knows, each value with its source', async () => {

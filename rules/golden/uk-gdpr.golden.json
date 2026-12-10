@@ -1,0 +1,211 @@
+{
+  "regime": "uk-gdpr",
+  "entity": "northwind-payments",
+  "cases": [
+    {
+      "name": "While the DPO assesses, the 72 h clock to the Information Commission runs from awareness (UK GDPR Art. 33(1))",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [],
+      "now": "2026-11-18T03:12:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "needs_decision",
+          "dueAt": "2026-11-19T01:12:00.000Z"
+        },
+        "data_subjects": {
+          "state": "needs_decision",
+          "dueAt": null
+        }
+      }
+    },
+    {
+      "name": "Still undecided after 72 h: overdue",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [],
+      "now": "2026-11-19T02:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "overdue",
+          "dueAt": "2026-11-19T01:12:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "72 h across the start of British Summer Time is elapsed time: 09:00 GMT Friday to 10:00 BST Monday",
+      "awarenessAt": "2027-03-26T09:00:00.000Z",
+      "decisions": [],
+      "now": "2027-03-27T09:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "needs_decision",
+          "dueAt": "2027-03-29T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "72 h across the end of British Summer Time is elapsed time: 11:00 BST Friday to 10:00 GMT Monday",
+      "awarenessAt": "2027-10-29T10:00:00.000Z",
+      "decisions": [],
+      "now": "2027-10-30T10:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "needs_decision",
+          "dueAt": "2027-11-01T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Bank holidays do not extend the 72 hours: aware on Christmas Eve, due on Sunday 27 December",
+      "awarenessAt": "2026-12-24T12:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "risk",
+          "decidedAt": "2026-12-24T14:00:00.000Z"
+        }
+      ],
+      "now": "2026-12-24T15:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "running",
+          "dueAt": "2026-12-27T12:00:00.000Z"
+        },
+        "data_subjects": {
+          "state": "not_required"
+        }
+      }
+    },
+    {
+      "name": "High risk: data subjects get a soft 48 h target from the decision as well (Art. 34)",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [
+        {
+          "outcome": "high_risk",
+          "decidedAt": "2026-11-16T05:00:00.000Z"
+        }
+      ],
+      "now": "2026-11-16T06:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "running",
+          "dueAt": "2026-11-19T01:12:00.000Z"
+        },
+        "data_subjects": {
+          "state": "target",
+          "dueAt": "2026-11-18T05:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Unlikely to result in a risk: nothing to notify",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [
+        {
+          "outcome": "unlikely_risk",
+          "decidedAt": "2026-11-16T05:00:00.000Z"
+        }
+      ],
+      "now": "2026-11-16T06:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "not_required"
+        },
+        "data_subjects": {
+          "state": "not_required"
+        }
+      }
+    },
+    {
+      "name": "Notified within 72 h: the notification is submitted",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [
+        {
+          "outcome": "risk",
+          "decidedAt": "2026-11-16T05:00:00.000Z"
+        }
+      ],
+      "submissions": [
+        {
+          "kind": "supervisory_authority",
+          "submittedAt": "2026-11-17T10:00:00.000Z"
+        }
+      ],
+      "now": "2026-11-17T12:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "submitted"
+        }
+      }
+    },
+    {
+      "name": "Awareness four days before the decision: the 72 h already passed, so the notification is overdue and owes reasons for the delay",
+      "awarenessAt": "2026-11-12T09:00:00.000Z",
+      "decisions": [
+        {
+          "outcome": "risk",
+          "decidedAt": "2026-11-16T09:00:00.000Z"
+        }
+      ],
+      "now": "2026-11-16T10:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "overdue",
+          "dueAt": "2026-11-15T09:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Aware on 28 February 2028: the 72 h count 29 February and end on 2 March",
+      "awarenessAt": "2028-02-28T10:00:00.000Z",
+      "decisions": [],
+      "now": "2028-02-29T10:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "needs_decision",
+          "dueAt": "2028-03-02T10:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "Aware on 30 December: the 72 h run across the new year",
+      "awarenessAt": "2026-12-30T22:00:00.000Z",
+      "decisions": [],
+      "now": "2026-12-31T22:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "needs_decision",
+          "dueAt": "2027-01-02T22:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "An entity that is not a controller owes no UK GDPR notice (Art. 33(1) binds the controller)",
+      "sectorTags": ["payment_institution"],
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T02:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "absent"
+        },
+        "data_subjects": {
+          "state": "absent"
+        }
+      }
+    },
+    {
+      "name": "An entity with no UK establishment owes no UK GDPR notice, only the EU one",
+      "entity": "northwind-digital",
+      "awarenessAt": "2026-11-16T01:12:00.000Z",
+      "decisions": [],
+      "now": "2026-11-16T02:00:00.000Z",
+      "expect": {
+        "supervisory_authority": {
+          "state": "absent"
+        },
+        "data_subjects": {
+          "state": "absent"
+        }
+      }
+    }
+  ]
+}

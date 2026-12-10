@@ -210,6 +210,72 @@
             }
           },
           {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T03:55:00.000Z",
+            "dueAt": "2026-11-17T03:55:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
             "key": "northwind-digital:eu-nis2:early_warning",
             "entityId": "northwind-digital",
             "regime": {
@@ -451,6 +517,15 @@
             "decidedAt": "2026-11-14T01:55:00.000Z"
           },
           {
+            "regimeId": "uk-gdpr",
+            "regimeShortName": "UK GDPR",
+            "outcomeLabel": "Risk to individuals' rights and freedoms",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-14T01:56:00.000Z"
+          },
+          {
             "regimeId": "us-sec-8k",
             "regimeShortName": "SEC",
             "outcomeLabel": "Not material",
@@ -608,6 +683,46 @@
               "outcomeLabel": "Risk to individuals' rights and freedoms",
               "decidedAt": "2026-11-14T01:55:00.000Z",
               "decidedBy": "acc-daniel"
+            },
+            "state": "running",
+            "timing": "running",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "uk-gdpr-2026-11-14T01:56:00.000Z",
+              "outcome": "risk",
+              "outcomeLabel": "Risk to individuals' rights and freedoms",
+              "decidedAt": "2026-11-14T01:56:00.000Z",
+              "decidedBy": "acc-tomasz"
             },
             "state": "running",
             "timing": "running",
@@ -826,6 +941,15 @@
               "northwind-payments"
             ],
             "decidedAt": "2026-11-11T09:15:00.000Z"
+          },
+          {
+            "regimeId": "uk-gdpr",
+            "regimeShortName": "UK GDPR",
+            "outcomeLabel": "Unlikely to result in a risk to individuals",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-11T09:16:00.000Z"
           },
           {
             "regimeId": "us-sec-8k",
@@ -1116,6 +1240,72 @@
               "version": "2026.10",
               "name": "GDPR personal data breach notification",
               "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "overdue",
+            "timing": "overdue",
+            "startedAt": "2026-10-20T10:00:00.000Z",
+            "dueAt": "2026-10-23T10:00:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
             },
             "kind": "data_subjects",
             "label": "Communication to data subjects",
@@ -1575,6 +1765,72 @@
             }
           },
           {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T03:55:00.000Z",
+            "dueAt": "2026-11-17T03:55:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
             "key": "northwind-digital:eu-nis2:early_warning",
             "entityId": "northwind-digital",
             "regime": {
@@ -1816,6 +2072,15 @@
             "decidedAt": "2026-11-14T01:55:00.000Z"
           },
           {
+            "regimeId": "uk-gdpr",
+            "regimeShortName": "UK GDPR",
+            "outcomeLabel": "Risk to individuals' rights and freedoms",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-14T01:56:00.000Z"
+          },
+          {
             "regimeId": "us-sec-8k",
             "regimeShortName": "SEC",
             "outcomeLabel": "Not material",
@@ -1973,6 +2238,46 @@
               "outcomeLabel": "Risk to individuals' rights and freedoms",
               "decidedAt": "2026-11-14T01:55:00.000Z",
               "decidedBy": "acc-daniel"
+            },
+            "state": "running",
+            "timing": "running",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "uk-gdpr-2026-11-14T01:56:00.000Z",
+              "outcome": "risk",
+              "outcomeLabel": "Risk to individuals' rights and freedoms",
+              "decidedAt": "2026-11-14T01:56:00.000Z",
+              "decidedBy": "acc-tomasz"
             },
             "state": "running",
             "timing": "running",
@@ -2191,6 +2496,15 @@
               "northwind-payments"
             ],
             "decidedAt": "2026-11-11T09:15:00.000Z"
+          },
+          {
+            "regimeId": "uk-gdpr",
+            "regimeShortName": "UK GDPR",
+            "outcomeLabel": "Unlikely to result in a risk to individuals",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-11T09:16:00.000Z"
           },
           {
             "regimeId": "us-sec-8k",
@@ -2481,6 +2795,72 @@
               "version": "2026.10",
               "name": "GDPR personal data breach notification",
               "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "overdue",
+            "timing": "overdue",
+            "startedAt": "2026-10-20T10:00:00.000Z",
+            "dueAt": "2026-10-23T10:00:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
             },
             "kind": "data_subjects",
             "label": "Communication to data subjects",
@@ -3029,6 +3409,72 @@
             }
           },
           {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T03:55:00.000Z",
+            "dueAt": "2026-11-17T03:55:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
             "key": "northwind-digital:eu-nis2:early_warning",
             "entityId": "northwind-digital",
             "regime": {
@@ -3270,6 +3716,15 @@
             "decidedAt": "2026-11-14T01:55:00.000Z"
           },
           {
+            "regimeId": "uk-gdpr",
+            "regimeShortName": "UK GDPR",
+            "outcomeLabel": "Risk to individuals' rights and freedoms",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-14T01:56:00.000Z"
+          },
+          {
             "regimeId": "us-sec-8k",
             "regimeShortName": "SEC",
             "outcomeLabel": "Not material",
@@ -3427,6 +3882,46 @@
               "outcomeLabel": "Risk to individuals' rights and freedoms",
               "decidedAt": "2026-11-14T01:55:00.000Z",
               "decidedBy": "acc-daniel"
+            },
+            "state": "running",
+            "timing": "running",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "uk-gdpr-2026-11-14T01:56:00.000Z",
+              "outcome": "risk",
+              "outcomeLabel": "Risk to individuals' rights and freedoms",
+              "decidedAt": "2026-11-14T01:56:00.000Z",
+              "decidedBy": "acc-tomasz"
             },
             "state": "running",
             "timing": "running",
@@ -3645,6 +4140,15 @@
               "northwind-payments"
             ],
             "decidedAt": "2026-11-11T09:15:00.000Z"
+          },
+          {
+            "regimeId": "uk-gdpr",
+            "regimeShortName": "UK GDPR",
+            "outcomeLabel": "Unlikely to result in a risk to individuals",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-11T09:16:00.000Z"
           },
           {
             "regimeId": "us-sec-8k",
@@ -3935,6 +4439,72 @@
               "version": "2026.10",
               "name": "GDPR personal data breach notification",
               "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "overdue",
+            "timing": "overdue",
+            "startedAt": "2026-10-20T10:00:00.000Z",
+            "dueAt": "2026-10-23T10:00:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
             },
             "kind": "data_subjects",
             "label": "Communication to data subjects",
@@ -4378,6 +4948,72 @@
               "version": null,
               "approved": []
             }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T04:30:00.000Z",
+            "dueAt": "2026-11-17T04:30:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
           }
         ],
         "drill": {
@@ -4544,6 +5180,72 @@
               "version": "2026.10",
               "name": "GDPR personal data breach notification",
               "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": "running",
+            "startedAt": "2026-11-14T03:55:00.000Z",
+            "dueAt": "2026-11-17T03:55:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
             },
             "kind": "data_subjects",
             "label": "Communication to data subjects",
@@ -4810,6 +5512,15 @@
             "decidedAt": "2026-11-14T01:55:00.000Z"
           },
           {
+            "regimeId": "uk-gdpr",
+            "regimeShortName": "UK GDPR",
+            "outcomeLabel": "Risk to individuals' rights and freedoms",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-14T01:56:00.000Z"
+          },
+          {
             "regimeId": "us-sec-8k",
             "regimeShortName": "SEC",
             "outcomeLabel": "Not material",
@@ -4967,6 +5678,46 @@
               "outcomeLabel": "Risk to individuals' rights and freedoms",
               "decidedAt": "2026-11-14T01:55:00.000Z",
               "decidedBy": "acc-daniel"
+            },
+            "state": "running",
+            "timing": "running",
+            "startedAt": "2026-11-14T01:12:00.000Z",
+            "dueAt": "2026-11-17T01:12:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": false,
+            "decision": {
+              "id": "uk-gdpr-2026-11-14T01:56:00.000Z",
+              "outcome": "risk",
+              "outcomeLabel": "Risk to individuals' rights and freedoms",
+              "decidedAt": "2026-11-14T01:56:00.000Z",
+              "decidedBy": "acc-tomasz"
             },
             "state": "running",
             "timing": "running",
@@ -5185,6 +5936,15 @@
               "northwind-payments"
             ],
             "decidedAt": "2026-11-11T09:15:00.000Z"
+          },
+          {
+            "regimeId": "uk-gdpr",
+            "regimeShortName": "UK GDPR",
+            "outcomeLabel": "Unlikely to result in a risk to individuals",
+            "entityIds": [
+              "northwind-payments"
+            ],
+            "decidedAt": "2026-11-11T09:16:00.000Z"
           },
           {
             "regimeId": "us-sec-8k",
@@ -5475,6 +6235,72 @@
               "version": "2026.10",
               "name": "GDPR personal data breach notification",
               "shortName": "GDPR"
+            },
+            "kind": "data_subjects",
+            "label": "Communication to data subjects",
+            "counterpart": {
+              "kind": "party",
+              "name": "Affected data subjects"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "needs_decision",
+            "timing": null,
+            "startedAt": null,
+            "dueAt": null,
+            "mode": "soft",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:supervisory_authority",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
+            },
+            "kind": "supervisory_authority",
+            "label": "Information Commission notification",
+            "counterpart": {
+              "kind": "regulator",
+              "name": "Information Commission",
+              "shortName": "ICO",
+              "zone": "Europe/London"
+            },
+            "ownerRole": "dpo",
+            "ownerAccount": null,
+            "awaitingDecision": true,
+            "decision": null,
+            "state": "overdue",
+            "timing": "overdue",
+            "startedAt": "2026-10-20T10:00:00.000Z",
+            "dueAt": "2026-10-23T10:00:00.000Z",
+            "mode": "hard",
+            "approvals": [
+              "legal"
+            ],
+            "approval": {
+              "version": null,
+              "approved": []
+            }
+          },
+          {
+            "key": "northwind-payments:uk-gdpr:data_subjects",
+            "entityId": "northwind-payments",
+            "regime": {
+              "id": "uk-gdpr",
+              "version": "2026.12",
+              "name": "UK GDPR personal data breach notification",
+              "shortName": "UK GDPR"
             },
             "kind": "data_subjects",
             "label": "Communication to data subjects",

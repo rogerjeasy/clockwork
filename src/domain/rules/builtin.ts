@@ -14,6 +14,7 @@ import northwindIncidents from '../../../rules/demo/northwind-incidents.json';
 import northwind from '../../../rules/demo/northwind-profile.json';
 import dora from '../../../rules/regimes/eu-dora.json';
 import gdpr from '../../../rules/regimes/eu-gdpr.json';
+import ukGdpr from '../../../rules/regimes/uk-gdpr.json';
 import nis2 from '../../../rules/regimes/eu-nis2.json';
 import fcaPra from '../../../rules/regimes/uk-fca-pra.json';
 import sec from '../../../rules/regimes/us-sec-8k.json';
@@ -25,6 +26,7 @@ import nydfsPayment from '../../../rules/regimes/us-nydfs-500-17c.json';
 import { INTERNATIONAL_REGIMES, INTERNATIONAL_TEMPLATES } from './builtinInternational';
 import doraTemplate from '../../../rules/templates/eu-dora.json';
 import gdprTemplate from '../../../rules/templates/eu-gdpr.json';
+import ukGdprTemplate from '../../../rules/templates/uk-gdpr.json';
 import manualTemplate from '../../../rules/templates/manual.json';
 import nis2Template from '../../../rules/templates/eu-nis2.json';
 import secTemplate from '../../../rules/templates/us-sec-8k.json';
@@ -64,6 +66,8 @@ export const BUILTIN_REGIMES: readonly Regime[] = loadRegimes([
   dora,
   nis2,
   gdpr,
+  // UK GDPR, notified to the Information Commission (ADR-53).
+  ukGdpr,
   sec,
   fcaPra,
   // US regimes (ADR-41).
@@ -95,6 +99,7 @@ export const BUILTIN_TEMPLATES: readonly Template[] = loadTemplates([
   doraTemplate,
   nis2Template,
   gdprTemplate,
+  ukGdprTemplate,
   secTemplate,
   // US regimes (ADR-41).
   nydfsTemplate,

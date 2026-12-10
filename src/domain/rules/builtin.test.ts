@@ -18,6 +18,7 @@ describe('built-in regimes', () => {
       'eu-dora@2026.12',
       'eu-nis2@2026.12',
       'eu-gdpr@2026.10',
+      'uk-gdpr@2026.12',
       'us-sec-8k@2026.10',
       'uk-fca-pra@2027.03',
       'us-nydfs-500@2026.12',

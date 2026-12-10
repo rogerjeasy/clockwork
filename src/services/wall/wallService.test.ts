@@ -215,6 +215,7 @@ describe('WallService.get (F4.4)', () => {
       [2, 'eu-nis2', 'not_significant'],
       [3, 'eu-gdpr', 'unlikely_risk'],
       [4, 'us-sec-8k', 'not_material'],
+      [5, 'uk-gdpr', 'unlikely_risk'],
     ] as const) {
       await record(
         quiet,
@@ -229,9 +230,11 @@ describe('WallService.get (F4.4)', () => {
                 ? ['northwind-holdings']
                 : regimeId === 'eu-nis2'
                   ? ['northwind-digital']
-                  : ['northwind-payments', 'northwind-digital'],
+                  : regimeId === 'uk-gdpr'
+                    ? ['northwind-payments']
+                    : ['northwind-payments', 'northwind-digital'],
             kind:
-              regimeId === 'eu-gdpr'
+              regimeId === 'eu-gdpr' || regimeId === 'uk-gdpr'
                 ? 'data_risk'
                 : regimeId === 'us-sec-8k'
                   ? 'materiality'

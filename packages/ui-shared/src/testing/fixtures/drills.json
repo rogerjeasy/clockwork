@@ -142,6 +142,22 @@
               "dueAt": null,
               "submittedAt": null,
               "result": "open"
+            },
+            {
+              "key": "northwind-payments:uk-gdpr:supervisory_authority",
+              "title": "UK GDPR · Information Commission notification",
+              "counterpart": "Information Commission",
+              "dueAt": "2026-11-17T01:00:00.000Z",
+              "submittedAt": null,
+              "result": "open"
+            },
+            {
+              "key": "northwind-payments:uk-gdpr:data_subjects",
+              "title": "UK GDPR · Communication to data subjects",
+              "counterpart": "Affected data subjects",
+              "dueAt": null,
+              "submittedAt": null,
+              "result": "open"
             }
           ],
           "timeToClassifyMs": 7200000,
@@ -154,6 +170,11 @@
           "escalations": [
             {
               "title": "GDPR · Supervisory authority notification",
+              "threshold": 0.5,
+              "at": "2026-11-15T13:00:00.000Z"
+            },
+            {
+              "title": "UK GDPR · Information Commission notification",
               "threshold": 0.5,
               "at": "2026-11-15T13:00:00.000Z"
             }
