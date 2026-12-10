@@ -215,6 +215,17 @@ describe('noticeDocument approvals (F6 A6)', () => {
     });
   });
 
+  it('says when four-eyes was waived on demo data (ADR-52)', () => {
+    const approved = doc({
+      required: ['legal'],
+      given: [{ role: 'legal', by: 'acc-t', byName: 'Tomasz Nowak', at, fourEyesWaived: 'demo' }],
+    });
+    expect(approved.approvalLines).toEqual([
+      'Approved by Tomasz Nowak as Legal Approver, 2026-11-14 02:30 GMT (02:30 UTC), with four-eyes waived on demo data.',
+    ]);
+    expect(noticeJson(approved)).toMatchObject({ approvals: [{ fourEyesWaived: 'demo' }] });
+  });
+
   it('says a notice from a demo incident is demo data, and leaves a real one unmarked (F12)', () => {
     const made = (demo: boolean) =>
       noticeJson(

@@ -127,11 +127,15 @@ export default function DraftApproveDialog(props: {
   readonly view: DraftsView;
   readonly onClose: () => void;
   readonly onDone: (drafts: DraftsView, notice: string) => void;
+  /** Approve the demo's own text with four-eyes waived (ADR-52). */
+  readonly waiveFourEyes?: boolean;
 }) {
   const { timezone } = usePlatformContext();
   const { selected } = props.view;
   const approval = selected?.approval;
-  const [role, setRole] = useState<Role | null>(approval?.canApproveAs[0] ?? null);
+  const waive = props.waiveFourEyes === true;
+  const roles = (waive ? approval?.demoWaiver : approval?.canApproveAs) ?? [];
+  const [role, setRole] = useState<Role | null>(roles[0] ?? null);
   const [attested, setAttested] = useState(false);
   const [comment, setComment] = useState('');
   const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -177,10 +181,14 @@ export default function DraftApproveDialog(props: {
           role,
           attested: true,
           comment: trimmed === '' ? null : trimmed,
+          ...(waive && { waiveFourEyes: true as const }),
           idempotencyKey,
         });
         if (!envelope.ok) return envelope.error;
-        props.onDone(envelope.data, A.done(version.number, label));
+        props.onDone(
+          envelope.data,
+          waive ? A.doneWaived(version.number, label) : A.done(version.number, label),
+        );
         return null;
       }}
       record={[
@@ -188,11 +196,17 @@ export default function DraftApproveDialog(props: {
         { label: A.version, value: DRAFTS_COPY.notice.version(version.number) },
         { label: A.contentHash, value: shortHash },
         { label: A.role, value: label },
+        ...(waive ? [{ label: A.fourEyes, value: A.fourEyesWaived }] : []),
         { label: A.by, value: PANEL_COPY.dialog.you },
         { label: A.at, value: PANEL_COPY.dialog.whenConfirmed },
       ]}
     >
       <Stack space="space.200">
+        {waive && (
+          <Box xcss={styles.text}>
+            <Text as="p">{A.waivedNote}</Text>
+          </Box>
+        )}
         <Stack space="space.050">
           <Text as="p" size="small">
             {A.saved(version.number, name(version.savedBy), formatDual(version.savedAt, timezone))}
@@ -221,12 +235,12 @@ export default function DraftApproveDialog(props: {
           )}
         </Stack>
         <Fields selected={selected} />
-        {approval.canApproveAs.length > 1 && (
+        {roles.length > 1 && (
           <Fieldset legend={A.as}>
             <RadioGroup
               name="cw-approve-role"
               value={role}
-              options={approval.canApproveAs.map((value) => ({ label: ROLE_LABELS[value], value }))}
+              options={roles.map((value) => ({ label: ROLE_LABELS[value], value }))}
               onChange={(event) => {
                 setRole(event.currentTarget.value as Role);
               }}

@@ -18,6 +18,9 @@ export const NOTICE_COPY = {
       ? '1 flagged detail was masked in the file.'
       : `${String(n)} flagged details were masked in the file.`,
   approvedBy: (name: string, role: string, at: string) => `Approved by ${name} as ${role}, ${at}.`,
+  /** An approval of demo data whose author approved it, four-eyes waived (ADR-52). */
+  approvedByWaived: (name: string, role: string, at: string) =>
+    `Approved by ${name} as ${role}, ${at}, with four-eyes waived on demo data.`,
   awaitingApproval: (roles: string) => `Not yet approved by: ${roles}.`,
   noApproval: 'No approval is required for this notice.',
   /** Every file made from a demo incident says so (F12, ADR-38). */

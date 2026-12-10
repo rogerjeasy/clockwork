@@ -3,6 +3,7 @@ import {
   approvalOptions,
   approvalRefusal,
   missingApprovals,
+  waivableRoles,
   type ApprovalRefusal,
   type ApprovalRequestRecord,
   type ApprovalWithdrawal,
@@ -35,7 +36,15 @@ export interface ApprovalSubject extends Notice {
   readonly withdrawals: readonly ApprovalWithdrawal[];
   /** Every request for approval on the incident (F6.2 R2). */
   readonly requests: readonly ApprovalRequestRecord[];
+  /**
+   * True for Clockwork's demo data that is not a drill: four-eyes may be
+   * waived there, and the approval says so (ADR-52).
+   */
+  readonly demo: boolean;
 }
+
+const NO_WAIVER =
+  "Four-eyes can be waived only on Clockwork's demo data. A real incident or a drill needs a second person to approve.";
 
 const STALE = 'Someone saved a newer version of this notice. Review it, then approve that version.';
 const NOT_REVIEWED =
@@ -94,30 +103,43 @@ function approvalState(subject: ApprovalSubject, approver: string, held: readonl
   const required = subject.obligation.approvals;
   const approvals = subject.approvals
     .filter((a) => a.obligationKey === subject.obligation.key)
-    .map(({ version, role, by, at, comment }) => ({ version, role, by, at, comment }));
+    .map(({ version, role, by, at, comment, fourEyesWaived }) => ({
+      version,
+      role,
+      by,
+      at,
+      comment,
+      ...(fourEyesWaived && { fourEyesWaived }),
+    }));
   const latest = subject.versions.at(-1);
-  const status = (blocked: ApprovalView['blocked'], canApproveAs: readonly Role[] = []) => ({
+  const status = (
+    blocked: ApprovalView['blocked'],
+    canApproveAs: readonly Role[] = [],
+    demoWaiver: readonly Role[] = [],
+  ) => ({
     required: [...required],
     approvals,
     canApproveAs: [...canApproveAs],
+    demoWaiver: [...demoWaiver],
     blocked,
   });
   if (required.length === 0) return status('not_required');
   if (!latest) return status('not_saved');
-  const options = approvalOptions({
+  const attempt = {
     required,
     held,
     approvals: subject.approvals,
     versions: subject.versions,
     version: latest,
     approver,
-  });
+  };
+  const options = approvalOptions(attempt);
   if (options.blocked === 'done') return status('done');
   if (!onCurrentEdition(subject, latest)) return status('earlier_edition');
   if (missingRequired(subject.template, subject.report, latest.fields).length > 0) {
     return status('missing_required');
   }
-  return status(options.blocked, options.canApproveAs);
+  return status(options.blocked, options.canApproveAs, subject.demo ? waivableRoles(attempt) : []);
 }
 
 /** Whether the notice's latest version has every approval its rule requires (F6 A8). */
@@ -148,7 +170,9 @@ export function approvalChange(
   if (!version) throw new NotFoundError('This version of the notice does not exist.');
   if (subject.versions.at(-1) !== version) throw new RuleError(STALE);
   if (version.contentHash !== input.contentHash) throw new ValidationError(NOT_REVIEWED);
-  const refusal = approvalRefusal({
+  const waive = input.waiveFourEyes === true;
+  if (waive && !subject.demo) throw new ValidationError(NO_WAIVER);
+  const attempt = {
     required: subject.obligation.approvals,
     held,
     approvals: subject.approvals,
@@ -156,8 +180,11 @@ export function approvalChange(
     version,
     approver,
     role: input.role,
-  });
+  };
+  const refusal = approvalRefusal({ ...attempt, waiveFourEyes: waive });
   if (refusal) throw refusalError(refusal, input.role);
+  // Recorded only when four-eyes would have refused: the record says what was waived.
+  const waived = waive && approvalRefusal(attempt) !== null;
   // What the approver reviewed is shown on the current form; the text must be on it too.
   if (!onCurrentEdition(subject, version)) throw new RuleError(earlierEdition('approve'));
   const missing = missingRequired(subject.template, subject.report, version.fields);
@@ -173,6 +200,7 @@ export function approvalChange(
       by: approver,
       at: stamp.at,
       comment: input.comment,
+      ...(waived && { fourEyesWaived: 'demo' as const }),
     },
   };
 }

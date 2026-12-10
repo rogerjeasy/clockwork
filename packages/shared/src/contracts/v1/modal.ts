@@ -61,7 +61,12 @@ export const panelDialogSchema = z.discriminatedUnion('kind', [
   /** Compares two saved versions of a notice. */
   z.object({ kind: z.literal('draftCompare'), obligationKey }),
   /** Reviews the latest saved version of a notice and approves it (DESIGN.md S6, F6 A7). */
-  z.object({ kind: z.literal('draftApprove'), obligationKey }),
+  z.object({
+    kind: z.literal('draftApprove'),
+    obligationKey,
+    /** Approve the demo's own text with four-eyes waived (ADR-52). */
+    waiveFourEyes: z.literal(true).optional(),
+  }),
   /** Takes back the caller's own approval of the latest version in one role (F6.2 R1). */
   z.object({ kind: z.literal('draftWithdraw'), obligationKey, role: roleSchema }),
   /** Reviews the incident's awareness against its earliest signs and records it (F13). */

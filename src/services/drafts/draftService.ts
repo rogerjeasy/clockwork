@@ -188,6 +188,8 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
     approvals: snapshot.approvals,
     withdrawals: snapshot.withdrawals,
     requests: snapshot.requests,
+    // A drill rehearses the real control, so its four-eyes is never waived (ADR-52).
+    demo: snapshot.demo === true && !snapshot.records.drill,
   });
 
   async function view(

@@ -27,6 +27,8 @@ export interface ExportContext {
       readonly by: string;
       readonly byName: string;
       readonly at: string;
+      /** Four-eyes was waived on demo data (ADR-52). */
+      readonly fourEyesWaived?: 'demo' | undefined;
     }[];
   };
 }
@@ -111,7 +113,11 @@ export function missingRequired(
 function approvalLines({ approval, zone }: ExportContext): string[] {
   if (approval.required.length === 0) return [NOTICE_COPY.noApproval];
   const given = approval.given.map((a) =>
-    NOTICE_COPY.approvedBy(a.byName, ROLE_LABELS[a.role], formatDual(a.at, zone)),
+    (a.fourEyesWaived ? NOTICE_COPY.approvedByWaived : NOTICE_COPY.approvedBy)(
+      a.byName,
+      ROLE_LABELS[a.role],
+      formatDual(a.at, zone),
+    ),
   );
   const open = approval.required.filter((role) => !approval.given.some((a) => a.role === role));
   return open.length === 0

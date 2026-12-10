@@ -100,11 +100,12 @@ export function savedDocument(
       approval: {
         required: obligation.approvals,
         given: approvalsFor(snapshot.approvals, version.obligationKey, version.version).map(
-          ({ role, by, at }) => ({
+          ({ role, by, at, fourEyesWaived }) => ({
             role,
             by,
             byName: nameOf(by),
             at,
+            ...(fourEyesWaived && { fourEyesWaived }),
           }),
         ),
       },

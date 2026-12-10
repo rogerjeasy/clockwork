@@ -273,6 +273,21 @@ export const SCENARIO_META = [
     readyText: DRAFTS_COPY.approval.earlier('Priya Varga', 'Legal Approver', 1, 2),
   },
   {
+    id: 'drafts-waivable',
+    label: 'Panel · demo notice its author may approve with four-eyes waived',
+    readyText: DRAFTS_COPY.approval.approveWaived,
+  },
+  {
+    id: 'drafts-waived',
+    label: 'Panel · demo notice approved by its author, four-eyes waived',
+    readyText: DRAFTS_COPY.approval.waivedSuffix.slice(2),
+  },
+  {
+    id: 'dialog-draft-approve-waived',
+    label: 'Dialog · approve the demo’s own text with four-eyes waived',
+    readyText: DRAFTS_COPY.approve.waivedNote,
+  },
+  {
     id: 'dialog-draft-approve',
     label: 'Dialog · review and approve a notice',
     readyText: DRAFTS_COPY.approve.attest,

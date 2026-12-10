@@ -166,6 +166,10 @@ export const DRAFTS = {
   withdrawn: parseDrafts(rawDrafts.withdrawn),
   /** GDPR's supervisory authority notification. */
   gdpr: parseDrafts(rawDrafts.gdpr),
+  /** The ready notice on the demo, seen by Tomasz, its author: four-eyes may be waived (ADR-52). */
+  waivable: parseDrafts(rawDrafts.waivable),
+  /** Tomasz approved his own text on the demo, with four-eyes waived (ADR-52). */
+  waived: parseDrafts(rawDrafts.waived),
 } as const;
 
 // Settings views produced by the real services (src/services/settings/uiFixtures.test.ts).

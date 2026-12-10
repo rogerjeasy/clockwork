@@ -14,10 +14,15 @@ const A = DRAFTS_COPY.approve;
 const DORA = 'northwind-payments:eu-dora:initial';
 const noChanges = { 'v1.drafts.compare': () => ({ ok: true as const, data: { changes: [] } }) };
 
-function show(view = DRAFTS.reviewable, handlers: FakeHandlers = {}) {
+function show(view = DRAFTS.reviewable, handlers: FakeHandlers = {}, waiveFourEyes = false) {
   const onDone = vi.fn();
   renderWithPlatform(
-    <DraftApproveDialog view={view} onClose={vi.fn()} onDone={onDone} />,
+    <DraftApproveDialog
+      view={view}
+      onClose={vi.fn()}
+      onDone={onDone}
+      waiveFourEyes={waiveFourEyes}
+    />,
     createFakePlatform({ handlers: { ...noChanges, ...handlers } }),
   );
   return { onDone };
@@ -139,5 +144,20 @@ describe('DraftApproveDialog (DESIGN.md S6, F6 A7)', () => {
     expect(await screen.findByText(A.nothing)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: A.close }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('approves the author’s own text on the demo with four-eyes waived, and says so (ADR-52)', async () => {
+    const approve = vi.fn(() => ({ ok: true as const, data: DRAFTS.waived }));
+    const { onDone } = show(DRAFTS.waivable, { 'v1.drafts.approve': approve }, true);
+    const dialog = await screen.findByRole('form', { name: A.title });
+    expect(within(dialog).getByText(A.waivedNote)).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByLabelText(A.attest));
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: A.confirm('Legal Approver') }),
+    );
+    expect(approve).toHaveBeenCalledWith(
+      expect.objectContaining({ role: 'legal', waiveFourEyes: true }),
+    );
+    expect(onDone).toHaveBeenCalledWith(DRAFTS.waived, A.doneWaived(1, 'Legal Approver'));
   });
 });

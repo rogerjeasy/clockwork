@@ -97,11 +97,19 @@ export const approvalViewSchema = z.object({
         by: id,
         at: utcInstantSchema,
         comment: z.string().min(1).max(1000).nullable(),
+        /** Four-eyes was waived on demo data (ADR-52). Added after v1 shipped. */
+        fourEyesWaived: z.literal('demo').optional(),
       }),
     )
     // Up to one per role per version: 500 versions times the six roles.
     .max(3000),
   canApproveAs: z.array(roleSchema).max(6),
+  /**
+   * The roles the caller may approve only with four-eyes waived, because the
+   * incident is Clockwork's demo data and they wrote the text or approved
+   * another role (ADR-52). Empty on a real incident. Added after v1 shipped.
+   */
+  demoWaiver: z.array(roleSchema).max(6).optional(),
   /** Approvals taken back before filing, with the reason (F6.2 R1). Added after v1 shipped. */
   withdrawals: z
     .array(
@@ -272,6 +280,11 @@ export const approveDraft = defineContract({
     /** "I have reviewed the facts and the draft" (DESIGN.md S6). */
     attested: z.literal(true),
     comment: z.string().trim().min(1).max(1000).nullable(),
+    /**
+     * Approve with four-eyes waived: accepted only on Clockwork's demo data,
+     * never on a real incident or a drill, and recorded (ADR-52).
+     */
+    waiveFourEyes: z.literal(true).optional(),
     idempotencyKey: idempotencyKeySchema,
   }),
   output: draftsViewSchema,

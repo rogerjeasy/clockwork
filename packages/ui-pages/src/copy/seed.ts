@@ -97,7 +97,7 @@ export const SEED_COPY = {
     profileKept:
       'The Northwind entity profile stays. Replace it with your own entities on the entity profile page.',
     fourEyes:
-      'Approving a notice takes a second person: nobody may approve what they drafted. Invite a colleague and map them to Legal Approver to try approvals.',
+      'Approving a notice takes a second person: nobody may approve what they drafted. On demo data alone, you may approve your own text with four-eyes waived, and the evidence records it. To see four-eyes hold, invite a colleague and map them to Legal Approver.',
     steps: {
       profile: 'Entity profile',
       catalogue: 'Services and customers',

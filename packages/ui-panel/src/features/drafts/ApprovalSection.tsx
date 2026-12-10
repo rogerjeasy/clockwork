@@ -54,6 +54,8 @@ export function ApprovalSection(props: {
   readonly view: DraftsView;
   readonly selected: Selected;
   readonly onReview: () => void;
+  /** Reviews the demo's own text to approve it with four-eyes waived (ADR-52). */
+  readonly onReviewWaived: () => void;
   /** Asks who could approve the latest version (F6.2 R2). */
   readonly onRequest: () => Promise<void>;
   /** Takes back the viewer's own approval in a role (F6.2 R1). */
@@ -69,6 +71,8 @@ export function ApprovalSection(props: {
     props.view.people.find((p) => p.accountId === accountId)?.displayName ?? accountId;
   const latest = props.selected.version?.number ?? null;
   const blocked = blockedText(approval, latest);
+  // Offered only when nobody else's approval is possible for the caller (ADR-52).
+  const waivable = approval.canApproveAs.length === 0 && (approval.demoWaiver ?? []).length > 0;
   // Only a request for the version shown still matters to the reader.
   const requested = approval.requested?.version === latest ? approval.requested : null;
   return (
@@ -84,7 +88,11 @@ export function ApprovalSection(props: {
           if (given) {
             return (
               <Stack key={role} space="space.050">
-                <Line ok>{A.approved(label, name(given.by), formatDual(given.at, timezone))}</Line>
+                <Line ok>
+                  {`${A.approved(label, name(given.by), formatDual(given.at, timezone))}${
+                    given.fourEyesWaived ? A.waivedSuffix : ''
+                  }`}
+                </Line>
                 {given.by === accountId && !props.filed && (
                   <Box>
                     <Button
@@ -149,13 +157,21 @@ export function ApprovalSection(props: {
             </Text>
           </Box>
         )}
-        {(approval.canApproveAs.length > 0 || approval.canRequest === true) && (
+        {waivable && (
+          <Box xcss={styles.text}>
+            <Text as="p" size="small">
+              {A.demoWaiver}
+            </Text>
+          </Box>
+        )}
+        {(approval.canApproveAs.length > 0 || waivable || approval.canRequest === true) && (
           <Inline space="space.100" shouldWrap>
             {approval.canApproveAs.length > 0 && (
               <Button appearance="primary" onClick={props.onReview}>
                 {A.review}
               </Button>
             )}
+            {waivable && <Button onClick={props.onReviewWaived}>{A.approveWaived}</Button>}
             {approval.canRequest === true && (
               <Button
                 isLoading={asking}

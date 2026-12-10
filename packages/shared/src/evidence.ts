@@ -105,6 +105,9 @@ export const EVIDENCE_COPY = {
     /** When the decided event happened, as stated (ADR-42). */
     occurredAt: 'Event time stated',
     rationale: 'Rationale',
+    /** Four-eyes waived on demo data (ADR-52). */
+    fourEyes: 'Four-eyes',
+    fourEyesWaivedDemo: 'Waived: demo data, approved by its author',
     ruleVersion: 'Rule version',
     factsHash: 'Facts hash',
     reviewed: 'Facts reviewed',

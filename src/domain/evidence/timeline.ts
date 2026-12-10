@@ -368,6 +368,9 @@ function describe(change: RecordChange, context: TimelineContext): Described {
         details: [
           hash(C.detail.contentHash, approval.contentHash),
           optional(approval.comment, (v) => text(C.detail.comment, v)),
+          optional(approval.fourEyesWaived, () =>
+            text(C.detail.fourEyes, C.detail.fourEyesWaivedDemo),
+          ),
         ],
       };
     }

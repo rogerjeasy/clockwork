@@ -260,3 +260,20 @@ export async function asDrill(incidents: ReturnType<typeof createMemoryIncidentS
     at: ISSUE.createdAt,
   });
 }
+
+/** Marks the incident as the Northwind demo's live incident (F12, ADR-38). */
+export async function asDemo(incidents: ReturnType<typeof createMemoryIncidentStore>) {
+  await incidents.append({
+    issueId: ISSUE.id,
+    issueKey: ISSUE.key,
+    expectedHead: (await incidents.load(ISSUE.id)).head,
+    idempotencyKey: 'demo-mark',
+    requestHash: 'r',
+    change: {
+      kind: 'demo_marked',
+      demo: { story: 'northwind', role: 'live', requestedBy: 'acc-tomasz', at: ISSUE.createdAt },
+    },
+    actor: 'acc-tomasz',
+    at: ISSUE.createdAt,
+  });
+}

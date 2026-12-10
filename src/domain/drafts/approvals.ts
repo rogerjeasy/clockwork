@@ -17,6 +17,12 @@ export interface DraftApproval {
   readonly by: string;
   readonly at: string;
   readonly comment: string | null;
+  /**
+   * Set when the approver wrote the text, or approved another role, and
+   * four-eyes was waived because the incident is Clockwork's demo data
+   * (ADR-52). Absent on every approval of a real incident.
+   */
+  readonly fourEyesWaived?: 'demo' | undefined;
 }
 
 /** An approval taken back by the person who gave it, before filing (F6.2 R1). */
@@ -136,6 +142,11 @@ export interface ApprovalAttempt {
   readonly versions: readonly DraftVersion[];
   readonly version: DraftVersion;
   readonly approver: string;
+  /**
+   * Waives four-eyes: the author may approve, and one person may approve
+   * several roles. Only Clockwork's demo data may ask for it (ADR-52).
+   */
+  readonly waiveFourEyes?: boolean;
 }
 
 /**
@@ -170,9 +181,28 @@ export function approvalRefusal(attempt: ApprovalAttempt & { readonly role: Role
   if (!attempt.required.includes(role)) refusal = 'not_required';
   else if (given.some((a) => a.role === role)) refusal = 'role_done';
   else if (!attempt.held.includes(role)) refusal = 'no_role';
+  else if (attempt.waiveFourEyes === true) refusal = null;
   else if (authorsOf(attempt).has(approver)) refusal = 'four_eyes';
   else if (given.some((a) => a.by === approver)) refusal = 'already_approved';
   return refusal;
+}
+
+/**
+ * The open roles this person is kept from approving only by four-eyes: they
+ * wrote the text, or approved another role. On demo data they may approve
+ * these with four-eyes waived (ADR-52).
+ */
+export function waivableRoles(attempt: ApprovalAttempt): Role[] {
+  const { version } = attempt;
+  return missingApprovals(
+    attempt.required,
+    attempt.approvals,
+    version.obligationKey,
+    version.version,
+  ).filter((role) => {
+    const refusal = approvalRefusal({ ...attempt, role, waiveFourEyes: false });
+    return refusal === 'four_eyes' || refusal === 'already_approved';
+  });
 }
 
 /**

@@ -227,6 +227,16 @@ function OpenNotice(props: {
                 onReview={() => {
                   openDialog({ kind: 'draftApprove', obligationKey: props.obligationKey }, view);
                 }}
+                onReviewWaived={() => {
+                  openDialog(
+                    {
+                      kind: 'draftApprove',
+                      obligationKey: props.obligationKey,
+                      waiveFourEyes: true,
+                    },
+                    view,
+                  );
+                }}
                 onRequest={() => requestApproval(view)}
                 onWithdraw={(role) => {
                   openDialog(

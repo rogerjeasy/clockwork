@@ -159,7 +159,16 @@ export default function DialogSurface({ modal }: { readonly modal: unknown }) {
       case 'draftCompare':
         return drafts && <DraftCompareDialog view={drafts} onClose={close} />;
       case 'draftApprove':
-        return drafts && <DraftApproveDialog view={drafts} onClose={close} onDone={doneDrafts} />;
+        return (
+          drafts && (
+            <DraftApproveDialog
+              view={drafts}
+              onClose={close}
+              onDone={doneDrafts}
+              waiveFourEyes={dialog.waiveFourEyes === true}
+            />
+          )
+        );
       case 'awareness':
         return (
           awareness && (

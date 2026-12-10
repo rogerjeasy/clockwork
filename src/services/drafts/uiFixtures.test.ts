@@ -226,7 +226,43 @@ async function approvals(): Promise<Record<string, DraftsView>> {
     idempotencyKey: key(),
   });
   const replaced = await filing.service.get('INC-412', 'acc-priya', DORA);
-  return { reviewable, approved, replaced, ...(await requestedAndWithdrawn()) };
+  return {
+    reviewable,
+    approved,
+    replaced,
+    ...(await requestedAndWithdrawn()),
+    ...(await demoWaiver()),
+  };
+}
+
+/**
+ * The ready notice on the demo, as Tomasz, its author, sees it (ADR-52):
+ * four-eyes refuses him, the waiver is offered, then he approves with it.
+ */
+async function demoWaiver(): Promise<Record<string, DraftsView>> {
+  const { filing, view } = await readyNotice();
+  await filing.record({
+    kind: 'demo_marked',
+    demo: {
+      story: 'northwind',
+      role: 'live',
+      requestedBy: 'acc-tomasz',
+      at: '2026-11-14T01:12:00.000Z',
+    },
+  });
+  const waivable = await filing.service.get('INC-412', 'acc-tomasz', DORA);
+  filing.advance('2026-11-14T05:00:00.000Z');
+  const waived = await filing.service.approve('INC-412', 'acc-tomasz', {
+    obligationKey: DORA,
+    version: 1,
+    contentHash: view.selected?.version?.contentHash ?? '',
+    role: 'legal',
+    attested: true,
+    comment: null,
+    waiveFourEyes: true,
+    idempotencyKey: key(),
+  });
+  return { waivable, waived };
 }
 
 /**

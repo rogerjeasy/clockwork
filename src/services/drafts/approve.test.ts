@@ -3,6 +3,8 @@ import { BUILTIN_TEMPLATES } from '../../domain/rules/builtin';
 import { PermissionError, RuleError, ValidationError } from '../../platform/errors';
 import {
   approving,
+  asDemo,
+  asDrill,
   COMPLIANCE,
   DORA,
   key,
@@ -191,5 +193,64 @@ describe('DraftService.export with approvals (F6 A6)', () => {
       approvalsRequired: ['legal'],
       approvals: [{ role: 'legal', by: 'acc-priya', byName: 'Priya Varga', at: NOW }],
     });
+  });
+});
+
+describe('DraftService.approve with four-eyes waived on demo data (ADR-52)', () => {
+  it('offers the author the waiver on the demo, and records the approval as waived', async () => {
+    const { service, incidents, hash } = await saved();
+    await asDemo(incidents);
+    const view = await service.get('INC-412', 'acc-tomasz', DORA);
+    expect(view.selected?.approval).toMatchObject({
+      canApproveAs: [],
+      blocked: 'four_eyes',
+      demoWaiver: ['legal'],
+    });
+    const after = await service.approve(
+      'INC-412',
+      'acc-tomasz',
+      approving(hash, { waiveFourEyes: true }),
+    );
+    expect(incidents.applied.at(-1)?.change).toMatchObject({
+      kind: 'draft_approved',
+      approval: { by: 'acc-tomasz', role: 'legal', fourEyesWaived: 'demo' },
+    });
+    expect(after.selected?.approval).toMatchObject({
+      blocked: 'done',
+      approvals: [{ by: 'acc-tomasz', fourEyesWaived: 'demo' }],
+    });
+  });
+
+  it('offers no waiver on a real incident and refuses one asked for', async () => {
+    const { service, hash } = await saved();
+    const view = await service.get('INC-412', 'acc-tomasz', DORA);
+    expect(view.selected?.approval?.demoWaiver).toEqual([]);
+    const refused = service.approve(
+      'INC-412',
+      'acc-tomasz',
+      approving(hash, { waiveFourEyes: true }),
+    );
+    await expect(refused).rejects.toBeInstanceOf(ValidationError);
+    await expect(refused).rejects.toThrow(/only on Clockwork's demo data/);
+  });
+
+  it('refuses the waiver on a drill, which rehearses the real control', async () => {
+    const { service, incidents, hash } = await saved();
+    await asDemo(incidents);
+    await asDrill(incidents);
+    const view = await service.get('INC-412', 'acc-tomasz', DORA);
+    expect(view.selected?.approval?.demoWaiver).toEqual([]);
+    await expect(
+      service.approve('INC-412', 'acc-tomasz', approving(hash, { waiveFourEyes: true })),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('records no waiver for an approver four-eyes never stopped', async () => {
+    const { service, incidents, hash } = await saved();
+    await asDemo(incidents);
+    await service.approve('INC-412', 'acc-priya', approving(hash, { waiveFourEyes: true }));
+    const change = incidents.applied.at(-1)?.change;
+    expect(change).toMatchObject({ kind: 'draft_approved', approval: { by: 'acc-priya' } });
+    expect(change?.kind === 'draft_approved' && 'fourEyesWaived' in change.approval).toBe(false);
   });
 });

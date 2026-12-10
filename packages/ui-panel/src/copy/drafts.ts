@@ -76,6 +76,11 @@ export const DRAFTS_COPY = {
   approval: {
     region: 'Approval',
     approved: (role: string, name: string, at: string) => `${role}: approved by ${name}, ${at}`,
+    /** ADR-52: an approval of demo data by its author. */
+    waivedSuffix: ', four-eyes waived (demo)',
+    demoWaiver:
+      'This is demo data. To see the rest of the flow on your own, you may approve your own text; the evidence records that four-eyes was waived. A real incident always needs a second person.',
+    approveWaived: 'Approve with four-eyes waived (demo)',
     awaiting: (role: string, n: number) => `${role}: awaiting approval of version ${String(n)}`,
     awaitingUnsaved: (role: string) => `${role}: approves once a version is saved`,
     earlier: (name: string, role: string, approved: number, latest: number) =>
@@ -141,6 +146,13 @@ export const DRAFTS_COPY = {
     by: 'Approved by',
     at: 'Approved at',
     done: (n: number, role: string) => `Version ${String(n)} approved as ${role}.`,
+    /** ADR-52: approving the demo's own text, four-eyes waived. */
+    waivedNote:
+      'Four-eyes waived: you wrote this text, and this is demo data. The evidence records the waiver. A real incident always needs a second person.',
+    fourEyes: 'Four-eyes',
+    fourEyesWaived: 'Waived (demo data)',
+    doneWaived: (n: number, role: string) =>
+      `Version ${String(n)} approved as ${role}, with four-eyes waived on demo data.`,
     nothing:
       'There is nothing for you to approve here now: the notice changed since this opened. Close it and check the Drafts tab.',
     close: 'Close',

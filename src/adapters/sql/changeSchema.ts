@@ -236,6 +236,7 @@ export const recordChangeSchema = z.discriminatedUnion('kind', [
       by: text,
       at: text,
       comment: text.nullable(),
+      fourEyesWaived: z.literal('demo').optional(),
     }),
   }),
   z.object({

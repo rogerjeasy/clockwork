@@ -39,6 +39,8 @@ export function DraftForm(props: {
   readonly proposals: ComponentProps<typeof DraftFieldRow>['proposals'];
   /** Opens the review of the latest version for approval (F6 A7). */
   readonly onReview: () => void;
+  /** Reviews the demo's own text to approve it with four-eyes waived (ADR-52). */
+  readonly onReviewWaived: () => void;
   /** Asks for approval of the latest version (F6.2 R2). */
   readonly onRequest: () => Promise<void>;
   /** Opens the withdrawal of the viewer's approval in a role (F6.2 R1). */
@@ -129,6 +131,7 @@ export function DraftForm(props: {
           view={props.view}
           selected={selected}
           onReview={props.onReview}
+          onReviewWaived={props.onReviewWaived}
           onRequest={props.onRequest}
           onWithdraw={props.onWithdraw}
           filed={props.filed}

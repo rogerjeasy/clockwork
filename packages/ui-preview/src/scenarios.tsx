@@ -398,6 +398,13 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'drafts-reviewable': draftsTab(DRAFTS.reviewable, BOARDS.decided),
   'drafts-approved': draftsTab(DRAFTS.approved, BOARDS.decided),
   'drafts-replaced': draftsTab(DRAFTS.replaced, BOARDS.decided),
+  'drafts-waivable': draftsTab(DRAFTS.waivable, BOARDS.decided),
+  'drafts-waived': draftsTab(DRAFTS.waived, BOARDS.decided),
+  'dialog-draft-approve-waived': dialog(
+    BOARDS.decided,
+    { kind: 'draftApprove', obligationKey: DORA_INITIAL, waiveFourEyes: true },
+    { drafts: DRAFTS.waivable },
+  ),
   'dialog-draft-approve': dialog(
     BOARDS.decided,
     { kind: 'draftApprove', obligationKey: DORA_INITIAL },

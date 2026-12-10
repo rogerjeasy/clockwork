@@ -8,6 +8,7 @@ import {
   approvalsOf,
   missingApprovals,
   requestsOf,
+  waivableRoles,
   withdrawalsOf,
   type DraftApproval,
 } from './approvals';
@@ -289,5 +290,46 @@ describe('approvalOptions (F6 A8)', () => {
       canApproveAs: [],
       blocked: 'no_role',
     });
+  });
+});
+
+describe('four-eyes waived on demo data (ADR-52)', () => {
+  const base = {
+    required: ['legal', 'compliance'] as const,
+    held: ['legal', 'compliance'] as const,
+    approvals: [] as DraftApproval[],
+    version: version(2),
+    versions: [version(2)],
+    approver: 'acc-tomasz',
+  };
+
+  it('lets the author approve their own text when four-eyes is waived', () => {
+    expect(approvalRefusal({ ...base, role: 'legal', waiveFourEyes: true })).toBeNull();
+  });
+
+  it('lets one person approve a second role when four-eyes is waived', () => {
+    const approvals = [approval(2, 'legal', 'acc-tomasz')];
+    expect(
+      approvalRefusal({ ...base, approvals, role: 'compliance', waiveFourEyes: true }),
+    ).toBeNull();
+  });
+
+  it('still refuses a role not held, not required or already approved', () => {
+    const waived = { ...base, waiveFourEyes: true };
+    expect(approvalRefusal({ ...waived, held: ['compliance'], role: 'legal' })).toBe('no_role');
+    expect(approvalRefusal({ ...waived, role: 'dpo' })).toBe('not_required');
+    const approvals = [approval(2, 'legal', 'acc-daniel')];
+    expect(approvalRefusal({ ...waived, approvals, role: 'legal' })).toBe('role_done');
+  });
+
+  it('names the open roles that only four-eyes keeps the person from approving', () => {
+    expect(waivableRoles(base)).toEqual(['legal', 'compliance']);
+    const approvals = [approval(2, 'legal', 'acc-tomasz')];
+    expect(waivableRoles({ ...base, approvals })).toEqual(['compliance']);
+  });
+
+  it('names none for a person who may approve anyway, or who holds no open role', () => {
+    expect(waivableRoles({ ...base, approver: 'acc-priya' })).toEqual([]);
+    expect(waivableRoles({ ...base, held: ['dpo'] })).toEqual([]);
   });
 });

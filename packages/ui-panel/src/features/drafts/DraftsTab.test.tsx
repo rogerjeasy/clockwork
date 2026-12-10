@@ -375,6 +375,31 @@ describe('issue panel: approving a notice (F6)', () => {
     expect(within(section).queryByRole('button', { name: A.review })).toBeNull();
   });
 
+  it('offers the author on the demo to approve with four-eyes waived, over the page (ADR-52)', async () => {
+    const { form, opened } = await openDora(DRAFTS.waivable);
+    const section = within(form).getByRole('region', { name: A.region });
+    expect(within(section).getByText(A.blocked.four_eyes)).toBeInTheDocument();
+    expect(within(section).getByText(A.demoWaiver)).toBeInTheDocument();
+    await userEvent.click(within(section).getByRole('button', { name: A.approveWaived }));
+    expect(opened.at(-1)?.context).toMatchObject({
+      dialog: { kind: 'draftApprove', obligationKey: DORA, waiveFourEyes: true },
+    });
+  });
+
+  it('offers no waiver on a real incident', async () => {
+    const { form } = await openDora(DRAFTS.ready);
+    const section = within(form).getByRole('region', { name: A.region });
+    expect(within(section).queryByRole('button', { name: A.approveWaived })).toBeNull();
+  });
+
+  it('says an approval was given with four-eyes waived on the demo', async () => {
+    const { form } = await openDora(DRAFTS.waived);
+    const section = within(form).getByRole('region', { name: A.region });
+    expect(
+      within(section).getByText(/approved by Tomasz Nowak, .*four-eyes waived \(demo\)$/),
+    ).toBeInTheDocument();
+  });
+
   it('names who approved the version, as what and when', async () => {
     const { form } = await openDora(DRAFTS.approved);
     const section = within(form).getByRole('region', { name: A.region });

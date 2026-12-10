@@ -504,6 +504,14 @@ describe('timelineEntry', () => {
       describe1({ kind: 'draft_approved', approval: { ...approval, comment: 'Fine.' } }).details[1],
     ).toEqual({ kind: 'text', label: 'Comment', text: 'Fine.' });
     expect(
+      describe1({ kind: 'draft_approved', approval: { ...approval, fourEyesWaived: 'demo' } })
+        .details[1],
+    ).toEqual({
+      kind: 'text',
+      label: 'Four-eyes',
+      text: 'Waived: demo data, approved by its author',
+    });
+    expect(
       describe1({
         kind: 'draft_approval_withdrawn',
         withdrawal: {
