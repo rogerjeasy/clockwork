@@ -125,6 +125,11 @@ export const SCENARIO_META = [
     readyText: CLASSIFY_COPY.proposal.differs,
   },
   {
+    id: 'classify-recurring',
+    label: 'Classify · two incidents with one root cause, major together (ADR-54)',
+    readyText: CLASSIFY_COPY.recurring.together.met(2, 'Major ICT-related incident'),
+  },
+  {
     id: 'impact-demo',
     label: 'Impact · INC-412, two critical services',
     readyText: '12 customer organisations in 6 countries, 5 of them EU member states',

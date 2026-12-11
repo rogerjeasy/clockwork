@@ -146,6 +146,30 @@ describe('evaluatePredicate', () => {
     });
   });
 
+  describe('choices known only as "at least these" (recurring incidents, ADR-54)', () => {
+    const media: Predicate = { fact: 'incident.reputationalImpact', op: 'anyOf', value: ['media'] };
+    const noMedia: Predicate = {
+      fact: 'incident.reputationalImpact',
+      op: 'noneOf',
+      value: ['media'],
+    };
+    const seen = (...values: string[]) =>
+      [
+        { 'incident.reputationalImpact': values },
+        new Set<FactPath>(['incident.reputationalImpact']),
+      ] as const;
+
+    it('meets a choice already seen, and leaves one not yet seen open', () => {
+      expect(evaluatePredicate(media, ...seen('complaints', 'media'))).toBe(true);
+      expect(evaluatePredicate(media, ...seen('complaints'))).toBeNull();
+    });
+
+    it('fails an exclusion already broken, and leaves the rest open', () => {
+      expect(evaluatePredicate(noMedia, ...seen('media'))).toBe(false);
+      expect(evaluatePredicate(noMedia, ...seen('complaints'))).toBeNull();
+    });
+  });
+
   describe('uncertain choices (review: suspected is not no)', () => {
     const access = (value: string): FactValues => ({ 'incident.maliciousIntent': value });
 
@@ -166,6 +190,34 @@ describe('evaluatePredicate', () => {
         value: ['suspected', 'confirmed'],
       };
       expect(evaluatePredicate(suspectedOrConfirmed, access('suspected'))).toBe(true);
+    });
+
+    it('leaves a test open when several values include an uncertain choice it does not name', () => {
+      const confirmedOnly: Predicate = {
+        fact: 'incident.maliciousIntent',
+        op: 'anyOf',
+        value: ['confirmed'],
+      };
+      const several = (...values: string[]): FactValues => ({ 'incident.maliciousIntent': values });
+      expect(evaluatePredicate(confirmedOnly, several('none', 'suspected'))).toBeNull();
+      expect(evaluatePredicate(confirmedOnly, several('suspected', 'confirmed'))).toBe(true);
+      expect(evaluatePredicate(confirmedOnly, several('none'))).toBe(false);
+    });
+
+    it('leaves an exclusion open on an uncertain choice it does not name', () => {
+      const notConfirmed: Predicate = {
+        fact: 'incident.maliciousIntent',
+        op: 'noneOf',
+        value: ['confirmed'],
+      };
+      expect(evaluatePredicate(notConfirmed, access('suspected'))).toBeNull();
+      expect(evaluatePredicate(notConfirmed, access('confirmed'))).toBe(false);
+      const isConfirmed: Predicate = {
+        fact: 'incident.maliciousIntent',
+        op: 'eq',
+        value: 'confirmed',
+      };
+      expect(evaluatePredicate(isConfirmed, access('suspected'))).toBeNull();
     });
   });
 });

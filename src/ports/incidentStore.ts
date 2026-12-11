@@ -58,7 +58,7 @@ export interface LoadedIncident {
  * What a report across incidents folds (F11): the records and the approval
  * trail, without saved notice text or anything else a report never reads.
  */
-export type ReportedIncident = Pick<LoadedIncident, 'records' | 'approvals' | 'requests'>;
+export type ReportedIncident = Pick<LoadedIncident, 'records' | 'approvals' | 'requests' | 'facts'>;
 
 /** A request already applied under an idempotency key. */
 export interface AppliedRequest {

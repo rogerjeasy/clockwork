@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ClassifyView, InputOf } from '@clockwork/shared';
-import { BOARDS, CLASSIFY, type FakeHandlers } from '@clockwork/ui-shared/testing';
+import { BOARDS, CLASSIFY, RECURRING, type FakeHandlers } from '@clockwork/ui-shared/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { CLASSIFY_COPY, PANEL_COPY } from '../../copy';
 import { showPanel } from '../../testing/showPanel';
@@ -280,5 +280,101 @@ describe('issue panel: the Classify tab (DESIGN.md S3)', () => {
     const before = within(facts).getAllByRole('listitem').length;
     await userEvent.click(within(facts).getByRole('button', { name: /^Show \d+ more facts$/ }));
     expect(within(facts).getAllByRole('listitem').length).toBeGreaterThan(before);
+  });
+});
+
+describe('issue panel: recurring incidents in the Classify tab (ADR-54)', () => {
+  const R = C.recurring;
+  const recurring = (data: (typeof RECURRING)[keyof typeof RECURRING]) => ({
+    'v1.classify.recurring': () => ({ ok: true as const, data }),
+  });
+
+  it('asks for the apparent root cause before it can compare incidents', async () => {
+    await openClassify(CLASSIFY.demo, recurring(RECURRING.noRootCause));
+    const section = await card(/^Recurring incidents \(DORA\)$/);
+    expect(within(section).getByText(R.noRootCause)).toBeInTheDocument();
+    expect(within(section).getByRole('link', { name: /Art\. 8\(2\)/ })).toHaveAttribute(
+      'href',
+      'https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj',
+    );
+  });
+
+  it('records the root cause as a fact, in the person’s own words', async () => {
+    const record = vi.fn((payload: unknown) => {
+      expect(payload).toMatchObject({
+        path: 'incident.apparentRootCause',
+        entityId: null,
+        entry: { kind: 'value', value: 'PRB-12 card switch failover' },
+      } satisfies Partial<InputOf<'v1.facts.record'>>);
+      return { ok: true as const, data: CLASSIFY.demo };
+    });
+    await openClassify(CLASSIFY.demo, {
+      ...recurring(RECURRING.noRootCause),
+      'v1.facts.record': record,
+    });
+    const section = await card(/^Recurring incidents \(DORA\)$/);
+    await userEvent.click(within(section).getByRole('button', { name: R.recordRootCause }));
+    const dialog = await screen.findByRole('form', { name: 'Apparent root cause' });
+    await userEvent.type(
+      within(dialog).getByLabelText(C.dialog.freeText),
+      '  PRB-12 card switch failover ',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: C.dialog.confirm }));
+    expect(record).toHaveBeenCalledOnce();
+  });
+
+  it('shows the incidents counted together and the verdict as an assessment, never a decision', async () => {
+    await openClassify(CLASSIFY.demo, recurring(RECURRING.assessed));
+    const section = await card(/^Recurring incidents \(DORA\)$/);
+    expect(
+      within(section).getByText(R.rootCause('PRB-12 card switch failover')),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText(R.together.met(2, 'Major ICT-related incident')),
+    ).toBeInTheDocument();
+    expect(within(section).getByText(/^INC-301, aware 2026-09-02/)).toBeInTheDocument();
+    expect(within(section).getByText(/^INC-412, aware .* \(this incident\)$/)).toBeInTheDocument();
+    expect(within(section).getByText(R.note)).toBeInTheDocument();
+    await userEvent.click(within(section).getByRole('button', { name: R.showFacts }));
+    expect(
+      within(section).getByText('Share of clients of the service affected: 11 %'),
+    ).toBeInTheDocument();
+  });
+
+  it('says when no other incident shares the root cause', async () => {
+    await openClassify(CLASSIFY.demo, recurring(RECURRING.tooFew));
+    const section = await card(/^Recurring incidents \(DORA\)$/);
+    expect(
+      within(section).getByText(/^No other incident with this root cause/),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the checklist when the search fails, and says recurring incidents are not assessed', async () => {
+    await openClassify(CLASSIFY.demo, {
+      'v1.classify.recurring': () => ({
+        ok: false as const,
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Jira did not answer.',
+          retryable: false,
+          requestId: 'r',
+        },
+      }),
+    });
+    expect(await screen.findByText(R.failedTitle)).toBeInTheDocument();
+    expect(await card(/^DORA/)).toBeInTheDocument();
+  });
+
+  it('searches nothing where no regime counts recurring incidents', async () => {
+    const asked = vi.fn(() => ({ ok: true as const, data: RECURRING.noRootCause }));
+    await openClassify(CLASSIFY.international, { 'v1.classify.recurring': asked });
+    expect(await screen.findAllByRole('article')).not.toHaveLength(0);
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('offers no root cause entry to someone who may not enter facts', async () => {
+    await openClassify(CLASSIFY.readOnly, recurring(RECURRING.noRootCause));
+    const section = await card(/^Recurring incidents \(DORA\)$/);
+    expect(within(section).queryByRole('button')).not.toBeInTheDocument();
   });
 });

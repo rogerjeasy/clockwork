@@ -69,6 +69,7 @@ export const CLASSIFY_COPY = {
     description: 'Check the entity profile, or record a decision from the Clocks tab.',
   },
   dialog: {
+    freeText: 'In a few words, or the key of the problem record',
     entity: (name: string) => `For ${name}`,
     choose: 'What do you know?',
     value: 'Enter a value',
@@ -109,4 +110,40 @@ export const CLASSIFY_COPY = {
     `${label} to ${counterpart}, due ${due}: already passed`,
   checklist: 'Checklist assessment',
   forEntity: (entity: string, text: string) => `${entity}: ${text}`,
+  /** Recurring incidents (ADR-54, DORA RTS 2024/1772 Art. 8(2)). */
+  recurring: {
+    title: (regime: string) => `Recurring incidents (${regime})`,
+    rule: (count: number, months: number, outcome: string) =>
+      `Incidents that are not major alone count as one ${outcome.toLowerCase()} when ${String(count)} or more within ${String(months)} months share the apparent root cause and together meet the criteria. Check monthly.`,
+    noRootCause:
+      'Record the apparent root cause to compare this incident with earlier ones that share it.',
+    recordRootCause: 'Record root cause',
+    rootCause: (cause: string) => `Apparent root cause: ${cause}`,
+    editRootCause: 'Edit the apparent root cause',
+    excluded:
+      'Outside this rule: a microenterprise, or an entity under the simplified ICT risk framework (DORA Art. 16(1)).',
+    majorAlone: 'Already decided major for this entity, so it is reported as such.',
+    outOfWindow: (months: number) =>
+      `This incident occurred more than ${String(months)} months ago, so it is outside the period recurring incidents are counted over.`,
+    tooFew: (since: string) =>
+      `No other incident with this root cause, decided not major, since ${since}. One incident is not recurring.`,
+    together: {
+      met: (count: number, outcome: string) =>
+        `Together, these ${String(count)} incidents meet the criteria: ${outcome}`,
+      not_met: (count: number) =>
+        `Together, these ${String(count)} incidents do not meet the criteria on the facts so far`,
+      unknown: (count: number) =>
+        `Facts needed to assess these ${String(count)} incidents together`,
+    },
+    occurrence: (issueKey: string, aware: string) => `${issueKey}, aware ${aware}`,
+    thisIncident: (text: string) => `${text} (this incident)`,
+    occurrences: 'Incidents counted, oldest first',
+    metTogether: (tests: string) => `Met together: ${tests}`,
+    showFacts: 'Show the combined facts',
+    hideFacts: 'Hide the combined facts',
+    note: 'Assessment from the rules, not a decision. Each earlier incident brings the facts its not-major decision rested on. To report them as one, record the decision in the assessment above; the final report names the first occurrence (fields 4.15 and 4.16).',
+    capped:
+      'More incidents were created in this period than Clockwork reads at once, so some may be missing.',
+    failedTitle: 'Recurring incidents not assessed',
+  },
 } as const;

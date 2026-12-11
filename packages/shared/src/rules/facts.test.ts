@@ -27,7 +27,11 @@ describe('incident facts (F2 design §7)', () => {
   it('name their choices when they are text or a set, each choice once', () => {
     for (const path of paths) {
       const fact: IncidentFactDefinition = INCIDENT_FACTS[path];
-      if (fact.type === 'text' || fact.type === 'text_set') {
+      if (fact.freeText === true) {
+        // A short text a person writes (ADR-54): text, and no choices to pick from.
+        expect(fact.type, path).toBe('text');
+        expect(fact.options, path).toBeUndefined();
+      } else if (fact.type === 'text' || fact.type === 'text_set') {
         const ids = (fact.options ?? []).map((option) => option.id);
         expect(ids.length, path).toBeGreaterThan(1);
         expect(new Set(ids).size, path).toBe(ids.length);

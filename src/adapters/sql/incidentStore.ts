@@ -178,6 +178,8 @@ const REPORT_TYPES: readonly string[] = [
   EVENT_TYPE.drill_ended,
   // Every awareness clock runs from the latest recorded awareness (F13).
   EVENT_TYPE.awareness,
+  // Recurring incidents are matched by the root cause people entered (ADR-54).
+  EVENT_TYPE.fact,
 ];
 
 type EventRow = z.infer<typeof eventRowSchema>;
@@ -263,7 +265,12 @@ export function createSqlIncidentStore(deps: SqlIncidentStoreDeps): IncidentStor
 
     async loadReports(issueIds) {
       const loaded = (await eventsOf(issueIds, REPORT_TYPES)).map(loadedFrom);
-      return loaded.map(({ records, approvals, requests }) => ({ records, approvals, requests }));
+      return loaded.map(({ records, approvals, requests, facts }) => ({
+        records,
+        approvals,
+        requests,
+        facts,
+      }));
     },
 
     async activeSince(since, limit) {

@@ -60,6 +60,13 @@ export const SECTOR_TAGS: readonly SectorTag[] = [
   },
   { id: 'crowdfunding_provider', label: 'Crowdfunding service provider', group: 'financial' },
   { id: 'securitisation_repository', label: 'Securitisation repository', group: 'financial' },
+  // Qualifiers, not sectors: DORA leaves these out of recurring incidents (RTS 2024/1772 Art. 8(2)).
+  { id: 'microenterprise', label: 'Microenterprise (DORA Art. 3(60))', group: 'financial' },
+  {
+    id: 'simplified_ict_framework',
+    label: 'Simplified ICT risk management framework (DORA Art. 16(1))',
+    group: 'financial',
+  },
   { id: 'nis2_essential', label: 'NIS2 essential entity', group: 'nis2' },
   { id: 'nis2_important', label: 'NIS2 important entity', group: 'nis2' },
   { id: 'digital_infrastructure', label: 'Digital infrastructure provider', group: 'nis2' },

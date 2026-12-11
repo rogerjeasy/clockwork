@@ -258,11 +258,13 @@ describe('ClassifyService.proposeFacts: the fact and its value', () => {
       share({ factPath: 'incident.maliciousIntent', entityId: null, value: 'perhaps' }),
       share({ factPath: 'incident.dataImpact', entityId: null, value: ['integrity', 'integrity'] }),
       share({ factPath: 'incident.personalDataAffected', entityId: null, value: 1 }),
+      share({ factPath: 'incident.apparentRootCause', entityId: null, value: ['PRB-12'] }),
     ]);
     expect(answer.refused.map((r) => r.reason)).toEqual([
       expect.stringMatching(/give one of none, suspected, confirmed\.$/),
       expect.stringMatching(/give a list of distinct choices from availability/),
       expect.stringMatching(/give true or false\.$/),
+      expect.stringMatching(/give a short text of at most 64 characters\.$/),
     ]);
   });
 
@@ -401,6 +403,30 @@ describe('A quote that does not state the value (ADR-49)', () => {
       ],
     });
     expect(kinds()).not.toContain('fact_proposed');
+  });
+
+  it('takes a root cause only in words the quote contains (ADR-54)', async () => {
+    const { service } = setup();
+    const cause = (value: string) =>
+      share({
+        factPath: 'incident.apparentRootCause',
+        entityId: null,
+        value,
+        quote: 'Card authorisations are failing',
+      });
+    const answer = await service.proposeFacts('INC-412', 'acc-maya', [
+      cause('PRB-12'),
+      cause(' card  AUTHORISATIONS are failing'),
+    ]);
+    expect(answer).toEqual({
+      recorded: 1,
+      refused: [
+        {
+          factPath: 'incident.apparentRootCause',
+          reason: expect.stringMatching(/^The quote does not state this value/),
+        },
+      ],
+    });
   });
 });
 

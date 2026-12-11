@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { isoDateSchema, roleSchema } from '../schemas';
 import { calendarIdSchema, duplicates, slugSchema as slug } from './common';
 import { checkChecklist, checklistSchema, predicateFacts } from './checklist';
+import { decisionKindSchema } from './decisionKind';
 import { predicateSchema } from './predicate';
 
 // The regime rule document (ARCHITECTURE.md §7.1). Keys are snake_case because
@@ -10,8 +11,7 @@ import { predicateSchema } from './predicate';
 const isoDate = isoDateSchema;
 const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Must be HH:mm');
 
-export const decisionKindSchema = z.enum(['classification', 'materiality', 'data_risk']);
-export type DecisionKind = z.infer<typeof decisionKindSchema>;
+export { decisionKindSchema, type DecisionKind } from './decisionKind';
 
 const citationSchema = z.strictObject({ id: slug, ref: z.string().min(1), url: z.url() });
 
@@ -127,6 +127,23 @@ const triggerSchema = z.strictObject({
       owes_nothing_until_stated: z.literal(true).optional(),
     })
     .optional(),
+  /**
+   * Incidents that are not notifiable alone but count as one when they recur
+   * (DORA RTS 2024/1772 Art. 8(2), ADR-54): at least `min_occurrences` within
+   * `window_months`, with the same apparent root cause, that together meet the
+   * checklist's rule. A person still decides; Clockwork assesses.
+   */
+  recurring: z
+    .strictObject({
+      window_months: z.number().int().min(1).max(24),
+      min_occurrences: z.number().int().min(2).max(10),
+      /** The outcome the recurring incidents together count as. */
+      outcome: slug,
+      /** Entities the rule does not apply to, by their own facts. */
+      not_for: predicateSchema.optional(),
+      citation: slug,
+    })
+    .optional(),
 });
 
 /** Fractions of a clock's duration at which owners are chased by default (PRODUCT.md F4). */
@@ -207,6 +224,22 @@ function kindsInCycles(regime: Shape): string[] {
 }
 
 /** Cross-references that a field-by-field schema cannot express. */
+function checkRecurring(regime: Shape, citations: ReadonlySet<string>, issue: Issue): void {
+  const recurring = regime.trigger.recurring;
+  if (!recurring) return;
+  if (regime.trigger.checklist?.rule === undefined) {
+    issue('Recurring incidents need a checklist with a rule');
+  }
+  const outcome = regime.trigger.outcomes.find((candidate) => candidate.id === recurring.outcome);
+  if (!outcome) issue(`Unknown outcome "${recurring.outcome}"`);
+  else if (!outcome.notifiable) issue('Recurring incidents must count as a notifiable outcome');
+  if (!citations.has(recurring.citation)) issue(`Unknown citation "${recurring.citation}"`);
+  for (const fact of recurring.not_for ? predicateFacts(recurring.not_for) : []) {
+    if (!fact.startsWith('entity.'))
+      issue(`Recurring incidents may exclude by entity facts only, not ${fact}`);
+  }
+}
+
 function crossCheck(regime: Shape, ctx: z.RefinementCtx): void {
   const issue: Issue = (message) => {
     ctx.addIssue({ code: 'custom', message });
@@ -257,6 +290,7 @@ function crossCheck(regime: Shape, ctx: z.RefinementCtx): void {
   if (regime.trigger.checklist) {
     checkChecklist(regime.trigger.checklist, citations, outcomes, issue);
   }
+  checkRecurring(regime, citations, issue);
   const cyclic = kindsInCycles(regime);
   if (cyclic.length > 0) issue(`Obligations depend on each other in a cycle: ${cyclic.join(', ')}`);
 }

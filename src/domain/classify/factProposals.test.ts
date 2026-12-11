@@ -84,6 +84,17 @@ describe('quoteSupports (ADR-49)', () => {
     expect(quoteSupports('customer data was exposed', true)).toBe(true);
     expect(quoteSupports('payments in Ireland and Spain', ['IE', 'ES'])).toBe(true);
   });
+
+  it('needs the quote to state words a person would write themselves, such as a root cause (ADR-54)', () => {
+    expect(
+      quoteSupports(
+        'caused again by PRB-12 card switch  failover',
+        'prb-12 Card switch failover',
+        true,
+      ),
+    ).toBe(true);
+    expect(quoteSupports('caused again by the card switch', 'PRB-12', true)).toBe(false);
+  });
 });
 
 describe('fillsItself', () => {

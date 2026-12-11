@@ -14,7 +14,7 @@ import type { RequestContext } from '../platform/requestContext';
 
 // Composition root for the issue panel: the incident services come from the
 // shared composition (also the Rovo actions'), with the panel's exporters.
-const { logger, access, classification, clocks, impact, drafts, evidence, awareness } =
+const { logger, access, classification, recurring, clocks, impact, drafts, evidence, awareness } =
   createCoreServices({
     notice: createNoticePdf({ producer: PRODUCER }),
     record: createEvidencePdf({ producer: PRODUCER }),
@@ -146,6 +146,13 @@ const handlers = {
     capability: 'incident.view',
     scope: issueScope,
     run: ({ scope, caller }) => classification.get(scope.issueKey, caller.accountId),
+  }),
+  // ADR-54: only incidents the caller can open are compared, read as the caller.
+  'v1.classify.recurring': defineHandler({
+    contract: contracts['v1.classify.recurring'],
+    capability: 'incident.view',
+    scope: issueScope,
+    run: ({ scope, caller }) => recurring.get(scope.issueKey, caller.accountId),
   }),
   'v1.facts.record': defineHandler({
     contract: contracts['v1.facts.record'],

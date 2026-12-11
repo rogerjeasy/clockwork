@@ -17,6 +17,7 @@ export {
   EVIDENCE,
   IMPACTS,
   PORTFOLIO,
+  RECURRING,
   SEED,
   SETTINGS,
   WALLS,

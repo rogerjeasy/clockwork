@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { issueKeySchema, roleSchema, utcInstantSchema } from '../../schemas';
 import { TIMINGS } from '../../clock/timing';
-import { decisionKindSchema } from '../../rules/regime';
+import { decisionKindSchema } from '../../rules/decisionKind';
 import { drillMarkSchema } from './drills';
 
 // The Clock Board: what the issue panel, the summary strip and (later) the Rovo

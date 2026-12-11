@@ -100,16 +100,27 @@ export function evaluatePredicate(
   }
   const value = facts[predicate.fact];
   if (value === undefined) return null;
-  // "Suspected" is not "no": a test that does not name an uncertain choice
-  // cannot decide on it.
-  if (typeof value === 'string' && isUncertain(predicate.fact, value)) {
-    const named = Array.isArray(predicate.value) && predicate.value.includes(value);
-    if (!named && predicate.value !== value) return null;
-  }
   const result = holds(predicate, value);
-  if (!lowerBounds.has(predicate.fact)) return result;
-  // The true value is this or more: "more than" can only stay met once met,
-  // and "less than" can only stay failed once failed; anything else is open.
-  const growsTrue = predicate.op === 'gt' || predicate.op === 'gte';
+  if (!lowerBounds.has(predicate.fact) && !hasUnnamedUncertain(predicate, value)) return result;
+  // The true value is this or more (a count, or choices seen so far), or
+  // "suspected" stands for a choice not yet known: "more than" and "any of"
+  // can only stay met once met, "less than" and "none of" only stay failed
+  // once failed; anything else is open.
+  const growsTrue = predicate.op !== 'lt' && predicate.op !== 'lte' && predicate.op !== 'noneOf';
   return result === growsTrue ? result : null;
+}
+
+// "Suspected" is not "no": a test that does not name an uncertain choice
+// cannot decide on it.
+function hasUnnamedUncertain(
+  predicate: Condition,
+  value: string | boolean | number | readonly string[],
+): boolean {
+  const values = Array.isArray(value) ? value : [value];
+  return values.some(
+    (item) =>
+      typeof item === 'string' &&
+      isUncertain(predicate.fact, item) &&
+      !(Array.isArray(predicate.value) ? predicate.value.includes(item) : predicate.value === item),
+  );
 }

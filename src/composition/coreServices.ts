@@ -7,6 +7,7 @@ import { createRecordQueue } from '../adapters/events/recordQueue';
 import { createJiraAccessAdapter } from '../adapters/jira/accessAdapter';
 import { createCachedAccess } from '../adapters/jira/cachedAccess';
 import { createCommentAdapter } from '../adapters/jira/commentAdapter';
+import { createIncidentSearchAdapter } from '../adapters/jira/incidentSearchAdapter';
 import { createIncidentTextAdapter } from '../adapters/jira/incidentTextAdapter';
 import { createJiraRestAdapter } from '../adapters/jira/jiraRestAdapter';
 import { createOrganizationsAdapter } from '../adapters/jira/organizationsAdapter';
@@ -29,6 +30,7 @@ import { createLogger, type Logger } from '../platform/logger';
 import type { ArchivePort, EvidenceRendererPort } from '../ports/evidencePack';
 import type { NoticeRendererPort } from '../ports/noticeRenderer';
 import { createClassifyService } from '../services/classify/classifyService';
+import { createRecurringService } from '../services/classify/recurringService';
 import { createClockService } from '../services/clocks/clockService';
 import { createDraftService } from '../services/drafts/draftService';
 import { createEvidenceService } from '../services/evidence/evidenceService';
@@ -135,6 +137,12 @@ function build(renderers: Renderers, logger: Logger) {
     incidentText: createIncidentTextAdapter({ requestJira: asUser, http }),
     newId: randomUUID,
   });
+  // ADR-54: the other incidents a recurring assessment compares are searched as the caller.
+  const recurring = createRecurringService({
+    ...common,
+    organizations,
+    history: createIncidentSearchAdapter({ requestJira: asUser, http }),
+  });
   const clocks = createClockService({
     ...common,
     grounds: (issueKey, accountId, regimeId, entityIds) =>
@@ -199,6 +207,7 @@ function build(renderers: Renderers, logger: Logger) {
     profiles,
     catalogue,
     classification,
+    recurring,
     clocks,
     impact,
     drafts,

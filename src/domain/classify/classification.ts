@@ -21,6 +21,7 @@ import {
   type FactKey,
   type ResolvedFact,
 } from './facts';
+import { ROOT_CAUSE_FACT } from './recurring';
 
 export interface ClassifyInput {
   readonly profile: EntityProfile;
@@ -73,7 +74,13 @@ function targets(input: ClassifyInput): Target[] {
 function neededFacts(list: readonly Target[]): FactKey[] {
   const seen = new Set<string>();
   const needed: FactKey[] = [];
-  for (const { checklist, entities } of list) {
+  const ask = (key: FactKey) => {
+    const id = `${key.entityId ?? ''}|${key.path}`;
+    if (seen.has(id)) return;
+    seen.add(id);
+    needed.push(key);
+  };
+  for (const { regime, checklist, entities } of list) {
     for (const entity of entities) {
       for (const test of checklist.tests) {
         if (test.applies_to && evaluatePredicate(test.applies_to, entityFacts(entity)) === false)
@@ -81,14 +88,12 @@ function neededFacts(list: readonly Target[]): FactKey[] {
         for (const path of predicateFacts(test.when)) {
           // Entity facts come from the profile; only incident facts are asked for.
           if (!isIncidentFactPath(path)) continue;
-          const key = { path, entityId: isEntityScoped(path) ? entity.id : null };
-          const id = `${key.entityId ?? ''}|${path}`;
-          if (seen.has(id)) continue;
-          seen.add(id);
-          needed.push(key);
+          ask({ path, entityId: isEntityScoped(path) ? entity.id : null });
         }
       }
     }
+    // Incidents with the same root cause are assessed together (ADR-54).
+    if (regime.trigger.recurring) ask({ path: ROOT_CAUSE_FACT, entityId: null });
   }
   return needed;
 }

@@ -13,9 +13,12 @@ import {
   type OutputOf,
   portfolioViewSchema,
   type PortfolioView,
+  recurringViewSchema,
+  type RecurringView,
 } from '@clockwork/shared';
 import raw from './boards.json';
 import rawClassify from './classify.json';
+import rawRecurring from './recurring.json';
 import rawImpacts from './impacts.json';
 import rawWalls from './walls.json';
 import rawDrafts from './drafts.json';
@@ -94,6 +97,19 @@ export const IMPACTS = {
 
 // Classify views produced by the real engine (src/services/classify/uiFixtures.test.ts).
 const parseClassify = (value: unknown): ClassifyView => classifyViewSchema.parse(value);
+
+// Recurring views produced by the real service (src/services/classify/recurringService.test.ts).
+const parseRecurring = (value: unknown): RecurringView => recurringViewSchema.parse(value);
+
+/** Recurring incidents of INC-412 (ADR-54). */
+export const RECURRING = {
+  /** INC-301, decided not major, shares the root cause: together they meet the criteria. */
+  assessed: parseRecurring(rawRecurring.assessed),
+  /** No root cause recorded yet. */
+  noRootCause: parseRecurring(rawRecurring.noRootCause),
+  /** No other incident shares the root cause. */
+  tooFew: parseRecurring(rawRecurring.tooFew),
+};
 
 export const CLASSIFY = {
   /** INC-412 with its services recorded, nothing entered yet: DORA and NIS2 need facts. */

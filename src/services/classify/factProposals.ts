@@ -31,7 +31,7 @@ function expected(path: keyof typeof INCIDENT_FACTS): string {
     case 'number':
       return 'unit' in fact && fact.unit === 'percent' ? 'a number from 0 to 100' : 'a number';
     case 'text':
-      return `one of ${ids}`;
+      return 'freeText' in fact ? 'a short text of at most 64 characters' : `one of ${ids}`;
     case 'text_set':
       return `a list of distinct choices from ${ids}`;
   }
@@ -128,7 +128,9 @@ function check(
   const resolved = context.facts.find((f) => f.path === path && f.entityId === p.entityId);
   if (!resolved) return REFUSED.notAsked(path);
   if (fillsItself(resolved)) return REFUSED.fillsItself(path);
-  if (!quoteSupports(p.quote, p.value)) return REFUSED.unsupported(path);
+  if (!quoteSupports(p.quote, p.value, 'freeText' in INCIDENT_FACTS[path])) {
+    return REFUSED.unsupported(path);
+  }
   const quote = quoteRefusal(p, texts);
   if (quote !== null) return quote;
   const fromComment = p.source === 'comment' ? (p.commentId ?? null) : null;

@@ -301,6 +301,14 @@ describe('ClassifyService.recordFact (F2 D9, D19)', () => {
       }),
     ],
     [
+      'a written root cause of only spaces',
+      fact('incident.apparentRootCause', null, { kind: 'value', value: '   ' }),
+    ],
+    [
+      'a written root cause given a list',
+      fact('incident.apparentRootCause', null, { kind: 'value', value: ['PRB-12'] }),
+    ],
+    [
       'a yes/no fact given a number',
       fact('incident.dataEncrypted', null, { kind: 'value', value: 1 }),
     ],
@@ -320,6 +328,17 @@ describe('ClassifyService.recordFact (F2 D9, D19)', () => {
     await expect(setup().service.recordFact('INC-412', 'a', input)).rejects.toBeInstanceOf(
       ValidationError,
     );
+  });
+
+  it('takes a root cause in a person’s own words, trimmed (ADR-54)', async () => {
+    const { service, incidents } = setup();
+    await service.recordFact(
+      'INC-412',
+      'a',
+      fact('incident.apparentRootCause', null, { kind: 'value', value: '  PRB-12 ' }),
+    );
+    const recorded = incidents.applied.find((r) => r.change.kind === 'fact')?.change;
+    expect(recorded).toMatchObject({ fact: { entry: { kind: 'value', value: 'PRB-12' } } });
   });
 
   it('needs Jira’s permission to edit the incident', async () => {

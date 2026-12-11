@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { decisionKindSchema } from '../../rules/regime';
+import { decisionKindSchema } from '../../rules/decisionKind';
 import { INCIDENT_FACTS } from '../../rules/incidentFacts';
 import { issueKeySchema, utcInstantSchema } from '../../schemas';
 import { defineContract } from '../define';
@@ -173,6 +173,63 @@ export const getClassification = defineContract({
   action: 'get',
   input: z.strictObject({}),
   output: classifyViewSchema,
+});
+
+/**
+ * Recurring incidents (ADR-54, DORA RTS 2024/1772 Art. 8(2)): for each regime
+ * that counts them, this incident with the others of the same apparent root
+ * cause that the caller can open, and the checklist applied to them together.
+ */
+export const recurringViewSchema = z.object({
+  issueKey: issueKeySchema,
+  generatedAt: utcInstantSchema,
+  /** The search for other incidents reached its limit; older ones may be missing. */
+  capped: z.boolean(),
+  regimes: z.array(
+    z.object({
+      regimeId: id,
+      shortName: text,
+      outcome: id,
+      outcomeLabel: text,
+      /** Null until a person records it: nothing is compared before then. */
+      rootCause: text.nullable(),
+      windowStart: utcInstantSchema,
+      windowMonths: z.int().positive(),
+      minOccurrences: z.int().positive(),
+      citation: citationSchema,
+      entities: z.array(
+        z.object({
+          entityId: id,
+          status: z.enum(['excluded', 'major_alone', 'out_of_window', 'too_few', 'assessed']),
+          /** Oldest first, this incident among them; empty when excluded or major alone. */
+          occurrences: z.array(
+            z.object({ issueKey: issueKeySchema, awarenessAt: utcInstantSchema }),
+          ),
+          /** The checklist's facts across the occurrences, when assessed. */
+          facts: z.array(
+            factKeySchema.extend({
+              value: factValueSchema.nullable(),
+              bound: z.enum(['exact', 'at_least']),
+            }),
+          ),
+          /** The checklist's verdict on them together; null unless assessed. */
+          verdict: z.enum(['met', 'not_met', 'unknown', 'judgement']).nullable(),
+          tests: z.array(
+            z.object({ id, status: z.enum(['met', 'not_met', 'unknown', 'not_applicable']) }),
+          ),
+        }),
+      ),
+    }),
+  ),
+});
+export type RecurringView = z.infer<typeof recurringViewSchema>;
+
+export const getRecurring = defineContract({
+  version: 'v1',
+  area: 'classify',
+  action: 'recurring',
+  input: z.strictObject({}),
+  output: recurringViewSchema,
 });
 
 /** Records a fact for the checklist; each entry is an evidence event (F2 D9). */

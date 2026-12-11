@@ -74,8 +74,8 @@ export function createMemoryIncidentStore(): MemoryIncidentStore {
     loadReports(issueIds) {
       return Promise.resolve(
         issueIds.map((issueId) => {
-          const { records, approvals, requests } = loaded(issueId);
-          return { records, approvals, requests };
+          const { records, approvals, requests, facts } = loaded(issueId);
+          return { records, approvals, requests, facts };
         }),
       );
     },

@@ -77,13 +77,16 @@ function numbersIn(quote: string): number[] {
 }
 
 /**
- * Whether a quote can carry the value: a phrase of two words or more, and for
- * a number, one that states that number as written. A value is never read
- * from a lone token or computed from the words; a choice or a yes or no is
- * left to the person who accepts the proposal.
+ * Whether a quote can carry the value: a phrase of two words or more, for a
+ * number one that states that number as written, and for text a person
+ * writes (`freeText`, ADR-54) one that contains it, ignoring case and spacing.
+ * A value is never read from a lone token or computed from the words; a
+ * choice or a yes or no is left to the person who accepts the proposal.
  */
-export function quoteSupports(quote: string, value: FactValue): boolean {
+export function quoteSupports(quote: string, value: FactValue, freeText = false): boolean {
   if (normalised(quote).split(' ').length < 2) return false;
+  if (freeText && typeof value === 'string')
+    return normalised(quote).toLowerCase().includes(normalised(value).toLowerCase());
   return typeof value !== 'number' || numbersIn(quote).includes(value);
 }
 

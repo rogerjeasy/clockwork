@@ -3,7 +3,7 @@
     "issueKey": "INC-412",
     "generatedAt": "2026-11-14T01:44:00.000Z",
     "awarenessAt": "2026-11-14T01:12:00.000Z",
-    "factsHash": "954547630ef3c0d2a77b3d79879401551afbfda1851920daa87c65b1be1802b7",
+    "factsHash": "e123cb950a4d8e066219766dc2af6cc00fb5d6cb8533a6c27c93a80bb3df74c4",
     "entities": [
       {
         "id": "northwind-payments",
@@ -182,6 +182,16 @@
       {
         "path": "incident.economicImpactEur",
         "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.apparentRootCause",
+        "entityId": null,
         "value": null,
         "bound": "exact",
         "source": {
@@ -430,7 +440,7 @@
         "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
         "notes": [
           {
-            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
+            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork assesses them together on each incident with the same apparent root cause, from the facts each not-major decision rested on; a person decides. Microenterprises and entities under the simplified ICT risk framework of DORA Art. 16(1) are outside this rule.",
             "citation": {
               "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
@@ -1644,7 +1654,7 @@
     "issueKey": "INC-412",
     "generatedAt": "2026-11-14T01:44:00.000Z",
     "awarenessAt": "2026-11-14T01:12:00.000Z",
-    "factsHash": "99886fa8fc6182ab432cbd28003669f45c2539d5dab4f2121527c97592cfcc4c",
+    "factsHash": "a5153929ecc05435d3bbcf949d46c0de1f2fcdc7ab98d0267b01248f61edc944",
     "entities": [
       {
         "id": "northwind-payments",
@@ -1826,6 +1836,16 @@
       {
         "path": "incident.economicImpactEur",
         "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.apparentRootCause",
+        "entityId": null,
         "value": null,
         "bound": "exact",
         "source": {
@@ -2074,7 +2094,7 @@
         "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
         "notes": [
           {
-            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
+            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork assesses them together on each incident with the same apparent root cause, from the facts each not-major decision rested on; a person decides. Microenterprises and entities under the simplified ICT risk framework of DORA Art. 16(1) are outside this rule.",
             "citation": {
               "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
@@ -3236,7 +3256,7 @@
     "issueKey": "INC-412",
     "generatedAt": "2026-11-14T01:44:00.000Z",
     "awarenessAt": "2026-11-14T01:12:00.000Z",
-    "factsHash": "99886fa8fc6182ab432cbd28003669f45c2539d5dab4f2121527c97592cfcc4c",
+    "factsHash": "a5153929ecc05435d3bbcf949d46c0de1f2fcdc7ab98d0267b01248f61edc944",
     "entities": [
       {
         "id": "northwind-payments",
@@ -3418,6 +3438,16 @@
       {
         "path": "incident.economicImpactEur",
         "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.apparentRootCause",
+        "entityId": null,
         "value": null,
         "bound": "exact",
         "source": {
@@ -3666,7 +3696,7 @@
         "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
         "notes": [
           {
-            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
+            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork assesses them together on each incident with the same apparent root cause, from the facts each not-major decision rested on; a person decides. Microenterprises and entities under the simplified ICT risk framework of DORA Art. 16(1) are outside this rule.",
             "citation": {
               "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
@@ -4835,7 +4865,7 @@
     "issueKey": "INC-412",
     "generatedAt": "2026-11-14T01:44:00.000Z",
     "awarenessAt": "2026-11-14T01:12:00.000Z",
-    "factsHash": "99886fa8fc6182ab432cbd28003669f45c2539d5dab4f2121527c97592cfcc4c",
+    "factsHash": "a5153929ecc05435d3bbcf949d46c0de1f2fcdc7ab98d0267b01248f61edc944",
     "entities": [
       {
         "id": "northwind-payments",
@@ -5017,6 +5047,16 @@
       {
         "path": "incident.economicImpactEur",
         "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.apparentRootCause",
+        "entityId": null,
         "value": null,
         "bound": "exact",
         "source": {
@@ -5265,7 +5305,7 @@
         "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
         "notes": [
           {
-            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
+            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork assesses them together on each incident with the same apparent root cause, from the facts each not-major decision rested on; a person decides. Microenterprises and entities under the simplified ICT risk framework of DORA Art. 16(1) are outside this rule.",
             "citation": {
               "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
@@ -6423,7 +6463,7 @@
     "issueKey": "INC-412",
     "generatedAt": "2026-11-14T01:44:00.000Z",
     "awarenessAt": "2026-11-14T01:12:00.000Z",
-    "factsHash": "99886fa8fc6182ab432cbd28003669f45c2539d5dab4f2121527c97592cfcc4c",
+    "factsHash": "a5153929ecc05435d3bbcf949d46c0de1f2fcdc7ab98d0267b01248f61edc944",
     "entities": [
       {
         "id": "northwind-payments",
@@ -6605,6 +6645,16 @@
       {
         "path": "incident.economicImpactEur",
         "entityId": "northwind-payments",
+        "value": null,
+        "bound": "exact",
+        "source": {
+          "kind": "unknown",
+          "forced": null
+        }
+      },
+      {
+        "path": "incident.apparentRootCause",
+        "entityId": null,
         "value": null,
         "bound": "exact",
         "source": {
@@ -6853,7 +6903,7 @@
         "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
         "notes": [
           {
-            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
+            "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork assesses them together on each incident with the same apparent root cause, from the facts each not-major decision rested on; a person decides. Microenterprises and entities under the simplified ICT risk framework of DORA Art. 16(1) are outside this rule.",
             "citation": {
               "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
               "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"

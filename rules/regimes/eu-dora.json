@@ -351,7 +351,7 @@
       "reading": "Clockwork's reading of Art. 8(1): critical services affected through any of Art. 6(a) to (c) (Recital 10); then either Art. 9(5)(b) alone, or two or more of Art. 9(1), 9(2), 9(3), 9(4), 9(5)(a) and 9(6), with 9(5)(a) counted apart from 9(5)(b) so that the count never under-reports. Art. 9(5)(b) is taken as met by any successful, malicious and unauthorised access, without weighing whether it may result in data losses, which can only over-report. Member States are counted including the entity's home State; suspected access or suspected malice leaves those tests open rather than not met.",
       "notes": [
         {
-          "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork does not aggregate across incidents yet.",
+          "text": "Recurring incidents that are not major alone are one major incident when they occur at least twice in 6 months with the same apparent root cause and together meet these criteria; assess monthly. Clockwork assesses them together on each incident with the same apparent root cause, from the facts each not-major decision rested on; a person decides. Microenterprises and entities under the simplified ICT risk framework of DORA Art. 16(1) are outside this rule.",
           "citation": "cls-8-2"
         },
         {
@@ -359,6 +359,17 @@
           "citation": "dora-18-1c"
         }
       ]
+    },
+    "recurring": {
+      "window_months": 6,
+      "min_occurrences": 2,
+      "outcome": "major",
+      "not_for": {
+        "fact": "entity.sectorTags",
+        "op": "anyOf",
+        "value": ["microenterprise", "simplified_ict_framework"]
+      },
+      "citation": "cls-8-2"
     }
   },
   "obligations": [

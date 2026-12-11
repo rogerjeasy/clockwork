@@ -700,6 +700,7 @@ describe('SqlIncidentStore.loadReports (F11)', () => {
     'drill.started',
     'drill.ended',
     'awareness.stated',
+    'fact.recorded',
   ];
 
   it('reads only the events a report folds, never a saved notice’s text, in the order asked', async () => {
@@ -711,6 +712,7 @@ describe('SqlIncidentStore.loadReports (F11)', () => {
       records: expect.objectContaining({ decisions: [] }) as unknown,
       approvals: [],
       requests: [],
+      facts: [],
     });
     expect(calls).toEqual([
       {

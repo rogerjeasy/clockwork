@@ -1,0 +1,158 @@
+{
+  "assessed": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T01:44:00.000Z",
+    "capped": false,
+    "regimes": [
+      {
+        "regimeId": "eu-dora",
+        "shortName": "DORA",
+        "outcome": "major",
+        "outcomeLabel": "Major ICT-related incident",
+        "rootCause": "PRB-12 card switch failover",
+        "windowStart": "2026-05-14T01:44:00.000Z",
+        "windowMonths": 6,
+        "minOccurrences": 2,
+        "citation": {
+          "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
+          "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+        },
+        "entities": [
+          {
+            "entityId": "northwind-payments",
+            "status": "assessed",
+            "occurrences": [
+              {
+                "issueKey": "INC-301",
+                "awarenessAt": "2026-09-02T08:00:00.000Z"
+              },
+              {
+                "issueKey": "INC-412",
+                "awarenessAt": "2026-11-14T01:12:00.000Z"
+              }
+            ],
+            "facts": [
+              {
+                "path": "incident.criticalServicesAffected",
+                "entityId": "northwind-payments",
+                "value": true,
+                "bound": "exact"
+              },
+              {
+                "path": "incident.clientsAffectedPercent",
+                "entityId": "northwind-payments",
+                "value": 11,
+                "bound": "exact"
+              },
+              {
+                "path": "incident.durationHours",
+                "entityId": null,
+                "value": 0.5333333333333333,
+                "bound": "at_least"
+              },
+              {
+                "path": "incident.economicImpactEur",
+                "entityId": "northwind-payments",
+                "value": 110000,
+                "bound": "exact"
+              }
+            ],
+            "verdict": "met",
+            "tests": [
+              {
+                "id": "critical_services",
+                "status": "met"
+              },
+              {
+                "id": "malicious_access",
+                "status": "unknown"
+              },
+              {
+                "id": "clients",
+                "status": "met"
+              },
+              {
+                "id": "reputation",
+                "status": "unknown"
+              },
+              {
+                "id": "duration",
+                "status": "unknown"
+              },
+              {
+                "id": "geography",
+                "status": "unknown"
+              },
+              {
+                "id": "data_losses",
+                "status": "unknown"
+              },
+              {
+                "id": "economic",
+                "status": "met"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "noRootCause": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T01:44:00.000Z",
+    "capped": false,
+    "regimes": [
+      {
+        "regimeId": "eu-dora",
+        "shortName": "DORA",
+        "outcome": "major",
+        "outcomeLabel": "Major ICT-related incident",
+        "rootCause": null,
+        "windowStart": "2026-05-14T01:44:00.000Z",
+        "windowMonths": 6,
+        "minOccurrences": 2,
+        "citation": {
+          "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
+          "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+        },
+        "entities": []
+      }
+    ]
+  },
+  "tooFew": {
+    "issueKey": "INC-412",
+    "generatedAt": "2026-11-14T01:44:00.000Z",
+    "capped": false,
+    "regimes": [
+      {
+        "regimeId": "eu-dora",
+        "shortName": "DORA",
+        "outcome": "major",
+        "outcomeLabel": "Major ICT-related incident",
+        "rootCause": "PRB-12 card switch failover",
+        "windowStart": "2026-05-14T01:44:00.000Z",
+        "windowMonths": 6,
+        "minOccurrences": 2,
+        "citation": {
+          "ref": "CDR (EU) 2024/1772 Art. 8(2) (recurring incidents)",
+          "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj"
+        },
+        "entities": [
+          {
+            "occurrences": [
+              {
+                "issueKey": "INC-412",
+                "awarenessAt": "2026-11-14T01:12:00.000Z"
+              }
+            ],
+            "facts": [],
+            "verdict": null,
+            "tests": [],
+            "entityId": "northwind-payments",
+            "status": "too_few"
+          }
+        ]
+      }
+    ]
+  }
+}

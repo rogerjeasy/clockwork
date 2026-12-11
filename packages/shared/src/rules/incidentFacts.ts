@@ -30,6 +30,8 @@ export interface IncidentFactDefinition {
   readonly help: string;
   readonly unit?: 'hours' | 'minutes' | 'percent' | 'count' | 'eur' | 'usd' | 'gbp';
   readonly options?: readonly FactOption[];
+  /** A short text a person writes instead of a choice (ADR-54); only for `text` facts. */
+  readonly freeText?: true;
 }
 
 const DATA_PROPERTIES = [
@@ -48,6 +50,14 @@ export const INCIDENT_FACTS = {
     unit: 'hours',
     label: 'Duration',
     help: 'From when the incident occurred until it is resolved; estimate if not known (DORA RTS 2024/1772 Art. 3(1)).',
+  },
+  'incident.apparentRootCause': {
+    type: 'text',
+    freeText: true,
+    scope: 'incident',
+    group: 'incident',
+    label: 'Apparent root cause',
+    help: 'The specific apparent root cause in a few words, or the key of the problem record that tracks it. Incidents given the same entry are assessed together as recurring (DORA RTS 2024/1772 Art. 8(2)).',
   },
   'incident.unauthorisedAccess': {
     type: 'text',

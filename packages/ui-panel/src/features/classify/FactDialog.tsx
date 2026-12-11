@@ -17,6 +17,9 @@ const D = C.dialog;
 
 type Mode = 'value' | 'unknown' | 'derived';
 
+// The longest text a fact value may hold (factValueSchema in shared).
+const FREE_TEXT_MAX = 64;
+
 type Definition = ReturnType<typeof definitionOf>;
 
 /** The entry the form describes, or null while the value is incomplete or not valid. */
@@ -38,6 +41,10 @@ function entryOf(
       return { kind: 'value', value };
     }
     case 'text':
+      if (definition.freeText) {
+        const text = raw.text.trim();
+        return text === '' || text.length > FREE_TEXT_MAX ? null : { kind: 'value', value: text };
+      }
       return raw.choice === '' ? null : { kind: 'value', value: raw.choice };
     case 'text_set':
       return { kind: 'value', value: [...raw.set] };
@@ -52,7 +59,9 @@ function startingValues(fact: ClassifyView['facts'][number] | undefined, locale:
     text:
       typeof value === 'number'
         ? new Intl.NumberFormat(locale, { maximumFractionDigits: 20 }).format(value)
-        : '',
+        : typeof value === 'string'
+          ? value
+          : '',
     choice:
       typeof value === 'boolean' ? (value ? 'yes' : 'no') : typeof value === 'string' ? value : '',
     set: Array.isArray(value) ? value : [],
@@ -152,18 +161,37 @@ export default function FactDialog(props: {
             />
           </Stack>
         )}
-        {mode === 'value' && (definition.type === 'boolean' || definition.type === 'text') && (
-          <Fieldset legend={D.recordValue}>
-            <RadioGroup
-              name="cw-fact-choice"
-              value={choice}
-              options={choices}
+        {mode === 'value' && definition.freeText && (
+          <Stack space="space.050">
+            <Label htmlFor="cw-fact-text">{D.freeText}</Label>
+            <Textfield
+              id="cw-fact-text"
+              value={text}
               onChange={(event) => {
-                setChoice(event.currentTarget.value);
+                setText(event.currentTarget.value);
               }}
             />
-          </Fieldset>
+            <CharacterCounter
+              currentValue={text.trim()}
+              maxCharacters={FREE_TEXT_MAX}
+              inputId="cw-fact-text"
+            />
+          </Stack>
         )}
+        {mode === 'value' &&
+          (definition.type === 'boolean' ||
+            (definition.type === 'text' && !definition.freeText)) && (
+            <Fieldset legend={D.recordValue}>
+              <RadioGroup
+                name="cw-fact-choice"
+                value={choice}
+                options={choices}
+                onChange={(event) => {
+                  setChoice(event.currentTarget.value);
+                }}
+              />
+            </Fieldset>
+          )}
         {mode === 'value' && definition.type === 'text_set' && (
           <Fieldset legend={D.recordValue}>
             {choices.map((option) => (

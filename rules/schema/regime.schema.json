@@ -242,6 +242,39 @@
             "citation"
           ],
           "additionalProperties": false
+        },
+        "recurring": {
+          "type": "object",
+          "properties": {
+            "window_months": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            },
+            "min_occurrences": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10
+            },
+            "outcome": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "not_for": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "citation": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            }
+          },
+          "required": [
+            "window_months",
+            "min_occurrences",
+            "outcome",
+            "citation"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -569,6 +602,7 @@
                     "entity.country",
                     "entity.annualTurnoverEur",
                     "incident.durationHours",
+                    "incident.apparentRootCause",
                     "incident.unauthorisedAccess",
                     "incident.maliciousIntent",
                     "incident.dataImpact",
@@ -670,6 +704,7 @@
                     "entity.country",
                     "entity.annualTurnoverEur",
                     "incident.durationHours",
+                    "incident.apparentRootCause",
                     "incident.unauthorisedAccess",
                     "incident.maliciousIntent",
                     "incident.dataImpact",
@@ -766,6 +801,7 @@
                     "entity.country",
                     "entity.annualTurnoverEur",
                     "incident.durationHours",
+                    "incident.apparentRootCause",
                     "incident.unauthorisedAccess",
                     "incident.maliciousIntent",
                     "incident.dataImpact",

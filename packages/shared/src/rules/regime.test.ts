@@ -106,6 +106,72 @@ describe('parseRegime', () => {
     expect(issuesOf(regime)).toContain('Unknown citation "s27"');
   });
 
+  describe('recurring incidents (DORA RTS 2024/1772 Art. 8(2), ADR-54)', () => {
+    const withChecklist = () => {
+      const regime = dora();
+      regime.trigger.checklist = {
+        tests: [
+          {
+            id: 'clients',
+            label: 'Clients affected above 10 %',
+            citation: 'art19',
+            when: { fact: 'incident.clientsAffectedPercent', op: 'gt', value: 10 },
+          },
+        ],
+        rule: { test: 'clients' },
+        verdict: { met: 'major', not_met: 'not_major' },
+      };
+      return regime;
+    };
+    const recurring = {
+      window_months: 6,
+      min_occurrences: 2,
+      outcome: 'major',
+      not_for: { fact: 'entity.sectorTags', op: 'anyOf', value: ['microenterprise'] },
+      citation: 'art19',
+    } as const;
+
+    it('accepts recurring incidents that count as one notifiable outcome', () => {
+      const regime = withChecklist();
+      regime.trigger.recurring = { ...recurring };
+      expect(issuesOf(regime)).toEqual([]);
+    });
+
+    it('needs a checklist, since the incidents are assessed together against it', () => {
+      const regime = dora();
+      regime.trigger.recurring = { ...recurring };
+      expect(issuesOf(regime)).toContain('Recurring incidents need a checklist with a rule');
+    });
+
+    it('needs a notifiable outcome the regime defines, and a known citation', () => {
+      const unknown = withChecklist();
+      unknown.trigger.recurring = { ...recurring, outcome: 'severe', citation: 'art8' };
+      expect(issuesOf(unknown)).toEqual(
+        expect.arrayContaining(['Unknown outcome "severe"', 'Unknown citation "art8"']),
+      );
+      const quiet = withChecklist();
+      quiet.trigger.recurring = { ...recurring, outcome: 'not_major' };
+      expect(issuesOf(quiet)).toContain('Recurring incidents must count as a notifiable outcome');
+    });
+
+    it('excludes entities by entity facts only', () => {
+      const regime = withChecklist();
+      regime.trigger.recurring = {
+        ...recurring,
+        not_for: { fact: 'incident.clientsAffected', op: 'gt', value: 1 },
+      };
+      expect(issuesOf(regime)).toContain(
+        'Recurring incidents may exclude by entity facts only, not incident.clientsAffected',
+      );
+    });
+
+    it('needs at least two occurrences', () => {
+      const regime = withChecklist();
+      regime.trigger.recurring = { ...recurring, min_occurrences: 1 };
+      expect(issuesOf(regime)).not.toEqual([]);
+    });
+  });
+
   it('rejects a dependency on an obligation kind the regime does not define', () => {
     const regime = dora();
     const clock = regime.obligations[1]?.clocks[0];

@@ -85,6 +85,26 @@ describe('classify (F2)', () => {
     expect(keys).not.toContain('northwind-digital|incident.severeOperationalDisruption');
   });
 
+  it('asks for the apparent root cause where a regime counts recurring incidents (ADR-54)', () => {
+    const keys = (regimes: readonly Regime[]) =>
+      classify({
+        profile: DEMO_PROFILE,
+        regimes,
+        impact: impact(['auth-gateway', 'card-vault']),
+        awarenessAt: AWARENESS,
+        resolvedAt: null,
+        now: NOW,
+        entered: [],
+        sha256: (input: string) => createHash('sha256').update(input).digest('hex'),
+      }).facts.map((fact) => `${fact.entityId ?? '-'}|${fact.path}`);
+    expect(keys(BUILTIN_REGIMES)).toContain('-|incident.apparentRootCause');
+    const once = BUILTIN_REGIMES.map((regime) => ({
+      ...regime,
+      trigger: { ...regime.trigger, recurring: undefined },
+    }));
+    expect(keys(once)).not.toContain('-|incident.apparentRootCause');
+  });
+
   it('never asks for an entity fact: those come from the entity profile', () => {
     const dora = BUILTIN_REGIMES.find((regime) => regime.id === 'eu-dora');
     const checklist = dora?.trigger.checklist;

@@ -19,6 +19,7 @@ import { CLASSIFY_COPY } from '../../copy';
 import { Notice } from '../board/Notice';
 import { FactsSection, type ProposalActions } from './FactsSection';
 import { definitionOf, type KnownFact, type KnownFactKey } from './format';
+import { RecurringSection } from './RecurringSection';
 import { RegimeCard } from './RegimeCard';
 
 const C = CLASSIFY_COPY;
@@ -123,6 +124,15 @@ export default function ClassifyTab(props: ClassifyTabProps) {
                   />
                 ))}
               </Stack>
+            )}
+            {/* Asked only where a regime counts recurring incidents (ADR-54): no search elsewhere. */}
+            {view.facts.some((fact) => fact.path === 'incident.apparentRootCause') && (
+              <RecurringSection
+                view={view}
+                onEnterRootCause={() => {
+                  editFact(view, { path: 'incident.apparentRootCause', entityId: null });
+                }}
+              />
             )}
             {view.facts.length > 0 && (
               <FactsSection

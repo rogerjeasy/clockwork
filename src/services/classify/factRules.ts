@@ -16,7 +16,8 @@ export function valueFits(path: IncidentFactPath, value: FactValue): boolean {
     : fact.type === 'number'
       ? typeof value === 'number' && (!('unit' in fact) || fact.unit !== 'percent' || value <= 100)
       : fact.type === 'text'
-        ? typeof value === 'string' && choices.has(value)
+        ? typeof value === 'string' &&
+          ('freeText' in fact ? value.trim() !== '' : choices.has(value))
         : // A set is the one object a fact value can be; Array.isArray would widen it to any[].
           typeof value === 'object' &&
           new Set(value).size === value.length &&
@@ -48,8 +49,9 @@ export function scopeProblem(
 export function validateFact(input: Input, profile: EntityProfile): FactEntry {
   const problem = scopeProblem(input.path, input.entityId, profile);
   if (problem !== null) throw new ValidationError(problem);
-  if (input.entry.kind === 'value' && !valueFits(input.path, input.entry.value)) {
-    throw new ValidationError(WRONG_TYPE);
-  }
-  return input.entry;
+  const { entry } = input;
+  if (entry.kind !== 'value') return entry;
+  if (!valueFits(input.path, entry.value)) throw new ValidationError(WRONG_TYPE);
+  // Written text is compared with other incidents' (ADR-54): stray spaces must not split them.
+  return typeof entry.value === 'string' ? { kind: 'value', value: entry.value.trim() } : entry;
 }

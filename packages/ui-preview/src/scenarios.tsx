@@ -10,6 +10,7 @@ import type {
   OutputOf,
   PanelDialog,
   PortfolioView,
+  RecurringView,
   WallView,
 } from '@clockwork/shared';
 import {
@@ -33,6 +34,7 @@ import {
   SEED,
   SETTINGS,
   PORTFOLIO,
+  RECURRING,
   WALLS,
   type FakeHandlers,
   type FakePlatformOptions,
@@ -229,11 +231,15 @@ const impact = (view: ImpactView): ScenarioSetup => ({
 });
 
 /** The panel on its Classify tab, over the fresh Northwind board. */
-const classify = (view: ClassifyView): ScenarioSetup => ({
+const classify = (
+  view: ClassifyView,
+  recurring: RecurringView = RECURRING.noRootCause,
+): ScenarioSetup => ({
   ...panel(BOARDS.fresh, {
     handlers: {
       'v1.clocks.getBoard': () => ({ ok: true, data: BOARDS.fresh }),
       'v1.classify.get': () => ({ ok: true, data: view }),
+      'v1.classify.recurring': () => ({ ok: true, data: recurring }),
     },
   }),
   tab: 'classify',
@@ -369,6 +375,7 @@ const SETUPS: Record<ScenarioId, ScenarioSetup> = {
   'classify-decided': classify(CLASSIFY.decided),
   'classify-read-only': classify(CLASSIFY.readOnly),
   'classify-proposed': classify(CLASSIFY.proposed),
+  'classify-recurring': classify(CLASSIFY.demo, RECURRING.assessed),
   'dialog-fact': dialog(
     BOARDS.fresh,
     { kind: 'fact', path: 'incident.reputationalImpact', entityId: 'northwind-payments' },

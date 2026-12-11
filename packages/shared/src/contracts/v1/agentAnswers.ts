@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { decisionKindSchema } from '../../rules/regime';
+import { decisionKindSchema } from '../../rules/decisionKind';
 import { REQUIREMENTS } from '../../rules/templateTypes';
 import { isoDateSchema, issueKeySchema, utcInstantSchema } from '../../schemas';
 import { obligationStateSchema } from './board';

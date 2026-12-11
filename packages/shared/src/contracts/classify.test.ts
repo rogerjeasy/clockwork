@@ -16,6 +16,64 @@ describe('v1.classify.get', () => {
   });
 });
 
+describe('v1.classify.recurring (ADR-54)', () => {
+  const contract = contracts['v1.classify.recurring'];
+  it('takes nothing: the incident comes from the context', () => {
+    expect(contract.input.safeParse({}).success).toBe(true);
+    expect(contract.input.safeParse({ issueKey: 'INC-1' }).success).toBe(false);
+  });
+
+  it('answers with each regime that counts recurring incidents and each entity’s assessment', () => {
+    const view = {
+      issueKey: 'INC-412',
+      generatedAt: '2026-11-14T01:44:00.000Z',
+      capped: false,
+      regimes: [
+        {
+          regimeId: 'eu-dora',
+          shortName: 'DORA',
+          outcome: 'major',
+          outcomeLabel: 'Major ICT-related incident',
+          rootCause: 'PRB-12 card switch failover',
+          windowStart: '2026-05-14T01:44:00.000Z',
+          windowMonths: 6,
+          minOccurrences: 2,
+          citation: { ref: 'CDR (EU) 2024/1772 Art. 8(2)', url: 'https://eur-lex.europa.eu/' },
+          entities: [
+            {
+              entityId: 'northwind-payments',
+              status: 'assessed',
+              occurrences: [
+                { issueKey: 'INC-301', awarenessAt: '2026-09-02T08:00:00.000Z' },
+                { issueKey: 'INC-412', awarenessAt: '2026-11-14T01:12:00.000Z' },
+              ],
+              facts: [
+                {
+                  path: 'incident.clientsAffectedPercent',
+                  entityId: 'northwind-payments',
+                  value: 11,
+                  bound: 'exact',
+                },
+              ],
+              verdict: 'met',
+              tests: [{ id: 'clients', status: 'met' }],
+            },
+            {
+              entityId: 'northwind-digital',
+              status: 'excluded',
+              occurrences: [],
+              facts: [],
+              verdict: null,
+              tests: [],
+            },
+          ],
+        },
+      ],
+    };
+    expect(contract.output.safeParse(view).success).toBe(true);
+  });
+});
+
 describe('v1.facts.record (F2 D19)', () => {
   it('records a value, a forced unknown, or a return to the derived value', () => {
     for (const entry of [
