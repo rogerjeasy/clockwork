@@ -288,6 +288,20 @@ describe('issue panel: the Clock Board', () => {
     ).toBeInTheDocument();
   });
 
+  it('names only the roles a project admin holds once another role is mapped', async () => {
+    // Legal Approver mapped to a group: the admin keeps Compliance and DPO only.
+    show({
+      ...BOARDS.fresh,
+      access: { ...BOARDS.fresh.access, roles: ['compliance', 'dpo'], source: 'project_admin' },
+    });
+    const strip = await screen.findByRole('region', { name: PANEL_COPY.strip.region });
+    expect(
+      within(strip).getByText(
+        'You act as Compliance Owner and DPO (project admin). A Jira admin maps roles on Apps › Clockwork › Setup.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('offers a DPO only the data-risk regimes they may decide', async () => {
     const dpo: Board = {
       ...BOARDS.fresh,

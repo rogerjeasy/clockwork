@@ -4,6 +4,11 @@ import { PANEL_COPY } from '../../copy';
 // Shared with the pages across incidents.
 export { counterpartName, obligationTitle as titleOf } from '@clockwork/ui-shared';
 
+/** "A, B and C" in the reader's language. */
+export function listOf(items: readonly string[], locale: string): string {
+  return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
+}
+
 /** A display name for an account on the board, falling back to the id. */
 export function nameOf(board: Board, accountId: string): string {
   return board.people.find((person) => person.accountId === accountId)?.displayName ?? accountId;

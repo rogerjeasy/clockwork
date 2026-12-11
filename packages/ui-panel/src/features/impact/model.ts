@@ -7,6 +7,7 @@ import {
 import { formatDual } from '@clockwork/shared/time';
 import { COPY } from '@clockwork/ui-shared';
 import { IMPACT_COPY } from '../../copy';
+import { listOf } from '../board/format';
 
 const C = IMPACT_COPY;
 
@@ -36,10 +37,8 @@ export function countryName(code: string, locale: string): string {
   return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code;
 }
 
-/** "A, B and C" in the reader's language. */
-export function listOf(items: readonly string[], locale: string): string {
-  return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
-}
+// Shared with the board, which names the roles a project admin acts as.
+export { listOf } from '../board/format';
 
 /** The summary sentences of the Impact tab; none without an entity profile. */
 export function summaryLines(view: ImpactView, reading: ReadingContext): SummaryLine[] {

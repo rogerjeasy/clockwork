@@ -3,12 +3,17 @@ import { cssMap, cx } from '@atlaskit/css';
 import { Box, Inline, Stack, Text } from '@atlaskit/primitives/compiled';
 import { token } from '@atlaskit/tokens';
 import VisuallyHidden from '@atlaskit/visually-hidden';
-import type { Board } from '@clockwork/shared';
+import { ROLE_LABELS, type Board } from '@clockwork/shared';
 import type { ReactNode } from 'react';
 import { formatDual } from '@clockwork/shared/time';
-import { countdownText, StateLozenge, STATE_PRESENTATION } from '@clockwork/ui-shared';
+import {
+  countdownText,
+  StateLozenge,
+  STATE_PRESENTATION,
+  usePlatformContext,
+} from '@clockwork/ui-shared';
 import { PANEL_COPY } from '../../copy';
-import { titleOf, counterpartName } from './format';
+import { listOf, titleOf, counterpartName } from './format';
 import { isFirm, latestDecision, nextDeadline, stateCounts, type Row } from './model';
 
 const C = { ...PANEL_COPY.strip, live: PANEL_COPY.live };
@@ -68,6 +73,7 @@ export interface SummaryStripProps {
  */
 export function SummaryStrip(props: SummaryStripProps) {
   const { board, rows, now, zone } = props;
+  const { locale } = usePlatformContext();
   const next = nextDeadline(rows);
   const decision = latestDecision(board);
   const counts = stateCounts(rows);
@@ -182,7 +188,12 @@ export function SummaryStrip(props: SummaryStripProps) {
         )}
         {board.access.source === 'project_admin' && (
           <Text as="p" size="small" color="color.text.subtlest">
-            {PANEL_COPY.access.projectAdmin}
+            {PANEL_COPY.access.projectAdmin(
+              listOf(
+                board.access.roles.map((role) => ROLE_LABELS[role]),
+                locale,
+              ),
+            )}
           </Text>
         )}
       </Stack>

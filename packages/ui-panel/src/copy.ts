@@ -34,8 +34,9 @@ export const PANEL_COPY = {
       `${regime}: ${outcome} · confirmed ${at} by ${by}`,
   },
   access: {
-    projectAdmin:
-      'You act as Compliance, Legal and DPO (project admin). A Jira admin maps roles on Apps › Clockwork › Setup.',
+    // Names the roles actually held: once one is mapped elsewhere, the admin no longer acts for it.
+    projectAdmin: (roles: string) =>
+      `You act as ${roles} (project admin). A Jira admin maps roles on Apps › Clockwork › Setup.`,
   },
   actions: {
     recordDecision: 'Record decision',
