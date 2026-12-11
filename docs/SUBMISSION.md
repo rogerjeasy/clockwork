@@ -61,7 +61,7 @@ Clockwork is a Forge app for Jira Service Management. On every incident it shows
 - **The evidence log is the record.** Forge SQL has no transactions, so a legal action and its evidence could not be written atomically to two tables. Every legal action is instead one append to a hash-chained event table, and the board is evaluated from those events. The record cannot drift from its evidence, and the supervisor replay falls out of the design.
 - **One handler wrapper for every surface.** Resolvers, Rovo actions and MCP tools all go through a wrapper that validates a strict zod contract in and out, takes scope from the Forge context, and checks the caller's role on the server.
 - **Forge platform features:** Forge SQL with numbered migrations, three queues (Confluence record sync, drill beats, demo load), a scheduled trigger for escalation comments and the JQL state, a `jira:entityProperty` index, an `automation:actionProvider` with its config form, Forge Realtime so open boards refresh, a Jira workflow validator, JSM organisations and Operations alerts, Confluence, the Teamwork Graph, and Rovo (agent, actions, skill, MCP). No egress and no web trigger.
-- **Quality gates.** On 11 Dec 2026: 2,971 unit tests passed; 1,462 Playwright checks passed (every screen at 280 to 1440 px, light and dark, with axe and overflow checks); `forge lint` clean; the panel's initial bundle is 238.2 KiB gzip against a 240 KiB budget.
+- **Quality gates.** On 11 Dec 2026: 2,975 unit tests passed; 1,462 Playwright checks passed (every screen at 280 to 1440 px, light and dark, with axe and overflow checks); `forge lint` clean; the panel's initial bundle is 238.2 KiB gzip against a 240 KiB budget.
 
 ## Challenges we ran into
 
