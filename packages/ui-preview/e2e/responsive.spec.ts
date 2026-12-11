@@ -143,6 +143,18 @@ for (const scenario of SCENARIOS) {
         clientWidth: document.documentElement.clientWidth,
       }));
       expect(scrollWidth, 'page must not scroll horizontally').toBeLessThanOrEqual(clientWidth);
+      if (scenario.id.startsWith('dialog-')) {
+        // The frame scrolls its own content above pinned buttons. If the page
+        // scrolls too, a wheel past the content's end moves the whole form and
+        // leaves blank space under the buttons.
+        const { scrollHeight, clientHeight } = await page.evaluate(() => ({
+          scrollHeight: document.documentElement.scrollHeight,
+          clientHeight: document.documentElement.clientHeight,
+        }));
+        expect(scrollHeight, 'a dialog page must not scroll vertically').toBeLessThanOrEqual(
+          clientHeight,
+        );
+      }
       expect(await overflowingElements(page), 'no element may extend past the viewport').toEqual(
         [],
       );

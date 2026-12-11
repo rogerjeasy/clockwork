@@ -13,7 +13,12 @@ const styles = cssMap({
     height: '100vh',
     minWidth: '0',
   },
+  // Positioned, so visually hidden text inside (absolutely positioned, such as
+  // a field's live "characters remaining") stays in this scroller; otherwise
+  // it is placed against the page, which then scrolls too and a wheel past
+  // the content's end moves the whole form off its pinned buttons.
   body: {
+    position: 'relative',
     flexGrow: 1,
     minHeight: '0',
     overflowY: 'auto',
