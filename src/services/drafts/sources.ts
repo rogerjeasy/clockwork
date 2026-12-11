@@ -12,6 +12,7 @@ import type {
 } from '@clockwork/shared/rules';
 import type { Classification } from '../../domain/classify/classification';
 import type { DraftValue } from '../../domain/drafts/draft';
+import { effectiveAwareness } from '../../domain/awareness/effective';
 import { obligationKey, type IncidentRecords } from '../../domain/obligations/records';
 import type { ObligationView } from '../../domain/obligations/view';
 import type { JiraIssue } from '../../ports/jira';
@@ -122,7 +123,9 @@ export function draftSourcesFor(inputs: SourceInputs): ReadonlyMap<DraftSourcePa
   };
   set('incident.key', issue.key);
   set('incident.summary', issue.summary);
-  set('incident.awarenessAt', issue.createdAt);
+  // The awareness every clock runs from, a person's correction included, so the
+  // notice's detection time agrees with the deadlines and the evidence.
+  set('incident.awarenessAt', effectiveAwareness(issue.createdAt, inputs.records));
   set('incident.resolvedAt', issue.resolvedAt);
   set('obligation.counterpart', counterpartText(obligation));
 
