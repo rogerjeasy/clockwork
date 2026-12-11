@@ -5,6 +5,7 @@ import { formatDual } from '@clockwork/shared/time';
 import { COPY } from '@clockwork/ui-shared';
 import {
   BOARDS,
+  CLASSIFY,
   IMPACTS,
   createFakeChannels,
   createFakePlatform,
@@ -100,6 +101,37 @@ describe('issue panel: the Clock Board', () => {
       entityIds: ['northwind-payments'],
       rationale: 'Critical function affected',
       idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
+  });
+
+  it('reads the open tab again after an action of its own changes the incident', async () => {
+    // A decision binds to the facts hash the Classify tab shows; after
+    // correcting awareness here, a stale hash would make every decision fail.
+    const classify = vi.fn(() => ({ ok: true as const, data: CLASSIFY.demo }));
+    show(BOARDS.fresh, {
+      'v1.classify.get': classify,
+      'v1.decisions.record': () => ({ ok: true as const, data: BOARDS.decided }),
+    });
+    await userEvent.click(await screen.findByRole('tab', { name: PANEL_COPY.tabs.classify }));
+    await vi.waitFor(() => {
+      expect(classify).toHaveBeenCalledTimes(1);
+    });
+    const strip = screen.getByRole('region', { name: PANEL_COPY.strip.region });
+    await userEvent.click(
+      within(strip).getByRole('button', { name: PANEL_COPY.actions.decideNow }),
+    );
+    const dialog = await screen.findByRole('form', { name: PANEL_COPY.dialog.decision.title });
+    await userEvent.click(within(dialog).getByLabelText('Major ICT-related incident'));
+    await userEvent.type(
+      within(dialog).getByLabelText(PANEL_COPY.dialog.decision.rationale),
+      'Critical function affected',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: PANEL_COPY.dialog.decision.confirm }),
+    );
+    await screen.findByText(/^Decision recorded\./);
+    await vi.waitFor(() => {
+      expect(classify).toHaveBeenCalledTimes(2);
     });
   });
 

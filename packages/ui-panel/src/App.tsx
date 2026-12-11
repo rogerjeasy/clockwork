@@ -52,7 +52,9 @@ function Panel() {
   const client = useClient();
   // Every action answers with the new board, so the panel updates in place.
   const [updated, setUpdated] = useState<{ board: BoardData; notice: string | null } | null>(null);
-  // Bumped by every poll and teammate signal, so the Impact tab refreshes with the board.
+  // Bumped by every poll, teammate signal and action of the person's own, so the
+  // open tab reads again with the board: a decision binds to the facts hash the
+  // Classify tab shows, which an awareness correction changes.
   const [liveVersion, setLiveVersion] = useState(0);
   // Every board the panel asks for or receives gets a number; a board older than
   // the last one shown is dropped, whatever order the answers arrive in.
@@ -73,6 +75,7 @@ function Panel() {
   const update = (board: BoardData, notice: string) => {
     issued.current += 1;
     show(issued.current, board, notice);
+    setLiveVersion((version) => version + 1);
   };
   // A failed refresh keeps the board shown; the next signal or poll tries again.
   const refresh = (notice: string | null) => {

@@ -63,9 +63,9 @@ export default function ClassifyTab(props: ClassifyTabProps) {
       (payload) => {
         const result = panelModalResultSchema.safeParse(payload);
         if (!result.success) return;
+        // The panel reads the open tab again with the new board, so the card
+        // shows the decision.
         props.onBoardUpdated(result.data.board, result.data.notice);
-        // The card shows the decision once the view is read again.
-        void live.refresh();
       },
     );
   };
