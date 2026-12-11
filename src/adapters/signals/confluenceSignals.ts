@@ -1,4 +1,4 @@
-import type { AwarenessSignal, SignalSource } from '@clockwork/shared';
+import { EVIDENCE_COPY, type AwarenessSignal, type SignalSource } from '@clockwork/shared';
 import { addHours, toEpochMs, toUtcInstant } from '@clockwork/shared/time';
 import { route } from '@forge/api';
 import { z } from 'zod';
@@ -15,6 +15,9 @@ import { webLink } from './webLink';
 // listed but never raises the flag on its own.
 
 const SOURCES: readonly SignalSource[] = ['confluence'];
+// Clockwork's own Regulatory Record pages name the same services and would
+// read as signs of every later incident; they record, they never alert.
+const RECORD_TITLE_END = EVIDENCE_COPY.report.pageTitle('');
 const WINDOW_HOURS = 24;
 const LIMIT = 25;
 
@@ -79,7 +82,7 @@ export function createConfluenceSignals(deps: ConfluenceSignalsDeps): SignalRead
     const signals = body.data.results.flatMap(({ content }): AwarenessSignal[] => {
       const created = content?.history?.createdDate;
       const at = created === undefined ? null : toUtcInstant(created);
-      if (!content || at === null) return [];
+      if (!content || at === null || content.title.endsWith(RECORD_TITLE_END)) return [];
       if (toEpochMs(at) < fromMs || toEpochMs(at) > toMs) return [];
       const webui = content._links?.webui;
       return [

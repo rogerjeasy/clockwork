@@ -1,3 +1,4 @@
+import { EVIDENCE_COPY } from '@clockwork/shared';
 import { describe, expect, it, vi } from 'vitest';
 import type { SignalQuery } from '../../ports/awarenessSignals';
 import { instantRetries, jsonResponse } from '../../testing/http';
@@ -128,6 +129,22 @@ describe('createConfluenceSignals', () => {
         ],
       },
     ]);
+  });
+
+  it("leaves out Clockwork's own Regulatory Record pages, which name the same services", async () => {
+    const { signals } = reader(
+      jsonResponse(200, {
+        results: [
+          page('1', '2026-12-05T08:00:00.000Z', {
+            title: EVIDENCE_COPY.report.pageTitle('INC-3'),
+          }),
+          page('2', '2026-12-05T09:00:00.000Z'),
+        ],
+      }),
+    );
+    const [read] = await signals.read(QUERY);
+    expect(read).toMatchObject({ status: 'ok', signals: [{ id: 'page:2' }] });
+    expect(read?.status === 'ok' ? read.signals : []).toHaveLength(1);
   });
 
   it('leaves a page without a link when the answer has no base address', async () => {
