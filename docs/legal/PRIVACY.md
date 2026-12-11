@@ -1,6 +1,6 @@
 # Clockwork privacy policy
 
-Last updated: 8 December 2026
+Last updated: 11 December 2026
 
 Clockwork is a Forge app for Jira Service Management, built by Jeasy Labs. This policy says what data Clockwork handles and where it goes.
 
@@ -13,6 +13,7 @@ Clockwork runs entirely on Atlassian Forge, inside Atlassian's cloud. It declare
 Acting as the signed-in user wherever the platform allows, Clockwork reads:
 
 - the incidents it is shown on, with their fields, comments and links;
+- for reports across incidents and for recurring incidents, the other incidents the user can open, and Clockwork's own records of them;
 - JSM organisations and Operations alerts;
 - Confluence pages;
 - Teamwork Graph links to pull requests and deployments.
