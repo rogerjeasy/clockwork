@@ -293,6 +293,11 @@ describe('issue panel: recurring incidents in the Classify tab (ADR-54)', () => 
     await openClassify(CLASSIFY.demo, recurring(RECURRING.noRootCause));
     const section = await card(/^Recurring incidents \(DORA\)$/);
     expect(within(section).getByText(R.noRootCause)).toBeInTheDocument();
+    expect(
+      within(section).getByText(
+        /together meet the criteria for: Major ICT-related incident\. Check monthly\.$/,
+      ),
+    ).toBeInTheDocument();
     expect(within(section).getByRole('link', { name: /Art\. 8\(2\)/ })).toHaveAttribute(
       'href',
       'https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj',

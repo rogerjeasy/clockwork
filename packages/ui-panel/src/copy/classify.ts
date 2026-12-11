@@ -114,7 +114,7 @@ export const CLASSIFY_COPY = {
   recurring: {
     title: (regime: string) => `Recurring incidents (${regime})`,
     rule: (count: number, months: number, outcome: string) =>
-      `Incidents that are not major alone count as one ${outcome.toLowerCase()} when ${String(count)} or more within ${String(months)} months share the apparent root cause and together meet the criteria. Check monthly.`,
+      `Incidents that are not major alone count as one when ${String(count)} or more within ${String(months)} months share the apparent root cause and together meet the criteria for: ${outcome}. Check monthly.`,
     noRootCause:
       'Record the apparent root cause to compare this incident with earlier ones that share it.',
     recordRootCause: 'Record root cause',
