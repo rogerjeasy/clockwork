@@ -199,7 +199,13 @@ export function createDraftService(deps: DraftServiceDeps): DraftService {
   ): Promise<DraftsView> {
     const allowed = obligationsOf(snapshot)
       .filter((o) => mayDraft(snapshot, o))
-      .toSorted((a, b) => boardOrder(a, b));
+      // A notice still waiting for its decision cannot be filed yet, so those
+      // with a clock to meet come first; the board ranks decisions first.
+      .toSorted(
+        (a, b) =>
+          Number(a.state === 'needs_decision') - Number(b.state === 'needs_decision') ||
+          boardOrder(a, b),
+      );
     const notice = obligationKey === null ? null : noticeOf(snapshot, obligationKey);
     const selected = notice && { notice, ...composed(snapshot, notice) };
     const mine = <T extends { readonly obligationKey: string }>(list: readonly T[]) =>

@@ -35,6 +35,16 @@ describe('DraftService.get (F5)', () => {
     expect(view.selected).toBeNull();
   });
 
+  it('lists the notices that can be filed before those still waiting for a decision', async () => {
+    const { service } = await setup();
+    const states = (await service.get('INC-412', 'acc-tomasz', null)).obligations.map(
+      (o) => o.state,
+    );
+    const firstWaiting = states.indexOf('needs_decision');
+    expect(firstWaiting).toBeGreaterThan(0);
+    expect(states.slice(firstWaiting).every((state) => state === 'needs_decision')).toBe(true);
+  });
+
   it('shows the DPO only the data-risk notices (DESIGN.md §4)', async () => {
     const { service } = await setup(DPO);
     const view = await service.get('INC-412', 'acc-dpo', null);
@@ -65,6 +75,31 @@ describe('DraftService.get (F5)', () => {
       value: 'DEMO00NORTHWINDPAY44',
       origin: 'filled',
       guidance: expect.stringContaining('LEI'),
+    });
+  });
+
+  it('fills the detection time from the awareness a person recorded, as every clock does (F13)', async () => {
+    const { service, record } = await setup();
+    await record({
+      kind: 'awareness',
+      statement: {
+        id: 'aw-1',
+        outcome: 'corrected',
+        at: '2026-11-14T00:58:00.000Z',
+        previousAt: '2026-11-14T01:12:00.000Z',
+        recordedAt: '2026-11-14T01:30:00.000Z',
+        recordedBy: 'acc-tomasz',
+        reason: 'Maya was paged before the ticket was raised.',
+        signals: [],
+        seenSignalIds: [],
+        unavailableSources: [],
+        signalsHash: 'c'.repeat(64),
+      },
+    });
+    const fields = (await service.get('INC-412', 'acc-tomasz', DORA)).selected?.fields ?? [];
+    expect(fields.find((f) => f.id === '2.2')).toMatchObject({
+      value: '2026-11-14T00:58:00.000Z',
+      origin: 'filled',
     });
   });
 
