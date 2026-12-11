@@ -104,6 +104,7 @@ function input(overrides: Partial<ReportInput> = {}): ReportInput {
   }));
   return {
     issue: { key: 'INC-412', summary: 'Card payments failing at checkout', createdAt: AWARE },
+    awarenessAt: AWARE,
     obligations,
     submissions: records.submissions,
     decisions: changes.flatMap((c) => (c.kind === 'decision' ? [c] : [])),
@@ -142,6 +143,12 @@ describe('evidenceReport', () => {
 
   it('marks a drill’s record as a drill (F10)', () => {
     expect(evidenceReport(input({ drill: true })).title).toBe('DRILL · Evidence record · INC-412');
+  });
+
+  it('states the awareness every clock ran from, a person’s correction included (F13)', () => {
+    const corrected = '2026-11-14T00:58:00.000Z';
+    const report = evidenceReport(input({ awarenessAt: corrected }));
+    expect(report.meta).toContainEqual(['Awareness', formatDual(corrected, ZONE)]);
   });
 
   it('names the incident by its key alone when Jira gave no summary', () => {

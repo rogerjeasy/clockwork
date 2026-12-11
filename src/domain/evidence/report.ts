@@ -37,6 +37,8 @@ export interface ReportInput {
     readonly summary?: string | undefined;
     readonly createdAt: string;
   };
+  /** The awareness every clock ran from: a person's correction, else the issue's creation. */
+  readonly awarenessAt: string;
   /** Every obligation the engine evaluates, those found not required included. */
   readonly obligations: readonly ObligationView[];
   readonly submissions: readonly Submission[];
@@ -176,7 +178,7 @@ export function evidenceReport(input: ReportInput): EvidenceReport {
         R.incident,
         input.issue.summary ? `${input.issue.key} · ${input.issue.summary}` : input.issue.key,
       ],
-      [R.awareness, at(input.issue.createdAt)],
+      [R.awareness, at(input.awarenessAt)],
       [R.generated, R.generatedBy(at(input.generatedAt), input.nameOf(input.generatedBy))],
       [R.events, String(chain.status === 'empty' ? 0 : chain.events)],
       ...(headHash === null ? [] : [[R.head, headHash] as const]),

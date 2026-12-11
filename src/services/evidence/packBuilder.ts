@@ -1,3 +1,4 @@
+import { effectiveAwareness } from '../../domain/awareness/effective';
 import { demoMarkOf } from '../../domain/evidence/demo';
 import type { OutputOf } from '@clockwork/shared';
 import type { Regime, Template } from '@clockwork/shared/rules';
@@ -100,6 +101,7 @@ export async function assemblePack(deps: PackDeps, input: PackInput) {
   const entries = events.map((event) => timelineEntry(event, context));
   const report = evidenceReport({
     issue: snapshot.issue,
+    awarenessAt: effectiveAwareness(snapshot.issue.createdAt, snapshot.records),
     obligations: input.obligations,
     submissions: snapshot.records.submissions,
     decisions: changes.flatMap((c) => (c.kind === 'decision' ? [c] : [])),
