@@ -13,6 +13,7 @@ It drafts each notice in the regulator's own form and keeps evidence that a supe
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![Codegeist 2026](https://img.shields.io/badge/Codegeist-2026-6554C0)
 
+[**▶ Watch the demo (3 min)**](https://youtu.be/tVyaNQLvDB0) ·
 [**Install**](https://rogerjeasy.github.io/clockwork-support/install/) ·
 [Try it in 5 minutes](#try-it-in-5-minutes) ·
 [How it works](#how-it-works) ·
@@ -47,13 +48,13 @@ It drafts each notice in the regulator's own form and keeps evidence that a supe
 
 ## Start here
 
-| You are…                                        | Start with                                                                          | Then read                                                                                                              |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| A judge or evaluator                            | [Try it in 5 minutes](#try-it-in-5-minutes)                                         | [docs/TESTING.md](docs/TESTING.md): the 5-minute path and the full walkthrough, with the result to expect at each step |
-| Weighing Clockwork for your company             | [The problem](#the-problem) and [What is real](#what-is-real-and-what-is-simulated) | [docs/PRODUCT.md](docs/PRODUCT.md): who it is for, every feature and the market comparison                             |
-| A developer joining the project                 | [CONTRIBUTING.md](CONTRIBUTING.md)                                                  | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/standards/](docs/standards/)                                    |
-| Connecting Claude, an IDE or another MCP client | [mcp/skill.md](mcp/skill.md)                                                        | [docs/TESTING.md §O](docs/TESTING.md#o-the-mcp-server)                                                                 |
-| An AI coding agent                              | [AGENTS.md](AGENTS.md), then [CLAUDE.md](CLAUDE.md)                                 | The three standards that CLAUDE.md imports                                                                             |
+| You are…                                        | Start with                                                                                           | Then read                                                                                                              |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| A judge or evaluator                            | [The 3-minute video](https://youtu.be/tVyaNQLvDB0), then [Try it in 5 minutes](#try-it-in-5-minutes) | [docs/TESTING.md](docs/TESTING.md): the 5-minute path and the full walkthrough, with the result to expect at each step |
+| Weighing Clockwork for your company             | [The problem](#the-problem) and [What is real](#what-is-real-and-what-is-simulated)                  | [docs/PRODUCT.md](docs/PRODUCT.md): who it is for, every feature and the market comparison                             |
+| A developer joining the project                 | [CONTRIBUTING.md](CONTRIBUTING.md)                                                                   | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/standards/](docs/standards/)                                    |
+| Connecting Claude, an IDE or another MCP client | [mcp/skill.md](mcp/skill.md)                                                                         | [docs/TESTING.md §O](docs/TESTING.md#o-the-mcp-server)                                                                 |
+| An AI coding agent                              | [AGENTS.md](AGENTS.md), then [CLAUDE.md](CLAUDE.md)                                                  | The three standards that CLAUDE.md imports                                                                             |
 
 ## The problem
 
@@ -328,7 +329,7 @@ What's next:
 
 ## Codegeist 2026
 
-Clockwork is an entry in [Codegeist 2026](https://codegeist.devpost.com/), in the category _Apps for Specialized Industries_, and is entered for the bonus prizes _Best Agents_ and _Best app with Atlassian MCP_. The submission text and the video script are in [docs/SUBMISSION.md](docs/SUBMISSION.md).
+Clockwork is an entry in [Codegeist 2026](https://codegeist.devpost.com/), in the category _Apps for Specialized Industries_, and is entered for the bonus prizes _Best Agents_ and _Best app with Atlassian MCP_. Watch the [3-minute demo video](https://youtu.be/tVyaNQLvDB0). The submission text and the video script are in [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
 ## Support and privacy
 

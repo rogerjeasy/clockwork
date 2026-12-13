@@ -1,6 +1,6 @@
 # Clockwork: Devpost submission
 
-Text for the Codegeist 2026 Devpost form, written only from what is built on 10 Dec 2026. The placeholder `<VIDEO_URL>` marks what is still to be supplied. Add a practitioner's quote or a measured drill figure only if it is real and attributed; never invent one.
+Text for the Codegeist 2026 Devpost form, written only from what is built on 10 Dec 2026. Add a practitioner's quote or a measured drill figure only if it is real and attributed; never invent one.
 
 - **Name:** Clockwork
 - **Tagline (elevator pitch, 188 of 200 characters):** Regulators start the clock when you became aware, not when you opened the ticket. Clockwork runs every DORA, NIS2, GDPR and SEC clock inside Jira, drafts the notices, and proves each step.
@@ -10,7 +10,7 @@ Text for the Codegeist 2026 Devpost form, written only from what is built on 10 
 - **Short install address** (Devpost limits links to 255 characters): https://rogerjeasy.github.io/clockwork-support/install/
 - **Support, privacy policy and terms:** https://rogerjeasy.github.io/clockwork-support/
 - **Source code:** https://github.com/rogerjeasy/clockwork
-- **Video:** `<VIDEO_URL>`
+- **Video:** https://youtu.be/tVyaNQLvDB0
 - **Testing instructions:** `docs/TESTING.md`
 
 ---
