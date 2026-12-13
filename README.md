@@ -74,18 +74,7 @@ Late notification is fined. On 14 July 2026, Austria's FMA [announced a EUR 42,0
 
 Clockwork puts the clocks inside the incident. Each clock is started by a decision a person records, and every step lands in a tamper-evident log:
 
-```mermaid
-flowchart LR
-    A["Earlier signs<br/>alerts, comments, linked work,<br/>Confluence, deployments"] --> B["Awareness<br/>recorded by a person"]
-    B --> C["Classify<br/>the rules assess,<br/>a person decides"]
-    C --> D["Clocks start<br/>deadlines computed by code"]
-    D --> E["Draft<br/>in the regulator's own form"]
-    E --> F["Approve<br/>by a second person"]
-    F --> G["Export and record<br/>the submission"]
-    G -->|"starts the next report's clock"| D
-    B & C & F & G -.-> H[("Hash-chained<br/>evidence log")]
-    H -.-> I["verify.html<br/>checks it offline"]
-```
+<img src="docs/diagrams/incident-flow.png" alt="How an incident flows through Clockwork: 1 earlier signs, read by code; 2 awareness, recorded by a person; 3 classify, decided by a person; 4 clocks start, computed by code; 5 draft in the regulator's form; 6 approval by a second person; 7 export and record the submission; 8 the next clock starts. Every step is appended to a hash-chained evidence log, which verify.html checks offline." width="100%">
 
 <table>
   <tr>
@@ -188,34 +177,14 @@ Where others are ahead: some draft notices with a Forge LLM (Clockwork deliberat
 
 Clockwork is a Forge app: Custom UI in React with Atlaskit, TypeScript functions on Forge, and Forge SQL as the record. It runs entirely on Atlassian, with no egress and no web trigger.
 
-```mermaid
-flowchart TB
-    subgraph Callers["Who calls Clockwork"]
-        UI["Issue panel, issue context,<br/>project, global and admin pages"]
-        AG["Rovo agent and actions,<br/>MCP tools"]
-        PL["Triggers, queues,<br/>workflow validator"]
-    end
-    H["Handlers: defineHandler<br/>(zod contract, role check, one envelope)"]
-    S["Services: one use case each"]
-    D["Domain: pure rule engine, deadlines,<br/>drafts, evidence chain"]
-    A["Adapters"]
-    X[("Forge SQL<br/>hash-chained event log")]
-    Y["Jira and JSM REST, Confluence,<br/>Teamwork Graph, Realtime, queues"]
-    UI --> H
-    AG --> H
-    PL --> H
-    H --> S --> D
-    S --> A
-    A --> X
-    A --> Y
-```
+<img src="docs/diagrams/architecture.png" alt="Architecture: the issue panel and pages, the Rovo agent and MCP tools, and triggers, queues and the workflow validator all call handlers built with defineHandler; handlers call services; services call the pure domain and the adapters; adapters reach Forge SQL, which holds the hash-chained event log, and Jira, JSM, Confluence, the Teamwork Graph, Realtime and queues." width="640">
 
 - **A deterministic core.** `src/domain` is pure TypeScript with no I/O and 100% branch coverage. Every deadline is computed from the versioned rule files.
 - **The evidence log is the record.** Forge SQL has no transactions, so every legal action is one append to a SHA-256-chained table, and the board is evaluated from those events (ADR-20). A supervisor can replay the clocks as they stood after each event.
 - **One handler wrapper for every surface.** Resolvers, Rovo actions and MCP tools all validate a strict zod contract in and out, take scope from the Forge context and check the caller's role on the server.
 - **Rovo and MCP call the same services as the panel**, as the asking user, and never fall back to the app's identity.
 
-The full design, with 54 architecture decision records, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The full design, with 54 architecture decision records, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The diagrams' sources are in [docs/diagrams/](docs/diagrams/).
 
 <details>
 <summary><b>Forge modules</b> (from <code>manifest.yml</code>)</summary>

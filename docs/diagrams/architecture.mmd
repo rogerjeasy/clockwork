@@ -1,0 +1,18 @@
+flowchart TB
+    UI["<b>Issue panel and pages</b><br/>Custom UI: React, Atlaskit"]
+    AG["<b>Rovo agent, MCP tools</b><br/>as the asking user"]
+    PL["<b>Triggers, queues,<br/>workflow validator</b>"]
+    H["<b>Handlers</b>: defineHandler<br/>zod contract in and out, role check, one envelope"]
+    S["<b>Services</b>: one use case each"]
+    D["<b>Domain</b>: pure rule engine,<br/>deadlines, drafts, evidence chain"]
+    A["<b>Adapters</b>"]
+    X[("<b>Forge SQL</b><br/>hash-chained event log")]
+    Y["Jira and JSM REST, Confluence,<br/>Teamwork Graph, Realtime, queues"]
+    UI --> H
+    AG --> H
+    PL --> H
+    H --> S
+    S --> D
+    S --> A
+    A --> X
+    A --> Y

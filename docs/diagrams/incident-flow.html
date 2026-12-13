@@ -1,0 +1,199 @@
+<!doctype html>
+<!-- Source of docs/diagrams/incident-flow.png. To update the image, open this file
+     in a browser and screenshot #diagram at 2x (any headless browser will do). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Clockwork: how an incident flows</title>
+    <style>
+      body {
+        margin: 0;
+        background: #fff;
+        font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        color: #172b4d;
+      }
+      #diagram {
+        width: 1180px;
+        padding: 28px 32px 32px;
+        background: #fff;
+        box-sizing: border-box;
+      }
+      .row {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+      }
+      .step {
+        flex: 1 1 0;
+        border: 2px solid #1d7afc;
+        background: #e9f2ff;
+        border-radius: 12px;
+        padding: 14px 16px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .num {
+        font-size: 13px;
+        font-weight: 700;
+        color: #0c66e4;
+        letter-spacing: 0.04em;
+      }
+      .title {
+        font-size: 19px;
+        font-weight: 700;
+      }
+      .text {
+        font-size: 14.5px;
+        line-height: 1.35;
+        color: #44546f;
+        flex: 1;
+      }
+      .who {
+        align-self: flex-start;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 3px 10px;
+        margin-top: 4px;
+      }
+      .person {
+        background: #dcfff1;
+        color: #216e4e;
+      }
+      .code {
+        background: #dfd8fd;
+        color: #5e4db2;
+      }
+      .arrow {
+        flex: 0 0 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #626f86;
+        font-size: 24px;
+      }
+      .turn {
+        display: flex;
+        justify-content: stretch;
+        color: #626f86;
+        font-size: 14px;
+        height: 46px;
+        align-items: center;
+        gap: 8px;
+      }
+      .turn svg {
+        overflow: visible;
+      }
+      .evidence {
+        margin-top: 26px;
+        display: flex;
+        gap: 0;
+        align-items: stretch;
+      }
+      .log {
+        flex: 3;
+        border: 2px solid #44546f;
+        background: #f7f8f9;
+        border-radius: 12px;
+        padding: 14px 18px;
+      }
+      .verify {
+        flex: 1.2;
+        border: 2px solid #22a06b;
+        background: #dcfff1;
+        border-radius: 12px;
+        padding: 14px 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="diagram">
+      <div class="row">
+        <div class="step">
+          <div class="num">1</div>
+          <div class="title">Earlier signs</div>
+          <div class="text">
+            Alerts, comments, linked work, Confluence and deployments, read as the user
+          </div>
+          <div class="who code">Code reads</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <div class="num">2</div>
+          <div class="title">Awareness</div>
+          <div class="text">When the organisation became aware, and which deadlines that moves</div>
+          <div class="who person">A person records</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <div class="num">3</div>
+          <div class="title">Classify</div>
+          <div class="text">The rules assess each regime; an agent may propose facts, quoted</div>
+          <div class="who person">A person decides</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <div class="num">4</div>
+          <div class="title">Clocks start</div>
+          <div class="text">Every deadline, for every legal entity and regulator</div>
+          <div class="who code">Code computes</div>
+        </div>
+      </div>
+      <div class="turn">
+        <svg width="100%" height="40" viewBox="0 0 1116 40" preserveAspectRatio="none">
+          <path
+            d="M 989 0 L 989 14 Q 989 20 983 20 L 133 20 Q 127 20 127 26 L 127 36"
+            fill="none"
+            stroke="#626F86"
+            stroke-width="2"
+          />
+          <path d="M 121 31 L 127 39 L 133 31" fill="none" stroke="#626F86" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="row">
+        <div class="step">
+          <div class="num">5</div>
+          <div class="title">Draft</div>
+          <div class="text">The notice in the regulator's own form; an agent may propose words</div>
+          <div class="who code">Code fills the form</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <div class="num">6</div>
+          <div class="title">Approve</div>
+          <div class="text">Bound to the notice's exact text; the author is refused</div>
+          <div class="who person">A second person</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <div class="num">7</div>
+          <div class="title">Export and record</div>
+          <div class="text">File with the regulator, then record when and how it was sent</div>
+          <div class="who person">A person files</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <div class="num">8</div>
+          <div class="title">Next clock starts</div>
+          <div class="text">Such as DORA's intermediate report, then the final report</div>
+          <div class="who code">Code computes</div>
+        </div>
+      </div>
+      <div class="evidence">
+        <div class="log">
+          <div class="title">Hash-chained evidence log</div>
+          <div class="text">
+            Every fact, decision, version, approval, export and submission above is one append to a
+            SHA-256 chain in Forge SQL. The clocks are evaluated from it.
+          </div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="verify">
+          <div class="title">verify.html</div>
+          <div class="text">A supervisor checks the chain offline, without trusting Clockwork</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

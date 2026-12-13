@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        A["<b>Earlier signs</b><br/>alerts, comments, linked work,<br/>Confluence, deployments"] --> B["<b>Awareness</b><br/>recorded by a person"]
+        B --> C["<b>Classify</b><br/>the rules assess,<br/>a person decides"]
+        C --> D["<b>Clocks start</b><br/>every deadline<br/>computed by code"]
+    end
+    subgraph R2[" "]
+        direction LR
+        E["<b>Draft</b><br/>in the regulator's<br/>own form"] --> F["<b>Approve</b><br/>by a second person,<br/>never the author"]
+        F --> G["<b>Export and record</b><br/>the submission"]
+        G --> N["<b>Next clock starts</b><br/>such as DORA's<br/>intermediate report"]
+    end
+    D --> E
+    R1 ~~~ R2
+    R2 --> H[("<b>Hash-chained evidence log</b><br/>every fact, decision, version,<br/>approval, export and submission")]
+    H --> V["<b>verify.html</b><br/>a supervisor checks it offline"]

@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph UI["Custom UI (packages/)"]
+        PR["ui-preview<br/>never deployed"] --> UP["ui-panel"] & UG["ui-pages"]
+        UP --> US["ui-shared"]
+        UG --> US
+    end
+    subgraph Backend["Backend (src/)"]
+        H["handlers"] --> C["composition"]
+        H --> S["services"]
+        C --> S
+        C --> A["adapters"]
+        S --> D["domain<br/>pure"]
+        S --> P["ports<br/>interfaces"]
+        A -. implement .-> P
+    end
+    K["packages/shared<br/>v1 contracts, envelope, error codes, time helpers"]
+    US --> K
+    H --> K

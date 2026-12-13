@@ -62,28 +62,9 @@ Add `--upgrade` to the install after any change to scopes, permissions or egress
 
 Dependencies point inward. A lint rule enforces each arrow below, so a wrong import fails `npm run lint`.
 
-```mermaid
-flowchart LR
-    subgraph Backend["Backend (src/)"]
-        H["handlers"] --> S["services"] --> D["domain<br/>(pure)"]
-        S --> P["ports<br/>(interfaces)"]
-        A["adapters"] -. implement .-> P
-        C["composition"] --> S
-        C --> A
-        H --> C
-    end
-    subgraph Shared["packages/shared"]
-        K["v1 contracts, envelope,<br/>error codes, time helpers"]
-    end
-    subgraph UI["Custom UI"]
-        UP["ui-panel"] --> US["ui-shared"]
-        UG["ui-pages"] --> US
-        PR["ui-preview<br/>(never deployed)"] --> UP
-        PR --> UG
-    end
-    H --> K
-    US --> K
-```
+![Layers: the UI packages depend on ui-shared; backend handlers call composition and services; services call the pure domain and ports, which adapters implement; UI and backend share only packages/shared](docs/diagrams/layers.png)
+
+The diagram's source is [docs/diagrams/layers.mmd](docs/diagrams/layers.mmd).
 
 | Layer                           | What lives there                                                                                                      | Rule                                                                                                         |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
