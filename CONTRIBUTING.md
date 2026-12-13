@@ -19,8 +19,6 @@ Clockwork is production code that will be sold on the Atlassian Marketplace, and
 
 ## Before you start
 
-Clockwork is not open source: the source is public to read and evaluate, and all rights are reserved. If you would like to work on it, open an issue to introduce yourself and say what you would like to work on, before writing code.
-
 Read these, in this order. Together they give you the whole picture:
 
 1. [README.md](README.md): what Clockwork does, and the [key terms](README.md#key-terms).
