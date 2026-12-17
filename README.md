@@ -44,7 +44,7 @@ It drafts each notice in the regulator's own form and keeps evidence that a supe
 - [Key terms](#key-terms)
 - [Status and what's next](#status-and-whats-next)
 - [Codegeist 2026](#codegeist-2026)
-- [Support and privacy](#support-and-privacy)
+- [Support, privacy and licence](#support-privacy-and-licence)
 
 ## Start here
 
@@ -331,9 +331,10 @@ What's next:
 
 Clockwork is an entry in [Codegeist 2026](https://codegeist.devpost.com/), in the category _Apps for Specialized Industries_, and is entered for the bonus prizes _Best Agents_ and _Best app with Atlassian MCP_. Watch the [3-minute demo video](https://youtu.be/tVyaNQLvDB0). The submission text and the video script are in [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
-## Support and privacy
+## Support, privacy and licence
 
 - **Support:** [rogerjeasy.github.io/clockwork-support](https://rogerjeasy.github.io/clockwork-support/). Report a problem in the [support issue tracker](https://github.com/rogerjeasy/clockwork-support/issues).
 - **Privacy and terms:** [docs/legal/PRIVACY.md](docs/legal/PRIVACY.md) and [docs/legal/TERMS.md](docs/legal/TERMS.md). Clockwork stores its data in your site's Forge storage and sends nothing outside Atlassian.
+- **Licence:** the source code is open source under the [Apache License 2.0](LICENSE). Copyright 2026 Jeasy Labs; see [NOTICE](NOTICE).
 
 Clockwork is a tool for teams that notify regulators. It does not give legal advice, and a person decides every notification.

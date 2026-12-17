@@ -14,6 +14,7 @@ Clockwork is production code that will be sold on the Atlassian Marketplace, and
 - [Definition of done](#definition-of-done)
 - [Rules the tools enforce](#rules-the-tools-enforce)
 - [Commits and pull requests](#commits-and-pull-requests)
+- [Licence of contributions](#licence-of-contributions)
 - [Working with AI coding agents](#working-with-ai-coding-agents)
 - [Getting help](#getting-help)
 
@@ -140,6 +141,10 @@ Some rules no tool can check, and review does: deadlines never come from a model
 - Never add a `Co-Authored-By` trailer or a "Generated with" line.
 - Never commit `.env`, tokens or site credentials, or anything in `docs/superpowers/` (it is gitignored, and the pre-commit hook refuses it).
 - CI ([verify.yml](.github/workflows/verify.yml)) runs on every pull request: format, lint, typecheck, unit tests, build and budget, and a Playwright smoke run. Run the full `npm run verify` locally before you push.
+
+## Licence of contributions
+
+Clockwork is licensed under the [Apache License 2.0](LICENSE). Unless you say otherwise, anything you submit for inclusion is licensed under the same terms (section 5 of the licence).
 
 ## Working with AI coding agents
 
